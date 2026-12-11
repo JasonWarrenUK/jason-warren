@@ -4,7 +4,13 @@
 	 * set (usually in the URL) and passes toggle/clear handlers, so the same
 	 * component serves the toybox and the games page. Matching rules live in
 	 * $lib/gallery/tag-filter.ts.
+	 *
+	 * The chips sit in a FilterDisclosure, collapsed by default; the status
+	 * line stays outside it so the count is always visible. A page that
+	 * groups several filter rows under one disclosure passes
+	 * collapsible={false} and wraps them itself.
 	 */
+	import FilterDisclosure from '$lib/components/gallery/FilterDisclosure.svelte';
 	import FilterChip from '$lib/components/filter/FilterChip.svelte';
 	import type { TagCount } from '$lib/gallery/tag-filter.js';
 
@@ -19,12 +25,14 @@
 		total: number;
 		/** Plural noun for the status line, e.g. "toys" or "games". */
 		noun: string;
+		/** Wrap the chips in a collapsed disclosure. Default true. */
+		collapsible?: boolean;
 	}
 
-	let { tags, active, ontoggle, onclear, shown, total, noun }: Props = $props();
+	let { tags, active, ontoggle, onclear, shown, total, noun, collapsible = true }: Props = $props();
 </script>
 
-<div class="tag-filter" role="group" aria-label="Filter by tag">
+{#snippet chips()}
 	<ul class="tag-filter__chips">
 		{#each tags as { tag, count } (tag)}
 			<li>
@@ -36,6 +44,16 @@
 			</li>
 		{/each}
 	</ul>
+{/snippet}
+
+<div class="tag-filter" role="group" aria-label="Filter by tag">
+	{#if collapsible}
+		<FilterDisclosure label="Filter by tag" activeCount={active.size}>
+			{@render chips()}
+		</FilterDisclosure>
+	{:else}
+		{@render chips()}
+	{/if}
 
 	<div class="tag-filter__status">
 		<p aria-live="polite">
