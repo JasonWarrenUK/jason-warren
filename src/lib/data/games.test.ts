@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gameEntries, gameSections, getGames, getGamesBySection } from './games.js';
 import { getBySlug } from './queries.js';
 
@@ -38,5 +41,37 @@ describe('games', () => {
 		const grouped = getGamesBySection();
 		expect(grouped.map((group) => group.section.id)).toEqual(gameSections.map((s) => s.id));
 		expect(grouped.flatMap((group) => group.games)).toHaveLength(getGames().length);
+	});
+});
+
+describe('games: images, tags and shared worlds', () => {
+	const staticDir = join(fileURLToPath(import.meta.url), '../../../../static');
+
+	it('has a screenshot on disk and alt text for every game', () => {
+		for (const game of getGames()) {
+			expect(existsSync(join(staticDir, game.imageSrc)), game.imageSrc).toBe(true);
+			expect(game.imageAlt.length).toBeGreaterThan(20);
+		}
+	});
+
+	it('gives every game two to four lowercase tags', () => {
+		for (const game of getGames()) {
+			expect(game.tags.length).toBeGreaterThanOrEqual(2);
+			expect(game.tags.length).toBeLessThanOrEqual(4);
+			for (const tag of game.tags) expect(tag).toBe(tag.toLowerCase());
+		}
+	});
+
+	it('names The Work and The Department as sharing a world, each from the other side', () => {
+		const byName = new Map(getGames().map((game) => [game.name, game]));
+		expect(byName.get('The Department')?.sharesWorldWith).toEqual(['The Work']);
+		expect(byName.get('The Work')?.sharesWorldWith).toEqual(['The Department']);
+		expect(byName.get('The Tongue')?.sharesWorldWith).toEqual([]);
+	});
+
+	it('links Those Who Came Before to its notes rather than promising a game', () => {
+		const twcb = getGames().find((game) => game.projectSlug === 'those-who-came-before');
+		expect(twcb?.section).toBe('ongoing');
+		expect(twcb?.action).toBe('Read the notes');
 	});
 });

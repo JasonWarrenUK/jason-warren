@@ -13,7 +13,7 @@
 import { getBySlug } from './queries.js';
 import type { ProjectSlug } from './types.js';
 
-export type GameSectionId = 'playable' | 'tools' | 'early';
+export type GameSectionId = 'playable' | 'tools' | 'early' | 'ongoing';
 
 export interface GameSection {
 	id: GameSectionId;
@@ -38,24 +38,55 @@ export const gameSections: GameSection[] = [
 		id: 'early',
 		title: 'Early works in progress',
 		intro: 'Rough edges and missing pieces. Worth a look if you like seeing how things start.'
+	},
+	{
+		id: 'ongoing',
+		title: 'Big ongoing projects',
+		intro:
+			'The long haul. Nothing to play yet, but the thinking is public and you can watch it take shape.'
 	}
 ];
+
+/**
+ * Games that share a setting. Each card names the others in its world, so the
+ * connection is stated once here and shown on both.
+ */
+export type GameWorldId = 'department';
+
+/** Where each game's screenshot lives, relative to the site base. */
+export function gameImagePath(slug: string): string {
+	return `/gallery/games/${slug}.webp`;
+}
+
+/** Every screenshot is a 1280x800 (16:10) capture; the page reserves this box. */
+export const GAME_IMAGE_WIDTH = 1280;
+export const GAME_IMAGE_HEIGHT = 800;
 
 /**
  * Where the link goes. `live` is a running copy (a project's liveUrl, or the
  * url given); `source` is the repository, for things not deployed anywhere yet.
  */
-type GameLink = { to: 'live'; url?: string } | { to: 'source' };
+type GameLink = { to: 'live'; url?: string } | { to: 'source' } | { to: 'notes'; url: string };
 
-interface PortfolioGameEntry {
-	project: ProjectSlug;
+/** What every entry carries, portfolio-backed or not. */
+interface GameEntryCommon {
 	section: GameSectionId;
+	/** Image file name under static/gallery/games/, without extension. */
+	image: string;
+	/** What the screenshot shows, for anyone not seeing it. */
+	imageAlt: string;
+	/** Two to four lowercase genre or subject tags. */
+	tags: string[];
+	world?: GameWorldId;
+}
+
+interface PortfolioGameEntry extends GameEntryCommon {
+	project: ProjectSlug;
 	link: GameLink;
 }
 
-interface StandaloneGameEntry {
+interface StandaloneGameEntry extends GameEntryCommon {
 	project: null;
-	section: GameSectionId;
 	name: string;
 	pitch: string;
 	url: string;
@@ -69,7 +100,12 @@ export interface Game {
 	section: GameSectionId;
 	url: string;
 	/** What the link button says. */
-	action: 'Play' | 'Open' | 'See it on GitHub';
+	action: 'Play' | 'Open' | 'See it on GitHub' | 'Read the notes';
+	imageSrc: string;
+	imageAlt: string;
+	tags: string[];
+	/** Names of the other games set in the same world, if any. */
+	sharesWorldWith: string[];
 	/** Portfolio case study, for anyone curious how it was made. */
 	projectSlug: ProjectSlug | null;
 }
@@ -82,7 +118,11 @@ export const gameEntries: GameEntry[] = [
 		name: 'Urheimat',
 		pitch:
 			'A solo strategy game about the drift of culture. Lead a people across the ages, then watch future scholars try, and sometimes fail, to reconstruct what you actually believed.',
-		url: 'https://urheimat.vercel.app'
+		url: 'https://urheimat.vercel.app',
+		image: 'urheimat',
+		imageAlt:
+			'A tile map of forest, marsh, steppe and mountain, with a prompt asking where your band should settle within two days of the homeland.',
+		tags: ['strategy', 'culture', 'solo']
 	},
 	{
 		project: null,
@@ -90,34 +130,127 @@ export const gameEntries: GameEntry[] = [
 		name: 'The Department',
 		pitch:
 			'A revolution has failed, and the paperwork it left behind is all you have. Read the documents, catch what does not add up and work out what actually happened.',
-		url: 'https://jasonwarrenuk.github.io/the-department/'
+		url: 'https://jasonwarrenuk.github.io/the-department/',
+		image: 'the-department',
+		imageAlt:
+			"An examining clerk's desk: a filing cabinet on the left, an intray of typed memos from the Department of Continuance on the right.",
+		tags: ['deduction', 'documents', 'mystery'],
+		world: 'department'
 	},
-	{ project: 'the-tongue', section: 'playable', link: { to: 'live' } },
+	{
+		project: 'the-tongue',
+		section: 'playable',
+		link: { to: 'live' },
+		image: 'the-tongue',
+		imageAlt:
+			"Four generations into a language's life: a family tree, a territory map split by terrain and a list of sound changes waiting to be applied.",
+		tags: ['simulation', 'linguistics', 'procedural']
+	},
 	{
 		project: 'top-girls',
 		section: 'playable',
-		link: { to: 'live', url: 'https://top-girls.vercel.app' }
+		link: { to: 'live', url: 'https://top-girls.vercel.app' },
+		image: 'top-girls',
+		imageAlt: "Two character cards face to face: Sookie St. James's Charm of 9 beats Mrs. Kim's 2.",
+		tags: ['card game', 'gilmore girls', 'multiplayer']
 	},
 	{
 		project: 'grumble',
 		section: 'tools',
-		link: { to: 'live', url: 'https://grumble-azure.vercel.app' }
+		link: { to: 'live', url: 'https://grumble-azure.vercel.app' },
+		image: 'grumble',
+		imageAlt:
+			'A green-baize scoresheet two hands into a game: Lorelai on 44 after two knocks, Luke still on 0.',
+		tags: ['gin rummy', 'scorekeeper']
 	},
-	{ project: 'rimewarden', section: 'tools', link: { to: 'source' } },
-	{ project: 'flyt', section: 'early', link: { to: 'live', url: 'https://flyt-delta.vercel.app' } },
+	{
+		project: 'rimewarden',
+		section: 'tools',
+		link: { to: 'source' },
+		image: 'rimewarden',
+		imageAlt:
+			'A Frosthaven campaign tracker with town statistics and a column of resources: lumber, metal, hide, herbs and gold.',
+		tags: ['frosthaven', 'campaign tracker', 'board games']
+	},
+	{
+		project: 'flyt',
+		section: 'early',
+		link: { to: 'live', url: 'https://flyt-delta.vercel.app' },
+		image: 'flyt',
+		imageAlt:
+			'A mead hall scene in candlelit gold on black, with qualities for wit, courage and reputation tallied down the side.',
+		tags: ['interactive fiction', 'norse', 'card-driven']
+	},
 	{
 		project: 'the-work',
 		section: 'early',
-		link: { to: 'live', url: 'https://jasonwarrenuk.github.io/the-work/' }
+		link: { to: 'live', url: 'https://jasonwarrenuk.github.io/the-work/' },
+		image: 'the-work',
+		imageAlt:
+			'Pale text on near-black: "Don\'t think about it. You will need..." above a short numbered list of choices.',
+		tags: ['interactive fiction', 'narrative'],
+		world: 'department'
+	},
+	{
+		project: 'those-who-came-before',
+		section: 'ongoing',
+		link: {
+			to: 'notes',
+			url: 'https://jasonwarrenuk.github.io/those-who-came-before/'
+		},
+		image: 'those-who-came-before',
+		imageAlt:
+			'Banner art, not a screenshot: a dusk valley of carved standing stones, with hooded figures sitting among the ruins.',
+		tags: ['archaeology', 'procedural', 'interpretation']
 	}
 ];
 
+function resolveLink(
+	entry: PortfolioGameEntry,
+	project: NonNullable<ReturnType<typeof getBySlug>>
+): { url: string | undefined; action: Game['action'] } {
+	switch (entry.link.to) {
+		case 'source':
+			return { url: project.repoUrl, action: 'See it on GitHub' };
+		case 'notes':
+			return { url: entry.link.url, action: 'Read the notes' };
+		case 'live':
+			return {
+				url: project.liveUrl ?? entry.link.url,
+				action: project.kind === 'tool' ? 'Open' : 'Play'
+			};
+	}
+}
+
+/** Name of an entry, without resolving the rest of it. */
+function entryName(entry: GameEntry): string {
+	if (entry.project === null) return entry.name;
+	const project = getBySlug(entry.project);
+	if (!project) throw new Error(`games.ts names an unknown project "${entry.project}"`);
+	return project.name;
+}
+
+function worldmates(entry: GameEntry): string[] {
+	if (!entry.world) return [];
+	return gameEntries
+		.filter((other) => other !== entry && other.world === entry.world)
+		.map(entryName);
+}
+
 function resolveGame(entry: GameEntry): Game {
+	const shared = {
+		section: entry.section,
+		imageSrc: gameImagePath(entry.image),
+		imageAlt: entry.imageAlt,
+		tags: entry.tags,
+		sharesWorldWith: worldmates(entry)
+	};
+
 	if (entry.project === null) {
 		return {
+			...shared,
 			name: entry.name,
 			pitch: entry.pitch,
-			section: entry.section,
 			url: entry.url,
 			action: 'Play',
 			projectSlug: null
@@ -127,21 +260,13 @@ function resolveGame(entry: GameEntry): Game {
 	const project = getBySlug(entry.project);
 	if (!project) throw new Error(`games.ts names an unknown project "${entry.project}"`);
 
-	let url: string | undefined;
-	let action: Game['action'];
-	if (entry.link.to === 'source') {
-		url = project.repoUrl;
-		action = 'See it on GitHub';
-	} else {
-		url = project.liveUrl ?? entry.link.url;
-		action = project.kind === 'tool' ? 'Open' : 'Play';
-	}
+	const { url, action } = resolveLink(entry, project);
 	if (!url) throw new Error(`Game "${entry.project}" has no link`);
 
 	return {
+		...shared,
 		name: project.name,
 		pitch: project.plainBlurb,
-		section: entry.section,
 		url,
 		action,
 		projectSlug: project.hide ? null : project.slug

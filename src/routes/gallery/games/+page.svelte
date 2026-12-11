@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 	import Seo from '$lib/components/seo/Seo.svelte';
+	import TagChip from '$lib/components/gallery/TagChip.svelte';
+	import { GAME_IMAGE_HEIGHT, GAME_IMAGE_WIDTH } from '$lib/data/games.js';
 
 	let { data } = $props();
 </script>
@@ -30,21 +32,40 @@
 			<ul class="games" role="list">
 				{#each games as game (game.name)}
 					<li class="game">
-						<h3 class="game__name">{game.name}</h3>
-						<p class="game__pitch">{game.pitch}</p>
-						<div class="game__actions">
-							<a
-								href={game.url}
-								class="game__play"
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label="{game.action}: {game.name} (opens in a new tab)">{game.action}</a
-							>
-							{#if game.projectSlug}
-								<a href="{base}/projects/{game.projectSlug}" class="link game__how"
-									>How it was made</a
-								>
+						<img
+							class="game__shot"
+							src="{base}{game.imageSrc}"
+							alt={game.imageAlt}
+							width={GAME_IMAGE_WIDTH}
+							height={GAME_IMAGE_HEIGHT}
+							loading="lazy"
+							decoding="async"
+						/>
+						<div class="game__body">
+							<h3 class="game__name">{game.name}</h3>
+							{#if game.sharesWorldWith.length > 0}
+								<p class="game__world">Same world as {game.sharesWorldWith.join(' and ')}</p>
 							{/if}
+							<p class="game__pitch">{game.pitch}</p>
+							<ul class="game__tags" aria-label="Tags">
+								{#each game.tags as tag (tag)}
+									<li><TagChip label={tag} /></li>
+								{/each}
+							</ul>
+							<div class="game__actions">
+								<a
+									href={game.url}
+									class="game__play"
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label="{game.action}: {game.name} (opens in a new tab)">{game.action}</a
+								>
+								{#if game.projectSlug}
+									<a href="{base}/projects/{game.projectSlug}" class="link game__how"
+										>How it was made</a
+									>
+								{/if}
+							</div>
 						</div>
 					</li>
 				{/each}
@@ -125,11 +146,51 @@
 	.game {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
-		padding: var(--space-6);
+		overflow: hidden;
 		background-color: var(--color-surface-raised);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
+	}
+
+	/* 16:10 captures; the ratio and width/height attributes reserve the box so
+	   the grid does not jump as they load. Matches the toybox cards. */
+	.game__shot {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		object-position: top left;
+		border-bottom: 1px solid var(--color-border);
+		background-color: var(--color-surface-sunken);
+	}
+
+	.game__body {
+		flex-grow: 1;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-5) var(--space-6) var(--space-6);
+	}
+
+	.game__world {
+		align-self: flex-start;
+		margin: 0;
+		padding: 2px var(--space-2);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-accent-text);
+		background-color: var(--color-accent-bg);
+		border-radius: var(--radius-sm);
+	}
+
+	.game__tags {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
 	}
 
 	.game__name {
