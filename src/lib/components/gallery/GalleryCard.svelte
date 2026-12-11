@@ -21,9 +21,17 @@
 	 * real link lifted above the face's overlay, never inside the toggle
 	 * button, so it can be middle-clicked, long-pressed and crawled.
 	 *
+	 * Opened in a grid wide enough for two columns, the card takes the whole
+	 * row: picture and face on the left, detail on the right (Jason's pick, 11
+	 * Dec 2026, over leaving a hole beside it). The page's grid sets
+	 * `grid-auto-flow: dense` and `container: gallery-grid / inline-size` so
+	 * later cards fill the cells it leaves; on one column nothing changes.
+	 * Because the card can move down a row as it opens, it is scrolled back
+	 * into view.
+	 *
 	 * Arriving at #id (a "Same world as" link, a shared URL) opens the card.
 	 */
-	import { onMount, type Snippet } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { slideDuration } from '$lib/gallery/motion.js';
 	import CardActions from '$lib/components/gallery/CardActions.svelte';
@@ -58,6 +66,15 @@
 	let { id, title, level = 2, image, meta, strapline, chips, action, detail }: Props = $props();
 
 	let open = $state(false);
+	let card: HTMLLIElement | undefined = $state();
+
+	async function toggle(): Promise<void> {
+		open = !open;
+		if (!open || !card) return;
+		await tick();
+		const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		card.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+	}
 	const detailId = $derived(`${id}-detail`);
 	const headingTag = $derived(`h${level}`);
 
@@ -71,7 +88,7 @@
 	});
 </script>
 
-<li class="gcard sticker" class:gcard--open={open} {id}>
+<li class="gcard sticker" class:gcard--open={open} {id} bind:this={card}>
 	<div class="gcard__face">
 		{#if image}
 			<img
@@ -94,7 +111,7 @@
 					class="gcard__toggle"
 					aria-expanded={open}
 					aria-controls={detailId}
-					onclick={() => (open = !open)}>{title}</button
+					onclick={toggle}>{title}</button
 				>
 			</svelte:element>
 			{#if strapline}
@@ -256,6 +273,22 @@
 		font-size: var(--text-base);
 		line-height: 1.6;
 		color: var(--color-text-subtle);
+	}
+
+	@container gallery-grid (min-width: 42rem) {
+		.gcard--open {
+			grid-column: 1 / -1;
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			align-items: start;
+		}
+
+		.gcard--open .gcard__detail {
+			align-self: stretch;
+			border-top: 0;
+			border-left: 1px dashed var(--color-border);
+			padding-top: var(--space-5);
+		}
 	}
 
 	.gcard__detail :global(p) {

@@ -144,7 +144,10 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 		gap: var(--space-6);
-		/* An opened card grows on its own; its row-mates keep their height. */
 		align-items: start;
+		/* An opened card takes a whole row (see GalleryCard); dense lets the
+		   cards after it fill the cells it left, so no hole opens up. */
+		grid-auto-flow: dense;
+		container: gallery-grid / inline-size;
 	}
 </style>
