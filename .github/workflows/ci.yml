@@ -40,3 +40,7 @@ jobs:
 
       - name: Livery parity check
         run: bun run liveries:parity
+
+      # The subsites keep a few lines the shared top bar relies on (src/lib/corridor/contract.ts).
+      - name: Corridor contract check
+        run: bun run corridor:contract

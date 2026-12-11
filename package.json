@@ -19,6 +19,7 @@
 		"games:dates": "bun run scripts/game-dates.ts",
 		"liveries:parity": "bun run scripts/check-livery-parity.ts",
 		"liveries:render": "bun run scripts/check-livery-render.ts",
+		"corridor:contract": "bun run scripts/check-corridor-contract.ts",
 		"drift": "bun run scripts/check-drift.js",
 		"drift:sync": "bun run scripts/check-drift.js sync",
 		"drift:keep": "bun run scripts/check-drift.js keep",

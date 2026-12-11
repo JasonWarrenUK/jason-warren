@@ -15,7 +15,7 @@ html {
 
 /*
  * The canvas fill. Explicit rather than left to color-scheme alone, so the
- * theme flip (data-theme toggled by ThemeToggle) has something to animate:
+ * theme flip (data-theme toggled by the corridor's theme control) has something to animate:
  * color-scheme changes which branch of every light-dark() token resolves,
  * and a declared transition on the properties consuming those tokens
  * animates the recalculation. Duration matches the "theme flip" moment in

@@ -34,24 +34,6 @@ body:has([data-aesthetic='front']) {
 	--font-sans: var(--front-font-body);
 }
 
-/* Lobby signage: the chrome is set in the letterboard's condensed caps. */
-body:has([data-aesthetic='front']) :is(.hub-bar__link, .site-nav__name) {
-	font-family: var(--front-font-display);
-	text-transform: uppercase;
-	letter-spacing: 0.16em;
-}
-
-body:has([data-aesthetic='front']) .site-nav__name {
-	font-size: var(--text-sm);
-	font-weight: 600;
-}
-
-body:has([data-aesthetic='front']) .site-nav__initials {
-	font-family: var(--front-font-display);
-	background-color: var(--front-ink);
-	color: var(--front-paper);
-}
-
 /* ── Gallery: the sticker shop ── */
 
 body:has([data-aesthetic='gallery']) {
@@ -84,31 +66,23 @@ body:has([data-aesthetic='gallery']) .site-header {
 	border-bottom: 3px solid var(--gallery-ink);
 }
 
-body:has([data-aesthetic='gallery']) :is(.hub-bar__link, .site-nav__link) {
+/* The Gallery's own row wears the shop's look; the corridor above it never
+   does (see $lib/corridor/Corridor.svelte). */
+body:has([data-aesthetic='gallery']) :is(.site-nav__room, .site-nav__link) {
 	font-family: var(--gallery-font-display);
 	font-weight: 700;
 }
 
-body:has([data-aesthetic='gallery']) :is(.hub-bar__link--active, .site-nav__link--active) {
+body:has([data-aesthetic='gallery']) .site-nav__room {
+	font-weight: 800;
+}
+
+body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	box-shadow: none;
 	background-color: var(--gallery-sun);
 	color: var(--gallery-on-sun);
 	border-radius: var(--radius-full);
 	padding-inline: var(--space-3);
-}
-
-body:has([data-aesthetic='gallery']) .hub-bar__link--active {
-	height: auto;
-	align-self: center;
-	line-height: 1.4;
-}
-
-body:has([data-aesthetic='gallery']) .site-nav__initials {
-	font-family: var(--gallery-font-display);
-	font-weight: 800;
-	border-radius: var(--radius-sm);
-	background-color: var(--gallery-ink);
-	color: var(--gallery-paper);
 }
 
 /* Page titles: heavy, tight, with a highlighter stroke through the lower
