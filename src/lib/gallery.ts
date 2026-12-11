@@ -38,6 +38,12 @@ const rooms: GalleryRoom[] = [
 		label: 'Toybox',
 		pitch: 'Small experiments, made overnight, one at a time.',
 		served: 'here'
+	},
+	{
+		path: '/gallery/experiments',
+		label: 'Experiments',
+		pitch: 'Odd one-off builds since 2020, dated, each saying what I was learning at the time.',
+		served: 'here'
 	}
 ];
 
