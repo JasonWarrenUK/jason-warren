@@ -26,7 +26,7 @@
 				"url": "https://neurosocialist.itch.io/melonhead"
 			},
 			"summary": "A birthday present for my oldest little brother, dressed up as an HR onboarding terminal that has already scraped your social media and would like you to choose a photo.",
-			"arc": "Eighteen months on from the brothers, still in ink but now with variables, conditional checks and a passphrase you assemble a fragment at a time. It ran on Calico, a JavaScript template for ink, and choosing which of its patches to import and binding the number keys to choices was the first JavaScript I had any say over.",
+			"arc": "A year after the piglet and still in ink, now with a passphrase you assemble a fragment at a time. It ran on Calico, a JavaScript template for ink, and choosing which of its patches to import and binding the number keys to choices was the first JavaScript I had any say over.",
 			"tags": ["interactive fiction"],
 			"imageAlt": "Melonhead's red-on-black terminal: Welcome, ERROR EMPLOYEE UNIDENTIFIED, noting that your social media images have been scraped and offering tinder.jpg, grindr.jpg or linkedin.jpg as your ID photo."
 		},
@@ -54,7 +54,7 @@
 				"url": "https://github.com/JasonWarrenUK/got-my-back"
 			},
 			"summary": "Made for the 2024 general election: give it your postcode and a part of who you are (ADHD, say) and it would tell you what your local candidates had said and done about it.",
-			"arc": "The first thing I ran like a proper team project: a collaborator, an issue for every change and a pull request to close each one. Halfway through I moved the whole Express app from JavaScript to TypeScript, the earliest TypeScript in this room. The candidate data never got wired in before polling day, so every candidate is still a placeholder.",
+			"arc": "The first thing I ran like a proper team project: a collaborator, an issue for every change and a pull request to close each one. Halfway through I moved the whole Express app from JavaScript to TypeScript, a month after first trying it on Knowledge Kata. The candidate data never got wired in before polling day, so every candidate is still a placeholder.",
 			"tags": ["web server", "civic"],
 			"collaborators": ["RGHANILOO"],
 			"imageAlt": "Got My Back's plain candidate list page for postcode SW1A 0AA and the topic ADHD, with the full search list expanded to show three placeholder terms."
