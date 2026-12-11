@@ -29,3 +29,11 @@ export const DEFAULT_DESCRIPTION =
  */
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
+
+/**
+ * Upstream origins for the sites served under this domain by the proxy in
+ * $lib/server/proxy.ts. Each is built with a base path equal to its prefix
+ * here, so only the origin changes.
+ */
+export const GOBLIN_MODE_ORIGIN = 'https://jasonwarrenuk.github.io';
+export const EXPLAINERS_ORIGIN = 'https://explainers-eta.vercel.app';
