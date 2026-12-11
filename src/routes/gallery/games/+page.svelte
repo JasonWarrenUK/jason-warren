@@ -7,40 +7,48 @@
 	import TagFilter from '$lib/components/gallery/TagFilter.svelte';
 	import { countTags, filterByTags } from '$lib/gallery/tag-filter.js';
 	import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
-	import { writeParam } from '$lib/url-write.js';
+	import { writeParam, writeParams } from '$lib/url-write.js';
 	import { GAME_IMAGE_HEIGHT, GAME_IMAGE_WIDTH, type Game } from '$lib/data/games.js';
 
 	let { data } = $props();
 
-	// Same filter as the toybox: active tags live in ?tags= so a filtered view
-	// can be linked, and prerender (no query string) renders everything.
+	// Two filters, each the toybox's any-tag filter: who it's for in
+	// ?players= and genre in ?tags=, so a filtered view can be linked and
+	// prerender (no query string) renders everything. A game has to pass
+	// both: "multiplayer" plus "card game" means multiplayer card games.
+	const activePlayers = $derived(
+		browser ? decodeTagSet($page.url.searchParams.get('players')) : new Set<string>()
+	);
 	const activeTags = $derived(
 		browser ? decodeTagSet($page.url.searchParams.get('tags')) : new Set<string>()
 	);
 	const allGames = $derived(data.groups.flatMap((group) => group.games));
-	// The filter treats player counts as tags too, so "solo" and "multiplayer"
-	// sit in the filter row alongside the genres, though each card shows them
-	// in a row of their own.
-	const filterTags = (game: Game): { game: Game; tags: string[] } => ({
-		game,
-		tags: [...game.players, ...game.tags]
-	});
-	const tagCounts = $derived(countTags(allGames.map(filterTags)));
+	const asPlayers = (game: Game): { game: Game; tags: string[] } => ({ game, tags: game.players });
+	const playerCounts = $derived(countTags(allGames.map(asPlayers)));
+	const tagCounts = $derived(countTags(allGames));
 	const visibleGroups = $derived(
 		data.groups
 			.map((group) => ({
 				...group,
-				games: filterByTags(group.games.map(filterTags), activeTags).map(({ game }) => game)
+				games: filterByTags(
+					filterByTags(group.games.map(asPlayers), activePlayers).map(({ game }) => game),
+					activeTags
+				)
 			}))
 			.filter((group) => group.games.length > 0)
 	);
 	const shownCount = $derived(visibleGroups.reduce((sum, group) => sum + group.games.length, 0));
+	const filtering = $derived(activePlayers.size > 0 || activeTags.size > 0);
 
-	function toggleTag(tag: string): void {
-		const next = new Set(activeTags);
+	function toggleIn(param: 'players' | 'tags', current: Set<string>, tag: string): void {
+		const next = new Set(current);
 		if (next.has(tag)) next.delete(tag);
 		else next.add(tag);
-		writeParam('tags', encodeTagSet(next));
+		writeParam(param, encodeTagSet(next));
+	}
+
+	function clearFilters(): void {
+		writeParams({ players: null, tags: null });
 	}
 </script>
 
@@ -59,15 +67,32 @@
 		</p>
 	</header>
 
-	<TagFilter
-		tags={tagCounts}
-		active={activeTags}
-		ontoggle={toggleTag}
-		onclear={() => writeParam('tags', null)}
-		shown={shownCount}
-		total={allGames.length}
-		noun="games"
-	/>
+	<div class="filters">
+		<TagFilter
+			label="Players"
+			tags={playerCounts}
+			active={activePlayers}
+			ontoggle={(tag) => toggleIn('players', activePlayers, tag)}
+		/>
+		<TagFilter
+			label="Tags"
+			tags={tagCounts}
+			active={activeTags}
+			ontoggle={(tag) => toggleIn('tags', activeTags, tag)}
+		/>
+		<div class="filters__status">
+			<p aria-live="polite">
+				{#if filtering}
+					{shownCount} of {allGames.length} games
+				{:else}
+					All {allGames.length} games
+				{/if}
+			</p>
+			{#if filtering}
+				<button type="button" class="filters__clear" onclick={clearFilters}>Clear</button>
+			{/if}
+		</div>
+	</div>
 
 	{#each visibleGroups as { section, games } (section.id)}
 		<section class="group" aria-labelledby="{section.id}-heading">
@@ -132,6 +157,44 @@
 </div>
 
 <style>
+	.filters {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.filters__status {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-3);
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
+	}
+
+	.filters__status p {
+		margin: 0;
+	}
+
+	.filters__clear {
+		font: inherit;
+		color: var(--color-primary-text);
+		background: none;
+		border: none;
+		padding: 0;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+
+	.filters__clear:hover {
+		color: var(--color-primary);
+	}
+
+	.filters__clear:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+
 	.page {
 		max-width: var(--layout-max-width);
 		margin: 0 auto;
