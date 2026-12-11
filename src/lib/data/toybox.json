@@ -1,0 +1,62 @@
+{
+	"$schema": "./toybox.schema.json",
+	"_note": "Nightly toybox artefacts, oldest first. To add one, append an entry to the end of `toys`; the page sorts newest first itself. See toybox.schema.json for the field contract.",
+	"toys": [
+		{
+			"slug": "whale-road",
+			"title": "Whale-Road",
+			"url": "https://claude.ai/artifact/GLLKy5axZk7MAcLfG52QKH",
+			"date": "2026-12-09",
+			"summary": "A mead-hall word game. The lord names a thing and you forge an Old English kenning for it from carved word tiles, keeping the alliteration with the half-line already sung. The real Beowulf kennings are hidden in the hoard."
+		},
+		{
+			"slug": "memory-of-a-memory",
+			"title": "Memory of a Memory",
+			"url": "https://claude.ai/artifact/2TJCuPWcbSwPSGgd9jz4Vp",
+			"date": "2026-12-09",
+			"summary": "Source criticism as a puzzle. A valley's past survives only in biased sources (a song that turns old rulers into giants, a boastful chronicle, broken stones, a king list with impossible reigns) and you put the events back in order."
+		},
+		{
+			"slug": "seven-ships",
+			"title": "Seven Ships",
+			"url": "https://claude.ai/artifact/DAVXhAWeVNxNXJyR4HgHZM",
+			"date": "2026-12-09",
+			"summary": "Strategy at the Late Bronze Age collapse, 1250 to 1150 BC. Answer palace letters, stock granaries and get the scribes out as the Sea Peoples advance. The score is how many writing systems survive."
+		},
+		{
+			"slug": "distance-number",
+			"title": "Distance Number",
+			"url": "https://claude.ai/artifact/Tw1CnspL7qhe6CeZCEBHdm",
+			"date": "2026-12-09",
+			"summary": "A Maya calendar puzzle. A carved stone gives two dates with the count between them eroded; turn the Long Count dials and watch the Tzolk'in and Haab' wheels mesh until it lands. Includes real dates from Palenque, Copán and Toniná."
+		},
+		{
+			"slug": "grue",
+			"title": "Grue",
+			"url": "https://claude.ai/artifact/LgxAS266VWTQoWt52znP3K",
+			"date": "2026-12-09",
+			"summary": "Colour-naming fieldwork. Ask the speaker of an invented language what each colour chip is called, then get tested on where their words begin and end. Built on the Berlin and Kay stages of basic colour terms."
+		},
+		{
+			"slug": "the-lie-of-the-land",
+			"title": "The Lie of the Land",
+			"url": "https://claude.ai/artifact/Azy8PR1VXnPDjbcyVTMAaB",
+			"date": "2026-12-10",
+			"summary": "Old English place-names as a map. Every village name, Ashford or Hendon, describes the ground it was given to: paint the woods, marsh, hills and rivers back onto a blank county from the names alone, then survey the real thing."
+		},
+		{
+			"slug": "three-times-nightly",
+			"title": "Three Times Nightly",
+			"url": "https://claude.ai/artifact/AqwbMbNRxBW6LGXECUqjED",
+			"date": "2026-12-10",
+			"summary": "An immersive-theatre whodunnit. A masked show plays the same hour three times across a nine-room house; follow the performers, overhear scenes and use what earlier runs taught you to name who doctored the glass."
+		},
+		{
+			"slug": "sulis-minerva",
+			"title": "Sulis Minerva",
+			"url": "https://claude.ai/artifact/Ckni1v4syKbBhS5R6ZoyjS",
+			"date": "2026-12-11",
+			"summary": "A tile-placing puzzle about ancient syncretism. Gods from Rome, Greece, Egypt, Gaul and beyond arrive one at a time; shrine two with a shared domain side by side and they merge, with attested fusions like Sulis Minerva scoring highest."
+		}
+	]
+}

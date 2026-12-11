@@ -1,0 +1,51 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Nightly toybox artefacts",
+	"description": "Small browser toys built each night by a scheduled Claude job and published as claude.ai artifacts. Entries are appended oldest first; the /toybox page sorts them newest first.",
+	"type": "object",
+	"required": ["toys"],
+	"additionalProperties": false,
+	"properties": {
+		"$schema": { "type": "string" },
+		"_note": { "type": "string" },
+		"toys": {
+			"type": "array",
+			"items": { "$ref": "#/$defs/Toy" }
+		}
+	},
+	"$defs": {
+		"Toy": {
+			"type": "object",
+			"required": ["slug", "title", "url", "date", "summary"],
+			"additionalProperties": false,
+			"properties": {
+				"slug": {
+					"type": "string",
+					"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+					"description": "Kebab-case identifier, unique across the file. Used as the list item's anchor id."
+				},
+				"title": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Display title, without the artifact's 'Toybox · ' prefix."
+				},
+				"url": {
+					"type": "string",
+					"pattern": "^https://claude\\.ai/artifact/[A-Za-z0-9-]+$",
+					"description": "Public claude.ai artifact link."
+				},
+				"date": {
+					"type": "string",
+					"pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+					"description": "ISO date (UTC) the toy was published. Never earlier than the entry before it."
+				},
+				"summary": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 280,
+					"description": "One or two sentences on what the toy is and how it plays."
+				}
+			}
+		}
+	}
+}
