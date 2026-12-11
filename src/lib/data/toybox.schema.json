@@ -6,17 +6,23 @@
 	"required": ["toys"],
 	"additionalProperties": false,
 	"properties": {
-		"$schema": { "type": "string" },
-		"_note": { "type": "string" },
+		"$schema": {
+			"type": "string"
+		},
+		"_note": {
+			"type": "string"
+		},
 		"toys": {
 			"type": "array",
-			"items": { "$ref": "#/$defs/Toy" }
+			"items": {
+				"$ref": "#/$defs/Toy"
+			}
 		}
 	},
 	"$defs": {
 		"Toy": {
 			"type": "object",
-			"required": ["slug", "title", "url", "date", "summary"],
+			"required": ["slug", "title", "url", "date", "summary", "tags"],
 			"additionalProperties": false,
 			"properties": {
 				"slug": {
@@ -44,6 +50,23 @@
 					"minLength": 1,
 					"maxLength": 280,
 					"description": "One or two sentences on what the toy is and how it plays."
+				},
+				"tags": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 4,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+([ -][a-z0-9]+)*$"
+					},
+					"description": "Lowercase genre and subject chips, one to four. Reuse existing tags where one fits."
+				},
+				"imageAlt": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 300,
+					"description": "Alt text for the in-play screenshot at static/gallery/toybox/<slug>.webp. Present exactly when that file exists. Describe the game state on screen, not the game in general."
 				}
 			}
 		}

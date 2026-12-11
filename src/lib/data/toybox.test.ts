@@ -4,9 +4,11 @@
  * suite rather than ship a broken card.
  */
 import { describe, it, expect } from 'vitest';
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
-import { getToysNewestFirst } from './toybox.js';
+import { getToysNewestFirst, toyImagePath } from './toybox.js';
 
 const toySchema = toyboxSchema.$defs.Toy;
 const requiredFields = toySchema.required;
@@ -15,6 +17,8 @@ const slugPattern = new RegExp(toySchema.properties.slug.pattern);
 const urlPattern = new RegExp(toySchema.properties.url.pattern);
 const datePattern = new RegExp(toySchema.properties.date.pattern);
 const summaryMax = toySchema.properties.summary.maxLength;
+const tagPattern = new RegExp(toySchema.properties.tags.items.pattern);
+const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
 
 const toys = toyboxManifest.toys as Record<string, unknown>[];
 
@@ -23,9 +27,9 @@ describe('toybox.json schema conformance', () => {
 		expect(toys.length).toBeGreaterThan(0);
 	});
 
-	it('every toy has exactly the schema fields, all non-empty strings', () => {
+	it('every toy has exactly the schema fields, with non-empty strings where text is required', () => {
 		for (const toy of toys) {
-			for (const field of requiredFields) {
+			for (const field of requiredFields.filter((name) => name !== 'tags')) {
 				expect(typeof toy[field], `${String(toy.slug)}.${field}`).toBe('string');
 				expect((toy[field] as string).trim(), `${String(toy.slug)}.${field}`).not.toBe('');
 			}
@@ -62,8 +66,40 @@ describe('toybox.json schema conformance', () => {
 		for (const toy of toys) {
 			const summary = toy.summary as string;
 			expect(summary.length, String(toy.slug)).toBeLessThanOrEqual(summaryMax);
-			expect(summary, String(toy.slug)).not.toContain('—');
+			expect(summary, String(toy.slug)).not.toContain('\u2014');
 		}
+	});
+	it('tags are one to four unique lowercase chips', () => {
+		for (const toy of toys) {
+			const tags = toy.tags as string[];
+			expect(Array.isArray(tags), String(toy.slug)).toBe(true);
+			expect(tags.length, String(toy.slug)).toBeGreaterThanOrEqual(
+				toySchema.properties.tags.minItems
+			);
+			expect(tags.length, String(toy.slug)).toBeLessThanOrEqual(toySchema.properties.tags.maxItems);
+			expect(new Set(tags).size, String(toy.slug)).toBe(tags.length);
+			for (const tag of tags) expect(tag).toMatch(tagPattern);
+		}
+	});
+
+	it('a toy has alt text exactly when its screenshot exists', () => {
+		for (const toy of toys) {
+			const hasImage = existsSync(`${staticDir}${toyImagePath(toy.slug as string)}`);
+			const alt = toy.imageAlt as string | undefined;
+			expect(
+				alt !== undefined,
+				`${String(toy.slug)}: screenshot ${hasImage ? 'exists without' : 'missing for'} imageAlt`
+			).toBe(hasImage);
+			if (alt !== undefined) expect(alt.trim(), String(toy.slug)).not.toBe('');
+		}
+	});
+
+	it('every screenshot in static/gallery/toybox belongs to a toy', () => {
+		const slugs = new Set(toys.map((toy) => toy.slug as string));
+		const orphans = readdirSync(`${staticDir}/gallery/toybox`).filter(
+			(file) => !slugs.has(file.replace(/\.webp$/, ''))
+		);
+		expect(orphans).toEqual([]);
 	});
 });
 

@@ -13,6 +13,19 @@ export interface Toy {
 	/** ISO date (UTC) the toy was published. */
 	date: string;
 	summary: string;
+	/** Lowercase genre and subject chips, one to four. */
+	tags: string[];
+	/** Alt text for the in-play screenshot; present exactly when the screenshot exists. */
+	imageAlt?: string;
+}
+
+/** Every toy screenshot is a 1280x800 in-play capture, so the card can reserve its space. */
+export const TOY_IMAGE_WIDTH = 1280;
+export const TOY_IMAGE_HEIGHT = 800;
+
+/** Base-relative path of a toy's screenshot under static/. */
+export function toyImagePath(slug: string): string {
+	return `/gallery/toybox/${slug}.webp`;
 }
 
 const toys: Toy[] = toyboxManifest.toys;
