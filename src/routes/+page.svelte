@@ -2,7 +2,7 @@
 	import { base } from '$app/paths';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import { hubLinks } from '$lib/nav.js';
-	// Only the Goblin Mode door uses it, and only in Latin glyphs.
+	// Only the Goblin Mode door's livery uses it, and only in Latin glyphs.
 	import '@fontsource/cabin-sketch/latin-700.css';
 </script>
 
@@ -19,15 +19,14 @@
 
 	<ul class="doors" role="list">
 		{#each hubLinks as hub, index (hub.path)}
-			{@const goblin = hub.path.startsWith('/goblin-mode')}
 			<li>
 				<a
 					href="{base}{hub.path}"
 					class="door"
-					class:door--goblin={goblin}
+					data-livery={hub.livery}
 					rel={hub.served === 'proxied' ? 'external' : undefined}
 				>
-					{#if goblin}
+					{#if hub.livery === 'goblin-mode'}
 						<span class="door__tape" aria-hidden="true"></span>
 						<span class="door__tape door__tape--right" aria-hidden="true"></span>
 					{/if}
@@ -118,10 +117,10 @@
 		color: var(--color-primary-text);
 	}
 
-	/* Goblin Mode door: a sheet off the goblin's desk, wonky edges, hard
+	/* Goblin Mode livery: a sheet off the goblin's desk, wonky edges, hard
 	   shadow and two strips of masking tape holding it to the page. Same
-	   materials as the site it opens onto. */
-	.door--goblin {
+	   materials as the site it opens onto (see $lib/livery). */
+	.door[data-livery='goblin-mode'] {
 		position: relative;
 		background-color: var(--color-goblin-paper);
 		color: var(--color-goblin-ink);
@@ -131,17 +130,17 @@
 		transform: rotate(-1.2deg);
 	}
 
-	.door--goblin:hover {
+	.door[data-livery='goblin-mode']:hover {
 		border-color: var(--color-goblin-ink);
 		transform: rotate(0deg) translateY(-3px);
 	}
 
-	.door--goblin .door__number,
-	.door--goblin .door__go {
+	.door[data-livery='goblin-mode'] .door__number,
+	.door[data-livery='goblin-mode'] .door__go {
 		color: var(--color-goblin-accent);
 	}
 
-	.door--goblin .door__label {
+	.door[data-livery='goblin-mode'] .door__label {
 		font-family: 'Cabin Sketch', var(--font-display);
 		letter-spacing: 0.01em;
 	}
@@ -170,7 +169,7 @@
 		}
 
 		/* Keeps its resting tilt; only the lift goes. */
-		.door--goblin:hover {
+		.door[data-livery='goblin-mode']:hover {
 			transform: rotate(-1.2deg);
 		}
 	}
