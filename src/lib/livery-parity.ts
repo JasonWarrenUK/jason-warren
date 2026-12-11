@@ -92,21 +92,6 @@ export const liverySources: LiverySource[] = [
 					'font-display': '--ex-font-display',
 					'font-body': '--ex-font-body'
 				}
-			},
-			// Before the explainers theme file reached main, the unhurried
-			// layer held the same values. Drop this once that file has landed.
-			{
-				path: 'src/lib/components/explainers/unhurried/unhurried.css',
-				format: 'css-block',
-				selector: '.un-shell',
-				roles: {
-					paper: '--un-paper',
-					ink: '--un-ink',
-					'ink-soft': '--un-ink-mid',
-					rule: '--un-rule',
-					accent: '--un-mark',
-					pop: '--un-mark'
-				}
 			}
 		]
 	}
