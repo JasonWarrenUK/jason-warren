@@ -10,7 +10,7 @@
 	import '@fontsource/jetbrains-mono/500.css';
 	import '@fontsource/jetbrains-mono/600.css';
 	import ThemeToggle from '$lib/components/ui/ThemeToggle.svelte';
-	import { navLinks } from '$lib/nav.js';
+	import { activeHubPath, hubLinks, navLinksForHub } from '$lib/nav.js';
 	import { BLUESKY_URL, GITHUB_REPO_URL } from '$lib/config.js';
 
 	let { children } = $props();
@@ -21,6 +21,8 @@
 	// so links.path (also absolute, e.g. '/map') compares directly — no
 	// need to prepend `base`, which SvelteKit may render as a relative '.'
 	// rather than an absolute prefix.
+	const activeHub = $derived(activeHubPath($page.url.pathname));
+	const navLinks = $derived(navLinksForHub(activeHub));
 	const activePath = $derived(
 		navLinks.find((link) => $page.url.pathname.startsWith(link.path))?.path ?? null
 	);
@@ -44,6 +46,23 @@
 <a href="#main-content" class="skip-link">Skip to content</a>
 
 <header class="site-header">
+	<nav class="hub-bar" aria-label="Sections of this site">
+		<ul class="hub-bar__links" role="list">
+			{#each hubLinks as hub (hub.path)}
+				<li>
+					<a
+						href="{base}{hub.path}"
+						class="hub-bar__link"
+						class:hub-bar__link--active={activeHub === hub.path}
+						aria-current={activeHub === hub.path ? 'true' : undefined}
+						rel={hub.served === 'proxied' ? 'external' : undefined}
+					>
+						{hub.label}
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</nav>
 	<nav class="site-nav" aria-label="Site navigation">
 		<a href="{base}/" class="site-nav__home" aria-label="Jason Warren, home">
 			<span class="site-nav__initials" aria-hidden="true">JW</span>
@@ -56,6 +75,7 @@
 				<li>
 					<a
 						href="{base}{link.path}"
+						rel={link.served === 'proxied' ? 'external' : undefined}
 						class="site-nav__link"
 						class:site-nav__link--active={activePath === link.path}
 						aria-current={activePath === link.path ? 'page' : undefined}
@@ -115,8 +135,11 @@
 					<ul class="site-nav__panel-links" role="list">
 						{#each navLinks as link (link.path)}
 							<li>
-								<a href="{base}{link.path}" class="site-nav__panel-link" onclick={closeMenu}
-									>{link.label}</a
+								<a
+									href="{base}{link.path}"
+									class="site-nav__panel-link"
+									rel={link.served === 'proxied' ? 'external' : undefined}
+									onclick={closeMenu}>{link.label}</a
 								>
 							</li>
 						{/each}
@@ -186,11 +209,54 @@
 		z-index: 100;
 	}
 
+	/* ── Hub bar: the three front doors, above the current hub's own nav ── */
+
+	.hub-bar {
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.hub-bar__links {
+		max-width: var(--layout-max-width);
+		margin: 0 auto;
+		padding: 0 var(--layout-padding);
+		height: var(--hub-bar-height);
+		display: flex;
+		align-items: stretch;
+		gap: var(--space-4);
+	}
+
+	.hub-bar__link {
+		display: inline-flex;
+		align-items: center;
+		height: 100%;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.04em;
+		color: var(--color-text-subtle);
+		text-decoration: none;
+		transition: color var(--dur-micro) var(--ease-standard);
+	}
+
+	.hub-bar__link:hover {
+		color: var(--color-text);
+	}
+
+	.hub-bar__link--active {
+		color: var(--color-text);
+		box-shadow: inset 0 -2px 0 var(--color-accent);
+	}
+
+	.hub-bar__link:focus-visible {
+		outline: 2px solid var(--color-primary-text);
+		outline-offset: 2px;
+		border-radius: var(--radius-sm);
+	}
+
 	.site-nav {
 		max-width: var(--layout-max-width);
 		margin: 0 auto;
 		padding: 0 var(--layout-padding);
-		height: 3.5rem;
+		height: var(--site-nav-height);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -333,14 +399,14 @@
 
 	.site-nav__panel {
 		position: absolute;
-		top: 3.5rem; /* flush with the bottom of the sticky header */
+		top: 100%; /* flush with the bottom of the sticky header, whatever its height */
 		left: 0;
 		right: 0;
 		z-index: 99; /* below the sticky header (100) but above page content */
 		background-color: var(--color-surface-raised);
 		border-bottom: 1px solid var(--color-border);
 		padding: var(--space-3) var(--layout-padding);
-		max-height: calc(100svh - 3.5rem);
+		max-height: calc(100svh - var(--site-header-height));
 		overflow-y: auto;
 	}
 
