@@ -222,6 +222,12 @@
 	--layout-padding: clamp(1rem, 5vw, 3rem);
 	--layout-gap: 1.5rem;
 
+	/* Sticky site header: the hub bar above the nav row, plus the hairline
+	   between them. Anything pinned under the header offsets by this. */
+	--hub-bar-height: 1.75rem;
+	--site-nav-height: 3.5rem;
+	--site-header-height: calc(var(--hub-bar-height) + 1px + var(--site-nav-height));
+
 	/* Breakpoints. CSS custom properties can't be used inside @media
 	   conditions, so these are a naming/convention layer, not enforcement:
 	   each @media elsewhere in the codebase is annotated with a matching

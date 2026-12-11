@@ -130,11 +130,11 @@
 		gap: var(--space-10);
 	}
 
-	/* Pin the breadcrumb just below the sticky site header (3.5rem tall) so it
+	/* Pin the breadcrumb just below the sticky site header so it
 	   stays reachable while a long case study scrolls underneath. */
 	.page__breadcrumb {
 		position: sticky;
-		top: 3.5rem;
+		top: var(--site-header-height);
 		z-index: 50;
 		margin: calc(-1 * var(--space-3)) calc(-1 * var(--layout-padding));
 		padding: var(--space-3) var(--layout-padding);
