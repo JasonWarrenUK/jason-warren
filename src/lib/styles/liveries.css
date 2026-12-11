@@ -23,6 +23,36 @@
 	--livery-card-tilt: var(--portfolio-card-tilt, 0deg);
 }
 
+[data-livery='front'] {
+	--livery-paper: var(--front-paper);
+	--livery-ink: var(--front-ink);
+	--livery-ink-soft: var(--front-ink-soft);
+	--livery-rule: var(--front-rule);
+	--livery-accent: var(--front-accent);
+	--livery-pop: var(--front-pop);
+	--livery-font-display: var(--front-font-display);
+	--livery-font-body: var(--front-font-body);
+	--livery-card-radius: var(--front-card-radius, 0.5rem);
+	--livery-card-border: var(--front-card-border, 1px solid var(--front-rule));
+	--livery-card-shadow: var(--front-card-shadow, none);
+	--livery-card-tilt: var(--front-card-tilt, 0deg);
+}
+
+[data-livery='gallery'] {
+	--livery-paper: var(--gallery-paper);
+	--livery-ink: var(--gallery-ink);
+	--livery-ink-soft: var(--gallery-ink-soft);
+	--livery-rule: var(--gallery-rule);
+	--livery-accent: var(--gallery-accent);
+	--livery-pop: var(--gallery-pop);
+	--livery-font-display: var(--gallery-font-display);
+	--livery-font-body: var(--gallery-font-body);
+	--livery-card-radius: var(--gallery-card-radius, 0.5rem);
+	--livery-card-border: var(--gallery-card-border, 1px solid var(--gallery-rule));
+	--livery-card-shadow: var(--gallery-card-shadow, none);
+	--livery-card-tilt: var(--gallery-card-tilt, 0deg);
+}
+
 [data-livery='goblin-mode'] {
 	--livery-paper: var(--goblin-mode-paper);
 	--livery-ink: var(--goblin-mode-ink);

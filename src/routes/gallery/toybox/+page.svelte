@@ -62,10 +62,10 @@
 
 	<ol class="toys">
 		{#each visibleToys as toy (toy.slug)}
-			<li class="toy" id={toy.slug}>
+			<li class="toy sticker" id={toy.slug}>
 				{#if toy.imageAlt}
 					<img
-						class="toy__shot"
+						class="toy__shot sticker__shot"
 						src="{base}{toyImagePath(toy.slug)}"
 						alt={toy.imageAlt}
 						width={TOY_IMAGE_WIDTH}

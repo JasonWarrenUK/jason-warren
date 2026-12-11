@@ -205,6 +205,104 @@
 	--explainers-card-radius: 2px;
 	--explainers-card-shadow: 0 1px 2px rgba(26, 36, 38, 0.12), 0 6px 16px rgba(26, 36, 38, 0.1);
 
+	/* --- Front page aesthetic: the letterboard lobby ---
+	   `/` is a lobby wall with a felt letter board on it: plastic letters
+	   pressed into ribbed felt, a wooden frame, one line in red. Light is
+	   white felt and black letters; dark is black felt and white letters.
+	   The role tokens (paper, ink, ink-soft, rule, accent, pop, fonts, card
+	   shape) are what a card leading to / wears, per $lib/livery; the
+	   front-only extras (ground, groove) only dress the page itself. Dark
+	   felt and wall are hand-picked near-blacks, the same exception the
+	   surface tokens below take. --- */
+	--front-paper: light-dark(
+		color-mix(in oklab, var(--color-gray-1) 85%, var(--color-cinnamon-1)),
+		#1f1f22
+	);
+	--front-ink: light-dark(var(--color-gray-6), var(--color-gray-1));
+	--front-ink-soft: light-dark(var(--color-gray-5), var(--color-gray-3));
+	--front-rule: light-dark(
+		color-mix(in oklab, var(--color-gray-2) 85%, var(--color-cinnamon-2)),
+		color-mix(in oklab, #1f1f22 80%, var(--color-gray-5))
+	);
+	--front-accent: light-dark(var(--color-orange-4), var(--color-orange-3));
+	/* Second ink for a card's call to action: oak-brown, text-safe. */
+	--front-pop: light-dark(var(--color-cinnamon-5), var(--color-cinnamon-2));
+	--front-font-display: 'Oswald', 'Arial Narrow', sans-serif;
+	--front-font-body: 'IBM Plex Sans', system-ui, sans-serif;
+	--front-card-radius: 0.375rem;
+	--front-card-border: 0.5rem solid var(--front-frame);
+	--front-card-shadow: 0 18px 30px -18px rgb(0 0 0 / 0.5);
+	--front-card-tilt: 0deg;
+	/* The board's frame: oiled oak in light, a duller oak in dark that still
+	   stands off the black wall (3:1, asserted in contrast.test.ts). */
+	--front-frame: light-dark(
+		color-mix(in oklab, var(--color-cinnamon-4) 70%, var(--color-gray-4)),
+		color-mix(in oklab, var(--color-cinnamon-4) 60%, var(--color-gray-4))
+	);
+	--front-ground: light-dark(
+		color-mix(in oklab, var(--color-gray-2) 70%, var(--color-cinnamon-1)),
+		#141416
+	);
+	/* The felt's ribs: one darker line every few pixels. */
+	--front-groove: light-dark(
+		color-mix(in oklab, var(--color-gray-2) 70%, var(--color-cinnamon-2)),
+		color-mix(in oklab, #1f1f22 85%, var(--color-gray-5))
+	);
+
+	/* --- Gallery aesthetic: the sticker shop ---
+	   /gallery and its rooms (games, toybox, experiments) are the casual
+	   entrance, so they get the loudest look on the site: chunky Bricolage
+	   type, thick ink outlines, rounded sticker cards with hard offset
+	   shadows in pop colours, a dotted cream ground (deep indigo in dark).
+	   Same split as the front page: role tokens are what a card leading
+	   into the gallery wears; ground, dot, sun and the extra pops dress the
+	   gallery's own pages. --- */
+	--gallery-paper: light-dark(white, color-mix(in oklab, #232429 72%, var(--color-violet-5)));
+	--gallery-ink: light-dark(
+		color-mix(in oklab, var(--color-gray-6) 85%, var(--color-violet-6)),
+		color-mix(in oklab, var(--color-gray-1) 80%, var(--color-violet-1))
+	);
+	--gallery-ink-soft: light-dark(
+		color-mix(in oklab, var(--color-gray-5) 85%, var(--color-violet-5)),
+		color-mix(in oklab, var(--color-gray-2) 70%, var(--color-violet-2))
+	);
+	--gallery-rule: light-dark(var(--color-violet-2), var(--color-violet-5));
+	--gallery-accent: light-dark(var(--color-raspberry-4), var(--color-pink-2));
+	/* Second ink for a card's call to action, text-safe on the card. */
+	--gallery-pop: light-dark(var(--color-violet-4), var(--color-violet-2));
+	--gallery-font-display:
+		'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+	--gallery-font-body: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+	--gallery-card-radius: 1.375rem;
+	--gallery-card-border: 3px solid var(--gallery-ink);
+	--gallery-card-shadow: 7px 7px 0 var(--gallery-sticker);
+	--gallery-card-tilt: 1deg;
+	--gallery-ground: light-dark(
+		color-mix(in oklab, var(--color-yellow-1) 60%, var(--color-amber-1)),
+		color-mix(in oklab, #1a1b1e 70%, var(--color-violet-6))
+	);
+	--gallery-dot: light-dark(
+		color-mix(in oklab, var(--color-amber-2) 55%, var(--color-yellow-1)),
+		color-mix(in oklab, #1a1b1e 50%, var(--color-violet-5))
+	);
+	/* Highlighter yellow: behind page titles and on count badges. Dark text
+	   sits on it in both themes. */
+	--gallery-sun: var(--color-yellow-2);
+	--gallery-on-sun: var(--color-gray-6);
+	/* The highlighter stroke behind page titles. Yellow under dark ink in
+	   light; in dark the title is pale, so the stroke goes deep raspberry. */
+	--gallery-highlight: light-dark(var(--gallery-sun), var(--color-raspberry-5));
+	/* Sticker shadows: the hard offset colour under each card. Three, so a
+	   grid of cards isn't one colour. Graphics, not text (3:1 on ground). */
+	--gallery-sticker: var(--color-raspberry-3);
+	--gallery-sticker-2: light-dark(var(--color-teal-3), var(--color-teal-2));
+	--gallery-sticker-3: var(--color-violet-3);
+	/* Ground for small accent labels (a game's world badge). */
+	--gallery-accent-bg: light-dark(
+		var(--color-raspberry-1),
+		color-mix(in oklab, var(--color-raspberry-6) 45%, #232429)
+	);
+
 	/* --- Tech lineage edges (registers over the succession inks) --- */
 	--color-edge-lineage-leads-to: var(--ink-succession-fwd);
 	--color-edge-lineage-replaced-by: var(--ink-succession-back);
