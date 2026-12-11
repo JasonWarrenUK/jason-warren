@@ -181,7 +181,7 @@ export const gameEntries: GameEntry[] = [
 		repo: 'https://github.com/JasonWarrenUK/prisms',
 		liveUrl: 'https://neurosocialist.itch.io/prisms',
 		image: 'prisms',
-		strapline: 'A jam-winning ink story across three decades',
+		strapline: 'Memories are imperfect',
 		imageAlt:
 			'Prisms opening in amber on black: These are memories. Memories are imperfect. You lift... with two ways to finish the line, the curved piece of wooden track or your pencil from the paper.',
 		tags: ['interactive fiction'],
