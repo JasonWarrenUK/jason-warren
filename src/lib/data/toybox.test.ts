@@ -8,7 +8,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
-import { getToysNewestFirst, toyImagePath } from './toybox.js';
+import { TOY_GENRES, TOY_THEMES, getToysNewestFirst, toyImagePath } from './toybox.js';
 
 const toySchema = toyboxSchema.$defs.Toy;
 const requiredFields = toySchema.required;
@@ -17,7 +17,8 @@ const slugPattern = new RegExp(toySchema.properties.slug.pattern);
 const urlPattern = new RegExp(toySchema.properties.url.pattern);
 const datePattern = new RegExp(toySchema.properties.date.pattern);
 const summaryMax = toySchema.properties.summary.maxLength;
-const tagPattern = new RegExp(toySchema.properties.tags.items.pattern);
+const genresRule = toySchema.properties.genres;
+const themesRule = toySchema.properties.themes;
 const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
 
 const toys = toyboxManifest.toys as Record<string, unknown>[];
@@ -29,7 +30,7 @@ describe('toybox.json schema conformance', () => {
 
 	it('every toy has exactly the schema fields, with non-empty strings where text is required', () => {
 		for (const toy of toys) {
-			for (const field of requiredFields.filter((name) => name !== 'tags')) {
+			for (const field of requiredFields.filter((name) => name !== 'genres' && name !== 'themes')) {
 				expect(typeof toy[field], `${String(toy.slug)}.${field}`).toBe('string');
 				expect((toy[field] as string).trim(), `${String(toy.slug)}.${field}`).not.toBe('');
 			}
@@ -69,16 +70,34 @@ describe('toybox.json schema conformance', () => {
 			expect(summary, String(toy.slug)).not.toContain('\u2014');
 		}
 	});
-	it('tags are one to four unique lowercase chips', () => {
+	it(`every toy has ${genresRule.minItems} to ${genresRule.maxItems} genres from the genre list`, () => {
 		for (const toy of toys) {
-			const tags = toy.tags as string[];
-			expect(Array.isArray(tags), String(toy.slug)).toBe(true);
-			expect(tags.length, String(toy.slug)).toBeGreaterThanOrEqual(
-				toySchema.properties.tags.minItems
-			);
-			expect(tags.length, String(toy.slug)).toBeLessThanOrEqual(toySchema.properties.tags.maxItems);
-			expect(new Set(tags).size, String(toy.slug)).toBe(tags.length);
-			for (const tag of tags) expect(tag).toMatch(tagPattern);
+			const genres = toy.genres as string[];
+			expect(Array.isArray(genres), String(toy.slug)).toBe(true);
+			expect(genres.length, String(toy.slug)).toBeGreaterThanOrEqual(genresRule.minItems);
+			expect(genres.length, String(toy.slug)).toBeLessThanOrEqual(genresRule.maxItems);
+			expect(new Set(genres).size, String(toy.slug)).toBe(genres.length);
+			for (const genre of genres) expect(TOY_GENRES, String(toy.slug)).toContain(genre);
+		}
+	});
+
+	it(`every toy has ${themesRule.minItems} to ${themesRule.maxItems} themes from the theme list`, () => {
+		for (const toy of toys) {
+			const themes = toy.themes as string[];
+			expect(Array.isArray(themes), String(toy.slug)).toBe(true);
+			expect(themes.length, String(toy.slug)).toBeGreaterThanOrEqual(themesRule.minItems);
+			expect(themes.length, String(toy.slug)).toBeLessThanOrEqual(themesRule.maxItems);
+			expect(new Set(themes).size, String(toy.slug)).toBe(themes.length);
+			for (const theme of themes) expect(TOY_THEMES, String(toy.slug)).toContain(theme);
+		}
+	});
+
+	it('keeps the genre and theme lists apart, lowercase and free of retired tags', () => {
+		const tagPattern = /^[a-z0-9]+([ -][a-z0-9]+)*$/;
+		for (const tag of [...TOY_GENRES, ...TOY_THEMES]) expect(tag).toMatch(tagPattern);
+		expect(TOY_GENRES.filter((genre) => TOY_THEMES.includes(genre))).toEqual([]);
+		for (const retired of ['old english', 'bronze age', 'calendars', 'maya']) {
+			expect([...TOY_GENRES, ...TOY_THEMES]).not.toContain(retired);
 		}
 	});
 

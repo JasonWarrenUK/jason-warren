@@ -5,6 +5,14 @@
  * here, not in the data.
  */
 import toyboxManifest from './toybox.json';
+import toyboxSchema from './toybox.schema.json';
+
+/**
+ * The closed genre and theme vocabularies. toybox.schema.json owns them; these
+ * are read from it so the page, the tests and the nightly job share one list.
+ */
+export const TOY_GENRES: readonly string[] = toyboxSchema.$defs.Genre.enum;
+export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
 
 export interface Toy {
 	slug: string;
@@ -13,8 +21,10 @@ export interface Toy {
 	/** ISO date (UTC) the toy was published. */
 	date: string;
 	summary: string;
-	/** Lowercase genre and subject chips, one to four. */
-	tags: string[];
+	/** How it plays: one or two of TOY_GENRES. */
+	genres: string[];
+	/** What it is about: two or three of TOY_THEMES. */
+	themes: string[];
 	/** Alt text for the in-play screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
 }
