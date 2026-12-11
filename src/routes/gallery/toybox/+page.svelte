@@ -6,8 +6,7 @@
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
 	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
-	import CardActions from '$lib/components/gallery/CardActions.svelte';
-	import { countField, filterByField, type FilterRowSpec } from '$lib/gallery/tag-filter.js';
+	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
 	import { decodeTagSet } from '$lib/url-state.js';
 	import { toyImagePath, TOY_IMAGE_WIDTH, TOY_IMAGE_HEIGHT, type Toy } from '$lib/data/toybox.js';
 	import { formatDayMonthYear } from '$lib/format-date.js';
@@ -32,28 +31,12 @@
 	});
 	const readParam = (name: string): Set<string> =>
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
-	const activeGenres = $derived(readParam('genres'));
-	const activeThemes = $derived(readParam('themes'));
-	const genresOf = (toy: Toy): string[] => toy.genres;
-	const themesOf = (toy: Toy): string[] => toy.themes;
-
-	const rows: FilterRowSpec[] = $derived([
-		{
-			param: 'genres',
-			label: 'Genre',
-			counts: countField(data.toys, genresOf),
-			active: activeGenres
-		},
-		{
-			param: 'themes',
-			label: 'Theme',
-			counts: countField(data.toys, themesOf),
-			active: activeThemes
-		}
-	]);
-	const visibleToys = $derived(
-		filterByField(filterByField(data.toys, genresOf, activeGenres), themesOf, activeThemes)
-	);
+	const facets: Facet<Toy>[] = [
+		{ param: 'genres', label: 'Genre', values: (toy) => toy.genres },
+		{ param: 'themes', label: 'Theme', values: (toy) => toy.themes }
+	];
+	const filtered = $derived(applyFacets(data.toys, facets, readParam));
+	const visibleToys = $derived(filtered.visible);
 </script>
 
 <Seo
@@ -63,24 +46,28 @@
 
 <div class="page">
 	<header class="page__header">
+		<p class="page__eyebrow"><a href="{base}/gallery" class="link">Gallery</a></p>
 		<h1>Toybox</h1>
 		<p class="page__intro">
 			A scheduled Claude job builds a small browser toy overnight and publishes it as an artifact. I
 			wrote the job; Claude writes every line of every toy. They tend towards dead languages, old
 			calendars and gods with too many names.
 		</p>
-		<p class="page__count">
-			Newest first. Open a card for what it is; Play opens it on claude.ai in a new tab.
-		</p>
 	</header>
 
-	<FilterPanel {rows} shown={visibleToys.length} total={data.toys.length} noun="toys" />
+	<FilterPanel
+		rows={filtered.rows}
+		shown={visibleToys.length}
+		total={data.toys.length}
+		noun="toys"
+	/>
 
 	<ol class="toys">
 		{#each visibleToys as toy (toy.slug)}
 			<GalleryCard
 				id={toy.slug}
 				title={toy.title}
+				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
 				image={toy.imageAlt
 					? {
 							src: `${base}${toyImagePath(toy.slug)}`,
@@ -99,9 +86,6 @@
 				{/snippet}
 				{#snippet detail()}
 					<p>{toy.summary}</p>
-					<CardActions
-						actions={[{ href: toy.url, label: 'Play', subject: toy.title, external: true }]}
-					/>
 				{/snippet}
 			</GalleryCard>
 		{/each}
@@ -136,10 +120,21 @@
 		margin: 0;
 	}
 
-	.page__count {
+	.page__eyebrow {
+		font-family: var(--font-mono);
 		font-size: var(--text-sm);
-		color: var(--color-text-muted);
 		margin: 0;
+	}
+
+	.link {
+		color: var(--color-primary-text);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.link:focus-visible {
+		outline: 2px solid var(--color-primary-text);
+		outline-offset: 2px;
 	}
 
 	.toys {
