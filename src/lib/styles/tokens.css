@@ -8,7 +8,7 @@
  * Every colour token is defined once, with light-dark() carrying both
  * themes in a single declaration. The theme is driven by color-scheme:
  * the :root default (`light dark`) lets the OS preference decide, and
- * the [data-theme] attribute set by ThemeToggle/app.html pins it via
+ * the [data-theme] attribute set by $lib/corridor/theme.ts pins it via
  * the two wiring rules below. There are no duplicated theme blocks.
  *
  * Shade reference (Reasonable Colors):
@@ -373,11 +373,13 @@
 	--layout-padding: clamp(1rem, 5vw, 3rem);
 	--layout-gap: 1.5rem;
 
-	/* Sticky site header: the hub bar above the nav row, plus the hairline
-	   between them. Anything pinned under the header offsets by this. */
-	--hub-bar-height: 1.75rem;
+	/* Site header: the corridor (scrolls away; $lib/corridor/Corridor.svelte
+	   falls back to the same height on subsites, where this file isn't
+	   loaded) above the hub's nav row (sticks). Anything pinned under the
+	   header offsets by the part that sticks: the nav row and its hairline. */
+	--corridor-height: 2.5rem;
 	--site-nav-height: 3.5rem;
-	--site-header-height: calc(var(--hub-bar-height) + 1px + var(--site-nav-height));
+	--site-header-height: calc(var(--site-nav-height) + 1px);
 
 	/* Breakpoints. CSS custom properties can't be used inside @media
 	   conditions, so these are a naming/convention layer, not enforcement:
@@ -485,8 +487,8 @@
 }
 
 /*
- * Theme wiring: the [data-theme] attribute (written by ThemeToggle and the
- * no-flash script in app.html) pins color-scheme, which is what light-dark()
+ * Theme wiring: the [data-theme] attribute (written by the corridor's theme
+ * control and its pre-paint script, $lib/corridor/theme.ts) pins color-scheme, which is what light-dark()
  * actually reads. No attribute means the :root default above lets the OS
  * preference decide. The Shiki font-channel rules at the bottom of this file
  * still key off the same attribute, since font-style/weight/decoration are
@@ -538,7 +540,7 @@
 	text-decoration: var(--shiki-light-text-decoration);
 }
 
-/* Dark font channels, trigger 1: explicit override via ThemeToggle. */
+/* Dark font channels, trigger 1: explicit choice in the corridor. */
 :root[data-theme='dark'] .shiki span {
 	font-style: var(--shiki-dark-font-style);
 	font-weight: var(--shiki-dark-font-weight);

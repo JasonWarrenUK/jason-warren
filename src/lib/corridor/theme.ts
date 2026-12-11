@@ -1,0 +1,93 @@
+/**
+ * The one light/dark choice, shared by every hub on this domain.
+ *
+ * The core site, Goblin Mode and the explainers are three apps on one origin
+ * (the last two through the proxy), so they share one localStorage. The
+ * contract every one of them keeps:
+ *
+ * - the choice lives under THEME_KEY as 'light' or 'dark'; no entry means
+ *   "follow the system";
+ * - it is applied as data-theme on <html>, which each site's CSS reads;
+ * - it is applied before first paint by PREPAINT_SCRIPT, so dark never
+ *   flashes light.
+ *
+ * Changing the key or the attribute breaks the subsites: livery-parity's
+ * daily job checks they still use them.
+ */
+
+export const THEME_KEY = 'theme';
+
+/** Keys an older build stored the choice under, folded into THEME_KEY once. */
+export const LEGACY_THEME_KEYS = ['goblin-theme'] as const;
+
+export type ThemeChoice = 'light' | 'system' | 'dark';
+
+export const THEME_CHOICES: readonly ThemeChoice[] = ['light', 'system', 'dark'];
+
+/**
+ * Applies a stored choice to <html>, migrating a legacy key first. Written
+ * as ES5 so it runs inline in any <head> before anything else has loaded.
+ *
+ * A page that keeps its own fixed look (an individual explainer) opts out
+ * with <meta name="corridor-theme" content="off">; the script is placed at
+ * the end of <head> on injected pages, so the meta has been parsed by then.
+ */
+export const PREPAINT_SCRIPT = `(function(){try{var d=document.documentElement,k=${JSON.stringify(THEME_KEY)},t=localStorage.getItem(k),l=${JSON.stringify(LEGACY_THEME_KEYS)};for(var i=0;i<l.length;i++){var o=localStorage.getItem(l[i]);if(t===null&&(o==='light'||o==='dark')){localStorage.setItem(k,o);t=o}if(o!==null)localStorage.removeItem(l[i])}if(document.querySelector('meta[name="corridor-theme"][content="off"]'))return;if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})();`;
+
+/**
+ * Wires every theme control on the page ([data-corridor-theme] buttons) by
+ * delegation, so markup rendered by Svelte in the core site and markup
+ * injected into a subsite by the proxy behave identically. Self-contained on
+ * purpose: the proxy inlines it with Function#toString, so it may not refer
+ * to anything outside its own body.
+ */
+export function wireThemeControl(doc: Document, key: string): void {
+	const html = doc.documentElement;
+	if (html.hasAttribute('data-corridor-wired')) return;
+	html.setAttribute('data-corridor-wired', '');
+
+	const current = (): string => {
+		const theme = html.getAttribute('data-theme');
+		return theme === 'light' || theme === 'dark' ? theme : 'system';
+	};
+
+	const sync = (): void => {
+		const choice = current();
+		doc.querySelectorAll('[data-corridor-theme]').forEach((button) => {
+			button.setAttribute(
+				'aria-pressed',
+				String(button.getAttribute('data-corridor-theme') === choice)
+			);
+		});
+	};
+
+	const apply = (choice: string | null): void => {
+		if (choice === 'light' || choice === 'dark') html.setAttribute('data-theme', choice);
+		else html.removeAttribute('data-theme');
+		sync();
+	};
+
+	doc.addEventListener('click', (event) => {
+		const target = event.target as Element | null;
+		const button = target && target.closest ? target.closest('[data-corridor-theme]') : null;
+		if (!button) return;
+		const choice = button.getAttribute('data-corridor-theme');
+		apply(choice);
+		try {
+			if (choice === 'light' || choice === 'dark') localStorage.setItem(key, choice);
+			else localStorage.removeItem(key);
+		} catch {
+			// Storage refused (private window, blocked site data): the choice holds for this page.
+		}
+	});
+
+	// Another tab on this origin changed it: follow along.
+	const view = doc.defaultView;
+	if (view) {
+		view.addEventListener('storage', (event) => {
+			if (event.key === key) apply(event.newValue);
+		});
+	}
+
+	sync();
+}

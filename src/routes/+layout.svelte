@@ -9,7 +9,9 @@
 	import '@fontsource/jetbrains-mono/400.css';
 	import '@fontsource/jetbrains-mono/500.css';
 	import '@fontsource/jetbrains-mono/600.css';
-	import ThemeToggle from '$lib/components/ui/ThemeToggle.svelte';
+	import { onMount } from 'svelte';
+	import Corridor from '$lib/corridor/Corridor.svelte';
+	import { PREPAINT_SCRIPT, THEME_KEY, wireThemeControl } from '$lib/corridor/theme.js';
 	import { activeHubPath, hubLinks, navLinksForHub } from '$lib/nav.js';
 	import { BLUESKY_URL, GITHUB_REPO_URL } from '$lib/config.js';
 
@@ -23,6 +25,12 @@
 	// rather than an absolute prefix.
 	const activeHub = $derived(activeHubPath($page.url.pathname));
 	const navLinks = $derived(navLinksForHub(activeHub));
+	// The hub's own row under the corridor: its name (the room sign, in the
+	// hub's livery) and its pages. The front page and Goblin Mode have none.
+	const roomNav = $derived.by(() => {
+		const hub = hubLinks.find((link) => link.path === activeHub);
+		return hub && navLinks.length > 0 ? hub : null;
+	});
 	const activePath = $derived(
 		navLinks.find((link) => $page.url.pathname.startsWith(link.path))?.path ?? null
 	);
@@ -34,6 +42,11 @@
 	function closeMenu(): void {
 		if (menuDetails) menuDetails.open = false;
 	}
+
+	onMount(() => wireThemeControl(document, THEME_KEY));
+
+	// Inline and synchronous in <head>, so a stored choice lands before first paint.
+	const prepaint = `<script>${PREPAINT_SCRIPT}</` + 'script>';
 </script>
 
 <svelte:head>
@@ -41,61 +54,44 @@
 	<meta name="author" content="Jason Warren" />
 	<meta property="og:site_name" content="Jason Warren" />
 	<link rel="me" href={BLUESKY_URL} />
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- a constant from theme.ts -->
+	{@html prepaint}
 </svelte:head>
 
 <a href="#main-content" class="skip-link">Skip to content</a>
 
 <header class="site-header">
-	<nav class="hub-bar" aria-label="Sections of this site">
-		<ul class="hub-bar__links" role="list">
-			{#each hubLinks as hub (hub.path)}
-				<li>
-					<a
-						href="{base}{hub.path}"
-						class="hub-bar__link"
-						class:hub-bar__link--active={activeHub === hub.path}
-						aria-current={activeHub === hub.path ? 'true' : undefined}
-						rel={hub.served === 'proxied' ? 'external' : undefined}
-					>
-						{hub.label}
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</nav>
-	<nav class="site-nav" aria-label="Site navigation">
-		<a href="{base}/" class="site-nav__home" aria-label="Jason Warren, home">
-			<span class="site-nav__initials" aria-hidden="true">JW</span>
-			<span class="site-nav__name">Jason Warren</span>
-		</a>
+	<Corridor {activeHub} isHome={$page.url.pathname === '/'} />
+	{#if roomNav}
+		<nav class="site-nav" aria-label="{roomNav.label} navigation">
+			<a
+				href="{base}{roomNav.path}"
+				class="site-nav__room"
+				aria-current={$page.url.pathname === roomNav.path ? 'page' : undefined}>{roomNav.label}</a
+			>
 
-		<!-- Desktop row: visible above the breakpoint -->
-		<ul class="site-nav__links" role="list">
-			{#each navLinks as link (link.path)}
-				<li>
-					<a
-						href="{base}{link.path}"
-						rel={link.served === 'proxied' ? 'external' : undefined}
-						class="site-nav__link"
-						class:site-nav__link--active={activePath === link.path}
-						aria-current={activePath === link.path ? 'page' : undefined}
-					>
-						{link.label}
-					</a>
-				</li>
-			{/each}
-			<li>
-				<ThemeToggle />
-			</li>
-		</ul>
+			<!-- Desktop row: visible above the breakpoint -->
+			<ul class="site-nav__links" role="list">
+				{#each navLinks as link (link.path)}
+					<li>
+						<a
+							href="{base}{link.path}"
+							rel={link.served === 'proxied' ? 'external' : undefined}
+							class="site-nav__link"
+							class:site-nav__link--active={activePath === link.path}
+							aria-current={activePath === link.path ? 'page' : undefined}
+						>
+							{link.label}
+						</a>
+					</li>
+				{/each}
+			</ul>
 
-		<!-- Mobile bar: ThemeToggle always visible + hamburger toggle -->
-		<div class="site-nav__mobile-bar">
-			<ThemeToggle />
-			{#if navLinks.length > 0}
+			<!-- Mobile: the room's links behind a hamburger -->
+			<div class="site-nav__mobile-bar">
 				<details class="site-nav__menu" bind:this={menuDetails}>
 					<summary class="site-nav__toggle" aria-label="Menu">
-						<!-- Hamburger icon: 18×18, stroke-width 2, matching ThemeToggle SVG style -->
+						<!-- Hamburger icon: 18×18, stroke-width 2 -->
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
 							width="18"
@@ -147,9 +143,9 @@
 						</ul>
 					</div>
 				</details>
-			{/if}
-		</div>
-	</nav>
+			</div>
+		</nav>
+	{/if}
 </header>
 
 <main id="main-content">
@@ -201,57 +197,12 @@
 		overflow-x: clip;
 	}
 
+	/* Sticky, but pulled up by the corridor's height: the corridor scrolls
+	   away like a building's entrance and the hub's own row stays in reach. */
 	.site-header {
-		border-bottom: 1px solid var(--color-border);
-		background-color: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
-		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
 		position: sticky;
-		top: 0;
+		top: calc(-1 * var(--corridor-height));
 		z-index: 100;
-	}
-
-	/* ── Hub bar: the three front doors, above the current hub's own nav ── */
-
-	.hub-bar {
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.hub-bar__links {
-		max-width: var(--layout-max-width);
-		margin: 0 auto;
-		padding: 0 var(--layout-padding);
-		height: var(--hub-bar-height);
-		display: flex;
-		align-items: stretch;
-		gap: var(--space-4);
-	}
-
-	.hub-bar__link {
-		display: inline-flex;
-		align-items: center;
-		height: 100%;
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		letter-spacing: 0.04em;
-		color: var(--color-text-subtle);
-		text-decoration: none;
-		transition: color var(--dur-micro) var(--ease-standard);
-	}
-
-	.hub-bar__link:hover {
-		color: var(--color-text);
-	}
-
-	.hub-bar__link--active {
-		color: var(--color-text);
-		box-shadow: inset 0 -2px 0 var(--color-accent);
-	}
-
-	.hub-bar__link:focus-visible {
-		outline: 2px solid var(--color-primary-text);
-		outline-offset: 2px;
-		border-radius: var(--radius-sm);
 	}
 
 	.site-nav {
@@ -265,34 +216,27 @@
 		gap: var(--space-6);
 	}
 
-	.site-nav__home {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		text-decoration: none;
-		color: var(--color-text);
+	/* The hub's row is see-through over the page; the corridor above it is not. */
+	.site-header:has(.site-nav) {
+		border-bottom: 1px solid var(--color-border);
+		background-color: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
 	}
 
-	.site-nav__initials {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: var(--radius-sm);
-		background-color: var(--color-primary);
-		color: var(--color-surface-raised);
-		font-family: var(--font-display);
-		font-size: 13px;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		flex-shrink: 0;
-	}
-
-	.site-nav__name {
+	/* The room sign: the hub's name, in the hub's own display face. */
+	.site-nav__room {
 		font-family: var(--font-display);
 		font-size: 17px;
-		font-weight: 500;
+		font-weight: 600;
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.site-nav__room:focus-visible {
+		outline: 2px solid var(--color-primary-text);
+		outline-offset: 2px;
+		border-radius: var(--radius-md);
 	}
 
 	/* ── Desktop nav row ── */
@@ -457,10 +401,6 @@
 			padding: 0 var(--space-4);
 		}
 
-		.site-nav__name {
-			display: none;
-		}
-
 		.site-nav__links {
 			display: none;
 		}
@@ -468,12 +408,6 @@
 		.site-nav__mobile-bar {
 			display: flex;
 		}
-	}
-
-	.site-nav__home:focus-visible {
-		outline: 2px solid var(--color-primary-text);
-		outline-offset: 2px;
-		border-radius: var(--radius-md);
 	}
 
 	/* ── Footer ── */
