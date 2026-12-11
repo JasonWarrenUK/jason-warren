@@ -7,7 +7,7 @@
 
 <Seo
 	title="Games | Jason Warren"
-	description="Browser games by Jason Warren: narrative games, a language that evolves while you watch and a card game or two. Free, no install."
+	description="Browser games and tabletop helpers by Jason Warren, all works in progress. Free, no install."
 />
 
 <div class="page">
@@ -15,31 +15,42 @@
 		<p class="page__eyebrow"><a href="{base}/gallery" class="link">Gallery</a></p>
 		<h1>Games</h1>
 		<p class="page__intro">
-			All of these run in your browser and cost nothing. Some are finished, some are still being
-			built and all of them would like to be played.
+			All free and all unfinished, which is half the fun: you get to watch them change. Most run
+			right in your browser; the one that doesn't yet says so on its button.
 		</p>
 	</header>
 
-	<ul class="games" role="list">
-		{#each data.games as game (game.name)}
-			<li class="game">
-				<h2 class="game__name">{game.name}</h2>
-				<p class="game__pitch">{game.pitch}</p>
-				<div class="game__actions">
-					<a
-						href={game.playUrl}
-						class="game__play"
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label="Play {game.name} (opens in a new tab)">Play</a
-					>
-					{#if game.projectSlug}
-						<a href="{base}/projects/{game.projectSlug}" class="link game__how">How it was made</a>
-					{/if}
-				</div>
-			</li>
-		{/each}
-	</ul>
+	{#each data.groups as { section, games } (section.id)}
+		<section class="group" aria-labelledby="{section.id}-heading">
+			<header class="group__header">
+				<h2 id="{section.id}-heading">{section.title}</h2>
+				<p class="group__intro">{section.intro}</p>
+			</header>
+
+			<ul class="games" role="list">
+				{#each games as game (game.name)}
+					<li class="game">
+						<h3 class="game__name">{game.name}</h3>
+						<p class="game__pitch">{game.pitch}</p>
+						<div class="game__actions">
+							<a
+								href={game.url}
+								class="game__play"
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="{game.action}: {game.name} (opens in a new tab)">{game.action}</a
+							>
+							{#if game.projectSlug}
+								<a href="{base}/projects/{game.projectSlug}" class="link game__how"
+									>How it was made</a
+								>
+							{/if}
+						</div>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/each}
 </div>
 
 <style>
@@ -80,6 +91,31 @@
 		text-underline-offset: 3px;
 	}
 
+	.group {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+	}
+
+	.group__header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.group__header h2 {
+		font-size: var(--text-2xl);
+		font-weight: 700;
+		color: var(--color-text);
+	}
+
+	.group__intro {
+		font-size: var(--text-base);
+		color: var(--color-text-subtle);
+		max-width: var(--measure-lead);
+		margin: 0;
+	}
+
 	.games {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
@@ -97,7 +133,7 @@
 	}
 
 	.game__name {
-		font-size: var(--text-2xl);
+		font-size: var(--text-xl);
 		font-weight: 700;
 		color: var(--color-text);
 	}
@@ -138,6 +174,11 @@
 	.link:focus-visible {
 		outline: 2px solid var(--color-primary-text);
 		outline-offset: 2px;
+	}
+
+	.game__play,
+	.game__how {
+		white-space: nowrap;
 	}
 
 	.game__how {

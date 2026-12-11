@@ -24,7 +24,7 @@ const rooms: GalleryRoom[] = [
 	{
 		path: '/gallery/games',
 		label: 'Games',
-		pitch: 'Things you can play in a browser tab, right now, with no install.',
+		pitch: 'Games you can play in a browser tab, plus helpers for the ones played round a table.',
 		served: 'here'
 	},
 	{

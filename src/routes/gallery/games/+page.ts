@@ -1,4 +1,4 @@
 import type { PageLoad } from './$types';
-import { getGames } from '$lib/data/games.js';
+import { getGamesBySection } from '$lib/data/games.js';
 
-export const load: PageLoad = () => ({ games: getGames() });
+export const load: PageLoad = () => ({ groups: getGamesBySection() });
