@@ -9,6 +9,14 @@
 	 * chip; across rows it must match every row that has a selection. The page
 	 * does the matching (it knows its items); this component only shows the
 	 * rows and writes the URL.
+	 *
+	 * Rows come from applyFacets ($lib/gallery/facets), so each chip's count
+	 * already reflects the other rows' selections and a chip that would add
+	 * nothing is disabled. A link carrying values no item has (a stale or
+	 * mistyped URL) is tidied once: those values are dropped from the URL.
+	 *
+	 * Zero is still reachable (pick two rows, then change the first), so an
+	 * empty result gets a sentence and a way out, in the list's place.
 	 */
 	import type { Snippet } from 'svelte';
 	import FilterDisclosure from '$lib/components/gallery/FilterDisclosure.svelte';
@@ -30,6 +38,18 @@
 	let { rows, shown, total, noun, aside }: Props = $props();
 
 	const activeCount = $derived(rows.reduce((sum, row) => sum + row.active.size, 0));
+
+	// Drop URL values no item carries. Runs only in the browser, and pages
+	// only read the URL once hydrated, so this never fires during SSR.
+	$effect(() => {
+		const stale = rows.filter((row) => row.unknown.length > 0);
+		if (stale.length === 0) return;
+		writeParams(
+			Object.fromEntries(
+				stale.map((row) => [row.param, row.active.size > 0 ? encodeTagSet(row.active) : null])
+			)
+		);
+	});
 
 	function toggle(row: FilterRowSpec, tag: string): void {
 		const next = new Set(row.active);
@@ -72,6 +92,14 @@
 			<div class="filter-panel__aside">{@render aside()}</div>
 		{/if}
 	</div>
+	{#if activeCount > 0 && shown === 0}
+		<div class="filter-panel__empty">
+			<p>Nothing matches all of those.</p>
+			<button type="button" class="filter-panel__empty-clear" onclick={clearAll}>
+				Clear filters
+			</button>
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -119,6 +147,38 @@
 		color: var(--color-primary);
 	}
 
+	.filter-panel__empty {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3) var(--space-4);
+		padding: var(--space-6);
+		border: 1px dashed var(--color-border-strong);
+		border-radius: var(--radius-md);
+		color: var(--color-text);
+	}
+
+	.filter-panel__empty p {
+		margin: 0;
+		font-size: var(--text-lg);
+	}
+
+	.filter-panel__empty-clear {
+		font: inherit;
+		font-weight: 600;
+		padding: var(--space-2) var(--space-5);
+		color: var(--color-surface-raised);
+		background-color: var(--color-primary);
+		border: 0;
+		border-radius: var(--radius-md);
+		cursor: pointer;
+	}
+
+	.filter-panel__empty-clear:hover {
+		opacity: 0.88;
+	}
+
+	.filter-panel__empty-clear:focus-visible,
 	.filter-panel__clear:focus-visible {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;

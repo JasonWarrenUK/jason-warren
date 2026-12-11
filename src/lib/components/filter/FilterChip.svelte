@@ -2,10 +2,12 @@
 	interface Props {
 		label: string;
 		active: boolean;
+		/** Picking it would show nothing more; a picked chip is never disabled. */
+		disabled?: boolean;
 		onclick: () => void;
 	}
 
-	let { label, active, onclick }: Props = $props();
+	let { label, active, disabled = false, onclick }: Props = $props();
 </script>
 
 <button
@@ -13,6 +15,7 @@
 	class="filter-chip"
 	class:filter-chip--active={active}
 	aria-pressed={active}
+	disabled={disabled && !active}
 	{onclick}
 >
 	{label}
@@ -37,7 +40,7 @@
 			background-color var(--dur-micro) var(--ease-standard);
 	}
 
-	.filter-chip:hover {
+	.filter-chip:hover:not(:disabled) {
 		color: var(--color-primary-text);
 		border-color: var(--color-primary-light);
 		background-color: var(--color-primary-bg);
@@ -48,6 +51,15 @@
 		border-color: var(--color-primary);
 		background-color: var(--color-primary-bg);
 		font-weight: 600;
+	}
+
+	/* Still legible (the count says why), just plainly not on offer. */
+	.filter-chip:disabled {
+		cursor: default;
+		border-style: dashed;
+		color: var(--color-text-muted);
+		background-color: transparent;
+		opacity: 0.6;
 	}
 
 	.filter-chip:focus-visible {

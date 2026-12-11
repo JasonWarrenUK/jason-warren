@@ -38,8 +38,12 @@ export interface FilterRowSpec {
 	param: string;
 	/** Visible row name, e.g. "Genre". */
 	label: string;
+	/** Every value in the row, with how many items adding it would show. */
 	counts: TagCount[];
+	/** The selection, limited to values some item carries. */
 	active: Set<string>;
+	/** Values in the URL that no item carries; the panel drops them. */
+	unknown: string[];
 }
 
 /** Counts for any string-list field, e.g. a toy's genres, via countTags. */
