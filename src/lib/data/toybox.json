@@ -1,6 +1,6 @@
 {
 	"$schema": "./toybox.schema.json",
-	"_note": "Nightly toybox artefacts, oldest first. To add one, append an entry to the end of `toys`; the page sorts newest first itself. A screenshot is optional: save an in-play shot (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays) and two or three `themes` (what it is about), each from the closed lists in toybox.schema.json; when nothing fits, propose a new genre or theme to Jason instead of stretching one. See toybox.schema.json for the field contract.",
+	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page sorts newest first itself. A screenshot is optional: save an in-play shot (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays) and two or three `themes` (what it is about), each from the closed lists in toybox.schema.json; when nothing fits, propose a new genre or theme to Jason instead of stretching one. See toybox.schema.json for the field contract.",
 	"toys": [
 		{
 			"slug": "whale-road",

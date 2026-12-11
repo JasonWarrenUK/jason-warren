@@ -18,6 +18,7 @@
 		"verify": "bun run lint && bun run check && bun run test",
 		"games:dates": "bun run scripts/game-dates.ts",
 		"liveries:parity": "bun run scripts/check-livery-parity.ts",
+		"toybox:add": "bun run scripts/toybox-add.ts",
 		"liveries:render": "bun run scripts/check-livery-render.ts",
 		"corridor:contract": "bun run scripts/check-corridor-contract.ts",
 		"drift": "bun run scripts/check-drift.js",
