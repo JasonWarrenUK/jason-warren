@@ -81,6 +81,16 @@
 			"genres": ["puzzle"],
 			"themes": ["mythology", "religion"],
 			"imageAlt": "Mid-game in Sulis Minerva: a marble temple floor holding Njord, Ra, Ptah, Helios, Hades, Demeter and the merged god Mars Lenus, with Apollo arriving next and a score of 12."
+		},
+		{
+			"slug": "borrowed-letters",
+			"title": "Borrowed Letters",
+			"url": "https://claude.ai/artifact/ANh9vkcemkx5wKawCuRAJn",
+			"date": "2026-12-11",
+			"summary": "An alphabet handed down three times. Squeeze one people's sounds into too few runic letters, then pass the script on to two later peoples whose sounds don't match, and watch every cheap early merge come back as a pile of words nobody can tell apart.",
+			"genres": ["strategy", "puzzle"],
+			"themes": ["writing", "linguistics", "history"],
+			"imageAlt": "Second of three peoples, the Son: four new sounds wait to be placed beside six runic letters, one re-teaching used of two, and a panel lists 53 words now spelt alike, such as sol (pig) and rez (priest)."
 		}
 	]
 }
