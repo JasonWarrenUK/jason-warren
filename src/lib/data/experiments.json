@@ -74,7 +74,7 @@
 			"title": "Yalla Gym",
 			"month": "2026-03",
 			"link": { "kind": "site", "url": "https://jasonwarrenuk.github.io/yalla-gym/" },
-			"summary": "A training gym for Jaz and me, moving from SvelteKit, Bun and Deno to Yalla Cooperative's Node, Express and React stack: a Svelte-to-React Rosetta Stone, eight in-browser React katas, architecture maps and a roadmap that tracks progress.",
+			"summary": "A training gym for my own move from SvelteKit, Bun and Deno to Yalla Cooperative's Node, Express and React stack: a Svelte-to-React Rosetta Stone, eight in-browser React katas, architecture maps and a roadmap that tracks progress.",
 			"arc": "Built to skill up for working with Yalla Cooperative. Two years after Petulant God, Express again, this time with every habit formed in SvelteKit and Bun. The point was the fundamentals under my chosen stack: what Svelte's compiler had been doing on my behalf, and what Node does that Bun and Deno had let me skip. Made in two days with Claude Code, as plain HTML with no build step.",
 			"tags": ["teaching"],
 			"imageAlt": "The React Katas page of Yalla Gym: the first of eight exercises, State Basics, with its instructions beside an editor holding the Svelte counter to translate into React."
