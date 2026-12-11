@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { browser } from '$app/environment';
+	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
-	import TagFilter from '$lib/components/gallery/TagFilter.svelte';
-	import { countTags, filterByTags } from '$lib/gallery/tag-filter.js';
-	import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
-	import { writeParam } from '$lib/url-write.js';
-	import { toyImagePath, TOY_IMAGE_WIDTH, TOY_IMAGE_HEIGHT } from '$lib/data/toybox.js';
+	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
+	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
+	import CardActions from '$lib/components/gallery/CardActions.svelte';
+	import { countField, filterByField, type FilterRowSpec } from '$lib/gallery/tag-filter.js';
+	import { decodeTagSet } from '$lib/url-state.js';
+	import { toyImagePath, TOY_IMAGE_WIDTH, TOY_IMAGE_HEIGHT, type Toy } from '$lib/data/toybox.js';
 	import { formatDayMonthYear } from '$lib/format-date.js';
 	import type { PageData } from './$types';
 
@@ -18,20 +19,41 @@
 
 	let { data }: Props = $props();
 
-	// Active tags live in ?tags= so a filtered view can be linked. Prerender
-	// has no query string, so the server always renders the full list.
-	const activeTags = $derived(
-		browser ? decodeTagSet($page.url.searchParams.get('tags')) : new Set<string>()
-	);
-	const tagCounts = $derived(countTags(data.toys));
-	const visibleToys = $derived(filterByTags(data.toys, activeTags));
+	// Two rows: how it plays (?genres=) and what it is about (?themes=). Any
+	// chip within a row, every row with a selection. Prerender has no query
+	// string, so the server always renders the full list.
+	// Filters apply only once hydrated. Hydration has to see exactly what the
+	// server rendered (everything), or Svelte reuses a server-rendered card
+	// for a different item and keeps its old screenshot: it does not repair
+	// a mismatched src while hydrating.
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
+	const readParam = (name: string): Set<string> =>
+		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
+	const activeGenres = $derived(readParam('genres'));
+	const activeThemes = $derived(readParam('themes'));
+	const genresOf = (toy: Toy): string[] => toy.genres;
+	const themesOf = (toy: Toy): string[] => toy.themes;
 
-	function toggleTag(tag: string): void {
-		const next = new Set(activeTags);
-		if (next.has(tag)) next.delete(tag);
-		else next.add(tag);
-		writeParam('tags', encodeTagSet(next));
-	}
+	const rows: FilterRowSpec[] = $derived([
+		{
+			param: 'genres',
+			label: 'Genre',
+			counts: countField(data.toys, genresOf),
+			active: activeGenres
+		},
+		{
+			param: 'themes',
+			label: 'Theme',
+			counts: countField(data.toys, themesOf),
+			active: activeThemes
+		}
+	]);
+	const visibleToys = $derived(
+		filterByField(filterByField(data.toys, genresOf, activeGenres), themesOf, activeThemes)
+	);
 </script>
 
 <Seo
@@ -47,52 +69,41 @@
 			wrote the job; Claude writes every line of every toy. They tend towards dead languages, old
 			calendars and gods with too many names.
 		</p>
-		<p class="page__count">Newest first. Each opens on claude.ai in a new tab.</p>
+		<p class="page__count">
+			Newest first. Open a card for what it is; Play opens it on claude.ai in a new tab.
+		</p>
 	</header>
 
-	<TagFilter
-		tags={tagCounts}
-		active={activeTags}
-		ontoggle={toggleTag}
-		onclear={() => writeParam('tags', null)}
-		shown={visibleToys.length}
-		total={data.toys.length}
-		noun="toys"
-	/>
+	<FilterPanel {rows} shown={visibleToys.length} total={data.toys.length} noun="toys" />
 
 	<ol class="toys">
 		{#each visibleToys as toy (toy.slug)}
-			<li class="toy sticker" id={toy.slug}>
-				{#if toy.imageAlt}
-					<img
-						class="toy__shot sticker__shot"
-						src="{base}{toyImagePath(toy.slug)}"
-						alt={toy.imageAlt}
-						width={TOY_IMAGE_WIDTH}
-						height={TOY_IMAGE_HEIGHT}
-						loading="lazy"
-						decoding="async"
+			<GalleryCard
+				id={toy.slug}
+				title={toy.title}
+				image={toy.imageAlt
+					? {
+							src: `${base}${toyImagePath(toy.slug)}`,
+							alt: toy.imageAlt,
+							width: TOY_IMAGE_WIDTH,
+							height: TOY_IMAGE_HEIGHT
+						}
+					: undefined}
+			>
+				{#snippet meta()}
+					<time datetime={toy.date}>{formatDayMonthYear(toy.date)}</time>
+				{/snippet}
+				{#snippet chips()}
+					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}
+					{#each toy.themes as theme (theme)}<TagChip label={theme} />{/each}
+				{/snippet}
+				{#snippet detail()}
+					<p>{toy.summary}</p>
+					<CardActions
+						actions={[{ href: toy.url, label: 'Play', subject: toy.title, external: true }]}
 					/>
-				{/if}
-				<div class="toy__body">
-					<time class="toy__date" datetime={toy.date}>{formatDayMonthYear(toy.date)}</time>
-					<h2 class="toy__title">
-						<a
-							href={toy.url}
-							class="toy__link"
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label="{toy.title} (opens in new tab)">{toy.title}</a
-						>
-					</h2>
-					<p class="toy__summary">{toy.summary}</p>
-					<ul class="toy__tags" aria-label="Tags">
-						{#each toy.tags as tag (tag)}
-							<li><TagChip label={tag} /></li>
-						{/each}
-					</ul>
-				</div>
-			</li>
+				{/snippet}
+			</GalleryCard>
 		{/each}
 	</ol>
 </div>
@@ -138,98 +149,7 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 		gap: var(--space-6);
-	}
-
-	/* The whole card is the hit area: the title link's ::after stretches over
-	   it, so the summary stays selectable text and there is one link per toy
-	   for screen readers rather than a wrapped block of prose. */
-	.toy {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-		background-color: var(--color-surface-raised);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		transition: border-color var(--dur-micro) var(--ease-standard);
-	}
-
-	.toy:hover,
-	.toy:focus-within {
-		border-color: var(--color-primary);
-	}
-
-	/* Screenshots are 16:10 in-play captures; the ratio and the width/height
-	   attributes reserve the space so the grid does not jump as they load. */
-	.toy__shot {
-		display: block;
-		width: 100%;
-		height: auto;
-		aspect-ratio: 16 / 10;
-		object-fit: cover;
-		object-position: top left;
-		border-bottom: 1px solid var(--color-border);
-		background-color: var(--color-surface-sunken);
-	}
-
-	.toy__body {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		padding: var(--space-5);
-		flex: 1;
-	}
-
-	.toy__tags {
-		list-style: none;
-		margin: auto 0 0;
-		padding: var(--space-2) 0 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1);
-	}
-
-	.toy__date {
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		color: var(--color-text-muted);
-	}
-
-	.toy__title {
-		font-size: var(--text-xl);
-		font-weight: 700;
-		color: var(--color-text);
-	}
-
-	.toy__link {
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.toy__link::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-	}
-
-	.toy__link:focus-visible {
-		outline: none;
-	}
-
-	.toy:focus-within {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
-	}
-
-	.toy:hover .toy__link {
-		color: var(--color-primary-text);
-	}
-
-	.toy__summary {
-		font-size: var(--text-base);
-		line-height: 1.6;
-		color: var(--color-text-subtle);
-		margin: 0;
+		/* An opened card grows on its own; its row-mates keep their height. */
+		align-items: start;
 	}
 </style>

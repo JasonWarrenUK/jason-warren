@@ -8,7 +8,7 @@ import {
 	githubProfileUrl
 } from './authorship.js';
 
-const solo = { name: 'solo' };
+const solo: { name: string; collaborators?: string[] } = { name: 'solo' };
 const emptyList = { name: 'empty', collaborators: [] };
 const team = { name: 'team', collaborators: ['someone'] };
 
