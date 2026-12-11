@@ -126,7 +126,8 @@
 		display: block;
 		position: relative;
 		z-index: 101;
-		margin: 0;
+		/* No margin: a subsite places the bar in its own layout (Goblin Mode
+		   pulls it out through its body padding to run edge to edge). */
 		padding: 0;
 		background: var(--corridor-paper);
 		color: var(--corridor-ink);
