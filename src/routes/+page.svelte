@@ -3,6 +3,7 @@
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import { liveryFor } from '$lib/livery.js';
 	import { hubLinks } from '$lib/nav.js';
+	import { doorLines } from '$lib/entry-doors.js';
 	// The Goblin Mode door's livery faces, Latin glyphs only. The render
 	// check fails if a door's display or body face never loads.
 	import '@fontsource/cabin-sketch/latin-700.css';
@@ -15,7 +16,7 @@
 </script>
 
 <Seo
-	title="Jason Warren • Developer Goblin"
+	title="Jason Warren | Developer Goblin"
 	description="Jason Warren's corner of the web: a developer portfolio, Goblin Mode for Claude Code and a gallery of games and explainers."
 />
 
@@ -47,6 +48,9 @@
 					{/if}
 					<span class="door__number" aria-hidden="true">0{index + 1}</span>
 					<h2 class="door__label">{hub.label}</h2>
+					{#if doorLines[hub.path]}
+						<p class="door__line">{doorLines[hub.path]}</p>
+					{/if}
 					<span class="door__go" aria-hidden="true">Go in →</span>
 				</a>
 			</li>
@@ -118,7 +122,10 @@
 	.doors {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-		gap: var(--space-6);
+		/* Taller rows than columns: the Goblin Mode door's tape pokes 0.8rem
+		   above its top edge, and stacked on a phone it would otherwise land
+		   on the door above's shadow. */
+		gap: var(--space-10) var(--space-6);
 	}
 
 	/* Every door reads its look from --livery-* (see $lib/livery): the
@@ -168,6 +175,13 @@
 		font-weight: 700;
 		/* The global heading colour is this site's ink, not the livery's. */
 		color: var(--livery-ink);
+	}
+
+	.door__line {
+		margin: 0;
+		font-size: var(--text-base);
+		line-height: 1.4;
+		color: var(--livery-ink-soft);
 	}
 
 	.door__go {
