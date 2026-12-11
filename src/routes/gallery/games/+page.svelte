@@ -5,6 +5,7 @@
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
 	import TagFilter from '$lib/components/gallery/TagFilter.svelte';
+	import FilterDisclosure from '$lib/components/gallery/FilterDisclosure.svelte';
 	import { countTags, filterByTags } from '$lib/gallery/tag-filter.js';
 	import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
 	import { writeParam, writeParams } from '$lib/url-write.js';
@@ -68,18 +69,24 @@
 	</header>
 
 	<div class="filters">
-		<TagFilter
-			label="Players"
-			tags={playerCounts}
-			active={activePlayers}
-			ontoggle={(tag) => toggleIn('players', activePlayers, tag)}
-		/>
-		<TagFilter
-			label="Tags"
-			tags={tagCounts}
-			active={activeTags}
-			ontoggle={(tag) => toggleIn('tags', activeTags, tag)}
-		/>
+		<FilterDisclosure label="Filter" activeCount={activePlayers.size + activeTags.size}>
+			<div class="filters__rows">
+				<TagFilter
+					label="Players"
+					tags={playerCounts}
+					active={activePlayers}
+					ontoggle={(tag) => toggleIn('players', activePlayers, tag)}
+					collapsible={false}
+				/>
+				<TagFilter
+					label="Tags"
+					tags={tagCounts}
+					active={activeTags}
+					ontoggle={(tag) => toggleIn('tags', activeTags, tag)}
+					collapsible={false}
+				/>
+			</div>
+		</FilterDisclosure>
 		<div class="filters__status">
 			<p aria-live="polite">
 				{#if filtering}
@@ -158,6 +165,12 @@
 
 <style>
 	.filters {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.filters__rows {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);

@@ -8,7 +8,13 @@
 	 * A page with more than one filter row (the games page splits players
 	 * from genres) gives each row a label and leaves out shown/total/noun,
 	 * then writes one status line for the lot itself.
+	 *
+	 * The chips sit in a FilterDisclosure, collapsed by default; the status
+	 * line stays outside it so the count is always visible. A page that
+	 * groups several rows under one disclosure passes collapsible={false} to
+	 * each and wraps them itself.
 	 */
+	import FilterDisclosure from '$lib/components/gallery/FilterDisclosure.svelte';
 	import FilterChip from '$lib/components/filter/FilterChip.svelte';
 	import type { TagCount } from '$lib/gallery/tag-filter.js';
 
@@ -25,16 +31,24 @@
 		total?: number;
 		/** Plural noun for the status line, e.g. "toys" or "games". Omit for no status line. */
 		noun?: string;
+		/** Wrap the chips in a collapsed disclosure. Default true. */
+		collapsible?: boolean;
 	}
 
-	let { tags, active, ontoggle, onclear, label, shown, total, noun }: Props = $props();
+	let {
+		tags,
+		active,
+		ontoggle,
+		onclear,
+		label,
+		shown,
+		total,
+		noun,
+		collapsible = true
+	}: Props = $props();
 </script>
 
-<div
-	class="tag-filter"
-	role="group"
-	aria-label={label ? `Filter by ${label.toLowerCase()}` : 'Filter by tag'}
->
+{#snippet row()}
 	<div class="tag-filter__row">
 		{#if label}
 			<span class="tag-filter__label" aria-hidden="true">{label}</span>
@@ -51,6 +65,23 @@
 			{/each}
 		</ul>
 	</div>
+{/snippet}
+
+<div
+	class="tag-filter"
+	role="group"
+	aria-label={label ? `Filter by ${label.toLowerCase()}` : 'Filter by tag'}
+>
+	{#if collapsible}
+		<FilterDisclosure
+			label="Filter by {label ? label.toLowerCase() : 'tag'}"
+			activeCount={active.size}
+		>
+			{@render row()}
+		</FilterDisclosure>
+	{:else}
+		{@render row()}
+	{/if}
 
 	{#if noun !== undefined}
 		<div class="tag-filter__status">
