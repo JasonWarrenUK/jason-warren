@@ -140,7 +140,7 @@
 				"url": "https://github.com/JasonWarrenUK/knowledge-kata"
 			},
 			"summary": "An Express server that runs a quiz: thirty questions across music, science, history and more, served one at a time, checked when you answer and never repeated. The brief wanted AI-generated quizzes with adaptive difficulty; it got as far as serving the ones it had.",
-			"arc": "Built while working through a new Founders and Coders project brief before learners met it, keeping a log of where the materials helped and where they lost me. It's the earliest TypeScript in this room, a fortnight after Petulant God's plain JavaScript and a month before Got My Back moved over.",
+			"arc": "What it shows me learning: TypeScript from the tsconfig up, the earliest in this room, and an Express app split properly into routers and controllers. Questions come from a JSON file standing in for a database, progress through the quiz lives in server-side state between requests, and every page is HTML assembled by hand in a controller.",
 			"tags": ["web server", "teaching"],
 			"imageAlt": "Knowledge Kata's bare server-rendered page: Remaining: 28 above the question In which musical time period was the 'classical' guitar most popular?, with Classical selected from four radio buttons and a Submit Answer button."
 		},
@@ -264,7 +264,7 @@
 				"url": "https://github.com/foundersandcoders/prism"
 			},
 			"summary": "A proposed platform joining up Founders and Coders' spreadsheets, wiki and calendar: Coterie, a graph of who taught, mentored and built with whom, and Seeker, which follows each learner and gathers inspection evidence as it goes. It reached a pitch and its first types.",
-			"arc": "Written while I was facilitating FAC-31, and the first time I pitched software before building it: an executive overview, a requirements document and diagrams of how tangled a peer-led network's relationships get. It's Beacons' graph instinct pointed at my own workplace.",
+			"arc": "The ideas I was working through: that a peer-led community is really a graph of relationships (who taught, mentored and built with whom) and that most of it lives only in people's heads; that inspection evidence should fall out of everyday records instead of being compiled after the fact; and that a new tool should join up the existing ones before replacing any.",
 			"tags": ["planning"]
 		},
 		{
@@ -304,7 +304,7 @@
 				"url": "https://github.com/fac-31/commons-traybake"
 			},
 			"summary": "The same parliamentary debates chunked four different ways for retrieval, so you can ask one question and compare what each version brings back. Often barely a quarter of the passages overlap, which is the point: a dull preprocessing choice decides whose words get quoted.",
-			"arc": "Six months after the Hat Recommender's first embeddings, retrieval taken seriously: Neo4j vector indexes, OpenAI embeddings and late chunking that blends each passage with its debate's context. I built the chunking foundation and the Hansard integration. It leads straight to the pgvector work I'm doing now in CHIRPdb.",
+			"arc": "The idea I was chasing: that the dull technical choices in a retrieval pipeline are editorial ones. How long a chunk is, and whether it carries the context of its whole debate, decides which MPs a question surfaces. Embeddings had been a novelty in the Hat Recommender; here they became the thing under examination, compared side by side until the bias showed.",
 			"tags": ["ai", "civic"],
 			"collaborators": ["JosephPotashnik", "nchua3012", "Jaz-spec"]
 		},
