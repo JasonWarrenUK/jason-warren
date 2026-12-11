@@ -22,9 +22,15 @@
  *   paints with its livery's paper, ink and fonts, and those fonts loaded.
  */
 
-export type Livery = 'portfolio' | 'goblin-mode' | 'explainers';
+export type Livery = 'portfolio' | 'front' | 'gallery' | 'goblin-mode' | 'explainers';
 
-export const liveries: readonly Livery[] = ['portfolio', 'goblin-mode', 'explainers'];
+export const liveries: readonly Livery[] = [
+	'portfolio',
+	'front',
+	'gallery',
+	'goblin-mode',
+	'explainers'
+];
 
 /** Roles every livery must declare as `--{livery}-{role}` in tokens.css. */
 export const requiredRoles = [
@@ -44,16 +50,16 @@ export const optionalRoles = ['card-radius', 'card-border', 'card-shadow', 'card
 export type LiveryRole = (typeof requiredRoles)[number] | (typeof optionalRoles)[number];
 
 /**
- * Which look owns each part of the site, longest prefix first. `/` and
- * `/gallery` wear the portfolio's look until they get their own; when they
- * do, add 'front' and 'gallery' to Livery and point these two rows at them.
+ * Which look owns each part of the site, longest prefix first. `/` is the
+ * letterboard lobby; `/gallery` and its own rooms are the sticker shop
+ * (see aesthetics.css); the explainers room is the explainers' own.
  */
 const territories: ReadonlyArray<{ prefix: string; livery: Livery; exact?: boolean }> = [
 	{ prefix: '/gallery/explainers', livery: 'explainers' },
 	{ prefix: '/goblin-mode', livery: 'goblin-mode' },
-	{ prefix: '/gallery', livery: 'portfolio' },
+	{ prefix: '/gallery', livery: 'gallery' },
 	{ prefix: '/portfolio', livery: 'portfolio' },
-	{ prefix: '/', livery: 'portfolio', exact: true }
+	{ prefix: '/', livery: 'front', exact: true }
 ];
 
 /**

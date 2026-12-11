@@ -260,7 +260,25 @@ const BODY_PAIRS: [string, string, number][] = [
 	['--explainers-ink', '--explainers-paper', 7],
 	['--explainers-ink-soft', '--explainers-paper', 4.5],
 	['--explainers-accent', '--explainers-paper', 4.5],
-	['--explainers-pop', '--explainers-paper', 4.5]
+	['--explainers-pop', '--explainers-paper', 4.5],
+	// Front page (letterboard): letters on felt and on the wall.
+	['--front-ink', '--front-paper', 7],
+	['--front-ink-soft', '--front-paper', 4.5],
+	['--front-accent', '--front-paper', 4.5],
+	['--front-pop', '--front-paper', 4.5],
+	['--front-ink', '--front-ground', 7],
+	['--front-ink-soft', '--front-ground', 4.5],
+	// Gallery (sticker shop): cards, the dotted ground and highlighter yellow.
+	['--gallery-ink', '--gallery-paper', 7],
+	['--gallery-ink-soft', '--gallery-paper', 4.5],
+	['--gallery-accent', '--gallery-paper', 4.5],
+	['--gallery-pop', '--gallery-paper', 4.5],
+	['--gallery-ink', '--gallery-ground', 7],
+	['--gallery-ink-soft', '--gallery-ground', 4.5],
+	['--gallery-accent', '--gallery-accent-bg', 4.5],
+	['--gallery-on-sun', '--gallery-sun', 7],
+	['--gallery-ink', '--gallery-highlight', 4.5],
+	['--gallery-ink', '--gallery-rule', 4.5]
 ];
 
 /**
@@ -270,6 +288,12 @@ const BODY_PAIRS: [string, string, number][] = [
  * pins that so an ink or surface retune cannot silently sink a mark.
  */
 const INK_PAIRS: [string, string, number][] = [
+	// Graphic, not text: the sticker shadows and the letterboard frame must
+	// separate from what they sit on (WCAG 1.4.11, 3:1).
+	['--gallery-sticker', '--gallery-ground', 3],
+	['--gallery-sticker-2', '--gallery-ground', 3],
+	['--gallery-sticker-3', '--gallery-ground', 3],
+	['--front-frame', '--front-ground', 3],
 	['--ink', '--color-surface-sunken', 3],
 	['--ink-oxide', '--color-surface-sunken', 3],
 	['--ink-succession-fwd', '--color-surface-sunken', 3],

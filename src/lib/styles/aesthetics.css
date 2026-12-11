@@ -1,0 +1,188 @@
+/*
+ * Hub aesthetics: the front page and the gallery each have a look of their
+ * own; the portfolio keeps the site's default one.
+ *
+ * A page opts in by putting `data-aesthetic="front"` or
+ * `data-aesthetic="gallery"` on an element (the entry page's wrapper, the
+ * gallery layout's). The rules below then re-point the site's semantic
+ * tokens at that look's tokens from tokens.css, so the header, footer,
+ * filters, tag chips and anything else built on --color-* follow without
+ * knowing about it.
+ *
+ * The re-pointing happens on body, never :root. --portfolio-* and the other
+ * livery role tokens are declared on :root and resolve there, so a card
+ * wearing the portfolio's livery inside the gallery still gets portfolio
+ * colours (see $lib/livery and liveries.css).
+ */
+
+/* ── Front page: the letterboard lobby ── */
+
+body:has([data-aesthetic='front']) {
+	--color-surface: var(--front-ground);
+	--color-surface-raised: var(--front-paper);
+	--color-surface-sunken: var(--front-ground);
+	--color-border: var(--front-rule);
+	--color-border-strong: var(--front-frame);
+	--color-text: var(--front-ink);
+	--color-text-subtle: var(--front-ink-soft);
+	--color-text-muted: var(--front-ink-soft);
+	--color-primary: var(--front-ink);
+	--color-primary-text: var(--front-ink);
+	--color-accent: var(--front-accent);
+	--color-accent-text: var(--front-accent);
+	--font-display: var(--front-font-display);
+	--font-sans: var(--front-font-body);
+}
+
+/* Lobby signage: the chrome is set in the letterboard's condensed caps. */
+body:has([data-aesthetic='front']) :is(.hub-bar__link, .site-nav__name) {
+	font-family: var(--front-font-display);
+	text-transform: uppercase;
+	letter-spacing: 0.16em;
+}
+
+body:has([data-aesthetic='front']) .site-nav__name {
+	font-size: var(--text-sm);
+	font-weight: 600;
+}
+
+body:has([data-aesthetic='front']) .site-nav__initials {
+	font-family: var(--front-font-display);
+	background-color: var(--front-ink);
+	color: var(--front-paper);
+}
+
+/* ── Gallery: the sticker shop ── */
+
+body:has([data-aesthetic='gallery']) {
+	--color-surface: var(--gallery-ground);
+	--color-surface-raised: var(--gallery-paper);
+	--color-surface-sunken: var(--gallery-ground);
+	--color-border: var(--gallery-rule);
+	--color-border-strong: var(--gallery-ink);
+	--color-text: var(--gallery-ink);
+	--color-text-subtle: var(--gallery-ink-soft);
+	--color-text-muted: var(--gallery-ink-soft);
+	--color-primary: var(--gallery-ink);
+	--color-primary-bg: var(--gallery-rule);
+	--color-primary-text: var(--gallery-ink);
+	--color-accent: var(--gallery-sticker);
+	--color-accent-bg: var(--gallery-accent-bg);
+	--color-accent-text: var(--gallery-accent);
+	--font-display: var(--gallery-font-display);
+	--font-sans: var(--gallery-font-body);
+	--radius-sm: 0.5rem;
+	--radius-md: 0.875rem;
+
+	/* A dotted shop counter under everything. */
+	background-image: radial-gradient(var(--gallery-dot) 2px, transparent 2.5px);
+	background-size: 26px 26px;
+}
+
+/* The header is see-through elsewhere; here it lets the dots show. */
+body:has([data-aesthetic='gallery']) .site-header {
+	border-bottom: 3px solid var(--gallery-ink);
+}
+
+body:has([data-aesthetic='gallery']) :is(.hub-bar__link, .site-nav__link) {
+	font-family: var(--gallery-font-display);
+	font-weight: 700;
+}
+
+body:has([data-aesthetic='gallery']) :is(.hub-bar__link--active, .site-nav__link--active) {
+	box-shadow: none;
+	background-color: var(--gallery-sun);
+	color: var(--gallery-on-sun);
+	border-radius: var(--radius-full);
+	padding-inline: var(--space-3);
+}
+
+body:has([data-aesthetic='gallery']) .hub-bar__link--active {
+	height: auto;
+	align-self: center;
+	line-height: 1.4;
+}
+
+body:has([data-aesthetic='gallery']) .site-nav__initials {
+	font-family: var(--gallery-font-display);
+	font-weight: 800;
+	border-radius: var(--radius-sm);
+	background-color: var(--gallery-ink);
+	color: var(--gallery-paper);
+}
+
+/* Page titles: heavy, tight, with a highlighter stroke through the lower
+   half. box-decoration-break keeps the stroke on every line if it wraps. */
+[data-aesthetic='gallery'] h1 {
+	font-weight: 800;
+	letter-spacing: -0.04em;
+	line-height: 1;
+	width: fit-content;
+	padding-inline: 0.15em;
+	margin-inline-start: -0.15em;
+	background-image: linear-gradient(
+		transparent 55%,
+		var(--gallery-highlight) 55% 88%,
+		transparent 88%
+	);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+[data-aesthetic='gallery'] h2 {
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+/* Prose links get a wavy pop-coloured underline. */
+[data-aesthetic='gallery'] :is(a:not([class]), a.link) {
+	color: var(--gallery-ink);
+	text-decoration: underline wavy var(--gallery-sticker) 2px;
+	text-underline-offset: 5px;
+}
+
+/* Sticker cards: the game, toy and experiment cards on the gallery's room
+   pages. Each card carries `sticker` beside its own class; this gives it the
+   gallery's card shape (thick ink outline, round corners, hard offset
+   shadow) from the same --gallery-card-* tokens a card leading into the
+   gallery wears, so the two cannot drift. The doubled attribute scope wins
+   over each page's own single-class card rule. Shadows cycle through three
+   pops so a grid isn't one colour; tilts alternate so it isn't one angle. */
+.gallery[data-aesthetic='gallery'] .sticker {
+	--sticker-pop: var(--gallery-sticker);
+	--sticker-tilt: calc(var(--gallery-card-tilt) * -0.6);
+	border: var(--gallery-card-border);
+	border-radius: var(--gallery-card-radius);
+	box-shadow: 7px 7px 0 var(--sticker-pop);
+	transform: rotate(var(--sticker-tilt));
+	transition: transform var(--dur-micro) var(--ease-standard);
+}
+
+.gallery[data-aesthetic='gallery'] .sticker:nth-child(3n + 2) {
+	--sticker-pop: var(--gallery-sticker-2);
+	--sticker-tilt: calc(var(--gallery-card-tilt) * 0.8);
+}
+
+.gallery[data-aesthetic='gallery'] .sticker:nth-child(3n + 3) {
+	--sticker-pop: var(--gallery-sticker-3);
+	--sticker-tilt: calc(var(--gallery-card-tilt) * -0.3);
+}
+
+.gallery[data-aesthetic='gallery'] .sticker:is(:hover, :focus-within, :target) {
+	transform: rotate(0deg) translateY(-3px);
+}
+
+/* A targeted card (arrived at by #anchor) gets a thicker shadow, not a ring. */
+.gallery[data-aesthetic='gallery'] .sticker:target {
+	box-shadow: 11px 11px 0 var(--sticker-pop);
+}
+
+.gallery[data-aesthetic='gallery'] .sticker__shot {
+	border-bottom: var(--gallery-card-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gallery[data-aesthetic='gallery'] .sticker:is(:hover, :focus-within, :target) {
+		transform: rotate(var(--sticker-tilt));
+	}
+}

@@ -12,3 +12,6 @@
 
 /* Base typography. */
 @import '$lib/styles/typography.css';
+
+/* Hub aesthetics: the front page's and the gallery's own looks. */
+@import '$lib/styles/aesthetics.css';

@@ -68,10 +68,14 @@
 
 	<ol class="experiments">
 		{#each visibleExperiments as experiment (experiment.slug)}
-			<li class="experiment" class:experiment--no-shot={!experiment.imageAlt} id={experiment.slug}>
+			<li
+				class="experiment sticker"
+				class:experiment--no-shot={!experiment.imageAlt}
+				id={experiment.slug}
+			>
 				{#if experiment.imageAlt}
 					<img
-						class="experiment__shot"
+						class="experiment__shot sticker__shot"
 						src="{base}{experimentImagePath(experiment.slug)}"
 						alt={experiment.imageAlt}
 						width={EXPERIMENT_IMAGE_WIDTH}
@@ -169,6 +173,9 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-8);
+		/* One card per row, so they're wide: a full sticker tilt would drop
+		   the far edge by a centimetre. A hint of one is enough. */
+		--gallery-card-tilt: 0.25deg;
 	}
 
 	.experiment {
@@ -215,8 +222,9 @@
 			align-self: start;
 			margin: var(--space-6) 0 var(--space-6) var(--space-6);
 			width: calc(100% - var(--space-6));
-			border: 1px solid var(--color-border);
-			border-radius: var(--radius-sm);
+			/* A small sticker on the big one: the gallery's card outline. */
+			border: var(--gallery-card-border);
+			border-radius: calc(var(--gallery-card-radius) / 2);
 		}
 	}
 

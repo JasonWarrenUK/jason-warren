@@ -110,9 +110,9 @@
 
 			<ul class="games" role="list">
 				{#each games as game (game.name)}
-					<li class="game" id={game.id}>
+					<li class="game sticker" id={game.id}>
 						<img
-							class="game__shot"
+							class="game__shot sticker__shot"
 							src="{base}{game.imageSrc}"
 							alt={game.imageAlt}
 							width={GAME_IMAGE_WIDTH}

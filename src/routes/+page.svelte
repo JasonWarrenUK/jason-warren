@@ -7,6 +7,11 @@
 	// check fails if a door's display or body face never loads.
 	import '@fontsource/cabin-sketch/latin-700.css';
 	import '@fontsource/special-elite/latin-400.css';
+	// The letterboard's plastic letters (the front page's own face).
+	import '@fontsource/oswald/latin-400.css';
+	import '@fontsource/oswald/latin-600.css';
+	// The Gallery door wears the gallery's face.
+	import '@fontsource-variable/bricolage-grotesque/opsz.css';
 </script>
 
 <Seo
@@ -14,10 +19,16 @@
 	description="Jason Warren's corner of the web: a developer portfolio, Goblin Mode for Claude Code and a gallery of games and explainers."
 />
 
-<div class="entry">
-	<header class="entry__header">
-		<h1 class="entry__name">Jason Warren</h1>
-		<p class="entry__lede">I make software, games and the occasional goblin. Pick a door.</p>
+<div class="entry" data-aesthetic="front">
+	<!-- A felt letter board in a wooden frame: the lobby's one sign. -->
+	<header class="board">
+		<div class="board__felt">
+			<h1 class="board__name">Jason Warren</h1>
+			<p class="board__line">I make software, games and the occasional goblin.</p>
+			<p class="board__line board__line--red">
+				<span aria-hidden="true">↓</span> Pick a door <span aria-hidden="true">↓</span>
+			</p>
+		</div>
 	</header>
 
 	<ul class="doors" role="list">
@@ -53,20 +64,55 @@
 		gap: var(--space-12);
 	}
 
-	.entry__header {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
+	/* ── The letterboard ── */
+
+	.board {
+		align-self: center;
+		width: min(100%, 48rem);
+		padding: var(--space-4);
+		background-color: var(--front-frame);
+		border-radius: var(--front-card-radius);
+		box-shadow: var(--front-card-shadow);
 	}
 
-	/* h1 size comes from the global h1 clamp. */
+	.board__felt {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-8) var(--space-6);
+		text-align: center;
+		text-transform: uppercase;
+		font-family: var(--front-font-display);
+		color: var(--front-ink);
+		/* Ribbed felt: a groove every 11px. */
+		background: var(--front-paper)
+			repeating-linear-gradient(0deg, transparent 0 9px, var(--front-groove) 9px 11px);
+		box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.25);
+	}
 
-	.entry__lede {
-		font-size: var(--text-lg);
-		color: var(--color-text-subtle);
-		line-height: 1.6;
-		max-width: var(--measure-lead);
+	/* h1 size comes from the global h1 clamp; the letter board sets it wide. */
+	.board__name {
+		font-family: var(--front-font-display);
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		line-height: 1.1;
+		color: var(--front-ink);
+	}
+
+	.board__line {
 		margin: 0;
+		max-width: 32ch;
+		text-wrap: balance;
+		font-size: clamp(var(--text-lg), 2.6vw, var(--text-2xl));
+		font-weight: 400;
+		letter-spacing: 0.16em;
+		line-height: 1.5;
+	}
+
+	.board__line--red {
+		max-width: none;
+		color: var(--front-accent);
 	}
 
 	.doors {
