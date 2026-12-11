@@ -6,10 +6,9 @@
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
 	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
-	import CardActions from '$lib/components/gallery/CardActions.svelte';
 	import Credits from '$lib/components/gallery/Credits.svelte';
-	import { countField, filterByField, type FilterRowSpec } from '$lib/gallery/tag-filter.js';
-	import { authorshipCounts, filterByAuthorship } from '$lib/gallery/authorship.js';
+	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
+	import { authorshipFacet } from '$lib/gallery/authorship.js';
 	import { decodeTagSet } from '$lib/url-state.js';
 	import { writeParam } from '$lib/url-write.js';
 	import {
@@ -32,9 +31,9 @@
 	let { data }: Props = $props();
 
 	// Tags (?tags=) and, once the page holds both solo and collaborative
-	// work, Made (?made=). Order is ?sort=newest or the default, oldest
+	// work, Made (?made=). Order is ?sort=oldest or the default, newest
 	// first. All in the URL so a view can be linked; prerender has no query
-	// string, so the server renders everything, oldest first.
+	// string, so the server renders everything, newest first.
 	// Filters apply only once hydrated. Hydration has to see exactly what the
 	// server rendered (everything), or Svelte reuses a server-rendered card
 	// for a different item and keeps its old screenshot: it does not repair
@@ -45,33 +44,18 @@
 	});
 	const readParam = (name: string): Set<string> =>
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
-	const activeTags = $derived(readParam('tags'));
-	const activeMade = $derived(readParam('made'));
 	const order: ExperimentOrder = $derived(
-		hydrated ? parseExperimentOrder($page.url.searchParams.get('sort')) : 'oldest'
+		hydrated ? parseExperimentOrder($page.url.searchParams.get('sort')) : 'newest'
 	);
-	const tagsOf = (experiment: Experiment): string[] => experiment.tags;
-
-	const madeCounts = $derived(authorshipCounts(data.experiments));
-	const rows: FilterRowSpec[] = $derived([
-		{
-			param: 'tags',
-			label: 'Tags',
-			counts: countField(data.experiments, tagsOf),
-			active: activeTags
-		},
-		...(madeCounts
-			? [{ param: 'made', label: 'Made', counts: madeCounts, active: activeMade }]
-			: [])
+	const facets: Facet<Experiment>[] = $derived([
+		{ param: 'tags', label: 'Tags', values: (experiment) => experiment.tags },
+		...[authorshipFacet(data.experiments)].filter((facet) => facet !== null)
 	]);
-	const visibleExperiments = $derived.by(() => {
-		const byTags = filterByField(data.experiments, tagsOf, activeTags);
-		const byMade = madeCounts ? filterByAuthorship(byTags, activeMade) : byTags;
-		return orderExperiments(byMade, order);
-	});
+	const filtered = $derived(applyFacets(data.experiments, facets, readParam));
+	const visibleExperiments = $derived(orderExperiments(filtered.visible, order));
 
 	function setOrder(next: ExperimentOrder): void {
-		writeParam('sort', next === 'oldest' ? null : next);
+		writeParam('sort', next === 'newest' ? null : next);
 	}
 </script>
 
@@ -86,13 +70,13 @@
 		<h1>Experiments</h1>
 		<p class="page__intro">
 			Things I built mostly to find out whether I could. None of them is finished and several are
-			rude. Read top to bottom they make a rough map of how I learned to do this, so each one says
+			rude. Read oldest first, they make a rough map of how I learned to do this, so each one says
 			where I was when I made it.
 		</p>
 	</header>
 
 	<FilterPanel
-		{rows}
+		rows={filtered.rows}
 		shown={visibleExperiments.length}
 		total={data.experiments.length}
 		noun="experiments"
@@ -102,14 +86,14 @@
 				<button
 					type="button"
 					class="order__option"
-					aria-pressed={order === 'oldest'}
-					onclick={() => setOrder('oldest')}>Oldest first</button
+					aria-pressed={order === 'newest'}
+					onclick={() => setOrder('newest')}>Newest first</button
 				>
 				<button
 					type="button"
 					class="order__option"
-					aria-pressed={order === 'newest'}
-					onclick={() => setOrder('newest')}>Newest first</button
+					aria-pressed={order === 'oldest'}
+					onclick={() => setOrder('oldest')}>Oldest first</button
 				>
 			</div>
 		{/snippet}
@@ -121,6 +105,12 @@
 				id={experiment.slug}
 				title={experiment.title}
 				strapline={experiment.strapline}
+				action={{
+					href: experiment.link.url,
+					label: experimentLinkLabel(experiment.link.kind),
+					subject: experiment.title,
+					external: true
+				}}
 				image={experiment.imageAlt
 					? {
 							src: `${base}${experimentImagePath(experiment.slug)}`,
@@ -143,16 +133,6 @@
 						<p>{experiment.arc}</p>
 					</div>
 					<Credits logins={experiment.collaborators} />
-					<CardActions
-						actions={[
-							{
-								href: experiment.link.url,
-								label: experimentLinkLabel(experiment.link.kind),
-								subject: experiment.title,
-								external: true
-							}
-						]}
-					/>
 				{/snippet}
 			</GalleryCard>
 		{/each}
