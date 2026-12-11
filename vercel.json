@@ -1,0 +1,21 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"rewrites": [
+		{
+			"source": "/goblin-mode",
+			"destination": "https://jasonwarrenuk.github.io/goblin-mode/"
+		},
+		{
+			"source": "/goblin-mode/:path*",
+			"destination": "https://jasonwarrenuk.github.io/goblin-mode/:path*"
+		},
+		{
+			"source": "/gallery/explainers",
+			"destination": "https://explainers-eta.vercel.app/gallery/explainers/"
+		},
+		{
+			"source": "/gallery/explainers/:path*",
+			"destination": "https://explainers-eta.vercel.app/gallery/explainers/:path*"
+		}
+	]
+}
