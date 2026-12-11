@@ -1,7 +1,7 @@
 {
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"title": "Gallery experiments",
-	"description": "Small one-off builds, each placed in the arc of how Jason learned. Entries are oldest first and the /gallery/experiments page keeps that order.",
+	"description": "Small one-off builds, each placed in the arc of how Jason learned. Entries are oldest first; the /gallery/experiments page shows them oldest first by default and lets the reader reverse the order.",
 	"type": "object",
 	"required": ["experiments"],
 	"additionalProperties": false,
@@ -22,7 +22,7 @@
 	"$defs": {
 		"Experiment": {
 			"type": "object",
-			"required": ["slug", "title", "month", "link", "summary", "arc", "tags"],
+			"required": ["slug", "title", "strapline", "month", "link", "summary", "arc", "tags"],
 			"additionalProperties": false,
 			"properties": {
 				"slug": {
@@ -33,6 +33,13 @@
 				"title": {
 					"type": "string",
 					"minLength": 1
+				},
+				"strapline": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 60,
+					"pattern": "[^.]$",
+					"description": "A very short fragment, the only prose on the collapsed card. No closing full stop; don't repeat the title."
 				},
 				"month": {
 					"type": "string",
@@ -76,6 +83,16 @@
 						"pattern": "^[a-z0-9]+([ -][a-z0-9]+)*$"
 					},
 					"description": "Lowercase chips, one to three. Keep the set small and general; reuse an existing tag where one fits."
+				},
+				"collaborators": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$"
+					},
+					"description": "GitHub logins of the other people who built it, from the repo's contributors (bots and Jason's own login left out). Omit for solo work. Decides the card's credits and the page's made-alone/made-with-others filter."
 				},
 				"imageAlt": {
 					"type": "string",
