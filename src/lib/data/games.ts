@@ -18,7 +18,7 @@
 import { getBySlug } from './queries.js';
 import type { ProjectSlug } from './types.js';
 
-export type GameSectionId = 'playable' | 'tools' | 'early' | 'ongoing';
+export type GameSectionId = 'released' | 'playable' | 'tools' | 'early' | 'ongoing';
 
 export interface GameSection {
 	id: GameSectionId;
@@ -28,6 +28,11 @@ export interface GameSection {
 
 /** Display order of the sections, and their headings. */
 export const gameSections: GameSection[] = [
+	{
+		id: 'released',
+		title: 'Released',
+		intro: 'Finished, submitted and out in the world. A jam deadline counts as finished.'
+	},
 	{
 		id: 'playable',
 		title: 'Playable works in progress',
@@ -142,6 +147,20 @@ export interface Game {
 export const gameEntries: GameEntry[] = [
 	{
 		project: null,
+		section: 'released',
+		name: 'Prisms',
+		pitch:
+			'An ink story that moves between 1991, 1999 and 2019, written as a tribute to my stepfather. It won the Elevate StoryJam in 2020.',
+		repo: 'https://github.com/JasonWarrenUK/prisms',
+		liveUrl: 'https://neurosocialist.itch.io/prisms',
+		image: 'prisms',
+		imageAlt:
+			'Prisms opening in amber on black: These are memories. Memories are imperfect. You lift... with two ways to finish the line, the curved piece of wooden track or your pencil from the paper.',
+		tags: ['interactive fiction'],
+		players: ['solo']
+	},
+	{
+		project: null,
 		section: 'playable',
 		name: 'Urheimat',
 		pitch:
@@ -253,20 +272,6 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'First round of a pixel-art battle in Bronze Remembers: Hattusili, Muwatti and Alalu7 face outlaw spearmen and a slinger across a grassy field broken by dark rocks, with the turn order and Strike, Wall, Taunt and Stand orders beside it.',
 		tags: ['tactics', 'rpg'],
-		players: ['solo']
-	},
-	{
-		project: null,
-		section: 'early',
-		name: 'Prisms',
-		pitch:
-			'An ink story that moves between 1991, 1999 and 2019, written as a tribute to my stepfather. It won the Elevate StoryJam in 2020, and it is horrendously unfinished.',
-		repo: 'https://github.com/JasonWarrenUK/prisms',
-		liveUrl: 'https://neurosocialist.itch.io/prisms',
-		image: 'prisms',
-		imageAlt:
-			'Prisms opening in amber on black: These are memories. Memories are imperfect. You lift... with two ways to finish the line, the curved piece of wooden track or your pencil from the paper.',
-		tags: ['interactive fiction'],
 		players: ['solo']
 	},
 	{
