@@ -12,6 +12,7 @@
 	import { authorshipCounts, filterByAuthorship } from '$lib/gallery/authorship.js';
 	import type { CardAction } from '$lib/gallery/card-action.js';
 	import { decodeTagSet } from '$lib/url-state.js';
+	import { formatMonthYear } from '$lib/format-date.js';
 	import { GAME_IMAGE_HEIGHT, GAME_IMAGE_WIDTH, type Game } from '$lib/data/games.js';
 
 	let { data } = $props();
@@ -123,6 +124,11 @@
 							height: GAME_IMAGE_HEIGHT
 						}}
 					>
+						{#snippet meta()}
+							Last worked on <time datetime={game.lastWorkedOn}
+								>{formatMonthYear(game.lastWorkedOn)}</time
+							>
+						{/snippet}
 						{#snippet chips()}
 							{#each game.tags as tag (tag)}<TagChip label={tag} />{/each}
 						{/snippet}

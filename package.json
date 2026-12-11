@@ -16,6 +16,7 @@
 		"format": "prettier --write .",
 		"lint": "prettier --check .",
 		"verify": "bun run lint && bun run check && bun run test",
+		"games:dates": "bun run scripts/game-dates.ts",
 		"liveries:parity": "bun run scripts/check-livery-parity.ts",
 		"toybox:add": "bun run scripts/toybox-add.ts",
 		"liveries:render": "bun run scripts/check-livery-render.ts",
