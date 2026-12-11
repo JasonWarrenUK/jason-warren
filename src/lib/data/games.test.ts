@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gameEntries, gameSections, getGames, getGamesBySection } from './games.js';
 import { getBySlug } from './queries.js';
+import { straplineText } from '$lib/gallery/strapline.js';
 
 describe('games', () => {
 	it('resolves every entry to a name, a pitch and an https link', () => {
@@ -140,5 +141,17 @@ describe('games: repos and credits', () => {
 		const quiz = getGames().find((game) => game.name === 'Quiz Night');
 		expect(quiz?.action).toBe('See it on GitHub');
 		expect(quiz?.url).toBe('https://github.com/JasonWarrenUK/quiz');
+	});
+});
+
+describe('games: straplines', () => {
+	it('every game has a line for its closed card', () => {
+		for (const game of getGames()) {
+			const line = straplineText(game.strapline);
+			expect(line.length, game.id).toBeGreaterThan(0);
+			expect(line.length, game.id).toBeLessThanOrEqual(80);
+			expect(line, game.id).not.toContain('—');
+			expect(line.toLowerCase(), game.id).not.toBe(game.name.toLowerCase());
+		}
 	});
 });

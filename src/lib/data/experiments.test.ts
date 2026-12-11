@@ -145,11 +145,11 @@ describe('getExperimentsOldestFirst', () => {
 });
 
 describe('experiment order', () => {
-	it('defaults to oldest first and only flips for ?sort=newest', () => {
-		expect(parseExperimentOrder(null)).toBe('oldest');
-		expect(parseExperimentOrder('oldest')).toBe('oldest');
-		expect(parseExperimentOrder('rubbish')).toBe('oldest');
+	it('defaults to newest first and only flips for ?sort=oldest', () => {
+		expect(parseExperimentOrder(null)).toBe('newest');
 		expect(parseExperimentOrder('newest')).toBe('newest');
+		expect(parseExperimentOrder('rubbish')).toBe('newest');
+		expect(parseExperimentOrder('oldest')).toBe('oldest');
 	});
 
 	it('newest first is an exact mirror of oldest first', () => {

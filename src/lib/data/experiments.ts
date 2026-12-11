@@ -1,8 +1,9 @@
 /**
  * Gallery experiments: one-off builds, each read as a point on the curve of
- * how Jason learned. experiments.json is oldest first, and so is the page by
- * default, since the arc copy leans on what came before; a reader can flip it
- * to newest first.
+ * how Jason learned. experiments.json is oldest first, since the arc copy
+ * leans on what came before. The page shows newest first by default (Jason's
+ * call, 11 Dec 2026: few visitors read 24 in order, and the most striking
+ * work is recent); a reader can flip it to oldest first to follow the arc.
  */
 import experimentsManifest from './experiments.json';
 
@@ -61,12 +62,12 @@ export function getExperimentsOldestFirst(): Experiment[] {
 	return [...experiments];
 }
 
-/** The two orders the page offers; oldest first is the default. */
+/** The two orders the page offers; newest first is the default. */
 export type ExperimentOrder = 'oldest' | 'newest';
 
-/** Reads ?sort=; anything but "newest" means the default. */
+/** Reads ?sort=; anything but "oldest" means the default. */
 export function parseExperimentOrder(raw: string | null): ExperimentOrder {
-	return raw === 'newest' ? 'newest' : 'oldest';
+	return raw === 'oldest' ? 'oldest' : 'newest';
 }
 
 /**

@@ -8,6 +8,7 @@
  * neither label reuses "solo".
  */
 import type { TagCount } from './tag-filter.js';
+import type { Facet } from './facets.js';
 
 export const MADE_ALONE = 'made alone';
 export const MADE_WITH_OTHERS = 'made with others';
@@ -38,6 +39,20 @@ export function authorshipCounts(items: Credited[]): TagCount[] | null {
 		{ tag: MADE_ALONE, count: alone },
 		{ tag: MADE_WITH_OTHERS, count: withOthers }
 	];
+}
+
+/**
+ * The "Made" filter row for a page's items, or null while the page holds
+ * only one kind (see authorshipCounts).
+ */
+export function authorshipFacet<T extends Credited>(items: T[]): Facet<T> | null {
+	if (!authorshipCounts(items)) return null;
+	return {
+		param: 'made',
+		label: 'Made',
+		values: (item) => [authorshipOf(item)],
+		order: [MADE_ALONE, MADE_WITH_OTHERS]
+	};
 }
 
 /** Items whose authorship is in the active set; an empty set keeps everything. */
