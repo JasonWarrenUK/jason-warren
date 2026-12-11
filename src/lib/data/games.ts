@@ -88,6 +88,13 @@ interface GameEntryCommon {
 	image: string;
 	/** What the screenshot shows, for anyone not seeing it. */
 	imageAlt: string;
+	/**
+	 * One line for the closed card, saying what the game is to someone who
+	 * has never heard of it. 60 characters at most, no full stop (the same
+	 * rule as the experiments' straplines). Owned here, not by the portfolio
+	 * record, since only the gallery card needs it.
+	 */
+	strapline: string;
 	/** One to four lowercase genre or subject tags. */
 	tags: string[];
 	/** How many can play: a filter row of its own, not shown on the cards. */
@@ -137,6 +144,8 @@ export interface Game {
 	id: string;
 	name: string;
 	pitch: string;
+	/** The closed card's one-liner (see GameEntryCommon). */
+	strapline: string;
 	section: GameSectionId;
 	url: string;
 	/** What the link button says. */
@@ -170,6 +179,7 @@ export const gameEntries: GameEntry[] = [
 		repo: 'https://github.com/JasonWarrenUK/prisms',
 		liveUrl: 'https://neurosocialist.itch.io/prisms',
 		image: 'prisms',
+		strapline: 'A jam-winning ink story across three decades',
 		imageAlt:
 			'Prisms opening in amber on black: These are memories. Memories are imperfect. You lift... with two ways to finish the line, the curved piece of wooden track or your pencil from the paper.',
 		tags: ['interactive fiction'],
@@ -187,6 +197,7 @@ export const gameEntries: GameEntry[] = [
 		repo: 'https://github.com/JasonWarrenUK/urheimat',
 		liveUrl: 'https://urheimat.vercel.app',
 		image: 'urheimat',
+		strapline: 'Lead a people, then watch scholars misread them',
 		imageAlt:
 			'A tile map of forest, marsh, steppe and mountain, with a prompt asking where your band should settle within two days of the homeland.',
 		tags: ['strategy', 'procedural'],
@@ -202,6 +213,7 @@ export const gameEntries: GameEntry[] = [
 		repo: 'https://github.com/JasonWarrenUK/the-department',
 		liveUrl: 'https://jasonwarrenuk.github.io/the-department/',
 		image: 'the-department',
+		strapline: 'A failed revolution, told through its paperwork',
 		imageAlt:
 			'The title screen: THE DEPARTMENT in tall lettering under a hanging lamp in a dim green office of bookshelves, with buttons to open the file or read the terms of employment.',
 		tags: ['deduction', 'mystery'],
@@ -214,6 +226,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'playable',
 		link: { to: 'live' },
 		image: 'the-tongue',
+		strapline: 'Invent a language and watch it split apart',
 		imageAlt:
 			"Four generations into a language's life: a family tree, a territory map split by terrain and a list of sound changes waiting to be applied.",
 		tags: ['simulation', 'linguistics', 'procedural'],
@@ -225,6 +238,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'playable',
 		link: { to: 'live', url: 'https://top-girls.vercel.app' },
 		image: 'top-girls',
+		strapline: 'Gilmore Girls, as a game of Top Trumps',
 		imageAlt: "Two character cards face to face: Sookie St. James's Charm of 9 beats Mrs. Kim's 2.",
 		tags: ['card game'],
 		players: ['solo', 'multiplayer'],
@@ -235,6 +249,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'tools',
 		link: { to: 'live', url: 'https://grumble-azure.vercel.app' },
 		image: 'grumble',
+		strapline: 'A Gin Rummy scorer that knows your house rules',
 		imageAlt:
 			'A green-baize scoresheet two hands into a game: Lorelai on 44 after two knocks, Luke still on 0.',
 		tags: ['tabletop tool'],
@@ -246,6 +261,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'tools',
 		link: { to: 'source' },
 		image: 'rimewarden',
+		strapline: 'Keeps the books for a Frosthaven campaign',
 		imageAlt:
 			'A Frosthaven campaign tracker with town statistics and a column of resources: lumber, metal, hide, herbs and gold.',
 		tags: ['tabletop tool'],
@@ -260,6 +276,7 @@ export const gameEntries: GameEntry[] = [
 			'A quiz on one phone, passed round the table. Each player names a topic and a difficulty, Claude writes a round to fit, and you play it out in turns, as a shouting race or alone. Not hosted yet: it runs on your own Anthropic key.',
 		repo: 'https://github.com/JasonWarrenUK/quiz',
 		image: 'quiz-night',
+		strapline: 'Claude writes the rounds; you pass the phone',
 		imageAlt:
 			'Setting up a three-player round of Quiz Night: Lorelai has picked the Bronze Age collapse on Hard, Luke diners of New England and Sookie French cooking, both on Medium.',
 		tags: ['quiz', 'party game'],
@@ -271,6 +288,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'early',
 		link: { to: 'live', url: 'https://flyt-delta.vercel.app' },
 		image: 'flyt',
+		strapline: 'A Norse insult contest, fought with cards',
 		imageAlt:
 			'A mead hall scene in candlelit gold on black, with qualities for wit, courage and reputation tallied down the side.',
 		tags: ['interactive fiction', 'card-driven', 'procedural'],
@@ -282,6 +300,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'early',
 		link: { to: 'live', url: 'https://jasonwarrenuk.github.io/the-work/' },
 		image: 'the-work',
+		strapline: 'One night, one bedsit, one thesis to defend',
 		imageAlt:
 			'Pale text on near-black: "Don\'t think about it. You will need..." above a short numbered list of choices.',
 		tags: ['interactive fiction'],
@@ -297,6 +316,7 @@ export const gameEntries: GameEntry[] = [
 			'A turn-based tactics game set as the Bronze Age falls apart. Heroes come home scarred, grafted and bonded to one another, and the Register remembers every one of them for the next generation to play. No build to play yet.',
 		repo: 'https://github.com/JasonWarrenUK/bronze-remembers',
 		image: 'bronze-remembers',
+		strapline: 'Bronze Age tactics with a long memory',
 		imageAlt:
 			'First round of a pixel-art battle in Bronze Remembers: Hattusili, Muwatti and Alalu7 face outlaw spearmen and a slinger across a grassy field broken by dark rocks, with the turn order and Strike, Wall, Taunt and Stand orders beside it.',
 		tags: ['tactics', 'rpg'],
@@ -308,6 +328,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'early',
 		link: { to: 'source' },
 		image: 'psyche',
+		strapline: 'An RPG where personality is the only stat',
 		imageAlt:
 			'A storylet in the Psyche terminal: all six traits at 50 above A Chance Meeting, where a troubled figure in the shadows offers three choices, each listing its effect on Compassion or Discernment.',
 		tags: ['rpg', 'interactive fiction'],
@@ -323,6 +344,7 @@ export const gameEntries: GameEntry[] = [
 			url: 'https://jasonwarrenuk.github.io/those-who-came-before/'
 		},
 		image: 'those-who-came-before',
+		strapline: 'An archaeology game about your own assumptions',
 		imageAlt:
 			'Banner art, not a screenshot: a dusk valley of carved standing stones, with hooded figures sitting among the ruins.',
 		tags: ['procedural', 'interpretation'],
@@ -372,6 +394,7 @@ function resolveGame(entry: GameEntry): Game {
 		section: entry.section,
 		imageSrc: gameImagePath(entry.image),
 		imageAlt: entry.imageAlt,
+		strapline: entry.strapline,
 		tags: entry.tags,
 		players: entry.players,
 		sharesWorldWith: worldmates(entry)

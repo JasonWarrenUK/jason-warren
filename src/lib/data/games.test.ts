@@ -142,3 +142,15 @@ describe('games: repos and credits', () => {
 		expect(quiz?.url).toBe('https://github.com/JasonWarrenUK/quiz');
 	});
 });
+
+describe('games: straplines', () => {
+	it('every game has a short fragment for its closed card', () => {
+		for (const game of getGames()) {
+			expect(game.strapline.length, game.id).toBeGreaterThan(0);
+			expect(game.strapline.length, game.id).toBeLessThanOrEqual(60);
+			expect(game.strapline, game.id).not.toMatch(/\.$/);
+			expect(game.strapline, game.id).not.toContain('—');
+			expect(game.strapline.toLowerCase(), game.id).not.toBe(game.name.toLowerCase());
+		}
+	});
+});

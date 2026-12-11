@@ -8,8 +8,8 @@
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
 	import CardActions from '$lib/components/gallery/CardActions.svelte';
 	import Credits from '$lib/components/gallery/Credits.svelte';
-	import { countField, filterByField, type FilterRowSpec } from '$lib/gallery/tag-filter.js';
-	import { authorshipCounts, filterByAuthorship } from '$lib/gallery/authorship.js';
+	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
+	import { authorshipFacet } from '$lib/gallery/authorship.js';
 	import type { CardAction } from '$lib/gallery/card-action.js';
 	import { decodeTagSet } from '$lib/url-state.js';
 	import { formatMonthYear } from '$lib/format-date.js';
@@ -34,36 +34,18 @@
 	});
 	const readParam = (name: string): Set<string> =>
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
-	const activePlayers = $derived(readParam('players'));
-	const activeTags = $derived(readParam('tags'));
-	const activeMade = $derived(readParam('made'));
-	const playersOf = (game: Game): string[] => game.players;
-	const tagsOf = (game: Game): string[] => game.tags;
-
 	const allGames = $derived(data.groups.flatMap((group) => group.games));
-	const madeCounts = $derived(authorshipCounts(allGames));
-	const rows: FilterRowSpec[] = $derived([
-		{
-			param: 'players',
-			label: 'Players',
-			counts: countField(allGames, playersOf),
-			active: activePlayers
-		},
-		{ param: 'tags', label: 'Tags', counts: countField(allGames, tagsOf), active: activeTags },
-		...(madeCounts
-			? [{ param: 'made', label: 'Made', counts: madeCounts, active: activeMade }]
-			: [])
+	const facets: Facet<Game>[] = $derived([
+		{ param: 'players', label: 'Players', values: (game) => game.players },
+		{ param: 'tags', label: 'Tags', values: (game) => game.tags },
+		...[authorshipFacet(allGames)].filter((facet) => facet !== null)
 	]);
-
-	function matches(games: Game[]): Game[] {
-		const byPlayers = filterByField(games, playersOf, activePlayers);
-		const byTags = filterByField(byPlayers, tagsOf, activeTags);
-		return madeCounts ? filterByAuthorship(byTags, activeMade) : byTags;
-	}
+	const filtered = $derived(applyFacets(allGames, facets, readParam));
+	const shownIds = $derived(new Set(filtered.visible.map((game) => game.id)));
 
 	const visibleGroups = $derived(
 		data.groups
-			.map((group) => ({ ...group, games: matches(group.games) }))
+			.map((group) => ({ ...group, games: group.games.filter((game) => shownIds.has(game.id)) }))
 			.filter((group) => group.games.length > 0)
 	);
 	const shownCount = $derived(visibleGroups.reduce((sum, group) => sum + group.games.length, 0));
@@ -89,7 +71,7 @@
 
 <Seo
 	title="Games | Jason Warren"
-	description="Browser games and tabletop helpers by Jason Warren, all works in progress. Free, no install."
+	description="Browser games and tabletop helpers by Jason Warren, mostly works in progress. Free, no install."
 />
 
 <div class="page">
@@ -102,7 +84,7 @@
 		</p>
 	</header>
 
-	<FilterPanel {rows} shown={shownCount} total={allGames.length} noun="games" />
+	<FilterPanel rows={filtered.rows} shown={shownCount} total={allGames.length} noun="games" />
 
 	{#each visibleGroups as { section, games } (section.id)}
 		<section class="group" aria-labelledby="{section.id}-heading">
@@ -116,6 +98,8 @@
 					<GalleryCard
 						id={game.id}
 						title={game.name}
+						strapline={game.strapline}
+						action={actionsFor(game)[0]}
 						level={3}
 						image={{
 							src: `${base}${game.imageSrc}`,
@@ -143,7 +127,9 @@
 							{/if}
 							<p>{game.pitch}</p>
 							<Credits logins={game.collaborators} />
-							<CardActions actions={actionsFor(game)} />
+							{#if actionsFor(game).length > 1}
+								<CardActions actions={actionsFor(game).slice(1)} />
+							{/if}
 						{/snippet}
 					</GalleryCard>
 				{/each}

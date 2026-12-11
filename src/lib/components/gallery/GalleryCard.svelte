@@ -16,11 +16,18 @@
 	 * chips open it too. The detail sits outside the face, so its links are
 	 * never under that overlay.
 	 *
+	 * The card's main link (Play, Open) can sit on the closed face as well, so
+	 * the thing the card is for is one tap away (Jason, 11 Dec 2026). It is a
+	 * real link lifted above the face's overlay, never inside the toggle
+	 * button, so it can be middle-clicked, long-pressed and crawled.
+	 *
 	 * Arriving at #id (a "Same world as" link, a shared URL) opens the card.
 	 */
 	import { onMount, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { slideDuration } from '$lib/gallery/motion.js';
+	import CardActions from '$lib/components/gallery/CardActions.svelte';
+	import type { CardAction } from '$lib/gallery/card-action.js';
 
 	interface CardImage {
 		src: string;
@@ -42,11 +49,13 @@
 		strapline?: string;
 		/** Chips on the closed face. */
 		chips?: Snippet;
+		/** The main link, shown on the closed face beside the expand hint. */
+		action?: CardAction;
 		/** Everything the open card adds. */
 		detail: Snippet;
 	}
 
-	let { id, title, level = 2, image, meta, strapline, chips, detail }: Props = $props();
+	let { id, title, level = 2, image, meta, strapline, chips, action, detail }: Props = $props();
 
 	let open = $state(false);
 	const detailId = $derived(`${id}-detail`);
@@ -94,7 +103,12 @@
 			{#if chips}
 				<div class="gcard__chips">{@render chips()}</div>
 			{/if}
-			<span class="gcard__hint" aria-hidden="true">{open ? 'Collapse −' : 'Expand +'}</span>
+			<div class="gcard__foot">
+				{#if action}
+					<div class="gcard__action"><CardActions actions={[action]} /></div>
+				{/if}
+				<span class="gcard__hint" aria-hidden="true">{open ? 'Collapse −' : 'Expand +'}</span>
+			</div>
 		</div>
 	</div>
 
@@ -203,7 +217,28 @@
 		padding-top: var(--space-1);
 	}
 
+	.gcard__foot {
+		align-self: stretch;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding-top: var(--space-1);
+	}
+
+	/* Above the toggle's face-wide overlay, so the link takes its own taps. */
+	.gcard__action {
+		position: relative;
+		z-index: 1;
+	}
+
+	.gcard__action :global(.card-actions) {
+		margin-top: 0;
+	}
+
 	.gcard__hint {
+		margin-left: auto;
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
 		font-weight: 600;
