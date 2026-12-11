@@ -13,7 +13,9 @@ const staticPaths = [
 	'/about',
 	'/gallery/toybox',
 	'/hire',
-	'/drift-engine'
+	'/drift-engine',
+	'/gallery',
+	'/gallery/games'
 ];
 
 export const GET: RequestHandler = () => {
