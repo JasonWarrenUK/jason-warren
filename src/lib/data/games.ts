@@ -94,7 +94,15 @@ interface StandaloneGameEntry extends GameEntryCommon {
 
 type GameEntry = PortfolioGameEntry | StandaloneGameEntry;
 
+/** Another game in the same world, with the anchor of its card on the games page. */
+export interface Worldmate {
+	name: string;
+	id: string;
+}
+
 export interface Game {
+	/** Card anchor on the games page; the same slug names the screenshot. */
+	id: string;
 	name: string;
 	pitch: string;
 	section: GameSectionId;
@@ -104,8 +112,8 @@ export interface Game {
 	imageSrc: string;
 	imageAlt: string;
 	tags: string[];
-	/** Names of the other games set in the same world, if any. */
-	sharesWorldWith: string[];
+	/** The other games set in the same world, if any. */
+	sharesWorldWith: Worldmate[];
 	/** Portfolio case study, for anyone curious how it was made. */
 	projectSlug: ProjectSlug | null;
 }
@@ -230,15 +238,16 @@ function entryName(entry: GameEntry): string {
 	return project.name;
 }
 
-function worldmates(entry: GameEntry): string[] {
+function worldmates(entry: GameEntry): Worldmate[] {
 	if (!entry.world) return [];
 	return gameEntries
 		.filter((other) => other !== entry && other.world === entry.world)
-		.map(entryName);
+		.map((other) => ({ name: entryName(other), id: other.image }));
 }
 
 function resolveGame(entry: GameEntry): Game {
 	const shared = {
+		id: entry.image,
 		section: entry.section,
 		imageSrc: gameImagePath(entry.image),
 		imageAlt: entry.imageAlt,

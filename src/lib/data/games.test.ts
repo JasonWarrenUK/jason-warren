@@ -64,8 +64,12 @@ describe('games: images, tags and shared worlds', () => {
 
 	it('names The Work and The Department as sharing a world, each from the other side', () => {
 		const byName = new Map(getGames().map((game) => [game.name, game]));
-		expect(byName.get('The Department')?.sharesWorldWith).toEqual(['The Work']);
-		expect(byName.get('The Work')?.sharesWorldWith).toEqual(['The Department']);
+		expect(byName.get('The Department')?.sharesWorldWith).toEqual([
+			{ name: 'The Work', id: 'the-work' }
+		]);
+		expect(byName.get('The Work')?.sharesWorldWith).toEqual([
+			{ name: 'The Department', id: 'the-department' }
+		]);
 		expect(byName.get('The Tongue')?.sharesWorldWith).toEqual([]);
 	});
 
@@ -73,5 +77,15 @@ describe('games: images, tags and shared worlds', () => {
 		const twcb = getGames().find((game) => game.projectSlug === 'those-who-came-before');
 		expect(twcb?.section).toBe('ongoing');
 		expect(twcb?.action).toBe('Read the notes');
+	});
+});
+
+describe('games: card anchors', () => {
+	it('gives every card a unique id, and every world link points at one', () => {
+		const ids = getGames().map((game) => game.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		for (const game of getGames()) {
+			for (const mate of game.sharesWorldWith) expect(ids).toContain(mate.id);
+		}
 	});
 });

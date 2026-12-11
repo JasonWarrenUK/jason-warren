@@ -1,10 +1,37 @@
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { browser } from '$app/environment';
+	import { page } from '$app/stores';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
+	import TagFilter from '$lib/components/gallery/TagFilter.svelte';
+	import { countTags, filterByTags } from '$lib/gallery/tag-filter.js';
+	import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
+	import { writeParam } from '$lib/url-write.js';
 	import { GAME_IMAGE_HEIGHT, GAME_IMAGE_WIDTH } from '$lib/data/games.js';
 
 	let { data } = $props();
+
+	// Same filter as the toybox: active tags live in ?tags= so a filtered view
+	// can be linked, and prerender (no query string) renders everything.
+	const activeTags = $derived(
+		browser ? decodeTagSet($page.url.searchParams.get('tags')) : new Set<string>()
+	);
+	const allGames = $derived(data.groups.flatMap((group) => group.games));
+	const tagCounts = $derived(countTags(allGames));
+	const visibleGroups = $derived(
+		data.groups
+			.map((group) => ({ ...group, games: filterByTags(group.games, activeTags) }))
+			.filter((group) => group.games.length > 0)
+	);
+	const shownCount = $derived(visibleGroups.reduce((sum, group) => sum + group.games.length, 0));
+
+	function toggleTag(tag: string): void {
+		const next = new Set(activeTags);
+		if (next.has(tag)) next.delete(tag);
+		else next.add(tag);
+		writeParam('tags', encodeTagSet(next));
+	}
 </script>
 
 <Seo
@@ -22,7 +49,17 @@
 		</p>
 	</header>
 
-	{#each data.groups as { section, games } (section.id)}
+	<TagFilter
+		tags={tagCounts}
+		active={activeTags}
+		ontoggle={toggleTag}
+		onclear={() => writeParam('tags', null)}
+		shown={shownCount}
+		total={allGames.length}
+		noun="games"
+	/>
+
+	{#each visibleGroups as { section, games } (section.id)}
 		<section class="group" aria-labelledby="{section.id}-heading">
 			<header class="group__header">
 				<h2 id="{section.id}-heading">{section.title}</h2>
@@ -31,7 +68,7 @@
 
 			<ul class="games" role="list">
 				{#each games as game (game.name)}
-					<li class="game">
+					<li class="game" id={game.id}>
 						<img
 							class="game__shot"
 							src="{base}{game.imageSrc}"
@@ -44,7 +81,12 @@
 						<div class="game__body">
 							<h3 class="game__name">{game.name}</h3>
 							{#if game.sharesWorldWith.length > 0}
-								<p class="game__world">Same world as {game.sharesWorldWith.join(' and ')}</p>
+								<p class="game__world">
+									Same world as
+									{#each game.sharesWorldWith as mate, index (mate.id)}{#if index > 0}
+											and
+										{/if}<a href="#{mate.id}" class="game__world-link">{mate.name}</a>{/each}
+								</p>
 							{/if}
 							<p class="game__pitch">{game.pitch}</p>
 							<ul class="game__tags" aria-label="Tags">
@@ -182,6 +224,28 @@
 		color: var(--color-accent-text);
 		background-color: var(--color-accent-bg);
 		border-radius: var(--radius-sm);
+	}
+
+	.game__world-link {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.game__world-link:focus-visible {
+		outline: 2px solid var(--color-primary-text);
+		outline-offset: 2px;
+	}
+
+	/* Arriving from a "Same world as" link: clear the sticky header, and say
+	   which card the link meant. */
+	.game {
+		scroll-margin-top: calc(var(--site-header-height) + var(--space-6));
+	}
+
+	.game:target {
+		border-color: var(--color-accent);
+		box-shadow: 0 0 0 2px var(--color-accent);
 	}
 
 	.game__tags {
