@@ -177,6 +177,21 @@
 		color-mix(in oklab, black 70%, transparent)
 	);
 
+	/* --- Explainers livery: the Explainers room card on /gallery borrows the
+	   explainers site's printed-paper identity (its "unhurried" layer, which
+	   that repo has made its design system). Hex values are copied from
+	   there, not derived from Reasonable Colors, because matching the
+	   destination exactly is the point: if they move there, move them here.
+	   The explainers site has no dark scheme, so neither does the card: in
+	   dark mode it stays a printed sheet on a dark desk. --- */
+	--color-explainers-paper: #f7f4ed;
+	--color-explainers-ink: #1a2426;
+	--color-explainers-ink-mid: #40514f;
+	--color-explainers-rule: #d6cec0;
+	--color-explainers-mark: #9a5b18;
+	--font-explainers-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+	--font-explainers-body: 'Newsreader', Georgia, serif;
+
 	/* --- Tech lineage edges (registers over the succession inks) --- */
 	--color-edge-lineage-leads-to: var(--ink-succession-fwd);
 	--color-edge-lineage-replaced-by: var(--ink-succession-back);

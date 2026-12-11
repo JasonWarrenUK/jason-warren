@@ -2,6 +2,10 @@
 	import { base } from '$app/paths';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import { galleryRooms } from '$lib/gallery.js';
+	// Only the Explainers room's livery uses these: the explainers site's own
+	// display and body faces, so the card reads as the publication it opens.
+	import '@fontsource-variable/fraunces/opsz.css';
+	import '@fontsource/newsreader/latin-400.css';
 </script>
 
 <Seo
@@ -25,6 +29,7 @@
 				<a
 					href="{base}{room.path}"
 					class="room"
+					data-livery={room.livery}
 					rel={room.served === 'proxied' ? 'external' : undefined}
 				>
 					<h2 class="room__label">{room.label}</h2>
@@ -109,6 +114,46 @@
 		line-height: 1.6;
 		color: var(--color-text-subtle);
 		margin: 0;
+	}
+
+	/* Explainers livery: a printed sheet from the explainers site, with its
+	   paper, ink, square corners, Fraunces headline and hairline rule. That
+	   site has no dark scheme, so the card stays paper in dark mode, a page
+	   lying on a dark desk (see $lib/livery). */
+	.room[data-livery='explainers'] {
+		gap: var(--space-4);
+		background-color: var(--color-explainers-paper);
+		color: var(--color-explainers-ink);
+		border-color: var(--color-explainers-rule);
+		border-radius: 0;
+		/* A sheet lying on the desk rather than a panel set into it. */
+		box-shadow:
+			0 1px 2px color-mix(in oklab, var(--color-explainers-ink) 12%, transparent),
+			0 6px 16px color-mix(in oklab, var(--color-explainers-ink) 10%, transparent);
+	}
+
+	.room[data-livery='explainers']:hover {
+		border-color: var(--color-explainers-mark);
+	}
+
+	.room[data-livery='explainers'] .room__label {
+		padding-bottom: var(--space-3);
+		border-bottom: 1px solid var(--color-explainers-rule);
+		font-family: var(--font-explainers-display);
+		font-size: var(--text-3xl);
+		font-variation-settings: 'opsz' 144;
+		font-weight: 700;
+		line-height: 1.02;
+		letter-spacing: -0.02em;
+		/* The global heading colour is the site's own ink; this is theirs. */
+		color: var(--color-explainers-ink);
+	}
+
+	.room[data-livery='explainers'] .room__pitch {
+		font-family: var(--font-explainers-body);
+		font-size: var(--text-lg);
+		line-height: 1.55;
+		color: var(--color-explainers-ink-mid);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
