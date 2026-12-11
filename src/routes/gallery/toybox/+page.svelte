@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { browser } from '$app/environment';
+	import { page } from '$app/stores';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
+	import TagFilter from '$lib/components/gallery/TagFilter.svelte';
+	import { countTags, filterByTags } from '$lib/gallery/tag-filter.js';
+	import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
+	import { writeParam } from '$lib/url-write.js';
 	import { toyImagePath, TOY_IMAGE_WIDTH, TOY_IMAGE_HEIGHT } from '$lib/data/toybox.js';
 	import { formatDayMonthYear } from '$lib/format-date.js';
 	import type { PageData } from './$types';
@@ -11,6 +17,21 @@
 	}
 
 	let { data }: Props = $props();
+
+	// Active tags live in ?tags= so a filtered view can be linked. Prerender
+	// has no query string, so the server always renders the full list.
+	const activeTags = $derived(
+		browser ? decodeTagSet($page.url.searchParams.get('tags')) : new Set<string>()
+	);
+	const tagCounts = $derived(countTags(data.toys));
+	const visibleToys = $derived(filterByTags(data.toys, activeTags));
+
+	function toggleTag(tag: string): void {
+		const next = new Set(activeTags);
+		if (next.has(tag)) next.delete(tag);
+		else next.add(tag);
+		writeParam('tags', encodeTagSet(next));
+	}
 </script>
 
 <Seo
@@ -26,15 +47,21 @@
 			wrote the job; Claude writes every line of every toy. They tend towards dead languages, old
 			calendars and gods with too many names.
 		</p>
-		<p class="page__count">
-			{data.toys.length}
-			{data.toys.length === 1 ? 'toy' : 'toys'} so far, newest first. Each opens on claude.ai in a new
-			tab.
-		</p>
+		<p class="page__count">Newest first. Each opens on claude.ai in a new tab.</p>
 	</header>
 
+	<TagFilter
+		tags={tagCounts}
+		active={activeTags}
+		ontoggle={toggleTag}
+		onclear={() => writeParam('tags', null)}
+		shown={visibleToys.length}
+		total={data.toys.length}
+		noun="toys"
+	/>
+
 	<ol class="toys">
-		{#each data.toys as toy (toy.slug)}
+		{#each visibleToys as toy (toy.slug)}
 			<li class="toy" id={toy.slug}>
 				{#if toy.imageAlt}
 					<img
