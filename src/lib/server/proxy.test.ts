@@ -104,4 +104,80 @@ describe('createProxyHandler', () => {
 		expect(sent.get('if-none-match')).toBe('"abc"');
 		expect(sent.has('cookie')).toBe(false);
 	});
+
+	describe('with transformHtml', () => {
+		const page = () =>
+			new Response('<body>desk</body>', {
+				headers: { 'content-type': 'text/html; charset=utf-8', etag: '"abc"' }
+			});
+		const mark = (html: string): string => html.replace('<body>', '<body><!--bar-->');
+
+		it('rewrites a page navigation and drops the validators that no longer match it', async () => {
+			const handler = createProxyHandler(
+				{ origin: ORIGIN, transformHtml: mark },
+				upstreamReturning(page()) as unknown as typeof fetch
+			);
+			const response = await handler(
+				eventFor('/goblin-mode/', { headers: { accept: 'text/html' } })
+			);
+
+			expect(await response.text()).toBe('<body><!--bar-->desk</body>');
+			expect(response.headers.get('etag')).toBeNull();
+		});
+
+		it('never asks the upstream for a 304 on a page navigation', async () => {
+			const fetchImpl = upstreamReturning(page());
+			const handler = createProxyHandler(
+				{ origin: ORIGIN, transformHtml: mark },
+				fetchImpl as unknown as typeof fetch
+			);
+			await handler(
+				eventFor('/goblin-mode/', { headers: { accept: 'text/html', 'if-none-match': '"abc"' } })
+			);
+
+			const [, init] = fetchImpl.mock.calls[0] as [URL, RequestInit];
+			expect(new Headers(init.headers).get('if-none-match')).toBeNull();
+		});
+
+		it('rewrites a not-found page, so it still has a way out', async () => {
+			const handler = createProxyHandler(
+				{ origin: ORIGIN, transformHtml: mark },
+				upstreamReturning(
+					new Response('<body>gone</body>', {
+						status: 404,
+						headers: { 'content-type': 'text/html' }
+					})
+				) as unknown as typeof fetch
+			);
+			const response = await handler(
+				eventFor('/goblin-mode/x/', { headers: { accept: 'text/html' } })
+			);
+			expect(response.status).toBe(404);
+			expect(await response.text()).toBe('<body><!--bar-->gone</body>');
+		});
+
+		it('leaves non-page requests, redirects and errors other than 404 alone', async () => {
+			const forScript = createProxyHandler(
+				{ origin: ORIGIN, transformHtml: mark },
+				upstreamReturning(page()) as unknown as typeof fetch
+			);
+			expect(await (await forScript(eventFor('/goblin-mode/app.js'))).text()).toBe(
+				'<body>desk</body>'
+			);
+
+			const broken = createProxyHandler(
+				{ origin: ORIGIN, transformHtml: mark },
+				upstreamReturning(
+					new Response('<body>gone</body>', {
+						status: 500,
+						headers: { 'content-type': 'text/html' }
+					})
+				) as unknown as typeof fetch
+			);
+			const response = await broken(
+				eventFor('/goblin-mode/x/', { headers: { accept: 'text/html' } })
+			);
+			expect(await response.text()).toBe('<body>gone</body>');
+		});
+	});
 });

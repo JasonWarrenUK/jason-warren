@@ -108,7 +108,8 @@ export function createProxyHandler(
 
 		const isHtmlPage =
 			transforming &&
-			upstream.status === 200 &&
+			// A not-found page gets the corridor too: it is the way out.
+			(upstream.status === 200 || upstream.status === 404) &&
 			(upstream.headers.get('content-type') ?? '').includes('text/html');
 
 		if (isHtmlPage && target.transformHtml) {
