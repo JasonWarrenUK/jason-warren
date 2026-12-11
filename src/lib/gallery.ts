@@ -11,6 +11,13 @@ export interface GalleryRoom {
 	pitch: string;
 	/** 'proxied' paths are forwarded to another deployment by $lib/server/proxy.ts. */
 	served: 'here' | 'proxied';
+	/**
+	 * One 16:10 picture of what is inside, for the hub page card (path
+	 * relative to the site base). Decorative there: the card is a link
+	 * already named by its label and pitch, and every screenshot keeps its
+	 * full description on its own room's card.
+	 */
+	image: string;
 }
 
 /**
@@ -25,25 +32,30 @@ const rooms: GalleryRoom[] = [
 		path: '/gallery/games',
 		label: 'Games',
 		pitch: 'Games you can play in a browser tab, plus helpers for the ones played round a table.',
-		served: 'here'
+		served: 'here',
+		image: '/gallery/games/the-department.webp'
 	},
 	{
 		path: '/gallery/explainers/',
 		label: 'Explainers',
 		pitch: 'Interactive essays: poke the ideas and watch them push back.',
-		served: 'proxied'
+		served: 'proxied',
+		image: '/gallery/rooms/explainers.webp'
 	},
 	{
 		path: '/gallery/toybox',
 		label: 'Toybox',
-		pitch: 'Small experiments, made overnight, one at a time.',
-		served: 'here'
+		pitch: 'Small toys a Claude job builds overnight, one at a time.',
+		served: 'here',
+		image: '/gallery/toybox/seven-ships.webp'
 	},
 	{
 		path: '/gallery/experiments',
 		label: 'Experiments',
-		pitch: 'Odd one-off builds since 2020, dated, each saying what I was learning at the time.',
-		served: 'here'
+		pitch:
+			'Odd one-off builds since 2020, each saying what I was learning at the time. This is the room where the workings show.',
+		served: 'here',
+		image: '/gallery/experiments/melonhead.webp'
 	}
 ];
 

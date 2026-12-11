@@ -59,6 +59,7 @@
 					<FilterChip
 						label="{tag} ({count})"
 						active={active.has(tag)}
+						disabled={count === 0}
 						onclick={() => ontoggle(tag)}
 					/>
 				</li>

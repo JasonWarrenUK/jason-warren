@@ -16,11 +16,27 @@
 	 * chips open it too. The detail sits outside the face, so its links are
 	 * never under that overlay.
 	 *
+	 * The card's main link (Play, Open) can sit on the closed face as well, so
+	 * the thing the card is for is one tap away (Jason, 11 Dec 2026). It is a
+	 * real link lifted above the face's overlay, never inside the toggle
+	 * button, so it can be middle-clicked, long-pressed and crawled.
+	 *
+	 * Opened in a grid wide enough for two columns, the card takes the whole
+	 * row: picture and face on the left, detail on the right (Jason's pick, 11
+	 * Dec 2026, over leaving a hole beside it). The page's grid sets
+	 * `grid-auto-flow: dense` and `container: gallery-grid / inline-size` so
+	 * later cards fill the cells it leaves; on one column nothing changes.
+	 * Because the card can move down a row as it opens, it is scrolled back
+	 * into view.
+	 *
 	 * Arriving at #id (a "Same world as" link, a shared URL) opens the card.
 	 */
-	import { onMount, type Snippet } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { slideDuration } from '$lib/gallery/motion.js';
+	import CardActions from '$lib/components/gallery/CardActions.svelte';
+	import type { CardAction } from '$lib/gallery/card-action.js';
+	import type { Strapline } from '$lib/gallery/strapline.js';
 
 	interface CardImage {
 		src: string;
@@ -39,16 +55,27 @@
 		/** Small line above the title, usually a date. */
 		meta?: Snippet;
 		/** A very short line under the title, visible while closed. */
-		strapline?: string;
+		strapline?: Strapline;
 		/** Chips on the closed face. */
 		chips?: Snippet;
+		/** The main link, shown on the closed face beside the expand hint. */
+		action?: CardAction;
 		/** Everything the open card adds. */
 		detail: Snippet;
 	}
 
-	let { id, title, level = 2, image, meta, strapline, chips, detail }: Props = $props();
+	let { id, title, level = 2, image, meta, strapline, chips, action, detail }: Props = $props();
 
 	let open = $state(false);
+	let card: HTMLLIElement | undefined = $state();
+
+	async function toggle(): Promise<void> {
+		open = !open;
+		if (!open || !card) return;
+		await tick();
+		const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		card.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+	}
 	const detailId = $derived(`${id}-detail`);
 	const headingTag = $derived(`h${level}`);
 
@@ -62,7 +89,7 @@
 	});
 </script>
 
-<li class="gcard sticker" class:gcard--open={open} {id}>
+<li class="gcard sticker" class:gcard--open={open} {id} bind:this={card}>
 	<div class="gcard__face">
 		{#if image}
 			<img
@@ -85,16 +112,33 @@
 					class="gcard__toggle"
 					aria-expanded={open}
 					aria-controls={detailId}
-					onclick={() => (open = !open)}>{title}</button
+					onclick={toggle}>{title}</button
 				>
 			</svelte:element>
 			{#if strapline}
-				<p class="gcard__strapline">{strapline}</p>
+				{#if typeof strapline === 'string'}
+					<p class="gcard__strapline">{strapline}</p>
+				{:else}
+					<p class="gcard__strapline gcard__strapline--corrected">
+						{#each strapline as part, index (index)}{#if typeof part === 'string'}{part}{:else}<span
+									class="gcard__fix"
+									><del aria-hidden="true">{part.struck}</del><span
+										class="gcard__caret"
+										aria-hidden="true">‸</span
+									><ins>{part.inserted}</ins></span
+								>{/if}{/each}
+					</p>
+				{/if}
 			{/if}
 			{#if chips}
 				<div class="gcard__chips">{@render chips()}</div>
 			{/if}
-			<span class="gcard__hint" aria-hidden="true">{open ? 'Collapse −' : 'Expand +'}</span>
+			<div class="gcard__foot">
+				{#if action}
+					<div class="gcard__action"><CardActions actions={[action]} /></div>
+				{/if}
+				<span class="gcard__hint" aria-hidden="true">{open ? 'Collapse −' : 'Expand +'}</span>
+			</div>
 		</div>
 	</div>
 
@@ -196,6 +240,39 @@
 		color: var(--color-text-subtle);
 	}
 
+	/* Room above the line for a correction written in over a caret. */
+	.gcard__strapline--corrected {
+		padding-top: 1.1em;
+	}
+
+	.gcard__fix {
+		position: relative;
+		display: inline-block;
+	}
+
+	.gcard__fix del {
+		text-decoration-thickness: 2px;
+		text-decoration-color: var(--color-accent-text);
+	}
+
+	.gcard__caret {
+		color: var(--color-accent-text);
+		font-weight: 700;
+	}
+
+	/* The insertion sits above the caret, as if pencilled in. */
+	.gcard__fix ins {
+		position: absolute;
+		bottom: 72%;
+		right: -0.4em;
+		transform: translateX(50%);
+		white-space: nowrap;
+		text-decoration: none;
+		font-size: 0.92em;
+		font-style: italic;
+		color: var(--color-accent-text);
+	}
+
 	.gcard__chips {
 		display: flex;
 		flex-wrap: wrap;
@@ -203,7 +280,28 @@
 		padding-top: var(--space-1);
 	}
 
+	.gcard__foot {
+		align-self: stretch;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding-top: var(--space-1);
+	}
+
+	/* Above the toggle's face-wide overlay, so the link takes its own taps. */
+	.gcard__action {
+		position: relative;
+		z-index: 1;
+	}
+
+	.gcard__action :global(.card-actions) {
+		margin-top: 0;
+	}
+
 	.gcard__hint {
+		margin-left: auto;
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
 		font-weight: 600;
@@ -221,6 +319,22 @@
 		font-size: var(--text-base);
 		line-height: 1.6;
 		color: var(--color-text-subtle);
+	}
+
+	@container gallery-grid (min-width: 42rem) {
+		.gcard--open {
+			grid-column: 1 / -1;
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			align-items: start;
+		}
+
+		.gcard--open .gcard__detail {
+			align-self: stretch;
+			border-top: 0;
+			border-left: 1px dashed var(--color-border);
+			padding-top: var(--space-5);
+		}
 	}
 
 	.gcard__detail :global(p) {
