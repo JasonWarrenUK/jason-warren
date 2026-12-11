@@ -36,3 +36,16 @@ export function formatMonthYear(iso: string): string {
 	}
 	return `${MONTH_NAMES[month - 1]} ${iso.slice(0, 4)}`;
 }
+
+/**
+ * "2026-12-09" → "9 December 2026". For dates that are genuinely day-precise,
+ * such as a toy's publish date. Same validation as formatMonthYear, plus a
+ * day-of-month range check.
+ */
+export function formatDayMonthYear(iso: string): string {
+	const day = Number(iso.slice(8, 10));
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || day < 1 || day > 31) {
+		throw new Error(`formatDayMonthYear: invalid ISO date "${iso}"`);
+	}
+	return `${day} ${formatMonthYear(iso)}`;
+}
