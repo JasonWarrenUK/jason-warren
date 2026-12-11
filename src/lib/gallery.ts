@@ -4,8 +4,6 @@
  * hub page and the Gallery's own nav row, so they cannot disagree.
  */
 
-import type { Livery } from './livery.js';
-
 export interface GalleryRoom {
 	path: string;
 	label: string;
@@ -13,8 +11,6 @@ export interface GalleryRoom {
 	pitch: string;
 	/** 'proxied' paths are forwarded to another deployment by $lib/server/proxy.ts. */
 	served: 'here' | 'proxied';
-	/** The destination's look, worn by the room card that leads there; see $lib/livery. */
-	livery?: Livery;
 }
 
 /**
@@ -35,8 +31,7 @@ const rooms: GalleryRoom[] = [
 		path: '/gallery/explainers/',
 		label: 'Explainers',
 		pitch: 'Interactive essays: poke the ideas and watch them push back.',
-		served: 'proxied',
-		livery: 'explainers'
+		served: 'proxied'
 	},
 	{
 		path: '/gallery/toybox',

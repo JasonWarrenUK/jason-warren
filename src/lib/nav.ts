@@ -7,7 +7,6 @@
  */
 
 import { galleryRooms } from './gallery.js';
-import type { Livery } from './livery.js';
 
 export interface NavLink {
 	path: string;
@@ -39,8 +38,6 @@ export interface HubLink {
 	path: string;
 	label: string;
 	served: 'here' | 'proxied';
-	/** The destination's look, worn by the door that leads there; see $lib/livery. */
-	livery?: Livery;
 }
 
 export const hubLinks: HubLink[] = [
@@ -57,8 +54,7 @@ export const hubLinks: HubLink[] = [
 	{
 		path: '/goblin-mode/',
 		label: 'Goblin Mode',
-		served: 'proxied',
-		livery: 'goblin-mode'
+		served: 'proxied'
 	}
 ];
 

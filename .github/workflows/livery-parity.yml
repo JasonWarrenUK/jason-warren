@@ -1,0 +1,23 @@
+name: Livery parity
+
+# The destinations (goblin-mode, explainers) change without anyone pushing
+# here, so check daily that the cards borrowing their looks still match.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Livery parity check
+        run: bun run liveries:parity

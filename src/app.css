@@ -4,6 +4,9 @@
 /* Semantic design tokens built on top of Reasonable Colors. */
 @import '$lib/styles/tokens.css';
 
+/* Liveries: the looks cards borrow from the places they lead to. */
+@import '$lib/styles/liveries.css';
+
 /* Minimal reset. */
 @import '$lib/styles/reset.css';
 

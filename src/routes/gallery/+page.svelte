@@ -2,8 +2,9 @@
 	import { base } from '$app/paths';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import { galleryRooms } from '$lib/gallery.js';
-	// Only the Explainers room's livery uses these: the explainers site's own
-	// display and body faces, so the card reads as the publication it opens.
+	import { liveryFor } from '$lib/livery.js';
+	// The Explainers room's livery faces: the explainers site's own display
+	// and body type. The render check fails if a room's faces never load.
 	import '@fontsource-variable/fraunces/opsz.css';
 	import '@fontsource/newsreader/latin-400.css';
 </script>
@@ -25,11 +26,12 @@
 
 	<ul class="rooms" role="list">
 		{#each galleryRooms as room (room.path)}
+			{@const livery = liveryFor(room.path)}
 			<li>
 				<a
 					href="{base}{room.path}"
 					class="room"
-					data-livery={room.livery}
+					data-livery={livery}
 					rel={room.served === 'proxied' ? 'external' : undefined}
 				>
 					<h2 class="room__label">{room.label}</h2>
@@ -78,16 +80,21 @@
 		gap: var(--space-6);
 	}
 
+	/* Every room reads its look from --livery-* (see $lib/livery). Only
+	   ornaments one livery alone has are named per livery below. */
 	.room {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
 		height: 100%;
 		padding: var(--space-6);
-		background-color: var(--color-surface-raised);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		color: var(--color-text);
+		background-color: var(--livery-paper);
+		color: var(--livery-ink);
+		font-family: var(--livery-font-body);
+		border: var(--livery-card-border);
+		border-radius: var(--livery-card-radius);
+		box-shadow: var(--livery-card-shadow);
+		transform: rotate(var(--livery-card-tilt));
 		text-decoration: none;
 		transition:
 			border-color var(--dur-micro) var(--ease-standard),
@@ -95,8 +102,8 @@
 	}
 
 	.room:hover {
-		border-color: var(--color-accent);
-		transform: translateY(-2px);
+		border-color: var(--livery-accent);
+		transform: rotate(0deg) translateY(-2px);
 	}
 
 	.room:focus-visible {
@@ -105,60 +112,45 @@
 	}
 
 	.room__label {
+		font-family: var(--livery-font-display);
 		font-size: var(--text-2xl);
 		font-weight: 700;
+		/* The global heading colour is this site's ink, not the livery's. */
+		color: var(--livery-ink);
 	}
 
 	.room__pitch {
 		font-size: var(--text-base);
 		line-height: 1.6;
-		color: var(--color-text-subtle);
+		color: var(--livery-ink-soft);
 		margin: 0;
 	}
 
-	/* Explainers livery: a printed sheet from the explainers site, with its
-	   paper, ink, square corners, Fraunces headline and hairline rule. That
-	   site has no dark scheme, so the card stays paper in dark mode, a page
-	   lying on a dark desk (see $lib/livery). */
+	/* Explainers ornament: the site's collection card, with its marked left
+	   edge, a big optical-size Fraunces headline over a hairline rule and a
+	   reading-size pitch. */
 	.room[data-livery='explainers'] {
 		gap: var(--space-4);
-		background-color: var(--color-explainers-paper);
-		color: var(--color-explainers-ink);
-		border-color: var(--color-explainers-rule);
-		border-radius: 0;
-		/* A sheet lying on the desk rather than a panel set into it. */
-		box-shadow:
-			0 1px 2px color-mix(in oklab, var(--color-explainers-ink) 12%, transparent),
-			0 6px 16px color-mix(in oklab, var(--color-explainers-ink) 10%, transparent);
-	}
-
-	.room[data-livery='explainers']:hover {
-		border-color: var(--color-explainers-mark);
+		border-left: 3px solid var(--livery-accent);
 	}
 
 	.room[data-livery='explainers'] .room__label {
 		padding-bottom: var(--space-3);
-		border-bottom: 1px solid var(--color-explainers-rule);
-		font-family: var(--font-explainers-display);
+		border-bottom: 1px solid var(--livery-rule);
 		font-size: var(--text-3xl);
 		font-variation-settings: 'opsz' 144;
-		font-weight: 700;
 		line-height: 1.02;
 		letter-spacing: -0.02em;
-		/* The global heading colour is the site's own ink; this is theirs. */
-		color: var(--color-explainers-ink);
 	}
 
 	.room[data-livery='explainers'] .room__pitch {
-		font-family: var(--font-explainers-body);
 		font-size: var(--text-lg);
 		line-height: 1.55;
-		color: var(--color-explainers-ink-mid);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.room:hover {
-			transform: none;
+			transform: rotate(var(--livery-card-tilt));
 		}
 	}
 </style>

@@ -1,0 +1,54 @@
+/*
+ * Liveries (see $lib/livery). A card says where it leads with data-livery;
+ * this file dresses it in that place's role tokens, so the card's own styles
+ * read only --livery-* and never name a livery. Shape roles a livery leaves
+ * unset fall back to the site defaults.
+ *
+ * Generated shape, hand-kept: livery.test.ts fails if a livery is missing
+ * here or a block omits a role.
+ */
+
+[data-livery='portfolio'] {
+	--livery-paper: var(--portfolio-paper);
+	--livery-ink: var(--portfolio-ink);
+	--livery-ink-soft: var(--portfolio-ink-soft);
+	--livery-rule: var(--portfolio-rule);
+	--livery-accent: var(--portfolio-accent);
+	--livery-pop: var(--portfolio-pop);
+	--livery-font-display: var(--portfolio-font-display);
+	--livery-font-body: var(--portfolio-font-body);
+	--livery-card-radius: var(--portfolio-card-radius, 0.5rem);
+	--livery-card-border: var(--portfolio-card-border, 1px solid var(--portfolio-rule));
+	--livery-card-shadow: var(--portfolio-card-shadow, none);
+	--livery-card-tilt: var(--portfolio-card-tilt, 0deg);
+}
+
+[data-livery='goblin-mode'] {
+	--livery-paper: var(--goblin-mode-paper);
+	--livery-ink: var(--goblin-mode-ink);
+	--livery-ink-soft: var(--goblin-mode-ink-soft);
+	--livery-rule: var(--goblin-mode-rule);
+	--livery-accent: var(--goblin-mode-accent);
+	--livery-pop: var(--goblin-mode-pop);
+	--livery-font-display: var(--goblin-mode-font-display);
+	--livery-font-body: var(--goblin-mode-font-body);
+	--livery-card-radius: var(--goblin-mode-card-radius, 0.5rem);
+	--livery-card-border: var(--goblin-mode-card-border, 1px solid var(--goblin-mode-rule));
+	--livery-card-shadow: var(--goblin-mode-card-shadow, none);
+	--livery-card-tilt: var(--goblin-mode-card-tilt, 0deg);
+}
+
+[data-livery='explainers'] {
+	--livery-paper: var(--explainers-paper);
+	--livery-ink: var(--explainers-ink);
+	--livery-ink-soft: var(--explainers-ink-soft);
+	--livery-rule: var(--explainers-rule);
+	--livery-accent: var(--explainers-accent);
+	--livery-pop: var(--explainers-pop);
+	--livery-font-display: var(--explainers-font-display);
+	--livery-font-body: var(--explainers-font-body);
+	--livery-card-radius: var(--explainers-card-radius, 0.5rem);
+	--livery-card-border: var(--explainers-card-border, 1px solid var(--explainers-rule));
+	--livery-card-shadow: var(--explainers-card-shadow, none);
+	--livery-card-tilt: var(--explainers-card-tilt, 0deg);
+}
