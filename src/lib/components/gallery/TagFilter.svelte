@@ -4,6 +4,10 @@
 	 * set (usually in the URL) and passes toggle/clear handlers, so the same
 	 * component serves the toybox and the games page. Matching rules live in
 	 * $lib/gallery/tag-filter.ts.
+	 *
+	 * A page with more than one filter row (the games page splits players
+	 * from genres) gives each row a label and leaves out shown/total/noun,
+	 * then writes one status line for the lot itself.
 	 */
 	import FilterChip from '$lib/components/filter/FilterChip.svelte';
 	import type { TagCount } from '$lib/gallery/tag-filter.js';
@@ -13,42 +17,55 @@
 		tags: TagCount[];
 		active: Set<string>;
 		ontoggle: (tag: string) => void;
-		onclear: () => void;
+		onclear?: () => void;
+		/** Visible name for the row, e.g. "Players". Omit for a lone filter. */
+		label?: string;
 		/** How many items the current selection shows, out of how many. */
-		shown: number;
-		total: number;
-		/** Plural noun for the status line, e.g. "toys" or "games". */
-		noun: string;
+		shown?: number;
+		total?: number;
+		/** Plural noun for the status line, e.g. "toys" or "games". Omit for no status line. */
+		noun?: string;
 	}
 
-	let { tags, active, ontoggle, onclear, shown, total, noun }: Props = $props();
+	let { tags, active, ontoggle, onclear, label, shown, total, noun }: Props = $props();
 </script>
 
-<div class="tag-filter" role="group" aria-label="Filter by tag">
-	<ul class="tag-filter__chips">
-		{#each tags as { tag, count } (tag)}
-			<li>
-				<FilterChip
-					label="{tag} ({count})"
-					active={active.has(tag)}
-					onclick={() => ontoggle(tag)}
-				/>
-			</li>
-		{/each}
-	</ul>
-
-	<div class="tag-filter__status">
-		<p aria-live="polite">
-			{#if active.size === 0}
-				All {total} {noun}
-			{:else}
-				{shown} of {total} {noun}, matching any selected tag
-			{/if}
-		</p>
-		{#if active.size > 0}
-			<button type="button" class="tag-filter__clear" onclick={onclear}>Clear</button>
+<div
+	class="tag-filter"
+	role="group"
+	aria-label={label ? `Filter by ${label.toLowerCase()}` : 'Filter by tag'}
+>
+	<div class="tag-filter__row">
+		{#if label}
+			<span class="tag-filter__label" aria-hidden="true">{label}</span>
 		{/if}
+		<ul class="tag-filter__chips">
+			{#each tags as { tag, count } (tag)}
+				<li>
+					<FilterChip
+						label="{tag} ({count})"
+						active={active.has(tag)}
+						onclick={() => ontoggle(tag)}
+					/>
+				</li>
+			{/each}
+		</ul>
 	</div>
+
+	{#if noun !== undefined}
+		<div class="tag-filter__status">
+			<p aria-live="polite">
+				{#if active.size === 0}
+					All {total} {noun}
+				{:else}
+					{shown} of {total} {noun}, matching any selected tag
+				{/if}
+			</p>
+			{#if active.size > 0 && onclear}
+				<button type="button" class="tag-filter__clear" onclick={onclear}>Clear</button>
+			{/if}
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -65,6 +82,20 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
+	}
+
+	.tag-filter__row {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-3);
+	}
+
+	.tag-filter__label {
+		flex: none;
+		width: 4.5rem;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--color-text-subtle);
 	}
 
 	.tag-filter__status {

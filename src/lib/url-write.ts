@@ -14,11 +14,22 @@ import { get } from 'svelte/store';
  * never during SSR/prerender — the one-shot get() avoids a leaked subscription.
  */
 export function writeParam(key: string, value: string | null): void {
+	writeParams({ [key]: value });
+}
+
+/**
+ * Write several search params in one navigation. Two writeParam calls in a
+ * row would race: the second reads the page URL before the first goto has
+ * landed and puts the first param back.
+ */
+export function writeParams(params: Record<string, string | null>): void {
 	const url = new URL(get(page).url);
-	if (value === null) {
-		url.searchParams.delete(key);
-	} else {
-		url.searchParams.set(key, value);
+	for (const [key, value] of Object.entries(params)) {
+		if (value === null) {
+			url.searchParams.delete(key);
+		} else {
+			url.searchParams.set(key, value);
+		}
 	}
 	goto(url.toString(), { replaceState: true, keepFocus: true, noScroll: true });
 }
