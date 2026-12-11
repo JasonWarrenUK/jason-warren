@@ -11,6 +11,7 @@ const staticPaths = [
 	'/timeline',
 	'/toolkit',
 	'/about',
+	'/gallery/toybox',
 	'/hire',
 	'/drift-engine'
 ];
