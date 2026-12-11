@@ -92,60 +92,62 @@
 		<!-- Mobile bar: ThemeToggle always visible + hamburger toggle -->
 		<div class="site-nav__mobile-bar">
 			<ThemeToggle />
-			<details class="site-nav__menu" bind:this={menuDetails}>
-				<summary class="site-nav__toggle" aria-label="Menu">
-					<!-- Hamburger icon: 18×18, stroke-width 2, matching ThemeToggle SVG style -->
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="18"
-						height="18"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-						class="site-nav__hamburger-icon"
-					>
-						<line x1="3" y1="6" x2="21" y2="6" />
-						<line x1="3" y1="12" x2="21" y2="12" />
-						<line x1="3" y1="18" x2="21" y2="18" />
-					</svg>
-					<!-- Close (×) icon shown when open, via CSS -->
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="18"
-						height="18"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-						class="site-nav__close-icon"
-					>
-						<line x1="18" y1="6" x2="6" y2="18" />
-						<line x1="6" y1="6" x2="18" y2="18" />
-					</svg>
-				</summary>
+			{#if navLinks.length > 0}
+				<details class="site-nav__menu" bind:this={menuDetails}>
+					<summary class="site-nav__toggle" aria-label="Menu">
+						<!-- Hamburger icon: 18×18, stroke-width 2, matching ThemeToggle SVG style -->
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="18"
+							height="18"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+							class="site-nav__hamburger-icon"
+						>
+							<line x1="3" y1="6" x2="21" y2="6" />
+							<line x1="3" y1="12" x2="21" y2="12" />
+							<line x1="3" y1="18" x2="21" y2="18" />
+						</svg>
+						<!-- Close (×) icon shown when open, via CSS -->
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="18"
+							height="18"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+							class="site-nav__close-icon"
+						>
+							<line x1="18" y1="6" x2="6" y2="18" />
+							<line x1="6" y1="6" x2="18" y2="18" />
+						</svg>
+					</summary>
 
-				<div class="site-nav__panel">
-					<ul class="site-nav__panel-links" role="list">
-						{#each navLinks as link (link.path)}
-							<li>
-								<a
-									href="{base}{link.path}"
-									class="site-nav__panel-link"
-									rel={link.served === 'proxied' ? 'external' : undefined}
-									onclick={closeMenu}>{link.label}</a
-								>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			</details>
+					<div class="site-nav__panel">
+						<ul class="site-nav__panel-links" role="list">
+							{#each navLinks as link (link.path)}
+								<li>
+									<a
+										href="{base}{link.path}"
+										class="site-nav__panel-link"
+										rel={link.served === 'proxied' ? 'external' : undefined}
+										onclick={closeMenu}>{link.label}</a
+									>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</details>
+			{/if}
 		</div>
 	</nav>
 </header>
@@ -158,8 +160,8 @@
 	<div class="site-footer__inner">
 		<p class="site-footer__text">
 			Built with
-			<a href="{base}/drift-engine" class="site-footer__link">SvelteKit 2 and Svelte 5</a>. Source
-			on
+			<a href="{base}/portfolio/drift-engine" class="site-footer__link">SvelteKit 2 and Svelte 5</a
+			>. Source on
 			<a href={GITHUB_REPO_URL} class="site-footer__link" target="_blank" rel="noopener noreferrer">
 				GitHub
 			</a>. Find me on

@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getAllProjects } from '$lib/data/queries.js';
 import { entries as ogEntries } from './[slug].png/+server.js';
-import { entries as projectPageEntries } from '../projects/[slug]/+page.js';
+import { entries as projectPageEntries } from '../portfolio/projects/[slug]/+page.js';
 
 describe('OG card coverage', () => {
 	const projectSlugs = new Set(getAllProjects().map((p) => p.slug));
@@ -46,7 +46,7 @@ describe('sitemap route coverage', () => {
 	// new endpoint under src/routes/ fails this test loudly instead of being
 	// silently skipped.
 	const nonPageRouteDirs = new Set([
-		'projects/[slug]', // dynamic: project paths are added separately, from getAllProjects()
+		'portfolio/projects/[slug]', // dynamic: project paths are added separately, from getAllProjects()
 		'og/[slug].png', // +server.ts only: the image endpoint itself, not a page
 		'sitemap.xml' // +server.ts only: the sitemap endpoint itself
 	]);

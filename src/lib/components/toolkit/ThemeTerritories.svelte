@@ -78,7 +78,7 @@
 			{/each}
 		</ul>
 
-		<a href="{base}/toolkit" class="themes-teaser__cta">Explore the toolkit →</a>
+		<a href="{base}/portfolio/toolkit" class="themes-teaser__cta">Explore the toolkit →</a>
 	</section>
 {:else}
 	<section class="themes" aria-label="Theme territories">
@@ -93,7 +93,7 @@
 							{@const spans = (themeCountBySlug.get(project.slug) ?? 1) > 1}
 							<li>
 								<a
-									href="{base}/projects/{project.slug}"
+									href="{base}/portfolio/projects/{project.slug}"
 									class="themes__chip"
 									class:themes__chip--active={effectiveSlug === project.slug}
 									class:themes__chip--pinned={pinnedSlug === project.slug}

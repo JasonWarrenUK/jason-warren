@@ -74,7 +74,7 @@
 			restored = true;
 			const saved = sessionStorage.getItem(FILTERS_KEY);
 			if (!search && saved) {
-				goto(`${base}/projects${saved}`, { replaceState: true, keepFocus: true });
+				goto(`${base}/portfolio/projects${saved}`, { replaceState: true, keepFocus: true });
 				return;
 			}
 		}
