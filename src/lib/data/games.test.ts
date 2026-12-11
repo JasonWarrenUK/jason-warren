@@ -37,10 +37,28 @@ describe('games', () => {
 		expect(new Set(names).size).toBe(names.length);
 	});
 
-	it('groups games under their sections in display order, every game accounted for', () => {
+	it('groups every game under its section, sections and games newest first', () => {
 		const grouped = getGamesBySection();
-		expect(grouped.map((group) => group.section.id)).toEqual(gameSections.map((s) => s.id));
 		expect(grouped.flatMap((group) => group.games)).toHaveLength(getGames().length);
+		const sectionIds = new Set(gameSections.map((s) => s.id));
+		const newest = grouped.map((group) => group.games[0].lastWorkedOn);
+		expect(newest).toEqual([...newest].sort().reverse());
+		for (const group of grouped) {
+			expect(sectionIds.has(group.section.id)).toBe(true);
+			const dates = group.games.map((game) => game.lastWorkedOn);
+			expect(dates, group.section.id).toEqual([...dates].sort().reverse());
+			for (const game of group.games) expect(game.section).toBe(group.section.id);
+		}
+	});
+
+	it('dates every game with a real day that is not in the future', () => {
+		const today = new Date().toISOString().slice(0, 10);
+		for (const game of getGames()) {
+			expect(game.lastWorkedOn, game.name).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+			const parsed = new Date(`${game.lastWorkedOn}T00:00:00Z`).toISOString().slice(0, 10);
+			expect(parsed, game.name).toBe(game.lastWorkedOn);
+			expect(game.lastWorkedOn <= today, game.name).toBe(true);
+		}
 	});
 });
 

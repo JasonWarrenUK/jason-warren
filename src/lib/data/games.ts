@@ -18,7 +18,7 @@
 import { getBySlug } from './queries.js';
 import type { ProjectSlug } from './types.js';
 
-export type GameSectionId = 'playable' | 'tools' | 'early' | 'ongoing';
+export type GameSectionId = 'released' | 'playable' | 'tools' | 'early' | 'ongoing';
 
 export interface GameSection {
 	id: GameSectionId;
@@ -26,8 +26,13 @@ export interface GameSection {
 	intro: string;
 }
 
-/** Display order of the sections, and their headings. */
+/** The sections and their headings. Display order comes from their games' dates. */
 export const gameSections: GameSection[] = [
+	{
+		id: 'released',
+		title: 'Released',
+		intro: 'Finished, submitted and out in the world. A jam deadline counts as finished.'
+	},
 	{
 		id: 'playable',
 		title: 'Playable works in progress',
@@ -88,6 +93,18 @@ interface GameEntryCommon {
 	/** How many can play: a filter row of its own, not shown on the cards. */
 	players: PlayerMode[];
 	world?: GameWorldId;
+	/**
+	 * ISO date of the repo's latest significant commit: not a merge, bot,
+	 * docs, chore, CI, style, test or dependency commit, and not one that
+	 * only touches docs, CI config or lockfiles. Kept by hand and refreshed
+	 * with `bun run games:dates`, which prints any that have moved.
+	 */
+	lastWorkedOn: string;
+	/**
+	 * Why lastWorkedOn doesn't come from git, where the history misleads (a
+	 * repo re-uploaded long after the work). games:dates leaves these alone.
+	 */
+	datedByHand?: string;
 	/** GitHub logins of the other people who built it; omit for solo work. */
 	collaborators?: string[];
 }
@@ -128,6 +145,10 @@ export interface Game {
 	repoUrl: string;
 	/** GitHub logins of the other people who built it; empty for solo work. */
 	collaborators: string[];
+	/** ISO date of the latest significant commit (see GameEntryCommon). */
+	lastWorkedOn: string;
+	/** Set when lastWorkedOn was not taken from git, saying why. */
+	datedByHand: string | null;
 	imageSrc: string;
 	imageAlt: string;
 	tags: string[];
@@ -142,6 +163,23 @@ export interface Game {
 export const gameEntries: GameEntry[] = [
 	{
 		project: null,
+		section: 'released',
+		name: 'Prisms',
+		pitch:
+			"An ink story that moves between 1991, 1999 and 2019, written as a tribute to my stepfather. It won Elevate StoryJam '20.",
+		repo: 'https://github.com/JasonWarrenUK/prisms',
+		liveUrl: 'https://neurosocialist.itch.io/prisms',
+		image: 'prisms',
+		imageAlt:
+			'Prisms opening in amber on black: These are memories. Memories are imperfect. You lift... with two ways to finish the line, the curved piece of wooden track or your pencil from the paper.',
+		tags: ['interactive fiction'],
+		players: ['solo'],
+		lastWorkedOn: '2021-02-22',
+		datedByHand:
+			'The repo was re-uploaded in March 2023; the date is the timestamp inside the last exported build, Prisms 0.3.'
+	},
+	{
+		project: null,
 		section: 'playable',
 		name: 'Urheimat',
 		pitch:
@@ -152,7 +190,8 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'A tile map of forest, marsh, steppe and mountain, with a prompt asking where your band should settle within two days of the homeland.',
 		tags: ['strategy', 'procedural'],
-		players: ['solo']
+		players: ['solo'],
+		lastWorkedOn: '2026-11-30'
 	},
 	{
 		project: null,
@@ -167,6 +206,7 @@ export const gameEntries: GameEntry[] = [
 			'The title screen: THE DEPARTMENT in tall lettering under a hanging lamp in a dim green office of bookshelves, with buttons to open the file or read the terms of employment.',
 		tags: ['deduction', 'mystery'],
 		players: ['solo'],
+		lastWorkedOn: '2026-12-08',
 		world: 'department'
 	},
 	{
@@ -177,7 +217,8 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			"Four generations into a language's life: a family tree, a territory map split by terrain and a list of sound changes waiting to be applied.",
 		tags: ['simulation', 'linguistics', 'procedural'],
-		players: ['solo']
+		players: ['solo'],
+		lastWorkedOn: '2026-09-17'
 	},
 	{
 		project: 'top-girls',
@@ -186,7 +227,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'top-girls',
 		imageAlt: "Two character cards face to face: Sookie St. James's Charm of 9 beats Mrs. Kim's 2.",
 		tags: ['card game'],
-		players: ['solo', 'multiplayer']
+		players: ['solo', 'multiplayer'],
+		lastWorkedOn: '2026-06-16'
 	},
 	{
 		project: 'grumble',
@@ -196,7 +238,8 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'A green-baize scoresheet two hands into a game: Lorelai on 44 after two knocks, Luke still on 0.',
 		tags: ['tabletop tool'],
-		players: ['multiplayer']
+		players: ['multiplayer'],
+		lastWorkedOn: '2026-06-14'
 	},
 	{
 		project: 'rimewarden',
@@ -206,7 +249,8 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'A Frosthaven campaign tracker with town statistics and a column of resources: lumber, metal, hide, herbs and gold.',
 		tags: ['tabletop tool'],
-		players: ['solo', 'multiplayer']
+		players: ['solo', 'multiplayer'],
+		lastWorkedOn: '2026-01-24'
 	},
 	{
 		project: null,
@@ -219,7 +263,8 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'Setting up a three-player round of Quiz Night: Lorelai has picked the Bronze Age collapse on Hard, Luke diners of New England and Sookie French cooking, both on Medium.',
 		tags: ['quiz', 'party game'],
-		players: ['solo', 'multiplayer']
+		players: ['solo', 'multiplayer'],
+		lastWorkedOn: '2026-09-12'
 	},
 	{
 		project: 'flyt',
@@ -229,7 +274,8 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'A mead hall scene in candlelit gold on black, with qualities for wit, courage and reputation tallied down the side.',
 		tags: ['interactive fiction', 'card-driven', 'procedural'],
-		players: ['solo']
+		players: ['solo'],
+		lastWorkedOn: '2026-10-15'
 	},
 	{
 		project: 'the-work',
@@ -240,6 +286,7 @@ export const gameEntries: GameEntry[] = [
 			'Pale text on near-black: "Don\'t think about it. You will need..." above a short numbered list of choices.',
 		tags: ['interactive fiction'],
 		players: ['solo'],
+		lastWorkedOn: '2026-10-15',
 		world: 'department'
 	},
 	{
@@ -253,21 +300,8 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'First round of a pixel-art battle in Bronze Remembers: Hattusili, Muwatti and Alalu7 face outlaw spearmen and a slinger across a grassy field broken by dark rocks, with the turn order and Strike, Wall, Taunt and Stand orders beside it.',
 		tags: ['tactics', 'rpg'],
-		players: ['solo']
-	},
-	{
-		project: null,
-		section: 'early',
-		name: 'Prisms',
-		pitch:
-			'An ink story that moves between 1991, 1999 and 2019, written as a tribute to my stepfather. It won the Elevate StoryJam in 2020, and it is horrendously unfinished.',
-		repo: 'https://github.com/JasonWarrenUK/prisms',
-		liveUrl: 'https://neurosocialist.itch.io/prisms',
-		image: 'prisms',
-		imageAlt:
-			'Prisms opening in amber on black: These are memories. Memories are imperfect. You lift... with two ways to finish the line, the curved piece of wooden track or your pencil from the paper.',
-		tags: ['interactive fiction'],
-		players: ['solo']
+		players: ['solo'],
+		lastWorkedOn: '2026-09-28'
 	},
 	{
 		project: 'psyche',
@@ -278,6 +312,7 @@ export const gameEntries: GameEntry[] = [
 			'A storylet in the Psyche terminal: all six traits at 50 above A Chance Meeting, where a troubled figure in the shadows offers three choices, each listing its effect on Compassion or Discernment.',
 		tags: ['rpg', 'interactive fiction'],
 		players: ['solo'],
+		lastWorkedOn: '2025-11-24',
 		collaborators: ['Jaz-spec']
 	},
 	{
@@ -291,7 +326,8 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'Banner art, not a screenshot: a dusk valley of carved standing stones, with hooded figures sitting among the ruins.',
 		tags: ['procedural', 'interpretation'],
-		players: ['solo']
+		players: ['solo'],
+		lastWorkedOn: '2026-11-18'
 	}
 ];
 
@@ -331,6 +367,8 @@ function resolveGame(entry: GameEntry): Game {
 	const shared = {
 		id: entry.image,
 		collaborators: entry.collaborators ?? [],
+		lastWorkedOn: entry.lastWorkedOn,
+		datedByHand: entry.datedByHand ?? null,
 		section: entry.section,
 		imageSrc: gameImagePath(entry.image),
 		imageAlt: entry.imageAlt,
@@ -372,10 +410,20 @@ export function getGames(): Game[] {
 	return gameEntries.map(resolveGame);
 }
 
-/** Games grouped under their sections, in display order; empty sections dropped. */
+/**
+ * Games grouped under their sections, empty sections dropped. Jason's rule:
+ * sections go most recently worked on first, judged by the newest game in
+ * each. Within a section games follow the same rule, newest first; a tie
+ * keeps the order written in gameEntries.
+ */
 export function getGamesBySection(): { section: GameSection; games: Game[] }[] {
 	const games = getGames();
+	const newestFirst = (a: Game, b: Game): number => b.lastWorkedOn.localeCompare(a.lastWorkedOn);
 	return gameSections
-		.map((section) => ({ section, games: games.filter((game) => game.section === section.id) }))
-		.filter((group) => group.games.length > 0);
+		.map((section) => ({
+			section,
+			games: games.filter((game) => game.section === section.id).sort(newestFirst)
+		}))
+		.filter((group) => group.games.length > 0)
+		.sort((a, b) => newestFirst(a.games[0], b.games[0]));
 }
