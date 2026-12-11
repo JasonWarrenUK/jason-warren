@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import Seo from '$lib/components/seo/Seo.svelte';
+	import TagChip from '$lib/components/gallery/TagChip.svelte';
+	import { toyImagePath, TOY_IMAGE_WIDTH, TOY_IMAGE_HEIGHT } from '$lib/data/toybox.js';
 	import { formatDayMonthYear } from '$lib/format-date.js';
 	import type { PageData } from './$types';
 
@@ -33,17 +36,35 @@
 	<ol class="toys">
 		{#each data.toys as toy (toy.slug)}
 			<li class="toy" id={toy.slug}>
-				<time class="toy__date" datetime={toy.date}>{formatDayMonthYear(toy.date)}</time>
-				<h2 class="toy__title">
-					<a
-						href={toy.url}
-						class="toy__link"
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label="{toy.title} (opens in new tab)">{toy.title}</a
-					>
-				</h2>
-				<p class="toy__summary">{toy.summary}</p>
+				{#if toy.imageAlt}
+					<img
+						class="toy__shot"
+						src="{base}{toyImagePath(toy.slug)}"
+						alt={toy.imageAlt}
+						width={TOY_IMAGE_WIDTH}
+						height={TOY_IMAGE_HEIGHT}
+						loading="lazy"
+						decoding="async"
+					/>
+				{/if}
+				<div class="toy__body">
+					<time class="toy__date" datetime={toy.date}>{formatDayMonthYear(toy.date)}</time>
+					<h2 class="toy__title">
+						<a
+							href={toy.url}
+							class="toy__link"
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="{toy.title} (opens in new tab)">{toy.title}</a
+						>
+					</h2>
+					<p class="toy__summary">{toy.summary}</p>
+					<ul class="toy__tags" aria-label="Tags">
+						{#each toy.tags as tag (tag)}
+							<li><TagChip label={tag} /></li>
+						{/each}
+					</ul>
+				</div>
 			</li>
 		{/each}
 	</ol>
@@ -99,8 +120,7 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
-		padding: var(--space-5);
+		overflow: hidden;
 		background-color: var(--color-surface-raised);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
@@ -110,6 +130,36 @@
 	.toy:hover,
 	.toy:focus-within {
 		border-color: var(--color-primary);
+	}
+
+	/* Screenshots are 16:10 in-play captures; the ratio and the width/height
+	   attributes reserve the space so the grid does not jump as they load. */
+	.toy__shot {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		object-position: top left;
+		border-bottom: 1px solid var(--color-border);
+		background-color: var(--color-surface-sunken);
+	}
+
+	.toy__body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-5);
+		flex: 1;
+	}
+
+	.toy__tags {
+		list-style: none;
+		margin: auto 0 0;
+		padding: var(--space-2) 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
 	}
 
 	.toy__date {
