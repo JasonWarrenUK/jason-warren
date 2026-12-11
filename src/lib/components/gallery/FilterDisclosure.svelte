@@ -3,11 +3,13 @@
 	 * Collapsed-by-default wrapper for gallery filter rows. A native <details>,
 	 * so it opens with a click, Enter or Space and needs no script to work.
 	 *
-	 * It opens itself once on load when a filter is already active (someone
-	 * followed a filtered link), so the reader can see why the list is short.
-	 * After that the reader decides; clearing the filter does not slam it shut.
+	 * It opens itself when a filter is active (someone followed a filtered
+	 * link; pages only apply the URL's filters once hydrated, so this has to
+	 * react rather than check once on mount), so the reader can see why the
+	 * list is short. Chips can only change while it is open, so this never
+	 * fights the reader; clearing the filter does not slam it shut.
 	 */
-	import { onMount, type Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 
 	interface Props {
 		/** Summary text, e.g. "Filter by tag". */
@@ -20,7 +22,7 @@
 	let { label, activeCount, children }: Props = $props();
 	let open = $state(false);
 
-	onMount(() => {
+	$effect(() => {
 		if (activeCount > 0) open = true;
 	});
 </script>

@@ -1,18 +1,26 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { browser } from '$app/environment';
+	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
-	import TagFilter from '$lib/components/gallery/TagFilter.svelte';
-	import { countTags, filterByTags } from '$lib/gallery/tag-filter.js';
-	import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
+	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
+	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
+	import CardActions from '$lib/components/gallery/CardActions.svelte';
+	import Credits from '$lib/components/gallery/Credits.svelte';
+	import { countField, filterByField, type FilterRowSpec } from '$lib/gallery/tag-filter.js';
+	import { authorshipCounts, filterByAuthorship } from '$lib/gallery/authorship.js';
+	import { decodeTagSet } from '$lib/url-state.js';
 	import { writeParam } from '$lib/url-write.js';
 	import {
 		experimentImagePath,
 		experimentLinkLabel,
+		orderExperiments,
+		parseExperimentOrder,
 		EXPERIMENT_IMAGE_WIDTH,
-		EXPERIMENT_IMAGE_HEIGHT
+		EXPERIMENT_IMAGE_HEIGHT,
+		type Experiment,
+		type ExperimentOrder
 	} from '$lib/data/experiments.js';
 	import { formatMonthYear } from '$lib/format-date.js';
 	import type { PageData } from './$types';
@@ -23,19 +31,47 @@
 
 	let { data }: Props = $props();
 
-	// Same any-tag filter as the toybox, kept in ?tags= so a filtered view can
-	// be linked. Prerender has no query string, so the server renders all.
-	const activeTags = $derived(
-		browser ? decodeTagSet($page.url.searchParams.get('tags')) : new Set<string>()
+	// Tags (?tags=) and, once the page holds both solo and collaborative
+	// work, Made (?made=). Order is ?sort=newest or the default, oldest
+	// first. All in the URL so a view can be linked; prerender has no query
+	// string, so the server renders everything, oldest first.
+	// Filters apply only once hydrated. Hydration has to see exactly what the
+	// server rendered (everything), or Svelte reuses a server-rendered card
+	// for a different item and keeps its old screenshot: it does not repair
+	// a mismatched src while hydrating.
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
+	const readParam = (name: string): Set<string> =>
+		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
+	const activeTags = $derived(readParam('tags'));
+	const activeMade = $derived(readParam('made'));
+	const order: ExperimentOrder = $derived(
+		hydrated ? parseExperimentOrder($page.url.searchParams.get('sort')) : 'oldest'
 	);
-	const tagCounts = $derived(countTags(data.experiments));
-	const visibleExperiments = $derived(filterByTags(data.experiments, activeTags));
+	const tagsOf = (experiment: Experiment): string[] => experiment.tags;
 
-	function toggleTag(tag: string): void {
-		const next = new Set(activeTags);
-		if (next.has(tag)) next.delete(tag);
-		else next.add(tag);
-		writeParam('tags', encodeTagSet(next));
+	const madeCounts = $derived(authorshipCounts(data.experiments));
+	const rows: FilterRowSpec[] = $derived([
+		{
+			param: 'tags',
+			label: 'Tags',
+			counts: countField(data.experiments, tagsOf),
+			active: activeTags
+		},
+		...(madeCounts
+			? [{ param: 'made', label: 'Made', counts: madeCounts, active: activeMade }]
+			: [])
+	]);
+	const visibleExperiments = $derived.by(() => {
+		const byTags = filterByField(data.experiments, tagsOf, activeTags);
+		const byMade = madeCounts ? filterByAuthorship(byTags, activeMade) : byTags;
+		return orderExperiments(byMade, order);
+	});
+
+	function setOrder(next: ExperimentOrder): void {
+		writeParam('sort', next === 'oldest' ? null : next);
 	}
 </script>
 
@@ -53,64 +89,72 @@
 			rude. Read top to bottom they make a rough map of how I learned to do this, so each one says
 			where I was when I made it.
 		</p>
-		<p class="page__count">Oldest first.</p>
 	</header>
 
-	<TagFilter
-		tags={tagCounts}
-		active={activeTags}
-		ontoggle={toggleTag}
-		onclear={() => writeParam('tags', null)}
+	<FilterPanel
+		{rows}
 		shown={visibleExperiments.length}
 		total={data.experiments.length}
 		noun="experiments"
-	/>
+	>
+		{#snippet aside()}
+			<div class="order" role="group" aria-label="Order">
+				<button
+					type="button"
+					class="order__option"
+					aria-pressed={order === 'oldest'}
+					onclick={() => setOrder('oldest')}>Oldest first</button
+				>
+				<button
+					type="button"
+					class="order__option"
+					aria-pressed={order === 'newest'}
+					onclick={() => setOrder('newest')}>Newest first</button
+				>
+			</div>
+		{/snippet}
+	</FilterPanel>
 
-	<ol class="experiments">
+	<ol class="experiments" reversed={order === 'newest'}>
 		{#each visibleExperiments as experiment (experiment.slug)}
-			<li
-				class="experiment sticker"
-				class:experiment--no-shot={!experiment.imageAlt}
+			<GalleryCard
 				id={experiment.slug}
+				title={experiment.title}
+				strapline={experiment.strapline}
+				image={experiment.imageAlt
+					? {
+							src: `${base}${experimentImagePath(experiment.slug)}`,
+							alt: experiment.imageAlt,
+							width: EXPERIMENT_IMAGE_WIDTH,
+							height: EXPERIMENT_IMAGE_HEIGHT
+						}
+					: undefined}
 			>
-				{#if experiment.imageAlt}
-					<img
-						class="experiment__shot sticker__shot"
-						src="{base}{experimentImagePath(experiment.slug)}"
-						alt={experiment.imageAlt}
-						width={EXPERIMENT_IMAGE_WIDTH}
-						height={EXPERIMENT_IMAGE_HEIGHT}
-						loading="lazy"
-						decoding="async"
-					/>
-				{/if}
-				<div class="experiment__body">
-					<time class="experiment__date" datetime={experiment.month}
-						>{formatMonthYear(`${experiment.month}-01`)}</time
-					>
-					<h2 class="experiment__title">{experiment.title}</h2>
+				{#snippet meta()}
+					<time datetime={experiment.month}>{formatMonthYear(`${experiment.month}-01`)}</time>
+				{/snippet}
+				{#snippet chips()}
+					{#each experiment.tags as tag (tag)}<TagChip label={tag} />{/each}
+				{/snippet}
+				{#snippet detail()}
 					<p class="experiment__summary">{experiment.summary}</p>
 					<div class="experiment__arc">
 						<h3 class="experiment__arc-label">Where I was</h3>
 						<p>{experiment.arc}</p>
 					</div>
-					<ul class="experiment__tags" aria-label="Tags">
-						{#each experiment.tags as tag (tag)}
-							<li><TagChip label={tag} /></li>
-						{/each}
-					</ul>
-					<a
-						href={experiment.link.url}
-						class="experiment__link"
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label="{experimentLinkLabel(
-							experiment.link.kind
-						)}: {experiment.title} (opens in a new tab)"
-						>{experimentLinkLabel(experiment.link.kind)}</a
-					>
-				</div>
-			</li>
+					<Credits logins={experiment.collaborators} />
+					<CardActions
+						actions={[
+							{
+								href: experiment.link.url,
+								label: experimentLinkLabel(experiment.link.kind),
+								subject: experiment.title,
+								external: true
+							}
+						]}
+					/>
+				{/snippet}
+			</GalleryCard>
 		{/each}
 	</ol>
 </div>
@@ -147,12 +191,6 @@
 		margin: 0;
 	}
 
-	.page__count {
-		font-size: var(--text-sm);
-		color: var(--color-text-muted);
-		margin: 0;
-	}
-
 	.link {
 		color: var(--color-primary-text);
 		text-decoration: underline;
@@ -164,96 +202,22 @@
 		outline-offset: 2px;
 	}
 
-	/* One column: the arc copy is the point, so each card gets the full
-	   measure rather than a grid cell. */
+	/* A grid like the other rooms now the cards are collapsed: the arc copy
+	   only shows on an opened card, so a card no longer needs the full
+	   measure to itself. */
 	.experiments {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-8);
-		/* One card per row, so they're wide: a full sticker tilt would drop
-		   the far edge by a centimetre. A hint of one is enough. */
-		--gallery-card-tilt: 0.25deg;
-	}
-
-	.experiment {
 		display: grid;
-		grid-template-columns: 1fr;
-		overflow: hidden;
-		background-color: var(--color-surface-raised);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		scroll-margin-top: calc(var(--site-header-height) + var(--space-6));
-	}
-
-	.experiment:target {
-		border-color: var(--color-accent);
-		box-shadow: 0 0 0 2px var(--color-accent);
-	}
-
-	/* 16:10 in-use captures; the ratio and width/height attributes reserve the
-	   box so the list does not jump as they load. Matches the toybox cards. */
-	.experiment__shot {
-		display: block;
-		width: 100%;
-		height: auto;
-		aspect-ratio: 16 / 10;
-		object-fit: cover;
-		object-position: top left;
-		border-bottom: 1px solid var(--color-border);
-		background-color: var(--color-surface-sunken);
-	}
-
-	/* Side by side on wide screens. The shot keeps its own 16:10 box at the
-	   top of its column, framed, rather than stretching to the height of the
-	   copy and cropping the very thing it is there to show. */
-	@media (min-width: 56rem) {
-		.experiment {
-			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-		}
-
-		.experiment--no-shot {
-			grid-template-columns: 1fr;
-		}
-
-		.experiment__shot {
-			align-self: start;
-			margin: var(--space-6) 0 var(--space-6) var(--space-6);
-			width: calc(100% - var(--space-6));
-			/* A small sticker on the big one: the gallery's card outline. */
-			border: var(--gallery-card-border);
-			border-radius: calc(var(--gallery-card-radius) / 2);
-		}
-	}
-
-	.experiment__body {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
-		padding: var(--space-6);
-		min-width: 0;
-	}
-
-	.experiment__date {
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		color: var(--color-text-muted);
-	}
-
-	.experiment__title {
-		font-size: var(--text-xl);
-		font-weight: 700;
-		color: var(--color-text);
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+		gap: var(--space-6);
+		/* An opened card grows on its own; its row-mates keep their height. */
+		align-items: start;
 	}
 
 	.experiment__summary {
-		font-size: var(--text-base);
-		line-height: 1.6;
 		color: var(--color-text);
-		max-width: var(--measure-lead);
-		margin: 0;
 	}
 
 	.experiment__arc {
@@ -262,7 +226,6 @@
 		gap: var(--space-1);
 		padding-left: var(--space-4);
 		border-left: 2px solid var(--color-accent);
-		max-width: var(--measure-lead);
 	}
 
 	.experiment__arc-label {
@@ -277,41 +240,38 @@
 	.experiment__arc p {
 		font-size: var(--text-sm);
 		line-height: 1.65;
-		color: var(--color-text-subtle);
-		margin: 0;
 	}
 
-	.experiment__tags {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1);
-	}
-
-	.experiment__link {
-		align-self: flex-start;
+	/* Two-way order switch: the pressed option reads as the current one. */
+	.order {
 		display: inline-flex;
-		align-items: center;
-		margin-top: var(--space-2);
-		padding: var(--space-2) var(--space-5);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+	}
+
+	.order__option {
+		font: inherit;
+		font-size: var(--text-xs);
 		font-weight: 600;
-		white-space: nowrap;
-		/* Same ink-on-surface pairing as the games page's Play button. */
-		color: var(--color-surface-raised);
+		padding: 2px var(--space-3);
+		border: 0;
+		background: none;
+		color: var(--color-text-subtle);
+		cursor: pointer;
+	}
+
+	.order__option + .order__option {
+		border-left: 1px solid var(--color-border-strong);
+	}
+
+	.order__option[aria-pressed='true'] {
 		background-color: var(--color-primary);
-		border-radius: var(--radius-md);
-		text-decoration: none;
-		transition: opacity var(--dur-micro) var(--ease-standard);
+		color: var(--color-surface-raised);
 	}
 
-	.experiment__link:hover {
-		opacity: 0.88;
-	}
-
-	.experiment__link:focus-visible {
+	.order__option:focus-visible {
 		outline: 2px solid var(--color-primary-text);
-		outline-offset: 2px;
+		outline-offset: -2px;
 	}
 </style>

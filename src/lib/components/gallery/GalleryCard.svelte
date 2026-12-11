@@ -1,0 +1,229 @@
+<script lang="ts">
+	/**
+	 * A gallery room card (toy, game, experiment), collapsed by default.
+	 *
+	 * Modelled on the explainers index cards, themselves modelled on the
+	 * portfolio's project cards: closed, it shows the screenshot, title, any
+	 * strapline and the chips, and the whole face is one hit area that opens
+	 * it. Open, it adds the detail snippet (prose, credits, links).
+	 *
+	 * The screenshot stays on the closed face. On a games page a card without
+	 * its in-play shot is a list of names; collapsing is about hiding the
+	 * prose, and the prose is what makes the open cards long.
+	 *
+	 * The toggle is a real button inside the title heading, so the heading
+	 * outline survives; its ::after stretches over the face so the picture and
+	 * chips open it too. The detail sits outside the face, so its links are
+	 * never under that overlay.
+	 *
+	 * Arriving at #id (a "Same world as" link, a shared URL) opens the card.
+	 */
+	import { onMount, type Snippet } from 'svelte';
+	import { slide } from 'svelte/transition';
+	import { slideDuration } from '$lib/gallery/motion.js';
+
+	interface CardImage {
+		src: string;
+		alt: string;
+		width: number;
+		height: number;
+	}
+
+	interface Props {
+		/** Anchor id, unique on the page. */
+		id: string;
+		title: string;
+		/** Heading level for the title, to fit the page's outline. */
+		level?: 2 | 3;
+		image?: CardImage;
+		/** Small line above the title, usually a date. */
+		meta?: Snippet;
+		/** A very short line under the title, visible while closed. */
+		strapline?: string;
+		/** Chips on the closed face. */
+		chips?: Snippet;
+		/** Everything the open card adds. */
+		detail: Snippet;
+	}
+
+	let { id, title, level = 2, image, meta, strapline, chips, detail }: Props = $props();
+
+	let open = $state(false);
+	const detailId = $derived(`${id}-detail`);
+	const headingTag = $derived(`h${level}`);
+
+	onMount(() => {
+		const openIfTargeted = (): void => {
+			if (decodeURIComponent(window.location.hash.slice(1)) === id) open = true;
+		};
+		openIfTargeted();
+		window.addEventListener('hashchange', openIfTargeted);
+		return () => window.removeEventListener('hashchange', openIfTargeted);
+	});
+</script>
+
+<li class="gcard sticker" class:gcard--open={open} {id}>
+	<div class="gcard__face">
+		{#if image}
+			<img
+				class="gcard__shot sticker__shot"
+				src={image.src}
+				alt={image.alt}
+				width={image.width}
+				height={image.height}
+				loading="lazy"
+				decoding="async"
+			/>
+		{/if}
+		<div class="gcard__body">
+			{#if meta}
+				<div class="gcard__meta">{@render meta()}</div>
+			{/if}
+			<svelte:element this={headingTag} class="gcard__title">
+				<button
+					type="button"
+					class="gcard__toggle"
+					aria-expanded={open}
+					aria-controls={detailId}
+					onclick={() => (open = !open)}>{title}</button
+				>
+			</svelte:element>
+			{#if strapline}
+				<p class="gcard__strapline">{strapline}</p>
+			{/if}
+			{#if chips}
+				<div class="gcard__chips">{@render chips()}</div>
+			{/if}
+			<span class="gcard__hint" aria-hidden="true">{open ? 'Collapse −' : 'Expand +'}</span>
+		</div>
+	</div>
+
+	{#if open}
+		<div class="gcard__detail" id={detailId} transition:slide={{ duration: slideDuration() }}>
+			{@render detail()}
+		</div>
+	{/if}
+</li>
+
+<style>
+	.gcard {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		background-color: var(--color-surface-raised);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		scroll-margin-top: calc(var(--site-header-height) + var(--space-6));
+	}
+
+	.gcard__face {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		cursor: pointer;
+	}
+
+	/* 16:10 in-play captures; the ratio and width/height attributes reserve
+	   the box so the grid does not jump as they load. */
+	.gcard__shot {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		object-position: top left;
+		border-bottom: 1px solid var(--color-border);
+		background-color: var(--color-surface-sunken);
+	}
+
+	.gcard__body {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-2);
+		padding: var(--space-4) var(--space-5) var(--space-4);
+	}
+
+	.gcard__meta {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+
+	.gcard__title {
+		margin: 0;
+		font-size: var(--text-xl);
+		font-weight: 700;
+		line-height: 1.2;
+		color: var(--color-text);
+	}
+
+	.gcard__toggle {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	/* The whole face is the hit area. */
+	.gcard__toggle::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.gcard__toggle:focus-visible {
+		outline: none;
+	}
+
+	.gcard__face:has(.gcard__toggle:focus-visible) {
+		outline: 2px solid var(--color-primary-text);
+		outline-offset: -4px;
+		border-radius: inherit;
+	}
+
+	.gcard__face:hover .gcard__toggle {
+		color: var(--color-primary-text);
+	}
+
+	.gcard__strapline {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.45;
+		color: var(--color-text-subtle);
+	}
+
+	.gcard__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
+		padding-top: var(--space-1);
+	}
+
+	.gcard__hint {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--color-accent-text);
+	}
+
+	.gcard__detail {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-4) var(--space-5) var(--space-5);
+		border-top: 1px dashed var(--color-border);
+		font-size: var(--text-base);
+		line-height: 1.6;
+		color: var(--color-text-subtle);
+	}
+
+	.gcard__detail :global(p) {
+		margin: 0;
+	}
+</style>

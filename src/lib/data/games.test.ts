@@ -98,3 +98,29 @@ describe('games: card anchors', () => {
 		}
 	});
 });
+
+describe('games: repos and credits', () => {
+	it('gives every game a GitHub repo, and a source-only link goes to that repo', () => {
+		for (const game of getGames()) {
+			expect(game.repoUrl, game.name).toMatch(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/);
+			if (game.action === 'See it on GitHub') expect(game.url, game.name).toBe(game.repoUrl);
+		}
+	});
+
+	it('credits collaborators by GitHub login only, never Jason or a bot', () => {
+		for (const game of getGames()) {
+			expect(new Set(game.collaborators).size, game.name).toBe(game.collaborators.length);
+			for (const login of game.collaborators) {
+				expect(login, game.name).toMatch(/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/);
+				expect(login.toLowerCase(), game.name).not.toBe('jasonwarrenuk');
+				expect(login, game.name).not.toMatch(/\[bot\]$|^dependabot|^claude$/i);
+			}
+		}
+	});
+
+	it('sends a game with no running copy to its repo rather than promising play', () => {
+		const quiz = getGames().find((game) => game.name === 'Quiz Night');
+		expect(quiz?.action).toBe('See it on GitHub');
+		expect(quiz?.url).toBe('https://github.com/JasonWarrenUK/quiz');
+	});
+});

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { countTags, filterByTags } from './tag-filter.js';
+import { countField, countTags, filterByField, filterByTags } from './tag-filter.js';
 
 const items = [
 	{ slug: 'a', tags: ['puzzle', 'history'] },
@@ -40,5 +40,29 @@ describe('filterByTags', () => {
 	it('ignores a selected tag no item carries', () => {
 		expect(slugs(['nonsense'])).toEqual([]);
 		expect(slugs(['nonsense', 'mystery'])).toEqual(['d']);
+	});
+});
+
+describe('countField and filterByField', () => {
+	const toys = [
+		{ slug: 'a', genres: ['puzzle'], themes: ['history', 'time'] },
+		{ slug: 'b', genres: ['deduction', 'mystery'], themes: ['theatre', 'time'] },
+		{ slug: 'c', genres: ['puzzle'], themes: ['mythology', 'religion'] }
+	];
+
+	it('counts any string-list field the same way countTags does', () => {
+		expect(countField(toys, (toy) => toy.genres)).toEqual([
+			{ tag: 'puzzle', count: 2 },
+			{ tag: 'deduction', count: 1 },
+			{ tag: 'mystery', count: 1 }
+		]);
+	});
+
+	it('matches any selected value within a field, and ANDs across fields when chained', () => {
+		const byTheme = filterByField(toys, (toy) => toy.themes, new Set(['time']));
+		expect(byTheme.map((toy) => toy.slug)).toEqual(['a', 'b']);
+		const both = filterByField(byTheme, (toy) => toy.genres, new Set(['puzzle']));
+		expect(both.map((toy) => toy.slug)).toEqual(['a']);
+		expect(filterByField(toys, (toy) => toy.genres, new Set())).toBe(toys);
 	});
 });
