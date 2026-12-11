@@ -152,45 +152,58 @@
 	);
 	--color-accent-text: light-dark(var(--color-cinnamon-6), var(--color-cinnamon-2));
 
-	/* --- Goblin Mode livery: the entry page's Goblin Mode door borrows that
-	   site's desk materials (olive paper, dark ink, beetroot, masking tape)
-	   so the door looks like the place it opens onto. Light paper is grey
-	   with a lime cast; dark paper tints the lamplit base the same way. --- */
-	--color-goblin-paper: light-dark(
-		color-mix(in oklab, var(--color-gray-1) 80%, var(--color-lime-3)),
-		color-mix(in oklab, #1a1b1e 75%, var(--color-lime-5))
-	);
-	--color-goblin-ink: light-dark(
-		var(--color-chartreuse-6),
-		color-mix(in oklab, var(--color-gray-1) 70%, var(--color-lime-1))
-	);
-	--color-goblin-accent: light-dark(var(--color-raspberry-5), var(--color-pink-2));
-	--color-goblin-tape: light-dark(
-		color-mix(in oklab, var(--color-amber-2) 70%, var(--color-yellow-3)),
-		color-mix(in oklab, var(--color-yellow-3) 60%, #1a1b1e)
-	);
+	/* --- Liveries: the looks of the places cards lead to (see $lib/livery).
+	   Every livery declares the same roles as --{livery}-{role}; liveries.css
+	   maps them onto --livery-* for whichever card wears them. Borrowed
+	   liveries copy the destination's own values verbatim, not Reasonable
+	   Colors approximations, because matching the destination is the point.
+	   scripts/check-livery-parity.ts fails CI if a copy drifts from its
+	   source, so edit these only to follow the destination. --- */
 
-	/* Hard offset shadow: the ink in light, near-black in dark (where the
-	   ink is pale and would read as a glow). */
-	--color-goblin-shadow: light-dark(
-		var(--color-goblin-ink),
-		color-mix(in oklab, black 70%, transparent)
-	);
+	/* Portfolio: this site's own look, by reference. */
+	--portfolio-paper: var(--color-surface-raised);
+	--portfolio-ink: var(--color-text);
+	--portfolio-ink-soft: var(--color-text-subtle);
+	--portfolio-rule: var(--color-border);
+	--portfolio-accent: var(--color-accent-text);
+	--portfolio-pop: var(--color-primary-text);
+	--portfolio-font-display: var(--font-display);
+	--portfolio-font-body: var(--font-sans);
+	--portfolio-card-radius: var(--radius-md);
+	/* Ornament: the survey-mark stripe along a portfolio door's top edge. */
+	--portfolio-stripe: var(--color-accent);
 
-	/* --- Explainers livery: the Explainers room card on /gallery borrows the
-	   explainers site's printed-paper identity (its "unhurried" layer, which
-	   that repo has made its design system). Hex values are copied from
-	   there, not derived from Reasonable Colors, because matching the
-	   destination exactly is the point: if they move there, move them here.
-	   The explainers site has no dark scheme, so neither does the card: in
-	   dark mode it stays a printed sheet on a dark desk. --- */
-	--color-explainers-paper: #f7f4ed;
-	--color-explainers-ink: #1a2426;
-	--color-explainers-ink-mid: #40514f;
-	--color-explainers-rule: #d6cec0;
-	--color-explainers-mark: #9a5b18;
-	--font-explainers-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
-	--font-explainers-body: 'Newsreader', Georgia, serif;
+	/* Goblin Mode: the goblin's desk, from goblin-mode's
+	   .claude/themes/goblin-html.json. The door is one of its sheets:
+	   surface paper, ink border, wobbly radius, hard shadow, masking tape. */
+	--goblin-mode-paper: light-dark(#e7e9cf, #22261a);
+	--goblin-mode-ink: light-dark(#1d2718, #e3e8cc);
+	--goblin-mode-ink-soft: light-dark(#4b5a3c, #a3ad8c);
+	--goblin-mode-rule: light-dark(#b2b696, #4a5238);
+	--goblin-mode-accent: light-dark(#8c1d4c, #ff86b4);
+	--goblin-mode-pop: light-dark(#3c6a1c, #a6d46a);
+	--goblin-mode-font-display: 'Cabin Sketch', 'Arial Black', Impact, sans-serif;
+	--goblin-mode-font-body: 'Special Elite', 'Courier New', Courier, monospace;
+	--goblin-mode-card-radius: 255px 18px 225px 16px / 16px 225px 18px 255px;
+	--goblin-mode-card-border: 2px solid var(--goblin-mode-ink);
+	--goblin-mode-card-shadow: 2px 3px 0 rgba(0, 0, 0, 0.3);
+	--goblin-mode-card-tilt: -1.2deg;
+	--goblin-mode-tape: light-dark(rgba(214, 203, 150, 0.9), rgba(120, 112, 70, 0.9));
+
+	/* Explainers: the printed paper of the explainers site, from its
+	   .claude/themes/explainers-html.json. It has one accent, so pop is the
+	   same mark. That site has no dark scheme, so neither does the livery:
+	   in dark mode the card stays a printed sheet on a dark desk. */
+	--explainers-paper: #f7f4ed;
+	--explainers-ink: #1a2426;
+	--explainers-ink-soft: #40514f;
+	--explainers-rule: #d6cec0;
+	--explainers-accent: #9a5b18;
+	--explainers-pop: #9a5b18;
+	--explainers-font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+	--explainers-font-body: 'Newsreader', Georgia, serif;
+	--explainers-card-radius: 2px;
+	--explainers-card-shadow: 0 1px 2px rgba(26, 36, 38, 0.12), 0 6px 16px rgba(26, 36, 38, 0.1);
 
 	/* --- Tech lineage edges (registers over the succession inks) --- */
 	--color-edge-lineage-leads-to: var(--ink-succession-fwd);

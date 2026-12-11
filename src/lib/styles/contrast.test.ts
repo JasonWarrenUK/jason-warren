@@ -249,11 +249,18 @@ const BODY_PAIRS: [string, string, number][] = [
 	['--progress-in-progress-text', '--progress-in-progress-bg', 4.5],
 	['--progress-dormant-text', '--progress-dormant-bg', 4.5],
 	['--progress-released-text', '--progress-released-bg', 4.5],
-	['--color-goblin-ink', '--color-goblin-paper', 7],
-	['--color-goblin-accent', '--color-goblin-paper', 4.5],
-	['--color-explainers-ink', '--color-explainers-paper', 7],
-	['--color-explainers-ink-mid', '--color-explainers-paper', 4.5],
-	['--color-explainers-mark', '--color-explainers-paper', 4.5]
+	['--portfolio-ink', '--portfolio-paper', 7],
+	['--portfolio-ink-soft', '--portfolio-paper', 4.5],
+	['--portfolio-accent', '--portfolio-paper', 4.5],
+	['--portfolio-pop', '--portfolio-paper', 4.5],
+	['--goblin-mode-ink', '--goblin-mode-paper', 7],
+	['--goblin-mode-ink-soft', '--goblin-mode-paper', 4.5],
+	['--goblin-mode-accent', '--goblin-mode-paper', 4.5],
+	['--goblin-mode-pop', '--goblin-mode-paper', 4.5],
+	['--explainers-ink', '--explainers-paper', 7],
+	['--explainers-ink-soft', '--explainers-paper', 4.5],
+	['--explainers-accent', '--explainers-paper', 4.5],
+	['--explainers-pop', '--explainers-paper', 4.5]
 ];
 
 /**
