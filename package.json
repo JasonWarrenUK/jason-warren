@@ -47,6 +47,7 @@
 	},
 	"dependencies": {
 		"@fontsource-variable/source-serif-4": "^5.2.9",
+		"@fontsource/cabin-sketch": "5",
 		"@fontsource/ibm-plex-sans": "^5.2.8",
 		"@fontsource/jetbrains-mono": "^5.2.8",
 		"d3-force": "^3.0.0",

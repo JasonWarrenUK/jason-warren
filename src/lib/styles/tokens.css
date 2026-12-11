@@ -152,6 +152,31 @@
 	);
 	--color-accent-text: light-dark(var(--color-cinnamon-6), var(--color-cinnamon-2));
 
+	/* --- Goblin Mode livery: the entry page's Goblin Mode door borrows that
+	   site's desk materials (olive paper, dark ink, beetroot, masking tape)
+	   so the door looks like the place it opens onto. Light paper is grey
+	   with a lime cast; dark paper tints the lamplit base the same way. --- */
+	--color-goblin-paper: light-dark(
+		color-mix(in oklab, var(--color-gray-1) 80%, var(--color-lime-3)),
+		color-mix(in oklab, #1a1b1e 75%, var(--color-lime-5))
+	);
+	--color-goblin-ink: light-dark(
+		var(--color-chartreuse-6),
+		color-mix(in oklab, var(--color-gray-1) 70%, var(--color-lime-1))
+	);
+	--color-goblin-accent: light-dark(var(--color-raspberry-5), var(--color-pink-2));
+	--color-goblin-tape: light-dark(
+		color-mix(in oklab, var(--color-amber-2) 70%, var(--color-yellow-3)),
+		color-mix(in oklab, var(--color-yellow-3) 60%, #1a1b1e)
+	);
+
+	/* Hard offset shadow: the ink in light, near-black in dark (where the
+	   ink is pale and would read as a glow). */
+	--color-goblin-shadow: light-dark(
+		var(--color-goblin-ink),
+		color-mix(in oklab, black 70%, transparent)
+	);
+
 	/* --- Tech lineage edges (registers over the succession inks) --- */
 	--color-edge-lineage-leads-to: var(--ink-succession-fwd);
 	--color-edge-lineage-replaced-by: var(--ink-succession-back);

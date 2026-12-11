@@ -6,6 +6,7 @@
       "name": "portfolio",
       "dependencies": {
         "@fontsource-variable/source-serif-4": "^5.2.9",
+        "@fontsource/cabin-sketch": "5",
         "@fontsource/ibm-plex-sans": "^5.2.8",
         "@fontsource/jetbrains-mono": "^5.2.8",
         "d3-force": "^3.0.0",
@@ -93,6 +94,8 @@
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
     "@fontsource-variable/source-serif-4": ["@fontsource-variable/source-serif-4@5.2.9", "", {}, "sha512-PPcxjLFk/fS0WHg79pDM2YNvz61kC+oYZ5cWZZyCS0DHpJncmuYOuiZAsvj4tDxlWPBEvxxcRLQQNmSaRbPkqw=="],
+
+    "@fontsource/cabin-sketch": ["@fontsource/cabin-sketch@5.3.1", "", {}, "sha512-E08ScJNLgpoPYvzbaGcOajFRoPzk/+GHecnp+jTypaJA1Cb1+JI+ObCKRqE7mO5ecGHHSwIDMjii7dnz5BHk5w=="],
 
     "@fontsource/ibm-plex-sans": ["@fontsource/ibm-plex-sans@5.2.8", "", {}, "sha512-eztSXjDhPhcpxNIiGTgMebdLP9qS4rWkysuE1V7c+DjOR0qiezaiDaTwQE7bTnG5HxAY/8M43XKDvs3cYq6ZYQ=="],
 
