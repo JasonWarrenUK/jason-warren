@@ -53,6 +53,9 @@ export const gameSections: GameSection[] = [
  */
 export type GameWorldId = 'department';
 
+/** Every game says whether it is played alone, together, or either. */
+export type PlayerMode = 'solo' | 'multiplayer';
+
 /** Where each game's screenshot lives, relative to the site base. */
 export function gameImagePath(slug: string): string {
 	return `/gallery/games/${slug}.webp`;
@@ -75,8 +78,10 @@ interface GameEntryCommon {
 	image: string;
 	/** What the screenshot shows, for anyone not seeing it. */
 	imageAlt: string;
-	/** Two to four lowercase genre or subject tags. */
+	/** One to four lowercase genre or subject tags. */
 	tags: string[];
+	/** How many can play: shown in its own row, apart from the genre tags. */
+	players: PlayerMode[];
 	world?: GameWorldId;
 }
 
@@ -112,6 +117,7 @@ export interface Game {
 	imageSrc: string;
 	imageAlt: string;
 	tags: string[];
+	players: PlayerMode[];
 	/** The other games set in the same world, if any. */
 	sharesWorldWith: Worldmate[];
 	/** Portfolio case study, for anyone curious how it was made. */
@@ -130,7 +136,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'urheimat',
 		imageAlt:
 			'A tile map of forest, marsh, steppe and mountain, with a prompt asking where your band should settle within two days of the homeland.',
-		tags: ['strategy', 'culture', 'solo']
+		tags: ['strategy', 'procedural'],
+		players: ['solo']
 	},
 	{
 		project: null,
@@ -141,8 +148,9 @@ export const gameEntries: GameEntry[] = [
 		url: 'https://jasonwarrenuk.github.io/the-department/',
 		image: 'the-department',
 		imageAlt:
-			"An examining clerk's desk: a filing cabinet on the left, an intray of typed memos from the Department of Continuance on the right.",
-		tags: ['deduction', 'documents', 'mystery'],
+			'The title screen: THE DEPARTMENT in tall lettering under a hanging lamp in a dim green office of bookshelves, with buttons to open the file or read the terms of employment.',
+		tags: ['deduction', 'mystery'],
+		players: ['solo'],
 		world: 'department'
 	},
 	{
@@ -152,7 +160,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'the-tongue',
 		imageAlt:
 			"Four generations into a language's life: a family tree, a territory map split by terrain and a list of sound changes waiting to be applied.",
-		tags: ['simulation', 'linguistics', 'procedural']
+		tags: ['simulation', 'linguistics', 'procedural'],
+		players: ['solo']
 	},
 	{
 		project: 'top-girls',
@@ -160,7 +169,8 @@ export const gameEntries: GameEntry[] = [
 		link: { to: 'live', url: 'https://top-girls.vercel.app' },
 		image: 'top-girls',
 		imageAlt: "Two character cards face to face: Sookie St. James's Charm of 9 beats Mrs. Kim's 2.",
-		tags: ['card game', 'gilmore girls', 'multiplayer']
+		tags: ['card game'],
+		players: ['solo', 'multiplayer']
 	},
 	{
 		project: 'grumble',
@@ -169,7 +179,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'grumble',
 		imageAlt:
 			'A green-baize scoresheet two hands into a game: Lorelai on 44 after two knocks, Luke still on 0.',
-		tags: ['gin rummy', 'scorekeeper']
+		tags: ['tabletop tool'],
+		players: ['multiplayer']
 	},
 	{
 		project: 'rimewarden',
@@ -178,7 +189,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'rimewarden',
 		imageAlt:
 			'A Frosthaven campaign tracker with town statistics and a column of resources: lumber, metal, hide, herbs and gold.',
-		tags: ['frosthaven', 'campaign tracker', 'board games']
+		tags: ['tabletop tool'],
+		players: ['solo', 'multiplayer']
 	},
 	{
 		project: 'flyt',
@@ -187,7 +199,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'flyt',
 		imageAlt:
 			'A mead hall scene in candlelit gold on black, with qualities for wit, courage and reputation tallied down the side.',
-		tags: ['interactive fiction', 'norse', 'card-driven']
+		tags: ['interactive fiction', 'card-driven', 'procedural'],
+		players: ['solo']
 	},
 	{
 		project: 'the-work',
@@ -196,7 +209,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'the-work',
 		imageAlt:
 			'Pale text on near-black: "Don\'t think about it. You will need..." above a short numbered list of choices.',
-		tags: ['interactive fiction', 'narrative'],
+		tags: ['interactive fiction'],
+		players: ['solo'],
 		world: 'department'
 	},
 	{
@@ -209,7 +223,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'those-who-came-before',
 		imageAlt:
 			'Banner art, not a screenshot: a dusk valley of carved standing stones, with hooded figures sitting among the ruins.',
-		tags: ['archaeology', 'procedural', 'interpretation']
+		tags: ['procedural', 'interpretation'],
+		players: ['solo']
 	}
 ];
 
@@ -252,6 +267,7 @@ function resolveGame(entry: GameEntry): Game {
 		imageSrc: gameImagePath(entry.image),
 		imageAlt: entry.imageAlt,
 		tags: entry.tags,
+		players: entry.players,
 		sharesWorldWith: worldmates(entry)
 	};
 

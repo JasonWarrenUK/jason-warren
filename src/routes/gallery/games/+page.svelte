@@ -8,7 +8,7 @@
 	import { countTags, filterByTags } from '$lib/gallery/tag-filter.js';
 	import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
 	import { writeParam } from '$lib/url-write.js';
-	import { GAME_IMAGE_HEIGHT, GAME_IMAGE_WIDTH } from '$lib/data/games.js';
+	import { GAME_IMAGE_HEIGHT, GAME_IMAGE_WIDTH, type Game } from '$lib/data/games.js';
 
 	let { data } = $props();
 
@@ -18,10 +18,20 @@
 		browser ? decodeTagSet($page.url.searchParams.get('tags')) : new Set<string>()
 	);
 	const allGames = $derived(data.groups.flatMap((group) => group.games));
-	const tagCounts = $derived(countTags(allGames));
+	// The filter treats player counts as tags too, so "solo" and "multiplayer"
+	// sit in the filter row alongside the genres, though each card shows them
+	// in a row of their own.
+	const filterTags = (game: Game): { game: Game; tags: string[] } => ({
+		game,
+		tags: [...game.players, ...game.tags]
+	});
+	const tagCounts = $derived(countTags(allGames.map(filterTags)));
 	const visibleGroups = $derived(
 		data.groups
-			.map((group) => ({ ...group, games: filterByTags(group.games, activeTags) }))
+			.map((group) => ({
+				...group,
+				games: filterByTags(group.games.map(filterTags), activeTags).map(({ game }) => game)
+			}))
 			.filter((group) => group.games.length > 0)
 	);
 	const shownCount = $derived(visibleGroups.reduce((sum, group) => sum + group.games.length, 0));
@@ -89,6 +99,11 @@
 								</p>
 							{/if}
 							<p class="game__pitch">{game.pitch}</p>
+							<ul class="game__tags game__players" aria-label="Players">
+								{#each game.players as mode (mode)}
+									<li><TagChip label={mode} /></li>
+								{/each}
+							</ul>
 							<ul class="game__tags" aria-label="Tags">
 								{#each game.tags as tag (tag)}
 									<li><TagChip label={tag} /></li>

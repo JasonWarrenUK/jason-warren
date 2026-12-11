@@ -54,11 +54,20 @@ describe('games: images, tags and shared worlds', () => {
 		}
 	});
 
-	it('gives every game two to four lowercase tags', () => {
+	it('gives every game one to four lowercase tags, kept apart from player counts', () => {
 		for (const game of getGames()) {
-			expect(game.tags.length).toBeGreaterThanOrEqual(2);
+			expect(game.tags.length).toBeGreaterThanOrEqual(1);
 			expect(game.tags.length).toBeLessThanOrEqual(4);
 			for (const tag of game.tags) expect(tag).toBe(tag.toLowerCase());
+			expect(game.tags).not.toContain('solo');
+			expect(game.tags).not.toContain('multiplayer');
+		}
+	});
+
+	it('says whether every game is solo, multiplayer or both', () => {
+		for (const game of getGames()) {
+			expect(game.players.length, game.name).toBeGreaterThan(0);
+			expect(new Set(game.players).size).toBe(game.players.length);
 		}
 	});
 
