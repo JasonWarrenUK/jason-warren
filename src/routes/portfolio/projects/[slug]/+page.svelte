@@ -21,7 +21,7 @@
 			name: data.project.name,
 			description: data.project.tagline,
 			codeRepository: data.project.repoUrl,
-			url: `${SITE_URL}/projects/${data.project.slug}`,
+			url: `${SITE_URL}/portfolio/projects/${data.project.slug}`,
 			author: { '@type': 'Person', name: AUTHOR },
 			programmingLanguage: data.project.tags
 				.filter((tag) => tag.kind === 'language')
@@ -45,7 +45,7 @@
 
 <div class="page">
 	<nav class="page__breadcrumb" aria-label="Breadcrumb">
-		<a href="{base}/projects">← All projects</a>
+		<a href="{base}/portfolio/projects">← All projects</a>
 	</nav>
 
 	<div class="page__banner">

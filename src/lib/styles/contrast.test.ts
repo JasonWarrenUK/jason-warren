@@ -248,7 +248,9 @@ const BODY_PAIRS: [string, string, number][] = [
 	['--color-accent-text', '--color-accent-bg', 4.5],
 	['--progress-in-progress-text', '--progress-in-progress-bg', 4.5],
 	['--progress-dormant-text', '--progress-dormant-bg', 4.5],
-	['--progress-released-text', '--progress-released-bg', 4.5]
+	['--progress-released-text', '--progress-released-bg', 4.5],
+	['--color-goblin-ink', '--color-goblin-paper', 7],
+	['--color-goblin-accent', '--color-goblin-paper', 4.5]
 ];
 
 /**

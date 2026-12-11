@@ -6,21 +6,22 @@ export const prerender = true;
 
 const staticPaths = [
 	'/',
-	'/projects',
-	'/map',
-	'/timeline',
-	'/toolkit',
-	'/about',
-	'/gallery/toybox',
-	'/hire',
-	'/drift-engine',
+	'/portfolio',
+	'/portfolio/projects',
+	'/portfolio/map',
+	'/portfolio/timeline',
+	'/portfolio/toolkit',
+	'/portfolio/about',
+	'/portfolio/hire',
+	'/portfolio/drift-engine',
 	'/gallery',
-	'/gallery/games'
+	'/gallery/games',
+	'/gallery/toybox'
 ];
 
 export const GET: RequestHandler = () => {
 	const projectPaths = getAllProjects().map((project) => ({
-		path: `/projects/${project.slug}`,
+		path: `/portfolio/projects/${project.slug}`,
 		lastmod: project.commitAnyLast
 	}));
 

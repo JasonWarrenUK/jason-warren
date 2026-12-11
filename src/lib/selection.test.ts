@@ -44,51 +44,51 @@ describe('nextPinValue', () => {
 
 describe('projectHref', () => {
 	it('builds a bare project detail href with empty base', () => {
-		expect(projectHref('', 'drift')).toBe('/projects/drift');
+		expect(projectHref('', 'drift')).toBe('/portfolio/projects/drift');
 	});
 
 	it('builds a bare project detail href with a non-empty base', () => {
-		expect(projectHref('/portfolio', 'epoch')).toBe('/portfolio/projects/epoch');
+		expect(projectHref('/site', 'epoch')).toBe('/site/portfolio/projects/epoch');
 	});
 });
 
 describe('viewHref', () => {
 	it('builds a map href with ?project= pin (empty base)', () => {
-		expect(viewHref('', 'map', 'drift')).toBe('/map?project=drift');
+		expect(viewHref('', 'map', 'drift')).toBe('/portfolio/map?project=drift');
 	});
 
 	it('builds a timeline href with ?project= pin (empty base)', () => {
-		expect(viewHref('', 'timeline', 'epoch')).toBe('/timeline?project=epoch');
+		expect(viewHref('', 'timeline', 'epoch')).toBe('/portfolio/timeline?project=epoch');
 	});
 
 	it('builds a toolkit href with ?project= pin (empty base)', () => {
-		expect(viewHref('', 'toolkit', 'kamino')).toBe('/toolkit?project=kamino');
+		expect(viewHref('', 'toolkit', 'kamino')).toBe('/portfolio/toolkit?project=kamino');
 	});
 
 	it('prepends a non-empty base', () => {
-		expect(viewHref('/portfolio', 'map', 'drift')).toBe('/portfolio/map?project=drift');
+		expect(viewHref('/site', 'map', 'drift')).toBe('/site/portfolio/map?project=drift');
 	});
 
 	it('percent-encodes special characters in the slug', () => {
 		// Slugs are kebab-case so this is unlikely in practice, but the
 		// encoding contract should hold for anything exotic.
-		expect(viewHref('', 'map', 'my project')).toBe('/map?project=my%20project');
+		expect(viewHref('', 'map', 'my project')).toBe('/portfolio/map?project=my%20project');
 	});
 });
 
 describe('projectsByTagHref', () => {
 	it('builds a /projects href with a single-tag ?tags= filter (empty base)', () => {
-		expect(projectsByTagHref('', 'Svelte 5')).toBe('/projects?tags=Svelte%205');
+		expect(projectsByTagHref('', 'Svelte 5')).toBe('/portfolio/projects?tags=Svelte%205');
 	});
 
 	it('prepends a non-empty base', () => {
-		expect(projectsByTagHref('/portfolio', 'Bun')).toBe('/portfolio/projects?tags=Bun');
+		expect(projectsByTagHref('/site', 'Bun')).toBe('/site/portfolio/projects?tags=Bun');
 	});
 
 	it('percent-encodes characters that are unsafe in a URL, notably #', () => {
 		// # is especially dangerous: browsers treat it as a fragment delimiter
 		// and silently discard everything after it if left unencoded.
-		expect(projectsByTagHref('', 'C#')).toBe('/projects?tags=C%23');
+		expect(projectsByTagHref('', 'C#')).toBe('/portfolio/projects?tags=C%23');
 	});
 
 	it('matches the ?tags= codec /projects actually reads (decodeTagSet)', () => {
@@ -101,20 +101,20 @@ describe('projectsByTagHref', () => {
 
 describe('techViewHref', () => {
 	it('builds a map href with ?mode=technologies&tech= (empty base)', () => {
-		expect(techViewHref('', 'map', 'Bun')).toBe('/map?mode=technologies&tech=Bun');
+		expect(techViewHref('', 'map', 'Bun')).toBe('/portfolio/map?mode=technologies&tech=Bun');
 	});
 
 	it('builds a toolkit href with ?tech= only, no mode param', () => {
-		expect(techViewHref('', 'toolkit', 'Bun')).toBe('/toolkit?tech=Bun');
+		expect(techViewHref('', 'toolkit', 'Bun')).toBe('/portfolio/toolkit?tech=Bun');
 	});
 
 	it('prepends a non-empty base', () => {
-		expect(techViewHref('/portfolio', 'map', 'Bun')).toBe(
-			'/portfolio/map?mode=technologies&tech=Bun'
+		expect(techViewHref('/site', 'map', 'Bun')).toBe(
+			'/site/portfolio/map?mode=technologies&tech=Bun'
 		);
 	});
 
 	it('percent-encodes special characters in the label', () => {
-		expect(techViewHref('', 'toolkit', 'C#')).toBe('/toolkit?tech=C%23');
+		expect(techViewHref('', 'toolkit', 'C#')).toBe('/portfolio/toolkit?tech=C%23');
 	});
 });
