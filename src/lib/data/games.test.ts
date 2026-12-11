@@ -37,10 +37,28 @@ describe('games', () => {
 		expect(new Set(names).size).toBe(names.length);
 	});
 
-	it('groups games under their sections in display order, every game accounted for', () => {
+	it('groups every game under its section, sections and games newest first', () => {
 		const grouped = getGamesBySection();
-		expect(grouped.map((group) => group.section.id)).toEqual(gameSections.map((s) => s.id));
 		expect(grouped.flatMap((group) => group.games)).toHaveLength(getGames().length);
+		const sectionIds = new Set(gameSections.map((s) => s.id));
+		const newest = grouped.map((group) => group.games[0].lastWorkedOn);
+		expect(newest).toEqual([...newest].sort().reverse());
+		for (const group of grouped) {
+			expect(sectionIds.has(group.section.id)).toBe(true);
+			const dates = group.games.map((game) => game.lastWorkedOn);
+			expect(dates, group.section.id).toEqual([...dates].sort().reverse());
+			for (const game of group.games) expect(game.section).toBe(group.section.id);
+		}
+	});
+
+	it('dates every game with a real day that is not in the future', () => {
+		const today = new Date().toISOString().slice(0, 10);
+		for (const game of getGames()) {
+			expect(game.lastWorkedOn, game.name).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+			const parsed = new Date(`${game.lastWorkedOn}T00:00:00Z`).toISOString().slice(0, 10);
+			expect(parsed, game.name).toBe(game.lastWorkedOn);
+			expect(game.lastWorkedOn <= today, game.name).toBe(true);
+		}
 	});
 });
 
@@ -96,5 +114,31 @@ describe('games: card anchors', () => {
 		for (const game of getGames()) {
 			for (const mate of game.sharesWorldWith) expect(ids).toContain(mate.id);
 		}
+	});
+});
+
+describe('games: repos and credits', () => {
+	it('gives every game a GitHub repo, and a source-only link goes to that repo', () => {
+		for (const game of getGames()) {
+			expect(game.repoUrl, game.name).toMatch(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/);
+			if (game.action === 'See it on GitHub') expect(game.url, game.name).toBe(game.repoUrl);
+		}
+	});
+
+	it('credits collaborators by GitHub login only, never Jason or a bot', () => {
+		for (const game of getGames()) {
+			expect(new Set(game.collaborators).size, game.name).toBe(game.collaborators.length);
+			for (const login of game.collaborators) {
+				expect(login, game.name).toMatch(/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/);
+				expect(login.toLowerCase(), game.name).not.toBe('jasonwarrenuk');
+				expect(login, game.name).not.toMatch(/\[bot\]$|^dependabot|^claude$/i);
+			}
+		}
+	});
+
+	it('sends a game with no running copy to its repo rather than promising play', () => {
+		const quiz = getGames().find((game) => game.name === 'Quiz Night');
+		expect(quiz?.action).toBe('See it on GitHub');
+		expect(quiz?.url).toBe('https://github.com/JasonWarrenUK/quiz');
 	});
 });

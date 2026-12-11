@@ -10,7 +10,9 @@ import experimentsSchema from './experiments.schema.json';
 import {
 	experimentImagePath,
 	experimentLinkLabel,
-	getExperimentsOldestFirst
+	getExperimentsOldestFirst,
+	orderExperiments,
+	parseExperimentOrder
 } from './experiments.js';
 
 const schema = experimentsSchema.$defs.Experiment;
@@ -18,6 +20,8 @@ const allowedFields = new Set(Object.keys(schema.properties));
 const slugPattern = new RegExp(schema.properties.slug.pattern);
 const monthPattern = new RegExp(schema.properties.month.pattern);
 const tagPattern = new RegExp(schema.properties.tags.items.pattern);
+const straplineMax = schema.properties.strapline.maxLength;
+const loginPattern = new RegExp(schema.properties.collaborators.items.pattern);
 const linkKinds = new Set<string>(schema.properties.link.properties.kind.enum);
 const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
 
@@ -31,7 +35,7 @@ describe('experiments.json schema conformance', () => {
 
 	it('every entry has exactly the schema fields, with non-empty text where required', () => {
 		for (const entry of experiments) {
-			for (const field of ['slug', 'title', 'month', 'summary', 'arc']) {
+			for (const field of ['slug', 'title', 'strapline', 'month', 'summary', 'arc']) {
 				expect(typeof entry[field], `${slugOf(entry)}.${field}`).toBe('string');
 				expect((entry[field] as string).trim(), `${slugOf(entry)}.${field}`).not.toBe('');
 			}
@@ -75,6 +79,32 @@ describe('experiments.json schema conformance', () => {
 		}
 	});
 
+	it(`straplines are fragments of at most ${straplineMax} characters`, () => {
+		for (const entry of experiments) {
+			const strapline = entry.strapline as string;
+			expect(strapline.length, slugOf(entry)).toBeLessThanOrEqual(straplineMax);
+			expect(strapline, slugOf(entry)).not.toMatch(/\.$/);
+			expect(strapline, slugOf(entry)).not.toContain('—');
+			expect(strapline.toLowerCase(), slugOf(entry)).not.toBe(
+				(entry.title as string).toLowerCase()
+			);
+		}
+	});
+
+	it('collaborators, where present, are unique GitHub logins other than Jason', () => {
+		for (const entry of experiments) {
+			const collaborators = entry.collaborators as string[] | undefined;
+			if (collaborators === undefined) continue;
+			expect(collaborators.length, slugOf(entry)).toBeGreaterThan(0);
+			expect(new Set(collaborators).size, slugOf(entry)).toBe(collaborators.length);
+			for (const login of collaborators) {
+				expect(login, slugOf(entry)).toMatch(loginPattern);
+				expect(login.toLowerCase(), slugOf(entry)).not.toBe('jasonwarrenuk');
+				expect(login, slugOf(entry)).not.toMatch(/\[bot\]$|^dependabot|^claude$/i);
+			}
+		}
+	});
+
 	it('tags are one to three unique lowercase chips', () => {
 		for (const entry of experiments) {
 			const tags = entry.tags as string[];
@@ -111,6 +141,24 @@ describe('getExperimentsOldestFirst', () => {
 		expect(ordered.map((entry) => entry.slug)).toEqual(experiments.map(slugOf));
 		ordered.pop();
 		expect(getExperimentsOldestFirst()).toHaveLength(experiments.length);
+	});
+});
+
+describe('experiment order', () => {
+	it('defaults to oldest first and only flips for ?sort=newest', () => {
+		expect(parseExperimentOrder(null)).toBe('oldest');
+		expect(parseExperimentOrder('oldest')).toBe('oldest');
+		expect(parseExperimentOrder('rubbish')).toBe('oldest');
+		expect(parseExperimentOrder('newest')).toBe('newest');
+	});
+
+	it('newest first is an exact mirror of oldest first', () => {
+		const oldest = getExperimentsOldestFirst();
+		expect(orderExperiments(oldest, 'oldest')).toEqual(oldest);
+		expect(orderExperiments(oldest, 'newest').map((entry) => entry.slug)).toEqual(
+			oldest.map((entry) => entry.slug).reverse()
+		);
+		expect(oldest.map((entry) => entry.slug)).toEqual(experiments.map(slugOf));
 	});
 });
 

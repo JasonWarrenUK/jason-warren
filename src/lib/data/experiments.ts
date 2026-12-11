@@ -1,7 +1,8 @@
 /**
  * Gallery experiments: one-off builds, each read as a point on the curve of
- * how Jason learned. experiments.json is oldest first and the page keeps that
- * order, since the arc copy leans on what came before.
+ * how Jason learned. experiments.json is oldest first, and so is the page by
+ * default, since the arc copy leans on what came before; a reader can flip it
+ * to newest first.
  */
 import experimentsManifest from './experiments.json';
 
@@ -16,6 +17,8 @@ export interface ExperimentLink {
 export interface Experiment {
 	slug: string;
 	title: string;
+	/** A very short fragment: the only prose on the collapsed card. */
+	strapline: string;
 	/** YYYY-MM when the work happened. */
 	month: string;
 	link: ExperimentLink;
@@ -25,6 +28,8 @@ export interface Experiment {
 	arc: string;
 	/** Lowercase chips, one to three. */
 	tags: string[];
+	/** GitHub logins of the other people who built it; absent for solo work. */
+	collaborators?: string[];
 	/** Alt text for the in-use screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
 }
@@ -54,4 +59,20 @@ const experiments = experimentsManifest.experiments as Experiment[];
 /** Every experiment, oldest first. */
 export function getExperimentsOldestFirst(): Experiment[] {
 	return [...experiments];
+}
+
+/** The two orders the page offers; oldest first is the default. */
+export type ExperimentOrder = 'oldest' | 'newest';
+
+/** Reads ?sort=; anything but "newest" means the default. */
+export function parseExperimentOrder(raw: string | null): ExperimentOrder {
+	return raw === 'newest' ? 'newest' : 'oldest';
+}
+
+/**
+ * Experiments in the given order. Newest first is the file reversed, so
+ * entries sharing a month swap places too and the flip is a true mirror.
+ */
+export function orderExperiments<T>(oldestFirst: T[], order: ExperimentOrder): T[] {
+	return order === 'oldest' ? oldestFirst : [...oldestFirst].reverse();
 }

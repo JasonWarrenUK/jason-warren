@@ -1,12 +1,16 @@
 {
 	"$schema": "./experiments.schema.json",
-	"_note": "Experiments for /gallery/experiments, oldest first; the page keeps this order because read in sequence they trace how Jason learned. `month` is when the work happened, which for the ink stories is earlier than the repo (they were uploaded in March 2023; the dates come from the timestamps inside their exported builds). A screenshot is optional: save an in-use shot (1280x800 WebP) as static/gallery/experiments/<slug>.webp and add `imageAlt`; the tests insist on both or neither. See experiments.schema.json for the field contract.",
+	"_note": "Experiments for /gallery/experiments, oldest first; the page shows them oldest first by default (a reader can reverse it) because read in sequence they trace how Jason learned. Slot a new entry in by `month`, not at the end. `month` is when the work happened, which for the ink stories is earlier than the repo (they were uploaded in March 2023; the dates come from the timestamps inside their exported builds). A screenshot is optional: save an in-use shot (1280x800 WebP) as static/gallery/experiments/<slug>.webp and add `imageAlt`; the tests insist on both or neither. `strapline` is the only prose on the collapsed card (60 characters at most, no closing full stop). `collaborators` lists the other people's GitHub logins, taken from the repo's contributors; leave it out for solo work. See experiments.schema.json for the field contract.",
 	"experiments": [
 		{
 			"slug": "my-brothers-counting",
 			"title": "My Brothers, Counting",
+			"strapline": "Four little brothers fail to count to five",
 			"month": "2020-12",
-			"link": { "kind": "play", "url": "https://neurosocialist.itch.io/brothers-trying-to-count" },
+			"link": {
+				"kind": "play",
+				"url": "https://neurosocialist.itch.io/brothers-trying-to-count"
+			},
 			"summary": "Pick one of my four younger brothers and ask him to count to five. Each fails in his own way: one loops forever, one decides he liked one best, one gets hungry and one simply leaves.",
 			"arc": "The oldest thing here, from before I'd written anything I would have called code. Each brother is one of ink's text alternatives (a cycle, a sequence, a shuffle and a once-only), so really it's four tiny state machines with names. Ink came back five years later, running inside a TypeScript game in The Work.",
 			"tags": ["interactive fiction"],
@@ -15,8 +19,12 @@
 		{
 			"slug": "melonhead",
 			"title": "Melonhead",
+			"strapline": "A birthday present disguised as an HR terminal",
 			"month": "2022-05",
-			"link": { "kind": "play", "url": "https://neurosocialist.itch.io/melonhead" },
+			"link": {
+				"kind": "play",
+				"url": "https://neurosocialist.itch.io/melonhead"
+			},
 			"summary": "A birthday present for my oldest little brother, dressed up as an HR onboarding terminal that has already scraped your social media and would like you to choose a photo.",
 			"arc": "Eighteen months on from the brothers, still in ink but now with variables, conditional checks and a passphrase you assemble a fragment at a time. It ran on Calico, a JavaScript template for ink, and choosing which of its patches to import and binding the number keys to choices was the first JavaScript I had any say over.",
 			"tags": ["interactive fiction"],
@@ -25,8 +33,12 @@
 		{
 			"slug": "petulant-god",
 			"title": "Petulant God",
+			"strapline": "A web server with an angry Babylonian god in it",
 			"month": "2024-04",
-			"link": { "kind": "source", "url": "https://github.com/JasonWarrenUK/petulant-god" },
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/petulant-god"
+			},
 			"summary": "A web server with an angry Babylonian god living in it. Pray and he declines; give him your name and he weighs you and finds you wanting. He will also, for reasons never explained, keep a ranked list of your cheeses.",
 			"arc": "Built during a week of Founders and Coders server challenges: my first routes, query strings, URL parameters, form posts and redirects in Express, plus tests on Node's built-in runner. The god returns fifteen months later as The Forgotten One, with a language model where the hard-coded insults used to be.",
 			"tags": ["web server"],
@@ -35,18 +47,27 @@
 		{
 			"slug": "got-my-back",
 			"title": "Got My Back",
+			"strapline": "What your local candidates said about who you are",
 			"month": "2024-06",
-			"link": { "kind": "source", "url": "https://github.com/JasonWarrenUK/got-my-back" },
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/got-my-back"
+			},
 			"summary": "Made for the 2024 general election: give it your postcode and a part of who you are (ADHD, say) and it would tell you what your local candidates had said and done about it.",
 			"arc": "The first thing I ran like a proper team project: a collaborator, an issue for every change and a pull request to close each one. Halfway through I moved the whole Express app from JavaScript to TypeScript, the earliest TypeScript in this room. The candidate data never got wired in before polling day, so every candidate is still a placeholder.",
 			"tags": ["web server", "civic"],
+			"collaborators": ["RGHANILOO"],
 			"imageAlt": "Got My Back's plain candidate list page for postcode SW1A 0AA and the topic ADHD, with the full search list expanded to show three placeholder terms."
 		},
 		{
 			"slug": "hat-recommender",
 			"title": "Hat Recommender",
+			"strapline": "A hat bot that only ever recommends vests",
 			"month": "2025-05",
-			"link": { "kind": "source", "url": "https://github.com/JasonWarrenUK/hat-recommender" },
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/hat-recommender"
+			},
 			"summary": "A Telegram bot that promises hats and only ever recommends vests. Describe what you need and it picks the closest of two dozen, including chainmail, inflatable and one that doubles as a hammock.",
 			"arc": "My first go at embeddings and vector search: the vests sit in a Chroma collection embedded by OpenAI, and your message finds its nearest vest by meaning. Six months earlier Sakura had matched colour names with hand-written perceptual distance; this handed the same kind of problem to a model. Semantic search is what I'm now learning properly, with pgvector in CHIRPdb.",
 			"tags": ["ai", "chatbot"]
@@ -54,8 +75,12 @@
 		{
 			"slug": "nihilistic-onboarder",
 			"title": "Nihilistic Onboarder",
+			"strapline": "Passive-aggressive onboarding in the terminal",
 			"month": "2025-05",
-			"link": { "kind": "source", "url": "https://github.com/JasonWarrenUK/nihilistic-onboarder" },
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/nihilistic-onboarder"
+			},
 			"summary": "A terminal project manager for the Beacons team. It assesses you with a confidential HR memo about a weakness you obviously don't have, then assigns you a GitHub issue written by a passive-aggressive, Dadaist or death-cult project lead.",
 			"arc": "Made the same week as the Hat Recommender, while I was facilitating FAC-31 and mentoring on the AI apprenticeship, so language models were the day job's subject. This one was about the plumbing: LangChain, system prompts doing the comedy and the model's reply streamed into the terminal as it arrives. It was also my first interactive command-line tool, a long way upstream of Wyrd.",
 			"tags": ["ai", "command line"]
@@ -63,8 +88,12 @@
 		{
 			"slug": "the-forgotten-one",
 			"title": "The Forgotten One",
+			"strapline": "The petulant god again, now an agent with curses",
 			"month": "2025-07",
-			"link": { "kind": "source", "url": "https://github.com/JasonWarrenUK/the-forgotten-one" },
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/the-forgotten-one"
+			},
 			"summary": "The petulant god again, now properly awake. A Mesopotamian deity who speaks only in capitals, demands byzantine etiquette, renames modern things in Bronze Age compounds and will curse anyone you name, along with their ancestors, friends and enemies.",
 			"arc": "My first agent: a LangGraph loop that decides for itself when to reach for its tools (a curse and a web search), served from FastAPI with a Streamlit front end and Docker round the lot. It's also the earliest Python in this room, five months before Python turned up in shipped work on Guardrails.",
 			"tags": ["ai", "chatbot"]
@@ -72,8 +101,12 @@
 		{
 			"slug": "yalla-gym",
 			"title": "Yalla Gym",
+			"strapline": "A training gym for moving from Svelte to React",
 			"month": "2026-03",
-			"link": { "kind": "site", "url": "https://jasonwarrenuk.github.io/yalla-gym/" },
+			"link": {
+				"kind": "site",
+				"url": "https://jasonwarrenuk.github.io/yalla-gym/"
+			},
 			"summary": "A training gym for my own move from SvelteKit, Bun and Deno to Yalla Cooperative's Node, Express and React stack: a Svelte-to-React Rosetta Stone, eight in-browser React katas, architecture maps and a roadmap that tracks progress.",
 			"arc": "Built to skill up for working with Yalla Cooperative. Two years after Petulant God, Express again, this time with every habit formed in SvelteKit and Bun. The point was the fundamentals under my chosen stack: what Svelte's compiler had been doing on my behalf, and what Node does that Bun and Deno had let me skip. Made in two days with Claude Code, as plain HTML with no build step.",
 			"tags": ["teaching"],

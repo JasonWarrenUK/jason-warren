@@ -22,7 +22,7 @@
 	"$defs": {
 		"Toy": {
 			"type": "object",
-			"required": ["slug", "title", "url", "date", "summary", "tags"],
+			"required": ["slug", "title", "url", "date", "summary", "genres", "themes"],
 			"additionalProperties": false,
 			"properties": {
 				"slug": {
@@ -51,16 +51,25 @@
 					"maxLength": 280,
 					"description": "One or two sentences on what the toy is and how it plays."
 				},
-				"tags": {
+				"genres": {
 					"type": "array",
 					"minItems": 1,
-					"maxItems": 4,
+					"maxItems": 2,
 					"uniqueItems": true,
 					"items": {
-						"type": "string",
-						"pattern": "^[a-z0-9]+([ -][a-z0-9]+)*$"
+						"$ref": "#/$defs/Genre"
 					},
-					"description": "Lowercase genre and subject chips, one to four. Reuse existing tags where one fits."
+					"description": "How it plays: one or two, from the Genre list."
+				},
+				"themes": {
+					"type": "array",
+					"minItems": 2,
+					"maxItems": 3,
+					"uniqueItems": true,
+					"items": {
+						"$ref": "#/$defs/Theme"
+					},
+					"description": "What it is about: two or three, from the Theme list."
 				},
 				"imageAlt": {
 					"type": "string",
@@ -69,6 +78,26 @@
 					"description": "Alt text for the in-play screenshot at static/gallery/toybox/<slug>.webp. Present exactly when that file exists. Describe the game state on screen, not the game in general."
 				}
 			}
+		},
+		"Genre": {
+			"description": "How a toy plays. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code.",
+			"enum": ["puzzle", "word game", "deduction", "strategy", "mystery"]
+		},
+		"Theme": {
+			"description": "What a toy is about. A closed list: if fewer than two themes fit honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages: those were pruned).",
+			"enum": [
+				"history",
+				"historiography",
+				"mythology",
+				"religion",
+				"linguistics",
+				"etymology",
+				"writing",
+				"colour",
+				"theatre",
+				"time",
+				"literature"
+			]
 		}
 	}
 }
