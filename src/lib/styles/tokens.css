@@ -192,14 +192,14 @@
 
 	/* Explainers: the printed paper of the explainers site, from its
 	   .claude/themes/explainers-html.json. It has one accent, so pop is the
-	   same mark. That site has no dark scheme, so neither does the livery:
-	   in dark mode the card stays a printed sheet on a dark desk. */
-	--explainers-paper: #f7f4ed;
-	--explainers-ink: #1a2426;
-	--explainers-ink-soft: #40514f;
-	--explainers-rule: #d6cec0;
-	--explainers-accent: #9a5b18;
-	--explainers-pop: #9a5b18;
+	   same mark. Its hub pages have had a dark scheme since the shared theme
+	   control (2026-12-11), so the card leading to them has one too. */
+	--explainers-paper: light-dark(#f7f4ed, #161d1f);
+	--explainers-ink: light-dark(#1a2426, #efe9dd);
+	--explainers-ink-soft: light-dark(#40514f, #c9cfc9);
+	--explainers-rule: light-dark(#d6cec0, #3a4644);
+	--explainers-accent: light-dark(#9a5b18, #e2a45e);
+	--explainers-pop: light-dark(#9a5b18, #e2a45e);
 	--explainers-font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
 	--explainers-font-body: 'Newsreader', Georgia, serif;
 	--explainers-card-radius: 2px;
