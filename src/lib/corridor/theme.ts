@@ -25,14 +25,16 @@ export type ThemeChoice = 'light' | 'system' | 'dark';
 export const THEME_CHOICES: readonly ThemeChoice[] = ['light', 'system', 'dark'];
 
 /**
- * Applies a stored choice to <html>, migrating a legacy key first. Written
+ * Applies a stored choice to <html>, then folds a legacy key into the
+ * shared one (applying first, so storage that reads but refuses writes still
+ * gets the right theme). Written
  * as ES5 so it runs inline in any <head> before anything else has loaded.
  *
  * A page that keeps its own fixed look (an individual explainer) opts out
  * with <meta name="corridor-theme" content="off">; the script is placed at
  * the end of <head> on injected pages, so the meta has been parsed by then.
  */
-export const PREPAINT_SCRIPT = `(function(){try{var d=document.documentElement,k=${JSON.stringify(THEME_KEY)},t=localStorage.getItem(k),l=${JSON.stringify(LEGACY_THEME_KEYS)};for(var i=0;i<l.length;i++){var o=localStorage.getItem(l[i]);if(t===null&&(o==='light'||o==='dark')){localStorage.setItem(k,o);t=o}if(o!==null)localStorage.removeItem(l[i])}if(document.querySelector('meta[name="corridor-theme"][content="off"]'))return;if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})();`;
+export const PREPAINT_SCRIPT = `(function(){try{var d=document.documentElement,k=${JSON.stringify(THEME_KEY)},t=localStorage.getItem(k),l=${JSON.stringify(LEGACY_THEME_KEYS)};m=[];for(var i=0;i<l.length;i++){var o=localStorage.getItem(l[i]);if(o===null)continue;m.push(l[i]);if(t===null&&(o==='light'||o==='dark')){t=o;m.n=o}}if((t==='light'||t==='dark')&&!document.querySelector('meta[name="corridor-theme"][content="off"]'))d.dataset.theme=t;if(m.n)localStorage.setItem(k,m.n);for(var j=0;j<m.length;j++)localStorage.removeItem(m[j])}catch(e){}})();`;
 
 /**
  * Wires every theme control on the page ([data-corridor-theme] buttons) by

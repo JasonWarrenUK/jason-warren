@@ -70,6 +70,22 @@ describe('PREPAINT_SCRIPT', () => {
 		expect(page.store.has('goblin-theme')).toBe(false);
 	});
 
+	it('still applies an old choice when storage refuses writes', () => {
+		const page = fakePage({ 'goblin-theme': 'dark' });
+		page.localStorage.setItem = () => {
+			throw new Error('QuotaExceededError');
+		};
+		runPrepaint(page);
+		expect(page.html.getAttribute('data-theme')).toBe('dark');
+	});
+
+	it('migrates the old key even on a page that opted out', () => {
+		const page = fakePage({ 'goblin-theme': 'dark' }, true);
+		runPrepaint(page);
+		expect(page.store.get(THEME_KEY)).toBe('dark');
+		expect(page.html.getAttribute('data-theme')).toBeNull();
+	});
+
 	it('leaves a page that opted out alone', () => {
 		const page = fakePage({ [THEME_KEY]: 'dark' }, true);
 		runPrepaint(page);
