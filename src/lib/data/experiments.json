@@ -17,6 +17,20 @@
 			"imageAlt": "Joe's turn in My Brothers, Counting: he says hello, counts one, two, then announces he liked one best and will stick with that, with And then? offered below."
 		},
 		{
+			"slug": "hungry-piglet",
+			"title": "The Ballad of the Hungry Piglet",
+			"strapline": "A hungry piglet's three attempts on a cracker",
+			"month": "2021-07",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/hungry-piglet"
+			},
+			"summary": "Rupert J Piggit is hungry and would quite like a cracker. Over three playthroughs you help him find it, get it and eat it, while he narrates in phonetic piglet and the rabbit gets on with fighting Ganon. The ending judges all three runs together.",
+			"arc": "Begun the same month as the brothers and built over the next seven: my first big ink project. Where the brothers were four tiny state machines, this has variables, functions, a debug mode with its own developer menu and a results sorter that reads three playthroughs as one score. It was also my first go at release discipline, with a dated build kept for every version.",
+			"tags": ["interactive fiction"],
+			"imageAlt": "Mid-game in The Ballad of the Hungry Piglet: the rabbit announces she is going to fight Ganon, Rupert replies in misspelt piglet that it is almost time for tea, and one choice waits below: This isn't really that important, Rupert."
+		},
+		{
 			"slug": "melonhead",
 			"title": "Melonhead",
 			"strapline": "A birthday present disguised as an HR terminal",
@@ -26,9 +40,81 @@
 				"url": "https://neurosocialist.itch.io/melonhead"
 			},
 			"summary": "A birthday present for my oldest little brother, dressed up as an HR onboarding terminal that has already scraped your social media and would like you to choose a photo.",
-			"arc": "Eighteen months on from the brothers, still in ink but now with variables, conditional checks and a passphrase you assemble a fragment at a time. It ran on Calico, a JavaScript template for ink, and choosing which of its patches to import and binding the number keys to choices was the first JavaScript I had any say over.",
+			"arc": "A year after the piglet and still in ink, now with a passphrase you assemble a fragment at a time. It ran on Calico, a JavaScript template for ink, and choosing which of its patches to import and binding the number keys to choices was the first JavaScript I had any say over.",
 			"tags": ["interactive fiction"],
 			"imageAlt": "Melonhead's red-on-black terminal: Welcome, ERROR EMPLOYEE UNIDENTIFIED, noting that your social media images have been scraped and offering tinder.jpg, grindr.jpg or linkedin.jpg as your ID photo."
+		},
+		{
+			"slug": "pickpockets-for-hire",
+			"title": "Pickpockets for Hire",
+			"strapline": "A Dickensian agency for discreet pickpocketing",
+			"month": "2023-09",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/FAC29A/Pickpockets-For-Hire"
+			},
+			"summary": "The website of a Victorian firm of pickpockets, offering a roster of associates (Arabella Nozzle and Erstwhile Crumpkin among them), a rich diversity of service and an enquiry form. All HTML and CSS: the README promises zero JavaScript bugs.",
+			"arc": "From the first month of FAC29, my first Founders and Coders cohort, and the first website I built with someone else. It was a fortnight of semantic HTML, CSS grid and coaxing a hand-drawn hero into place, plus my first pull requests and code reviews from a teammate.",
+			"tags": ["website"],
+			"collaborators": ["Luciensday"],
+			"imageAlt": "The Pickpockets for Hire home page: a parchment-coloured hero with the tagline No Article Left Unpocketed and an engraved hand reaching in from the right, above a section headed Procurers of Note."
+		},
+		{
+			"slug": "chronolecticon",
+			"title": "The Chronolecticon",
+			"strapline": "Translate English into Mandalorian, twice at once",
+			"month": "2023-10",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/FAC29A/seriousTranslationTool"
+			},
+			"summary": "A deadly serious translation tool from the fictional Nurpledurp Industries. Pick two target languages (Old English, Pig Latin, Mandalorian, Shakespeare or Pirate), type some English and get both translations side by side, courtesy of the Funtranslations API.",
+			"arc": "A month into FAC29, and the first time I fetched from somebody else's API: building a request URL from two dropdowns, awaiting two responses and putting both on the page. The free tier allows very few calls, so a polite message for when they run out was a feature in its own right.",
+			"tags": ["website"],
+			"collaborators": ["PAZHames"]
+		},
+		{
+			"slug": "todoodle",
+			"title": "ToDoodle",
+			"strapline": "A to-do list that tests itself in the browser",
+			"month": "2023-11",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/FAC29A/ToDoodle"
+			},
+			"summary": "A lightweight task manager: give a task a due date and one of five levels of importance, tick it off and hide the finished ones. Tasks survive a reload in local storage, and there's a dark mode that the commit log calls janky as hell.",
+			"arc": "Two months into FAC29, and the first time I wrote tests: no framework, just a few helper functions loaded into the page and a test file that runs in the browser. It was also my first app whose state outlived the page, and the first where accessibility was checked rather than hoped for.",
+			"tags": ["website"],
+			"collaborators": ["Frannerz"],
+			"imageAlt": "ToDoodle on a bright orange page: the Create Task form on the left with five importance levels from Lowest to Vital, and a Task List on the right holding four tasks, each with a tick button, its importance in colour and a bin icon."
+		},
+		{
+			"slug": "story-generator",
+			"title": "Story Generator",
+			"strapline": "A choose-your-own-adventure narrated by GPT-3.5",
+			"month": "2023-11",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/FAC29A/Phoebe-Jason-Nice-OpenAPI-Project"
+			},
+			"summary": "A choose-your-own-adventure with a language model as narrator: each beat sets a scene, poses a problem and offers the same three ways through it (aggressive, diplomatic or cunning). Built over a weekend, it got as far as a working API call and a page waiting to show it.",
+			"arc": "The earliest language model in this room, eighteen months before the Hat Recommender. It was my first system prompt, telling GPT-3.5 to answer in two short paragraphs and always end on the same three options. Getting a reply out of the API through Node took most of the weekend; wiring it to the page never happened.",
+			"tags": ["ai", "interactive fiction"],
+			"collaborators": ["PAZHames"]
+		},
+		{
+			"slug": "memory-bot",
+			"title": "Memory Bot",
+			"strapline": "A Discord bot that spreads flattering gossip",
+			"month": "2023-11",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/FAC29A/memory-bot"
+			},
+			"summary": "A Discord bot for the FAC29 server. Ask it for gossip and it invents a flattering rumour about somebody in the cohort; it will also fetch the weather, a GIF or a meme, and pick apart a sentence you give it.",
+			"arc": "My first bot and my first generative grammar: the gossip comes from Tracery, and the sentence analysis from compromise, a natural-language parser. Compromise came back fourteen months later in Beacons, pulling verbs out of a graph of statements.",
+			"tags": ["chatbot"],
+			"collaborators": ["lucfercas", "Paing-Ko"]
 		},
 		{
 			"slug": "petulant-god",
@@ -45,6 +131,20 @@
 			"imageAlt": "The cheese page in Petulant God: a name field, a score slider and a Cheese button above Stilton 5, Red Leicester 4 and Dairylea 1, listed once as bullets and again as a table, with two stray commas between them."
 		},
 		{
+			"slug": "knowledge-kata",
+			"title": "Knowledge Kata",
+			"strapline": "A quiz server built while trialling a course brief",
+			"month": "2024-05",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/knowledge-kata"
+			},
+			"summary": "An Express server that runs a quiz: thirty questions across music, science, history and more, served one at a time, checked when you answer and never repeated. The brief wanted AI-generated quizzes with adaptive difficulty; it got as far as serving the ones it had.",
+			"arc": "What it shows me learning: TypeScript from the tsconfig up, the earliest in this room, and an Express app split properly into routers and controllers. Questions come from a JSON file standing in for a database, progress through the quiz lives in server-side state between requests, and every page is HTML assembled by hand in a controller.",
+			"tags": ["web server", "teaching"],
+			"imageAlt": "Knowledge Kata's bare server-rendered page: Remaining: 28 above the question In which musical time period was the 'classical' guitar most popular?, with Classical selected from four radio buttons and a Submit Answer button."
+		},
+		{
 			"slug": "got-my-back",
 			"title": "Got My Back",
 			"strapline": "What your local candidates said about who you are",
@@ -54,10 +154,66 @@
 				"url": "https://github.com/JasonWarrenUK/got-my-back"
 			},
 			"summary": "Made for the 2024 general election: give it your postcode and a part of who you are (ADHD, say) and it would tell you what your local candidates had said and done about it.",
-			"arc": "The first thing I ran like a proper team project: a collaborator, an issue for every change and a pull request to close each one. Halfway through I moved the whole Express app from JavaScript to TypeScript, the earliest TypeScript in this room. The candidate data never got wired in before polling day, so every candidate is still a placeholder.",
+			"arc": "The first thing I ran like a proper team project: a collaborator, an issue for every change and a pull request to close each one. Halfway through I moved the whole Express app from JavaScript to TypeScript, a month after first trying it on Knowledge Kata. The candidate data never got wired in before polling day, so every candidate is still a placeholder.",
 			"tags": ["web server", "civic"],
 			"collaborators": ["RGHANILOO"],
 			"imageAlt": "Got My Back's plain candidate list page for postcode SW1A 0AA and the topic ADHD, with the full search list expanded to show three placeholder terms."
+		},
+		{
+			"slug": "mood-time",
+			"title": "Mood Time",
+			"strapline": "A playlist for a date and a mood",
+			"month": "2024-09",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/fac30/mood-time-api"
+			},
+			"summary": "Give it a date, describe the occasion and pick a genre, and it returns a ten-song Spotify playlist to suit. A language model reads the mood in your description and Spotify supplies the tracks.",
+			"arc": "The first project of FAC30, and the first time I owned the middle of a system: the Express server and its routes, sitting between one teammate's OpenAI module and another's Spotify one. Each of us took a box on the architecture diagram, which is how I learned that the boxes are easy and the arrows are where the work is.",
+			"tags": ["ai", "web app"],
+			"collaborators": ["maxitect", "gurtatiLND", "Gaajia"]
+		},
+		{
+			"slug": "craft-and-graft",
+			"title": "Craft and Graft",
+			"strapline": "A hobby shop with real logins and a real database",
+			"month": "2024-10",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/fac30/craft-and-graft-front"
+			},
+			"summary": "An online shop for hobbies, from acrylic paint sets to goalkeeper gloves, with accounts, a basket and stock kept in PostgreSQL. A React and Tailwind storefront talks to an Express API, and what you see depends on whether you're logged in.",
+			"arc": "October of FAC30, and the first time a real database sat behind a front end of mine: a PostgreSQL schema drawn as an entity diagram, sessions stored in the database and passwords hashed with bcrypt. I led the React storefront, wired up Netlify deploys from every pull request and added the team's first GitHub Actions bots.",
+			"tags": ["web app"],
+			"collaborators": ["gurtatiLND", "rilez366"]
+		},
+		{
+			"slug": "sakura",
+			"title": "Sakura",
+			"strapline": "Type a colour's description, get its hex",
+			"month": "2024-11",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/fac30/sakura-api"
+			},
+			"summary": "A colour palette manager that understands descriptions. Type bright light reddish orange and it finds the closest named colour and its hex; save colours into collections and keep each one public or private.",
+			"arc": "FAC30's C# month, ten days after my first line of it. I led the ASP.NET Core API, with Entity Framework migrations and Identity for logins, but the part I'm proudest of is the colour search: hex to RGB to HSL, then a walk through the named colours by perceptual distance. Six months later the Hat Recommender handed the same kind of matching to embeddings.",
+			"tags": ["web app"],
+			"collaborators": ["jackcasstlesjones", "JoshCodedit"]
+		},
+		{
+			"slug": "beacons",
+			"title": "Beacons",
+			"strapline": "Say how you work best, then send it to your manager",
+			"month": "2025-02",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/foundersandcoders/beacons-backend"
+			},
+			"summary": "Build plain statements about how you work best with a step-by-step wizard, then send them to your manager. Behind the scenes each statement is split into subject and verb and stored as a graph, so statements can be found by what they mean.",
+			"arc": "My first client project, straight after FAC30. I owned the backend: Deno and Oak, Neo4j as my first graph database, magic-link logins and a cron job to keep the database awake. Compromise was back from Memory Bot to pull the verbs out. The same problem for the same client later became WorkWise.",
+			"tags": ["web app"],
+			"collaborators": ["AlexVOiceover"]
 		},
 		{
 			"slug": "hat-recommender",
@@ -99,6 +255,60 @@
 			"tags": ["ai", "chatbot"]
 		},
 		{
+			"slug": "prism",
+			"title": "Prism",
+			"strapline": "A plan to map a learning community as a graph",
+			"month": "2025-07",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/foundersandcoders/prism"
+			},
+			"summary": "A proposed platform joining up Founders and Coders' spreadsheets, wiki and calendar: Coterie, a graph of who taught, mentored and built with whom, and Seeker, which follows each learner and gathers inspection evidence as it goes. It reached a pitch and its first types.",
+			"arc": "The ideas I was working through: that a peer-led community is really a graph of relationships (who taught, mentored and built with whom) and that most of it lives only in people's heads; that inspection evidence should fall out of everyday records instead of being compiled after the fact; and that a new tool should join up the existing ones before replacing any.",
+			"tags": ["planning"]
+		},
+		{
+			"slug": "kleptotooliac",
+			"title": "Kleptotooliac",
+			"strapline": "One MCP server for calendar, Notion and GitHub",
+			"month": "2025-09",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/kleptotooliac"
+			},
+			"summary": "A Model Context Protocol server that gives an AI assistant three tools: read your upcoming calendar events, query a Notion database and look up a GitHub repository. Planned as an afternoon's build for two developers new to MCP.",
+			"arc": "My first MCP server, in TypeScript with FastMCP, two months after The Forgotten One. That agent called tools from inside my own code; this went the other way, offering tools for any assistant to call. The plan doubled as a teaching document, written for two developers splitting the work down the middle.",
+			"tags": ["ai", "tooling"]
+		},
+		{
+			"slug": "redot",
+			"title": "ReDoT",
+			"strapline": "A GitHub Action that keeps JSDoc up to date",
+			"month": "2025-10",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/fac-31/ReDoT"
+			},
+			"summary": "A GitHub Action that reads the functions a pull request changes and has Claude rewrite their JSDoc and the project's central documentation to match, so the docs move with the code.",
+			"arc": "Built with FAC-31 while I was facilitating. My part was mostly prompts and plumbing: moving the prompts into XML templates, batching requests and swapping LangChain for the Anthropic SDK, which did the same job with fewer layers. I also gave the repo a CLAUDE.md, so agents working on it knew the house rules.",
+			"tags": ["ai", "tooling"],
+			"collaborators": ["FortyTwoFortyTwo", "JosephPotashnik"]
+		},
+		{
+			"slug": "commons-traybake",
+			"title": "Commons Traybake",
+			"strapline": "Four ways to chop up Hansard, four different answers",
+			"month": "2025-11",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/fac-31/commons-traybake"
+			},
+			"summary": "The same parliamentary debates chunked four different ways for retrieval, so you can ask one question and compare what each version brings back. Often barely a quarter of the passages overlap, which is the point: a dull preprocessing choice decides whose words get quoted.",
+			"arc": "The idea I was chasing: that the dull technical choices in a retrieval pipeline are editorial ones. How long a chunk is, and whether it carries the context of its whole debate, decides which MPs a question surfaces. Embeddings had been a novelty in the Hat Recommender; here they became the thing under examination, compared side by side until the bias showed.",
+			"tags": ["ai", "civic"],
+			"collaborators": ["JosephPotashnik", "nchua3012", "Jaz-spec"]
+		},
+		{
 			"slug": "yalla-gym",
 			"title": "Yalla Gym",
 			"strapline": "A training gym for moving from Svelte to React",
@@ -111,6 +321,19 @@
 			"arc": "Built to skill up for working with Yalla Cooperative. Two years after Petulant God, Express again, this time with every habit formed in SvelteKit and Bun. The point was the fundamentals under my chosen stack: what Svelte's compiler had been doing on my behalf, and what Node does that Bun and Deno had let me skip. Made in two days with Claude Code, as plain HTML with no build step.",
 			"tags": ["teaching"],
 			"imageAlt": "The React Katas page of Yalla Gym: the first of eight exercises, State Basics, with its instructions beside an editor holding the Svelte counter to translate into React."
+		},
+		{
+			"slug": "lyra-rose",
+			"title": "Lyra Rose",
+			"strapline": "A wordless field of drifting shards",
+			"month": "2026-06",
+			"link": {
+				"kind": "source",
+				"url": "https://github.com/JasonWarrenUK/lyra-rose"
+			},
+			"summary": "A wordless artwork at a single address: fragments drift across a sky that follows the time of day where you are, and each opens onto a piece of a world built for someone. No captions, no about page and nothing remembered between visits.",
+			"arc": "A personal piece, made over three months on the stack I'd made my own: SvelteKit, Svelte 5 and Supabase, with GSAP for the drift and the Web Audio API for sound that swells as you near a shard. The engineering is heavier than the page lets on, with a renderer for each kind of shard so new kinds slot in without touching the rest.",
+			"tags": ["art"]
 		}
 	]
 }
