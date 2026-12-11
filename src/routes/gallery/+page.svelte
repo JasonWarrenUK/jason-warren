@@ -7,20 +7,23 @@
 	// and body type. The render check fails if a room's faces never load.
 	import '@fontsource-variable/fraunces/opsz.css';
 	import '@fontsource/newsreader/latin-400.css';
+
+	let { data } = $props();
 </script>
 
 <Seo
 	title="Gallery | Jason Warren"
-	description="Games, interactive explainers and small experiments by Jason Warren. No reading about the code required."
+	description="Games, interactive explainers and experiments by Jason Warren, plus a toybox a Claude job fills overnight. No reading about the code required."
 />
 
 <div class="page">
 	<header class="page__header">
 		<h1>Gallery</h1>
 		<p class="page__intro">
-			The things I've made that you can actually play with. Nothing here expects you to know or care
-			how software works; if you do care, the <a href="{base}/portfolio" class="link">portfolio</a> has
-			the workings.
+			Things you can actually play with. Nothing here expects you to know or care how software
+			works, apart from the Experiments room, which is where the workings show. For the full story,
+			the
+			<a href="{base}/portfolio" class="link">portfolio</a> has it.
 		</p>
 	</header>
 
@@ -34,8 +37,22 @@
 					data-livery={livery}
 					rel={room.served === 'proxied' ? 'external' : undefined}
 				>
-					<h2 class="room__label">{room.label}</h2>
-					<p class="room__pitch">{room.pitch}</p>
+					<img
+						class="room__shot"
+						src="{base}{room.image}"
+						alt=""
+						width="1280"
+						height="800"
+						loading="lazy"
+						decoding="async"
+					/>
+					<div class="room__text">
+						<h2 class="room__label">{room.label}</h2>
+						<p class="room__pitch">{room.pitch}</p>
+						{#if data.counts[room.path]}
+							<p class="room__count">{data.counts[room.path]}</p>
+						{/if}
+					</div>
 				</a>
 			</li>
 		{/each}
@@ -74,10 +91,17 @@
 		text-underline-offset: 3px;
 	}
 
+	/* Two by two: four rooms never leave one alone on a row. */
 	.rooms {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-		gap: var(--space-6);
+		grid-template-columns: 1fr;
+		gap: var(--space-8);
+	}
+
+	@media (min-width: 44rem) {
+		.rooms {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	/* Every room reads its look from --livery-* (see $lib/livery). Only
@@ -85,9 +109,8 @@
 	.room {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
 		height: 100%;
-		padding: var(--space-6);
+		overflow: hidden;
 		background-color: var(--livery-paper);
 		color: var(--livery-ink);
 		font-family: var(--livery-font-body);
@@ -104,6 +127,31 @@
 	.room:hover {
 		border-color: var(--livery-accent);
 		transform: rotate(0deg) translateY(-2px);
+	}
+
+	.room__shot {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		object-position: top left;
+		border-bottom: var(--livery-card-border);
+	}
+
+	.room__text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-6);
+		flex: 1;
+	}
+
+	.room__count {
+		margin: auto 0 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: var(--livery-ink-soft);
 	}
 
 	.room:focus-visible {
@@ -130,8 +178,11 @@
 	   edge, a big optical-size Fraunces headline over a hairline rule and a
 	   reading-size pitch. */
 	.room[data-livery='explainers'] {
-		gap: var(--space-4);
 		border-left: 3px solid var(--livery-accent);
+	}
+
+	.room[data-livery='explainers'] .room__text {
+		gap: var(--space-4);
 	}
 
 	.room[data-livery='explainers'] .room__label {
