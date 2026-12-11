@@ -30,7 +30,7 @@
 
 				<div class="threads__pair">
 					<a
-						href="{base}/projects/{thread.consumer.slug}"
+						href="{base}/portfolio/projects/{thread.consumer.slug}"
 						class="threads__card threads__card--consumer"
 					>
 						<span class="threads__card-kind">Application</span>
@@ -50,7 +50,7 @@
 					</svg>
 
 					<a
-						href="{base}/projects/{thread.library.slug}"
+						href="{base}/portfolio/projects/{thread.library.slug}"
 						class="threads__card threads__card--library"
 					>
 						<span class="threads__card-kind">Library</span>

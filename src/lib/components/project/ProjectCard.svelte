@@ -17,7 +17,11 @@
 <ExpandableCard slug={project.slug} name={project.name} blurb={project.blurb}>
 	{#snippet expanded()}
 		<!-- Text region navigates to the case study; the footer controls stay outside it. -->
-		<a href="{base}/projects/{project.slug}" class="project-card__link" aria-label={project.name}>
+		<a
+			href="{base}/portfolio/projects/{project.slug}"
+			class="project-card__link"
+			aria-label={project.name}
+		>
 			<div class="project-card__body">
 				<header class="project-card__header">
 					<h3 class="project-card__name">{project.name}</h3>

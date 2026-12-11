@@ -31,7 +31,7 @@ export function nextPinValue(currentPin: string | null, clicked: string): string
  * Continuity is preserved via the detail page's outbound `viewHref` links.
  */
 export function projectHref(base: string, slug: string): string {
-	return `${base}/projects/${slug}`;
+	return `${base}/portfolio/projects/${slug}`;
 }
 
 /**
@@ -40,7 +40,7 @@ export function projectHref(base: string, slug: string): string {
  * honours an incoming `?project=` param and highlights it immediately.
  */
 export function viewHref(base: string, view: 'map' | 'timeline' | 'toolkit', slug: string): string {
-	return `${base}/${view}?project=${encodeURIComponent(slug)}`;
+	return `${base}/portfolio/${view}?project=${encodeURIComponent(slug)}`;
 }
 
 /**
@@ -52,7 +52,7 @@ export function viewHref(base: string, view: 'map' | 'timeline' | 'toolkit', slu
  * "see projects using this" link (adoption timeline, map) stays correct.
  */
 export function projectsByTagHref(base: string, label: string): string {
-	return `${base}/projects?tags=${encodeTagSet(new Set([label]))}`;
+	return `${base}/portfolio/projects?tags=${encodeTagSet(new Set([label]))}`;
 }
 
 /**
@@ -63,5 +63,7 @@ export function projectsByTagHref(base: string, label: string): string {
  */
 export function techViewHref(base: string, view: 'map' | 'toolkit', label: string): string {
 	const tech = `tech=${encodeTechLabel(label)}`;
-	return view === 'map' ? `${base}/map?mode=technologies&${tech}` : `${base}/toolkit?${tech}`;
+	return view === 'map'
+		? `${base}/portfolio/map?mode=technologies&${tech}`
+		: `${base}/portfolio/toolkit?${tech}`;
 }

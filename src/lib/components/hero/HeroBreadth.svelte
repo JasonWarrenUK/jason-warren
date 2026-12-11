@@ -47,7 +47,7 @@
 		</dl>
 	</details>
 
-	<a href="{base}/projects" class="hero-breadth__cta"> See all projects → </a>
+	<a href="{base}/portfolio/projects" class="hero-breadth__cta"> See all projects → </a>
 </section>
 
 <style>

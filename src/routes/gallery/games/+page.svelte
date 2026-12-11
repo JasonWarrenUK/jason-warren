@@ -41,7 +41,7 @@
 								aria-label="{game.action}: {game.name} (opens in a new tab)">{game.action}</a
 							>
 							{#if game.projectSlug}
-								<a href="{base}/projects/{game.projectSlug}" class="link game__how"
+								<a href="{base}/portfolio/projects/{game.projectSlug}" class="link game__how"
 									>How it was made</a
 								>
 							{/if}

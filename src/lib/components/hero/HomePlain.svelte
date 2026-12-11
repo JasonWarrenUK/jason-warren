@@ -22,39 +22,39 @@
 
 	const pages: PageEntry[] = [
 		{
-			path: '/projects',
+			path: '/portfolio/projects',
 			label: 'Projects',
 			what: 'Every project, with the numbers behind it: how much work went in and when.'
 		},
 		{
-			path: '/map',
+			path: '/portfolio/map',
 			label: 'Map',
 			what: 'All the projects drawn as a web.',
 			more: 'Lines show which projects grew out of which, and which ones share the same tools. Drag things around; hover to see how a project connects to the rest.'
 		},
 		{
-			path: '/timeline',
+			path: '/portfolio/timeline',
 			label: 'Timeline',
 			what: 'Each project as a bar from when it started to the last time I worked on it.',
 			more: 'The bars are to scale, so you can see what was live at the same time and which projects I keep returning to years later.'
 		},
 		{
-			path: '/toolkit',
+			path: '/portfolio/toolkit',
 			label: 'Toolkit',
 			what: 'The order I picked up each tool, and the subjects the projects keep returning to.'
 		},
 		{
-			path: '/about',
+			path: '/portfolio/about',
 			label: 'About',
 			what: 'Who I am, how I work and where I came from.'
 		},
 		{
-			path: '/hire',
+			path: '/portfolio/hire',
 			label: 'Hire',
 			what: 'The kinds of work I take on and how to get in touch.'
 		},
 		{
-			path: '/drift-engine',
+			path: '/portfolio/drift-engine',
 			label: 'Drift Engine',
 			what: 'How the numbers on this site are gathered.',
 			more: 'Every figure is measured from the real history of each project by a small program I wrote, checked against a set of rules and only then shown here. Nothing is typed in by hand, so the site cannot quietly go out of date.'
@@ -175,12 +175,14 @@
 								Try it
 							</a>
 						{/if}
-						<a href="{base}/projects/{project.slug}" class="plain__card-link">Read more →</a>
+						<a href="{base}/portfolio/projects/{project.slug}" class="plain__card-link"
+							>Read more →</a
+						>
 					</div>
 				</li>
 			{/each}
 		</ul>
-		<a href="{base}/projects" class="plain__cta">See everything I've built →</a>
+		<a href="{base}/portfolio/projects" class="plain__cta">See everything I've built →</a>
 	</section>
 
 	<section class="plain__section" aria-labelledby="plain-pages">
@@ -226,7 +228,8 @@
 				<p>
 					If you have a problem that might need software and you're not sure where to start, email
 					me at <a href={`mailto:${EMAIL}`} class="plain__link">{EMAIL}</a>. There's more on the
-					<a href="{base}/hire" class="plain__link">hire page</a> about the kinds of work I take on.
+					<a href="{base}/portfolio/hire" class="plain__link">hire page</a> about the kinds of work I
+					take on.
 				</p>
 			</div>
 		</section>

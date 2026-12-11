@@ -61,8 +61,8 @@
 		</p>
 		<p class="prose">
 			The full version of who I am and how I work is on the
-			<a href="{base}/about" class="link">about page</a>; the evidence is on the
-			<a href="{base}/projects" class="link">projects page</a>. You can also find me on
+			<a href="{base}/portfolio/about" class="link">about page</a>; the evidence is on the
+			<a href="{base}/portfolio/projects" class="link">projects page</a>. You can also find me on
 			<a href={GITHUB_PROFILE_URL} class="link" target="_blank" rel="noopener noreferrer">GitHub</a>
 			and on
 			<a href={BLUESKY_URL} class="link" target="_blank" rel="noopener noreferrer me">Bluesky</a>

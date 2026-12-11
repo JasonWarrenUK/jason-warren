@@ -13,7 +13,7 @@
 		'@context': 'https://schema.org',
 		'@type': 'Person',
 		name: AUTHOR,
-		url: `${SITE_URL}/about`,
+		url: `${SITE_URL}/portfolio/about`,
 		jobTitle: 'Full-stack developer',
 		worksFor: { '@type': 'Organization', name: 'Founders and Coders' },
 		sameAs: [GITHUB_PROFILE_URL, BLUESKY_URL]

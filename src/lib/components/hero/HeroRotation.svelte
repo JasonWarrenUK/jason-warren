@@ -70,7 +70,7 @@
 				{#snippet expanded()}
 					<!-- Text region navigates to the case study; the tech-tag footer sits outside it. -->
 					<a
-						href="{base}/projects/{project.slug}"
+						href="{base}/portfolio/projects/{project.slug}"
 						class="hero-rotation__body"
 						aria-label={project.name}
 					>

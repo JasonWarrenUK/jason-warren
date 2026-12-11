@@ -14,7 +14,8 @@
 		<h1>Gallery</h1>
 		<p class="page__intro">
 			The things I've made that you can actually play with. Nothing here expects you to know or care
-			how software works; if you do care, the <a href="{base}/" class="link">portfolio</a> has the workings.
+			how software works; if you do care, the <a href="{base}/portfolio" class="link">portfolio</a> has
+			the workings.
 		</p>
 	</header>
 

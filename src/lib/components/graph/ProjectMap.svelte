@@ -1435,7 +1435,7 @@
 						class:map__node--hidden={nodeHidden(node)}
 						class:map__node--labelled={node.labelled}
 						class:map__node--pinned={pinnedSlug === node.slug}
-						href="{base}/projects/{node.slug}"
+						href="{base}/portfolio/projects/{node.slug}"
 						role="button"
 						aria-haspopup="dialog"
 						aria-pressed={pinnedSlug === node.slug}
