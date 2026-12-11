@@ -34,7 +34,7 @@ export const THEME_CHOICES: readonly ThemeChoice[] = ['light', 'system', 'dark']
  * with <meta name="corridor-theme" content="off">; the script is placed at
  * the end of <head> on injected pages, so the meta has been parsed by then.
  */
-export const PREPAINT_SCRIPT = `(function(){try{var d=document.documentElement,k=${JSON.stringify(THEME_KEY)},t=localStorage.getItem(k),l=${JSON.stringify(LEGACY_THEME_KEYS)};m=[];for(var i=0;i<l.length;i++){var o=localStorage.getItem(l[i]);if(o===null)continue;m.push(l[i]);if(t===null&&(o==='light'||o==='dark')){t=o;m.n=o}}if((t==='light'||t==='dark')&&!document.querySelector('meta[name="corridor-theme"][content="off"]'))d.dataset.theme=t;if(m.n)localStorage.setItem(k,m.n);for(var j=0;j<m.length;j++)localStorage.removeItem(m[j])}catch(e){}})();`;
+export const PREPAINT_SCRIPT = `(function(){try{var d=document.documentElement,k=${JSON.stringify(THEME_KEY)},t=localStorage.getItem(k),l=${JSON.stringify(LEGACY_THEME_KEYS)};m=[];if(t!=='light'&&t!=='dark')t=null;for(var i=0;i<l.length;i++){var o=localStorage.getItem(l[i]);if(o===null)continue;m.push(l[i]);if(t===null&&(o==='light'||o==='dark')){t=o;m.n=o}}if((t==='light'||t==='dark')&&!document.querySelector('meta[name="corridor-theme"][content="off"]'))d.dataset.theme=t;if(m.n)localStorage.setItem(k,m.n);for(var j=0;j<m.length;j++)localStorage.removeItem(m[j])}catch(e){}})();`;
 
 /**
  * Wires every theme control on the page ([data-corridor-theme] buttons) by

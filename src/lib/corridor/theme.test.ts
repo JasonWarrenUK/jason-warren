@@ -86,6 +86,13 @@ describe('PREPAINT_SCRIPT', () => {
 		expect(page.html.getAttribute('data-theme')).toBeNull();
 	});
 
+	it('lets an old choice through when the shared key holds nonsense', () => {
+		const page = fakePage({ [THEME_KEY]: 'system', 'goblin-theme': 'dark' });
+		runPrepaint(page);
+		expect(page.html.getAttribute('data-theme')).toBe('dark');
+		expect(page.store.get(THEME_KEY)).toBe('dark');
+	});
+
 	it('leaves a page that opted out alone', () => {
 		const page = fakePage({ [THEME_KEY]: 'dark' }, true);
 		runPrepaint(page);
