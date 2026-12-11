@@ -1,0 +1,160 @@
+/**
+ * Add one toy to the toybox: append its entry to src/lib/data/toybox.json and,
+ * if there is one, turn its in-play screenshot into the card's WebP.
+ *
+ *   bun run toybox:add --entry toy.json [--shot shot.png]
+ *
+ * Written for the nightly toybox job, which builds a toy, publishes it as a
+ * claude.ai artifact and then opens a PR with this script's output. The rules
+ * an entry must meet are owned by toybox.test.ts (which mirrors
+ * toybox.schema.json); this script runs that suite after writing and puts both
+ * files back if it fails, so a bad entry never reaches a commit.
+ *
+ * The entry file holds the fields of one Toy (see src/lib/data/toybox.ts). Two
+ * conveniences: a title still wearing the artifact's "Toybox · " prefix is
+ * trimmed, and a missing date defaults to today in UTC.
+ *
+ * The shot must be a 1280x800 PNG taken mid-game (not an intro or how-to
+ * screen). It is re-encoded to WebP in Chromium, so no image library is
+ * needed. Set CHROMIUM_PATH to use a Chromium other than Playwright's own.
+ */
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { chromium } from 'playwright';
+import toyboxSchema from '../src/lib/data/toybox.schema.json';
+import {
+	TOY_IMAGE_HEIGHT,
+	TOY_IMAGE_WIDTH,
+	toyImagePath,
+	type Toy
+} from '../src/lib/data/toybox.ts';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const manifestPath = `${root}src/lib/data/toybox.json`;
+const titlePrefix = /^Toybox\s*·\s*/;
+const schemaKeys = Object.keys(toyboxSchema.$defs.Toy.properties);
+
+interface Manifest {
+	toys: Toy[];
+	[key: string]: unknown;
+}
+
+function fail(message: string): never {
+	console.error(`toybox:add: ${message}`);
+	process.exit(1);
+}
+
+/** Width and height from a PNG's IHDR chunk, or null if the file is not a PNG. */
+export function pngSize(bytes: Uint8Array): { width: number; height: number } | null {
+	const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+	if (bytes.length < 24 || signature.some((byte, i) => bytes[i] !== byte)) return null;
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return { width: view.getUint32(16), height: view.getUint32(20) };
+}
+
+/** The entry as it should be stored: prefix trimmed, date defaulted. */
+export function normaliseEntry(raw: Record<string, unknown>, today: string): Toy {
+	const given: Record<string, unknown> = { ...raw };
+	if (typeof given.title === 'string') given.title = given.title.replace(titlePrefix, '').trim();
+	if (given.date === undefined) given.date = today;
+	// Keys in the schema's order, so the diff reads like a hand edit and a
+	// change to the schema's fields needs no change here. Keys the schema does
+	// not know follow, and the schema test rejects them.
+	const entry: Record<string, unknown> = {};
+	for (const key of [...schemaKeys, ...Object.keys(given)]) {
+		if (given[key] !== undefined && !(key in entry)) entry[key] = given[key];
+	}
+	return entry as unknown as Toy;
+}
+
+async function pngToWebp(png: Uint8Array): Promise<Buffer> {
+	const browser = await chromium.launch(
+		process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}
+	);
+	try {
+		const page = await browser.newPage();
+		const dataUrl = await page.evaluate(
+			async ({ base64, width, height }) => {
+				const image = new Image();
+				image.src = `data:image/png;base64,${base64}`;
+				await image.decode();
+				const canvas = document.createElement('canvas');
+				canvas.width = width;
+				canvas.height = height;
+				canvas.getContext('2d')!.drawImage(image, 0, 0, width, height);
+				return canvas.toDataURL('image/webp', 0.86);
+			},
+			{
+				base64: Buffer.from(png).toString('base64'),
+				width: TOY_IMAGE_WIDTH,
+				height: TOY_IMAGE_HEIGHT
+			}
+		);
+		if (!dataUrl.startsWith('data:image/webp')) fail('Chromium could not encode WebP');
+		return Buffer.from(dataUrl.split(',')[1], 'base64');
+	} finally {
+		await browser.close();
+	}
+}
+
+async function main(): Promise<void> {
+	const { values } = parseArgs({
+		options: { entry: { type: 'string' }, shot: { type: 'string' } }
+	});
+	if (!values.entry) fail('usage: bun run toybox:add --entry toy.json [--shot shot.png]');
+
+	const raw = JSON.parse(readFileSync(values.entry, 'utf8')) as Record<string, unknown>;
+	const entry = normaliseEntry(raw, new Date().toISOString().slice(0, 10));
+	if (typeof entry.slug !== 'string') fail('the entry needs a slug');
+
+	if (values.shot && entry.imageAlt === undefined) fail('a screenshot needs imageAlt');
+	if (!values.shot && entry.imageAlt !== undefined) fail('imageAlt needs a screenshot (--shot)');
+
+	const manifestBefore = readFileSync(manifestPath, 'utf8');
+	const manifest = JSON.parse(manifestBefore) as Manifest;
+	if (manifest.toys.some((toy) => toy.slug === entry.slug)) fail(`${entry.slug} is already in`);
+
+	const imagePath = `${root}static${toyImagePath(entry.slug)}`;
+	if (existsSync(imagePath)) fail(`${imagePath} already exists`);
+
+	let webp: Buffer | undefined;
+	if (values.shot) {
+		const png = new Uint8Array(readFileSync(values.shot));
+		const size = pngSize(png);
+		if (!size) fail(`${values.shot} is not a PNG`);
+		if (size.width !== TOY_IMAGE_WIDTH || size.height !== TOY_IMAGE_HEIGHT) {
+			fail(
+				`the shot is ${size.width}x${size.height}; take it at a ${TOY_IMAGE_WIDTH}x${TOY_IMAGE_HEIGHT} viewport`
+			);
+		}
+		webp = await pngToWebp(png);
+	}
+
+	manifest.toys.push(entry);
+	writeFileSync(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`);
+	if (webp) writeFileSync(imagePath, webp);
+
+	const restore = (): void => {
+		writeFileSync(manifestPath, manifestBefore);
+		if (webp) rmSync(imagePath, { force: true });
+	};
+
+	const run = (command: string[]): boolean =>
+		spawnSync(command[0], command.slice(1), { cwd: root, stdio: 'inherit' }).status === 0;
+
+	if (!run(['bunx', 'prettier', '--write', manifestPath])) {
+		restore();
+		fail('prettier could not format toybox.json');
+	}
+	if (!run(['bunx', 'vitest', 'run', 'src/lib/data/toybox.test.ts'])) {
+		restore();
+		fail('the toybox tests failed, so nothing was changed; fix the entry and run again');
+	}
+
+	console.log(`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}`);
+}
+
+if (import.meta.main) await main();

@@ -46,6 +46,10 @@ describe('toybox.json schema conformance', () => {
 		expect(new Set(slugs).size).toBe(slugs.length);
 	});
 
+	it("titles drop the artifact's 'Toybox · ' prefix", () => {
+		for (const toy of toys) expect(toy.title as string, String(toy.slug)).not.toMatch(/^Toybox\b/i);
+	});
+
 	it('urls are unique claude.ai artifact links', () => {
 		const urls = toys.map((toy) => toy.url as string);
 		for (const url of urls) expect(url).toMatch(urlPattern);
