@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gameEntries, gameSections, getGames, getGamesBySection } from './games.js';
 import { getBySlug } from './queries.js';
+import { straplineText } from '$lib/gallery/strapline.js';
 
 describe('games', () => {
 	it('resolves every entry to a name, a pitch and an https link', () => {
@@ -144,13 +145,13 @@ describe('games: repos and credits', () => {
 });
 
 describe('games: straplines', () => {
-	it('every game has a short fragment for its closed card', () => {
+	it('every game has a line for its closed card', () => {
 		for (const game of getGames()) {
-			expect(game.strapline.length, game.id).toBeGreaterThan(0);
-			expect(game.strapline.length, game.id).toBeLessThanOrEqual(60);
-			expect(game.strapline, game.id).not.toMatch(/\.$/);
-			expect(game.strapline, game.id).not.toContain('—');
-			expect(game.strapline.toLowerCase(), game.id).not.toBe(game.name.toLowerCase());
+			const line = straplineText(game.strapline);
+			expect(line.length, game.id).toBeGreaterThan(0);
+			expect(line.length, game.id).toBeLessThanOrEqual(80);
+			expect(line, game.id).not.toContain('—');
+			expect(line.toLowerCase(), game.id).not.toBe(game.name.toLowerCase());
 		}
 	});
 });

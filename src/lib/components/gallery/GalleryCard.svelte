@@ -36,6 +36,7 @@
 	import { slideDuration } from '$lib/gallery/motion.js';
 	import CardActions from '$lib/components/gallery/CardActions.svelte';
 	import type { CardAction } from '$lib/gallery/card-action.js';
+	import type { Strapline } from '$lib/gallery/strapline.js';
 
 	interface CardImage {
 		src: string;
@@ -54,7 +55,7 @@
 		/** Small line above the title, usually a date. */
 		meta?: Snippet;
 		/** A very short line under the title, visible while closed. */
-		strapline?: string;
+		strapline?: Strapline;
 		/** Chips on the closed face. */
 		chips?: Snippet;
 		/** The main link, shown on the closed face beside the expand hint. */
@@ -115,7 +116,19 @@
 				>
 			</svelte:element>
 			{#if strapline}
-				<p class="gcard__strapline">{strapline}</p>
+				{#if typeof strapline === 'string'}
+					<p class="gcard__strapline">{strapline}</p>
+				{:else}
+					<p class="gcard__strapline gcard__strapline--corrected">
+						{#each strapline as part, index (index)}{#if typeof part === 'string'}{part}{:else}<span
+									class="gcard__fix"
+									><del aria-hidden="true">{part.struck}</del><span
+										class="gcard__caret"
+										aria-hidden="true">‸</span
+									><ins>{part.inserted}</ins></span
+								>{/if}{/each}
+					</p>
+				{/if}
 			{/if}
 			{#if chips}
 				<div class="gcard__chips">{@render chips()}</div>
@@ -225,6 +238,39 @@
 		font-size: var(--text-sm);
 		line-height: 1.45;
 		color: var(--color-text-subtle);
+	}
+
+	/* Room above the line for a correction written in over a caret. */
+	.gcard__strapline--corrected {
+		padding-top: 1.1em;
+	}
+
+	.gcard__fix {
+		position: relative;
+		display: inline-block;
+	}
+
+	.gcard__fix del {
+		text-decoration-thickness: 2px;
+		text-decoration-color: var(--color-accent-text);
+	}
+
+	.gcard__caret {
+		color: var(--color-accent-text);
+		font-weight: 700;
+	}
+
+	/* The insertion sits above the caret, as if pencilled in. */
+	.gcard__fix ins {
+		position: absolute;
+		bottom: 72%;
+		right: -0.4em;
+		transform: translateX(50%);
+		white-space: nowrap;
+		text-decoration: none;
+		font-size: 0.92em;
+		font-style: italic;
+		color: var(--color-accent-text);
 	}
 
 	.gcard__chips {
