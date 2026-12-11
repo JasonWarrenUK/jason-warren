@@ -66,7 +66,7 @@
 			"month": "2025-07",
 			"link": { "kind": "source", "url": "https://github.com/JasonWarrenUK/the-forgotten-one" },
 			"summary": "The petulant god again, now properly awake. A Mesopotamian deity who speaks only in capitals, demands byzantine etiquette, renames modern things in Bronze Age compounds and will curse anyone you name, along with their ancestors, friends and enemies.",
-			"arc": "My first agent: a LangGraph loop that decides for itself when to reach for its tools (a curse and a web search), served from FastAPI with a Streamlit front end and Docker round the lot. It's the earliest Python in this room, five months before Python turned up in shipped work on Guardrails, and my last LangChain project; by October, on ReDoT, I'd swapped it for the Anthropic SDK.",
+			"arc": "My first agent: a LangGraph loop that decides for itself when to reach for its tools (a curse and a web search), served from FastAPI with a Streamlit front end and Docker round the lot. It's also the earliest Python in this room, five months before Python turned up in shipped work on Guardrails.",
 			"tags": ["ai", "chatbot"]
 		},
 		{
@@ -75,7 +75,7 @@
 			"month": "2026-03",
 			"link": { "kind": "site", "url": "https://jasonwarrenuk.github.io/yalla-gym/" },
 			"summary": "A training gym for Jaz and me, moving from SvelteKit, Bun and Deno to Yalla Cooperative's Node, Express and React stack: a Svelte-to-React Rosetta Stone, eight in-browser React katas, architecture maps and a roadmap that tracks progress.",
-			"arc": "Two years after Petulant God, Express again, this time with every habit formed somewhere else. Built in two days with Claude Code as plain HTML with no build step, drawing its examples from my own code (Rhea's forms turn up in the Rosetta Stone). It doubles as a test of whether an agent can write a decent curriculum for one particular person, the question Rhea asks for whole cohorts.",
+			"arc": "Built to skill up for working with Yalla Cooperative. Two years after Petulant God, Express again, this time with every habit formed in SvelteKit and Bun. The point was the fundamentals under my chosen stack: what Svelte's compiler had been doing on my behalf, and what Node does that Bun and Deno had let me skip. Made in two days with Claude Code, as plain HTML with no build step.",
 			"tags": ["teaching"],
 			"imageAlt": "The React Katas page of Yalla Gym: the first of eight exercises, State Basics, with its instructions beside an editor holding the Svelte counter to translate into React."
 		}
