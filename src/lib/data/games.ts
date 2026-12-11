@@ -7,7 +7,12 @@
  * deliberately records a liveUrl for very few projects. A project that does
  * carry a liveUrl wins over the one written here.
  *
- * Games with no portfolio record (`project: null`) carry their own copy.
+ * Games with no portfolio record (`project: null`) carry their own copy, and
+ * their own repo. Every game links to its GitHub repo from its open card.
+ *
+ * `collaborators` lists the other people's GitHub logins, from the repo's
+ * contributors; it decides the open card's credits and the page's
+ * made-alone/made-with-others filter row. Leave it out for solo work.
  */
 
 import { getBySlug } from './queries.js';
@@ -80,9 +85,11 @@ interface GameEntryCommon {
 	imageAlt: string;
 	/** One to four lowercase genre or subject tags. */
 	tags: string[];
-	/** How many can play: shown in its own row, apart from the genre tags. */
+	/** How many can play: a filter row of its own, not shown on the cards. */
 	players: PlayerMode[];
 	world?: GameWorldId;
+	/** GitHub logins of the other people who built it; omit for solo work. */
+	collaborators?: string[];
 }
 
 interface PortfolioGameEntry extends GameEntryCommon {
@@ -94,7 +101,10 @@ interface StandaloneGameEntry extends GameEntryCommon {
 	project: null;
 	name: string;
 	pitch: string;
-	url: string;
+	/** The GitHub repo. */
+	repo: string;
+	/** A running or playable copy; without one the card links to the repo. */
+	liveUrl?: string;
 }
 
 type GameEntry = PortfolioGameEntry | StandaloneGameEntry;
@@ -114,6 +124,10 @@ export interface Game {
 	url: string;
 	/** What the link button says. */
 	action: 'Play' | 'Open' | 'See it on GitHub' | 'Read the notes';
+	/** The GitHub repo, shown beside the main link unless that already is it. */
+	repoUrl: string;
+	/** GitHub logins of the other people who built it; empty for solo work. */
+	collaborators: string[];
 	imageSrc: string;
 	imageAlt: string;
 	tags: string[];
@@ -132,7 +146,8 @@ export const gameEntries: GameEntry[] = [
 		name: 'Urheimat',
 		pitch:
 			'A solo strategy game about the drift of culture. Lead a people across the ages, then watch future scholars try, and sometimes fail, to reconstruct what you actually believed.',
-		url: 'https://urheimat.vercel.app',
+		repo: 'https://github.com/JasonWarrenUK/urheimat',
+		liveUrl: 'https://urheimat.vercel.app',
 		image: 'urheimat',
 		imageAlt:
 			'A tile map of forest, marsh, steppe and mountain, with a prompt asking where your band should settle within two days of the homeland.',
@@ -145,7 +160,8 @@ export const gameEntries: GameEntry[] = [
 		name: 'The Department',
 		pitch:
 			'A revolution has failed, and the paperwork it left behind is all you have. Read the documents, catch what does not add up and work out what actually happened.',
-		url: 'https://jasonwarrenuk.github.io/the-department/',
+		repo: 'https://github.com/JasonWarrenUK/the-department',
+		liveUrl: 'https://jasonwarrenuk.github.io/the-department/',
 		image: 'the-department',
 		imageAlt:
 			'The title screen: THE DEPARTMENT in tall lettering under a hanging lamp in a dim green office of bookshelves, with buttons to open the file or read the terms of employment.',
@@ -193,6 +209,19 @@ export const gameEntries: GameEntry[] = [
 		players: ['solo', 'multiplayer']
 	},
 	{
+		project: null,
+		section: 'tools',
+		name: 'Quiz Night',
+		pitch:
+			'A quiz on one phone, passed round the table. Each player names a topic and a difficulty, Claude writes a round to fit, and you play it out in turns, as a shouting race or alone. Not hosted yet: it runs on your own Anthropic key.',
+		repo: 'https://github.com/JasonWarrenUK/quiz',
+		image: 'quiz-night',
+		imageAlt:
+			'Setting up a three-player round of Quiz Night: Lorelai has picked the Bronze Age collapse on Hard, Luke diners of New England and Sookie French cooking, both on Medium.',
+		tags: ['quiz', 'party game'],
+		players: ['solo', 'multiplayer']
+	},
+	{
 		project: 'flyt',
 		section: 'early',
 		link: { to: 'live', url: 'https://flyt-delta.vercel.app' },
@@ -212,6 +241,44 @@ export const gameEntries: GameEntry[] = [
 		tags: ['interactive fiction'],
 		players: ['solo'],
 		world: 'department'
+	},
+	{
+		project: null,
+		section: 'early',
+		name: 'Bronze Remembers',
+		pitch:
+			'A turn-based tactics game set as the Bronze Age falls apart. Heroes come home scarred, grafted and bonded to one another, and the Register remembers every one of them for the next generation to play. No build to play yet.',
+		repo: 'https://github.com/JasonWarrenUK/bronze-remembers',
+		image: 'bronze-remembers',
+		imageAlt:
+			'First round of a pixel-art battle in Bronze Remembers: Hattusili, Muwatti and Alalu7 face outlaw spearmen and a slinger across a grassy field broken by dark rocks, with the turn order and Strike, Wall, Taunt and Stand orders beside it.',
+		tags: ['tactics', 'rpg'],
+		players: ['solo']
+	},
+	{
+		project: null,
+		section: 'early',
+		name: 'Prisms',
+		pitch:
+			'An ink story that moves between 1991, 1999 and 2019, written as a tribute to my stepfather. It won the Elevate StoryJam in 2020, and it is horrendously unfinished.',
+		repo: 'https://github.com/JasonWarrenUK/prisms',
+		liveUrl: 'https://neurosocialist.itch.io/prisms',
+		image: 'prisms',
+		imageAlt:
+			'Prisms opening in amber on black: These are memories. Memories are imperfect. You lift... with two ways to finish the line, the curved piece of wooden track or your pencil from the paper.',
+		tags: ['interactive fiction'],
+		players: ['solo']
+	},
+	{
+		project: 'psyche',
+		section: 'early',
+		link: { to: 'source' },
+		image: 'psyche',
+		imageAlt:
+			'A storylet in the Psyche terminal: all six traits at 50 above A Chance Meeting, where a troubled figure in the shadows offers three choices, each listing its effect on Compassion or Discernment.',
+		tags: ['rpg', 'interactive fiction'],
+		players: ['solo'],
+		collaborators: ['Jaz-spec']
 	},
 	{
 		project: 'those-who-came-before',
@@ -263,6 +330,7 @@ function worldmates(entry: GameEntry): Worldmate[] {
 function resolveGame(entry: GameEntry): Game {
 	const shared = {
 		id: entry.image,
+		collaborators: entry.collaborators ?? [],
 		section: entry.section,
 		imageSrc: gameImagePath(entry.image),
 		imageAlt: entry.imageAlt,
@@ -276,8 +344,9 @@ function resolveGame(entry: GameEntry): Game {
 			...shared,
 			name: entry.name,
 			pitch: entry.pitch,
-			url: entry.url,
-			action: 'Play',
+			url: entry.liveUrl ?? entry.repo,
+			action: entry.liveUrl ? 'Play' : 'See it on GitHub',
+			repoUrl: entry.repo,
 			projectSlug: null
 		};
 	}
@@ -294,6 +363,7 @@ function resolveGame(entry: GameEntry): Game {
 		pitch: project.plainBlurb,
 		url,
 		action,
+		repoUrl: project.repoUrl,
 		projectSlug: project.hide ? null : project.slug
 	};
 }
