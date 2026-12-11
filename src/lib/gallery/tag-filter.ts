@@ -31,3 +31,28 @@ export function filterByTags<T extends Tagged>(items: T[], active: Set<string>):
 	if (active.size === 0) return items;
 	return items.filter((item) => item.tags.some((tag) => active.has(tag)));
 }
+
+/** One row of a gallery page's filter panel (see FilterPanel.svelte). */
+export interface FilterRowSpec {
+	/** URL search param that holds this row's selection, e.g. "genres". */
+	param: string;
+	/** Visible row name, e.g. "Genre". */
+	label: string;
+	counts: TagCount[];
+	active: Set<string>;
+}
+
+/** Counts for any string-list field, e.g. a toy's genres, via countTags. */
+export function countField<T>(items: T[], pick: (item: T) => string[]): TagCount[] {
+	return countTags(items.map((item) => ({ tags: pick(item) })));
+}
+
+/** Items with at least one picked value in the active set; empty keeps all. */
+export function filterByField<T>(
+	items: T[],
+	pick: (item: T) => string[],
+	active: Set<string>
+): T[] {
+	if (active.size === 0) return items;
+	return items.filter((item) => pick(item).some((value) => active.has(value)));
+}
