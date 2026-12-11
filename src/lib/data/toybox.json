@@ -9,7 +9,7 @@
 			"date": "2026-12-09",
 			"summary": "A mead-hall word game. The lord names a thing and you forge an Old English kenning for it from carved word tiles, keeping the alliteration with the half-line already sung. The real Beowulf kennings are hidden in the hoard.",
 			"genres": ["word game"],
-			"themes": ["poetry", "linguistics"],
+			"themes": ["literature", "linguistics"],
 			"imageAlt": "Mid-game in Whale-Road: the half-line Raw and ragged, his riddle-sweat opened, with the tiles riddle and sweat chosen and the first line of tonight's poem beside it."
 		},
 		{
@@ -19,7 +19,7 @@
 			"date": "2026-12-09",
 			"summary": "Source criticism as a puzzle. A valley's past survives only in biased sources (a song that turns old rulers into giants, a boastful chronicle, broken stones, a king list with impossible reigns) and you put the events back in order.",
 			"genres": ["deduction"],
-			"themes": ["history", "mythology"],
+			"themes": ["history", "mythology", "historiography"],
 			"imageAlt": "Mid-case in Memory of a Memory: the Marrow valley's chronicle beside a four-event chronology being put in order before submitting."
 		},
 		{
@@ -59,7 +59,7 @@
 			"date": "2026-12-10",
 			"summary": "Old English place-names as a map. Every village name, Ashford or Hendon, describes the ground it was given to: paint the woods, marsh, hills and rivers back onto a blank county from the names alone, then survey the real thing.",
 			"genres": ["puzzle"],
-			"themes": ["place-names", "linguistics"],
+			"themes": ["etymology", "linguistics"],
 			"imageAlt": "A half-painted county in The Lie of the Land: woods, marsh, hills and a river painted around villages such as Longney and Hazelhurst, with the name Longney explained beside the map."
 		},
 		{

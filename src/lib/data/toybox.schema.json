@@ -87,15 +87,16 @@
 			"description": "What a toy is about. A closed list: if fewer than two themes fit honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages: those were pruned).",
 			"enum": [
 				"history",
+				"historiography",
 				"mythology",
 				"religion",
 				"linguistics",
-				"poetry",
+				"etymology",
 				"writing",
-				"place-names",
 				"colour",
 				"theatre",
-				"time"
+				"time",
+				"literature"
 			]
 		}
 	}

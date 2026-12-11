@@ -96,8 +96,8 @@
 		<p class="page__eyebrow"><a href="{base}/gallery" class="link">Gallery</a></p>
 		<h1>Games</h1>
 		<p class="page__intro">
-			All free and all unfinished, which is half the fun: you get to watch them change. Most run
-			right in your browser; the ones that don't yet say so on their buttons.
+			All free and nearly all unfinished, which is half the fun: you get to watch them change. Most
+			run right in your browser; the ones that don't yet say so on their buttons.
 		</p>
 	</header>
 
