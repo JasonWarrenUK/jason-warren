@@ -37,8 +37,6 @@ export const navLinks: NavLink[] = [
 export interface HubLink {
 	path: string;
 	label: string;
-	/** One line for the entry page, saying who the door is for. */
-	pitch: string;
 	served: 'here' | 'proxied';
 }
 
@@ -46,19 +44,16 @@ export const hubLinks: HubLink[] = [
 	{
 		path: '/portfolio',
 		label: 'Portfolio',
-		pitch: 'For people hiring or collaborating: the projects, the stack and how it all connects.',
 		served: 'here'
 	},
 	{
 		path: '/gallery',
 		label: 'Gallery',
-		pitch: 'For people who want to play: games, interactive explainers and small experiments.',
 		served: 'here'
 	},
 	{
 		path: '/goblin-mode/',
 		label: 'Goblin Mode',
-		pitch: 'For Claude Code users: a marketplace of mods to make your config more arcane.',
 		served: 'proxied'
 	}
 ];
