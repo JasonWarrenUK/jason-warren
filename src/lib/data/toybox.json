@@ -1,6 +1,6 @@
 {
 	"$schema": "./toybox.schema.json",
-	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page sorts newest first itself. A screenshot is optional: save an in-play shot (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays) and two or three `themes` (what it is about), each from the closed lists in toybox.schema.json; when nothing fits, propose a new genre or theme to Jason instead of stretching one. See toybox.schema.json for the field contract.",
+	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page sorts newest first itself. A screenshot is optional: save an in-play shot (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays) and two or three `themes` (what it is about), each from the closed lists in toybox.schema.json; when nothing fits, propose a new genre or theme to Jason instead of stretching one. `banger` (the Certified Banger sticker) is Jason's call alone, so never set it when adding a toy. A renamed toy keeps its old slug in `formerSlugs` so old links still land on it. See toybox.schema.json for the field contract.",
 	"toys": [
 		{
 			"slug": "whale-road",
@@ -20,7 +20,8 @@
 			"summary": "Source criticism as a puzzle. A valley's past survives only in biased sources (a song that turns old rulers into giants, a boastful chronicle, broken stones, a king list with impossible reigns) and you put the events back in order.",
 			"genres": ["deduction"],
 			"themes": ["history", "mythology", "historiography"],
-			"imageAlt": "Mid-case in Memory of a Memory: the Marrow valley's chronicle beside a four-event chronology being put in order before submitting."
+			"imageAlt": "Mid-case in Memory of a Memory: the Marrow valley's chronicle beside a four-event chronology being put in order before submitting.",
+			"banger": true
 		},
 		{
 			"slug": "seven-ships",
@@ -73,14 +74,16 @@
 			"imageAlt": "Run one of Three Times Nightly at 9:05: the nine-room floor plan with the player in the Foyer beside Dr Hale and voices heard from the Ballroom."
 		},
 		{
-			"slug": "sulis-minerva",
-			"title": "Sulis Minerva",
+			"slug": "ten-thousand-names",
+			"formerSlugs": ["sulis-minerva"],
+			"title": "Ten Thousand Names",
 			"url": "https://claude.ai/artifact/Ckni1v4syKbBhS5R6ZoyjS",
 			"date": "2026-12-11",
 			"summary": "A tile-placing puzzle about ancient syncretism. Gods from Rome, Greece, Egypt, Gaul and beyond arrive one at a time; shrine two with a shared domain side by side and they merge, with attested fusions like Sulis Minerva scoring highest.",
 			"genres": ["puzzle"],
 			"themes": ["mythology", "religion"],
-			"imageAlt": "Mid-game in Sulis Minerva: a marble temple floor holding Njord, Ra, Ptah, Helios, Hades, Demeter and the merged god Mars Lenus, with Apollo arriving next and a score of 12."
+			"imageAlt": "Mid-game in Ten Thousand Names: merged gods such as Mars and Brigantia and El Hebat on the temple floor, a score of 17 with two real fusions found, and the frost giant Ymir arriving from the north, where he must be placed and cannot be turned away.",
+			"banger": true
 		},
 		{
 			"slug": "borrowed-letters",

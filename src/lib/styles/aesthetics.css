@@ -155,6 +155,16 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	border-bottom: var(--gallery-card-border);
 }
 
+/* A corner sticker (Certified Banger) in the nav's highlighter yellow,
+   outlined in ink like everything else in the shop. Same pair in both
+   modes, so it reads as a sticker slapped on top, not part of the card. */
+.gallery[data-aesthetic='gallery'] .corner-sticker {
+	color: var(--gallery-on-sun);
+	background-color: var(--gallery-sun);
+	border-block: 3px solid var(--gallery-ink);
+	box-shadow: 0 3px 0 var(--gallery-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.gallery[data-aesthetic='gallery'] .sticker:is(:hover, :focus-within, :target) {
 		transform: rotate(var(--sticker-tilt));

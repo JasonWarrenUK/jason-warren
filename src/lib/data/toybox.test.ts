@@ -8,7 +8,13 @@ import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
-import { TOY_GENRES, TOY_THEMES, getToysNewestFirst, toyImagePath } from './toybox.js';
+import {
+	TOY_GENRES,
+	TOY_THEMES,
+	currentToySlug,
+	getToysNewestFirst,
+	toyImagePath
+} from './toybox.js';
 
 const toySchema = toyboxSchema.$defs.Toy;
 const requiredFields = toySchema.required;
@@ -44,6 +50,22 @@ describe('toybox.json schema conformance', () => {
 		const slugs = toys.map((toy) => toy.slug as string);
 		for (const slug of slugs) expect(slug).toMatch(slugPattern);
 		expect(new Set(slugs).size).toBe(slugs.length);
+	});
+
+	it('former slugs are kebab-case, belong to one toy and never shadow a live slug', () => {
+		const live = new Set(toys.map((toy) => toy.slug as string));
+		const former = toys.flatMap((toy) => (toy.formerSlugs as string[] | undefined) ?? []);
+		for (const slug of former) {
+			expect(slug).toMatch(slugPattern);
+			expect(live.has(slug), `${slug} is still a live slug`).toBe(false);
+		}
+		expect(new Set(former).size).toBe(former.length);
+	});
+
+	it('banger is either absent or exactly true', () => {
+		for (const toy of toys) {
+			if ('banger' in toy) expect(toy.banger, String(toy.slug)).toBe(true);
+		}
 	});
 
 	it("titles drop the artifact's 'Toybox · ' prefix", () => {
@@ -123,6 +145,17 @@ describe('toybox.json schema conformance', () => {
 			(file) => !slugs.has(file.replace(/\.webp$/, ''))
 		);
 		expect(orphans).toEqual([]);
+	});
+});
+
+describe('currentToySlug', () => {
+	it("sends a renamed toy's old slug on to its new one", () => {
+		expect(currentToySlug('sulis-minerva')).toBe('ten-thousand-names');
+	});
+
+	it('knows nothing of slugs no toy ever had, or of live ones', () => {
+		expect(currentToySlug('no-such-toy')).toBeUndefined();
+		expect(currentToySlug('ten-thousand-names')).toBeUndefined();
 	});
 });
 

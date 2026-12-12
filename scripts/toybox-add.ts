@@ -109,6 +109,9 @@ async function main(): Promise<void> {
 	const raw = JSON.parse(readFileSync(values.entry, 'utf8')) as Record<string, unknown>;
 	const entry = normaliseEntry(raw, new Date().toISOString().slice(0, 10));
 	if (typeof entry.slug !== 'string') fail('the entry needs a slug');
+	if (entry.banger !== undefined) {
+		fail('banger is for Jason to award by hand once the toy is in, never on the way in');
+	}
 
 	if (values.shot && entry.imageAlt === undefined) fail('a screenshot needs imageAlt');
 	if (!values.shot && entry.imageAlt !== undefined) fail('imageAlt needs a screenshot (--shot)');

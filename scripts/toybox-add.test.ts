@@ -32,12 +32,14 @@ describe('normaliseEntry key order', () => {
 	it('stores keys in the order the schema lists them', () => {
 		const entry = normaliseEntry(
 			{
+				banger: true,
 				imageAlt: 'a',
 				themes: ['x', 'y'],
 				genres: ['z'],
 				summary: 's',
 				url: 'u',
 				title: 't',
+				formerSlugs: ['y'],
 				slug: 'z'
 			},
 			'2026-12-12'
