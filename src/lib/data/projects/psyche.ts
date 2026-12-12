@@ -14,7 +14,7 @@ export const psyche: AuthoredProject = {
 		role: 'lead',
 		collaboration: { team: 'With @Jaz-spec' },
 		contributionNote:
-			'Built the game with @Jaz-spec and wrote most of the code: the six-attribute personality model, the storylet engine, the polymorphic prerequisite and effect system, the JSONC content pipeline and the xUnit suite.'
+			'Built the six-attribute personality model, the quality-based storylet engine, the polymorphic prerequisite and effect system with its JSONC deserialiser, and the xUnit suite.'
 	},
 	retired: true,
 	highlights: [
