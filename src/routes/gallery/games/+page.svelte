@@ -7,7 +7,6 @@
 	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
 	import CardActions from '$lib/components/gallery/CardActions.svelte';
-	import Credits from '$lib/components/gallery/Credits.svelte';
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
 	import { authorshipFacet } from '$lib/gallery/authorship.js';
 	import type { CardAction } from '$lib/gallery/card-action.js';
@@ -100,6 +99,7 @@
 						title={game.name}
 						strapline={game.strapline}
 						action={actionsFor(game)[0]}
+						collaborators={game.collaborators}
 						level={3}
 						image={{
 							src: `${base}${game.imageSrc}`,
@@ -126,7 +126,6 @@
 								</p>
 							{/if}
 							<p>{game.pitch}</p>
-							<Credits logins={game.collaborators} />
 							{#if actionsFor(game).length > 1}
 								<CardActions actions={actionsFor(game).slice(1)} />
 							{/if}

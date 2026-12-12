@@ -21,6 +21,12 @@
 	 * real link lifted above the face's overlay, never inside the toggle
 	 * button, so it can be middle-clicked, long-pressed and crawled.
 	 *
+	 * Collaborators' profile links sit on the closed face too, under the
+	 * strapline, so a collaborative build credits its people before anyone
+	 * opens it (Jason, 11 Dec 2026). Like the main link, each profile link is
+	 * lifted above the overlay; the "Made with" words around them stay part of
+	 * the hit area and open the card.
+	 *
 	 * Opened in a grid wide enough for two columns, the card takes the whole
 	 * row: picture and face on the left, detail on the right (Jason's pick, 11
 	 * Dec 2026, over leaving a hole beside it). The page's grid sets
@@ -35,6 +41,7 @@
 	import { slide } from 'svelte/transition';
 	import { slideDuration } from '$lib/gallery/motion.js';
 	import CardActions from '$lib/components/gallery/CardActions.svelte';
+	import Credits from '$lib/components/gallery/Credits.svelte';
 	import type { CardAction } from '$lib/gallery/card-action.js';
 	import type { Strapline } from '$lib/gallery/strapline.js';
 
@@ -60,11 +67,24 @@
 		chips?: Snippet;
 		/** The main link, shown on the closed face beside the expand hint. */
 		action?: CardAction;
+		/** Other people's GitHub logins, credited on the closed face. */
+		collaborators?: string[];
 		/** Everything the open card adds. */
 		detail: Snippet;
 	}
 
-	let { id, title, level = 2, image, meta, strapline, chips, action, detail }: Props = $props();
+	let {
+		id,
+		title,
+		level = 2,
+		image,
+		meta,
+		strapline,
+		chips,
+		action,
+		collaborators = [],
+		detail
+	}: Props = $props();
 
 	let open = $state(false);
 	let card: HTMLLIElement | undefined = $state();
@@ -129,6 +149,9 @@
 								>{/if}{/each}
 					</p>
 				{/if}
+			{/if}
+			{#if collaborators.length > 0}
+				<div class="gcard__credits"><Credits logins={collaborators} /></div>
 			{/if}
 			{#if chips}
 				<div class="gcard__chips">{@render chips()}</div>
@@ -271,6 +294,13 @@
 		font-size: 0.92em;
 		font-style: italic;
 		color: var(--color-accent-text);
+	}
+
+	/* Only the profile links rise above the overlay; the words between them
+	   still open the card. */
+	.gcard__credits :global(.credits__link) {
+		position: relative;
+		z-index: 1;
 	}
 
 	.gcard__chips {
