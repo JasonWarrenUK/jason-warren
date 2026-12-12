@@ -69,12 +69,16 @@ export function getExperimentsOldestFirst(): Experiment[] {
 	return [...experiments];
 }
 
-/** The two orders the page offers; newest first is the default. */
+/**
+ * The two orders the page offers. Oldest first is the default: read in
+ * order, the room is a map of how Jason learned (his call, 12 Dec 2026,
+ * so the intro's "read oldest first" and the page agree).
+ */
 export type ExperimentOrder = 'oldest' | 'newest';
 
-/** Reads ?sort=; anything but "oldest" means the default. */
+/** Reads ?sort=; anything but "newest" means the default, oldest first. */
 export function parseExperimentOrder(raw: string | null): ExperimentOrder {
-	return raw === 'oldest' ? 'oldest' : 'newest';
+	return raw === 'newest' ? 'newest' : 'oldest';
 }
 
 /**
