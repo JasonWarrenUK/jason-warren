@@ -31,3 +31,4 @@ src/lib/data/.drift-cache.json
 /.codex-pets/tinker
 .playwright-mcp/
 /prose-inventory.json
+/.prose-editor

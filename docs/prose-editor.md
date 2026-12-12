@@ -4,18 +4,43 @@ The [Site prose editor](https://claude.ai/artifact/EHpFPRSqLZYVKU2WQSiJg1) is a 
 
 ## What it covers
 
-| Repo         | Read from                                                                                             | Left out                                                                                                                                                                                                               |
-| ------------ | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| jason-warren | `src/routes`, `src/lib` (components, nav, entry doors), `experiments.json`, `toybox.json`, `games.ts` | Drift's territory: `sources.json`, `overrides.json`, `excluded.json`, `in-progress.json`, `source-topology.json`, `projects/*.ts`, `tech-overlays.ts`, `tech-relationships.ts`, `themes.ts`. Edit those through drift. |
-| explainers   | `src`                                                                                                 | Navigation, theme tokens, tag-filter and hash-state plumbing                                                                                                                                                           |
-| goblin-mode  | `site/src`                                                                                            | Paths, theme choice, line breaks and generated facts (counts come from the repo at build time)                                                                                                                         |
+| Repo         | Read from                                                                                                                                                                                                                          | Left out                                                                                                                                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| jason-warren | `src/routes`, `src/lib` (components, nav, entry doors), `experiments.json`, `toybox.json`, `games.ts`, and the authored project write-ups drift splices around: `projects/*.ts`, `themes.ts`, `tech-relationships.ts` (notes only) | Drift's engine data: `sources.json`, `overrides.json`, `excluded.json`, `in-progress.json`, `source-topology.json`, `tech-overlays.ts`. Tags, team lists and relationship endpoints are identifiers, so they stay out too. |
+| explainers   | `src`                                                                                                                                                                                                                              | Navigation, theme tokens, tag-filter and hash-state plumbing                                                                                                                                                               |
+| goblin-mode  | `site/src`                                                                                                                                                                                                                         | Paths, theme choice, line breaks and generated facts (counts come from the repo at build time)                                                                                                                             |
+
+Drift edits overlays through the TypeScript AST, splicing one property at a time, so a reworded string in `projects/*.ts` survives the next `drift` run untouched.
 
 Text that the page builds at run time (counts, dates, "Next in …" labels) has no single source string, so it is not listed; its fixed parts are.
+
+## Warnings as you type
+
+Each entry carries the copy rules its repo's tests enforce, so the editor says so before a batch goes anywhere near a PR:
+
+- **Would fail `<test>`**: the named test fails on this text. The header counts these, the submit dialog lists them with a **Fix it** jump, and you can still **Submit anyway**.
+- **Careful**: an edit drops or adds markup or a `{placeholder}`.
+- **House style**: no test catches it, but it breaks a rule of the house (em-dashes), or empties a field.
+
+Rules that compare two fields (a blurb shorter than its tagline, a card mentioning another card without linking it) re-check both cards whenever either changes.
+
+| Where                                             | Mirrors                     | Rules                                                                                                                   |
+| ------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `projects/*.ts`                                   | `src/lib/data/data.test.ts` | blurb shorter than tagline and description, not equal to tagline; description 25+ words, no `[Placeholder]`; no em-dash |
+| `experiments.json`                                | `experiments.test.ts`       | length limits from the schema, strapline differs from title with no full stop, valid prose links, named cards linked    |
+| `toybox.json`                                     | `toybox.test.ts`            | summary at most 280 characters, required fields non-empty                                                               |
+| `games.ts`                                        | `games.test.ts`             | strapline at most 80 characters, pitch and alt text non-empty                                                           |
+| goblin-mode mod files, metadata and tutorial copy | goblin-mode content tests   | only `{placeholders}` the build fills; no retired mod names; stage files and expected output flagged as style only      |
+
+The rules live in `scripts/prose-rules.ts` (evaluation, shared with the page) and `scripts/prose-rule-map.ts` (which entry gets which rule, with limits read from the schemas). `scripts/prose-rules.test.ts` checks each rule and proves that today's jason-warren copy raises no would-fail warning, so a rule that drifts from its test shows up in CI.
+
+**Not checked:** how the words fit the layout (wrapping, overflow), `drift audit`'s advisory copy checks, explainers (it has no copy tests, so only house style applies), and whether a file has moved on since the inventory was built; `prose:apply` reports that one at apply time.
 
 ## Pieces
 
 - `scripts/prose-lib.ts`: finds prose in Svelte markup and attributes, TS/JS string literals and JSON values, and writes edits back. Each entry records its exact source span plus the 24 characters either side; an edit lands only where all three still match, so a file that has moved on is reported, never guessed at.
 - `scripts/prose-extract.ts` (`bun run prose:extract --out inventory.json`): builds the list the artefact shows. Expects `../explainers` and `../goblin-mode` beside this repo, or `PROSE_REPOS_ROOT`.
+- `scripts/prose-build.ts` (`bun run prose:build [--out .prose-editor]`): writes the artefact's `index.html` (the page in `scripts/prose-editor/page.html` with the rules compiled in) and a fresh `inventory.json`. Publish both files to the artefact.
 - `scripts/prose-apply.ts` (`bun run prose:apply batch.json [--dry-run]`): applies a batch across the three repos and runs Prettier where the repo uses it. Exit code 2 means something was skipped.
 
 ## Applying a batch (for Claude)
@@ -24,6 +49,6 @@ Text that the page builds at run time (counts, dates, "Next in …" labels) has 
 2. Save the records as a JSON array and run `bun run prose:apply batch.json --dry-run`, then without `--dry-run`, with all three repos on a fresh branch from `main`.
 3. Run each touched repo's checks (here: `bun run lint`, `bun run check`, `bun run test`), then open one PR per repo. Quote each edit's `note` in the PR, and list anything skipped and why.
 4. Write back: set each applied edit's `state` to `applied`, and the batch's `state` (`applied` or `partly applied`), `prs` (`[{repo, url}]`) and `report` (one line naming anything skipped).
-5. Once the PRs merge, regenerate the inventory and republish it as the artefact's `inventory.json`, so the editor shows the new text.
+5. Once the PRs merge, run `bun run prose:build` and republish both files to the artefact, so the editor shows the new text and current rules.
 
 Markup entries are edited as source: inline tags and `{expressions}` stay in the text. The editor warns when an edit drops or adds one, and so does `prose:apply`.

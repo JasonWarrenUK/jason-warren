@@ -89,6 +89,7 @@ export const PROSE_KEYS = new Set([
 	'quote',
 	'eyebrow',
 	'kicker',
+	'contributionNote',
 	'deficiency',
 	'remedy',
 	'goblin',
@@ -160,15 +161,20 @@ const STOPWORDS = new Set(
 );
 
 /** True when a string reads as words for people rather than code. */
-export function looksLikeProse(value: string, key?: string): boolean {
+export function looksLikeProse(
+	value: string,
+	key?: string,
+	extraKeys?: ReadonlySet<string>
+): boolean {
 	const text = value.trim();
 	if (!/\p{L}{2,}/u.test(text)) return false;
 	if (/^(https?:|mailto:|\/|\.\/|\.\.\/|#[\w-]|\.[\w-]|--|\$|@)/.test(text)) return false;
 	if (/[{};]\s*$/.test(text) && /:\s*[^ ]/.test(text)) return false; // CSS-ish
 	if (/^[\w./-]+\.(svelte|ts|js|json|css|md|png|webp|svg|jpg)$/i.test(text)) return false;
 	if (/,\s*(serif|sans-serif|monospace|system-ui|cursive)\s*$/.test(text)) return false; // font stacks
-	if (/^[a-z0-9_-]+$/.test(text) && !(key && PROSE_KEYS.has(key))) return false; // slugs and ids
-	if (key && PROSE_KEYS.has(key)) return true;
+	const proseKey = !!key && (PROSE_KEYS.has(key) || !!extraKeys?.has(key));
+	if (/^[a-z0-9_-]+$/.test(text) && !proseKey) return false; // slugs and ids
+	if (proseKey) return true;
 	const words = text.split(/\s+/).filter(Boolean);
 	if (words.length < 3) return false;
 	const lower = words.map((word) => word.toLowerCase().replace(/[^\p{L}']/gu, ''));
@@ -293,7 +299,12 @@ export function extractFromScript(
 	repo: string,
 	file: string,
 	source: string,
-	options: { offset?: number; script?: string; fileName?: string } = {}
+	options: {
+		offset?: number;
+		script?: string;
+		fileName?: string;
+		extraKeys?: ReadonlySet<string>;
+	} = {}
 ): ProseEntry[] {
 	const offset = options.offset ?? 0;
 	const script = options.script ?? source;
@@ -320,7 +331,7 @@ export function extractFromScript(
 				if (ts.isTemplateExpression(node)) {
 					const inner = node.getText(sourceFile).slice(1, -1);
 					const plain = inner.replace(/\$\{[^}]*\}/g, ' x ');
-					if (looksLikeProse(plain, key)) {
+					if (looksLikeProse(plain, key, options.extraKeys)) {
 						entries.push(
 							makeEntry(repo, file, source, {
 								kind: 'template-source',
@@ -332,7 +343,7 @@ export function extractFromScript(
 							})
 						);
 					}
-				} else if (looksLikeProse(node.text, key)) {
+				} else if (looksLikeProse(node.text, key, options.extraKeys)) {
 					const quote = node.getText(sourceFile)[0];
 					entries.push(
 						makeEntry(repo, file, source, {
@@ -823,7 +834,8 @@ export function applyEdits(
 export function structureOf(kind: ProseKind, text: string): string[] {
 	if (kind === 'markup') return text.match(/<\/?[A-Za-z][^>]*>|\{[^{}]*\}/g) ?? [];
 	if (kind === 'template-source') return text.match(/\$\{[^}]*\}/g) ?? [];
-	return [];
+	// Slots the page fills ({tail}, {scoutSkills}) in plain strings.
+	return text.match(/\{[A-Za-z]+\}/g) ?? [];
 }
 
 /** Warnings for an edit that changed the code inside a piece of prose. */
