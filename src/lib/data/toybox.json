@@ -20,7 +20,8 @@
 			"summary": "Source criticism as a puzzle. A valley's past survives only in biased sources (a song that turns old rulers into giants, a boastful chronicle, broken stones, a king list with impossible reigns) and you put the events back in order.",
 			"genres": ["deduction"],
 			"themes": ["history", "mythology", "historiography"],
-			"imageAlt": "Mid-case in Memory of a Memory: the Marrow valley's chronicle beside a four-event chronology being put in order before submitting."
+			"imageAlt": "Mid-case in Memory of a Memory: the Marrow valley's chronicle beside a four-event chronology being put in order before submitting.",
+			"banger": true
 		},
 		{
 			"slug": "seven-ships",
@@ -81,7 +82,8 @@
 			"summary": "A tile-placing puzzle about ancient syncretism. Gods from Rome, Greece, Egypt, Gaul and beyond arrive one at a time; shrine two with a shared domain side by side and they merge, with attested fusions like Sulis Minerva scoring highest.",
 			"genres": ["puzzle"],
 			"themes": ["mythology", "religion"],
-			"imageAlt": "Mid-game in Ten Thousand Names: merged gods such as Mars and Brigantia and El Hebat on the temple floor, a score of 17 with two real fusions found, and the frost giant Ymir arriving from the north, where he must be placed and cannot be turned away."
+			"imageAlt": "Mid-game in Ten Thousand Names: merged gods such as Mars and Brigantia and El Hebat on the temple floor, a score of 17 with two real fusions found, and the frost giant Ymir arriving from the north, where he must be placed and cannot be turned away.",
+			"banger": true
 		},
 		{
 			"slug": "borrowed-letters",
