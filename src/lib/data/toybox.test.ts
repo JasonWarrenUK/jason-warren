@@ -12,8 +12,9 @@ import {
 	TOY_GENRES,
 	TOY_THEMES,
 	currentToySlug,
-	getToysNewestFirst,
-	toyImagePath
+	getToysInDisplayOrder,
+	toyImagePath,
+	type Toy
 } from './toybox.js';
 
 const toySchema = toyboxSchema.$defs.Toy;
@@ -78,14 +79,21 @@ describe('toybox.json schema conformance', () => {
 		expect(new Set(urls).size).toBe(urls.length);
 	});
 
-	it('dates are real ISO dates, appended in order', () => {
+	it('dates are real UTC dates or timestamps, appended in order', () => {
 		const dates = toys.map((toy) => toy.date as string);
 		for (const date of dates) {
 			expect(date).toMatch(datePattern);
-			expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10)).toBe(date);
+			const parsed = new Date(date.length > 10 ? date : `${date}T00:00:00Z`);
+			expect(`${parsed.toISOString().slice(0, 19)}Z`.slice(0, date.length)).toBe(date);
 		}
 		for (let i = 1; i < dates.length; i++) {
-			expect(dates[i] >= dates[i - 1], `${dates[i]} comes after ${dates[i - 1]}`).toBe(true);
+			const [before, after] = [dates[i - 1], dates[i]];
+			// Compare at the precision both share: a bare date says nothing about the hour.
+			const shared = Math.min(before.length, after.length);
+			expect(
+				after.slice(0, shared) >= before.slice(0, shared),
+				`${after} comes after ${before}`
+			).toBe(true);
 		}
 	});
 
@@ -159,11 +167,45 @@ describe('currentToySlug', () => {
 	});
 });
 
-describe('getToysNewestFirst', () => {
-	it('puts the last appended toy first and the first appended toy last', () => {
-		const ordered = getToysNewestFirst();
-		expect(ordered[0].slug).toBe(toys[toys.length - 1].slug);
-		expect(ordered[ordered.length - 1].slug).toBe(toys[0].slug);
-		expect(ordered).toHaveLength(toys.length);
+describe('getToysInDisplayOrder', () => {
+	const toy = (slug: string, date: string, banger?: true): Toy =>
+		({ slug, date, ...(banger ? { banger } : {}) }) as Toy;
+
+	it('shows every toy once', () => {
+		expect(getToysInDisplayOrder()).toHaveLength(toys.length);
+		expect(new Set(getToysInDisplayOrder().map((t) => t.slug)).size).toBe(toys.length);
+	});
+
+	it('puts every Certified Banger before every other toy', () => {
+		const ordered = getToysInDisplayOrder();
+		const firstPlain = ordered.findIndex((t) => !t.banger);
+		expect(ordered.slice(firstPlain).some((t) => t.banger)).toBe(false);
+	});
+
+	it('orders each group newest first, by day', () => {
+		const ordered = getToysInDisplayOrder([
+			toy('old-banger', '2026-12-09', true),
+			toy('old', '2026-12-09'),
+			toy('new-banger', '2026-12-11', true),
+			toy('new', '2026-12-12')
+		]);
+		expect(ordered.map((t) => t.slug)).toEqual(['new-banger', 'old-banger', 'new', 'old']);
+	});
+
+	it('orders same-day toys by time when both have one, whatever the file order', () => {
+		const ordered = getToysInDisplayOrder([
+			toy('evening', '2026-12-12T21:00:00Z'),
+			toy('morning', '2026-12-12T03:41:07Z')
+		]);
+		expect(ordered.map((t) => t.slug)).toEqual(['evening', 'morning']);
+	});
+
+	it('falls back to the later-appended toy as newer when a same-day toy has no time', () => {
+		const ordered = getToysInDisplayOrder([
+			toy('first', '2026-12-09'),
+			toy('second', '2026-12-09T08:00:00Z'),
+			toy('third', '2026-12-09')
+		]);
+		expect(ordered.map((t) => t.slug)).toEqual(['third', 'second', 'first']);
 	});
 });

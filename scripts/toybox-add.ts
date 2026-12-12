@@ -2,7 +2,7 @@
  * Add one toy to the toybox: append its entry to src/lib/data/toybox.json and,
  * if there is one, turn its title-screen screenshot into the card's WebP.
  *
- *   bun run toybox:add --entry toy.json [--shot shot.png]
+ *   bun run toybox:add --entry toy.json [--shot shot.png] [--artifact-version 1797076284-7fcd]
  *
  * Written for the nightly toybox job, which builds a toy, publishes it as a
  * claude.ai artifact and then opens a PR with this script's output. The rules
@@ -12,7 +12,11 @@
  *
  * The entry file holds the fields of one Toy (see src/lib/data/toybox.ts). Two
  * conveniences: a title still wearing the artifact's "Toybox · " prefix is
- * trimmed, and a missing date defaults to today in UTC.
+ * trimmed, and a missing date is filled in. The date wanted is the toy's
+ * first publish time, which claude.ai only exposes as the leading epoch
+ * seconds of the artifact's version id; pass that id as --artifact-version
+ * (get_artifact's `version`) straight after publishing and the date becomes
+ * that moment. Without either, the date is now, to the second, in UTC.
  *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
@@ -56,11 +60,26 @@ export function pngSize(bytes: Uint8Array): { width: number; height: number } | 
 	return { width: view.getUint32(16), height: view.getUint32(20) };
 }
 
+/** A UTC timestamp to the second, the form toybox.json stores: 2026-12-12T03:41:07Z. */
+export function utcTimestamp(moment: Date): string {
+	return `${moment.toISOString().slice(0, 19)}Z`;
+}
+
+/**
+ * The publish time a claude.ai artifact version id records: its digits before
+ * the hyphen are epoch seconds ("1797076284-7fcd" is 2026-12-12T11:51:24Z).
+ * Null for anything not shaped like a version id.
+ */
+export function publishTimeFromVersion(version: string): string | null {
+	const match = /^(\d{10})-[0-9a-f]+$/.exec(version);
+	return match ? utcTimestamp(new Date(Number(match[1]) * 1000)) : null;
+}
+
 /** The entry as it should be stored: prefix trimmed, date defaulted. */
-export function normaliseEntry(raw: Record<string, unknown>, today: string): Toy {
+export function normaliseEntry(raw: Record<string, unknown>, now: string): Toy {
 	const given: Record<string, unknown> = { ...raw };
 	if (typeof given.title === 'string') given.title = given.title.replace(titlePrefix, '').trim();
-	if (given.date === undefined) given.date = today;
+	if (given.date === undefined) given.date = now;
 	// Keys in the schema's order, so the diff reads like a hand edit and a
 	// change to the schema's fields needs no change here. Keys the schema does
 	// not know follow, and the schema test rejects them.
@@ -103,12 +122,28 @@ async function pngToWebp(png: Uint8Array): Promise<Buffer> {
 
 async function main(): Promise<void> {
 	const { values } = parseArgs({
-		options: { entry: { type: 'string' }, shot: { type: 'string' } }
+		options: {
+			entry: { type: 'string' },
+			shot: { type: 'string' },
+			'artifact-version': { type: 'string' }
+		}
 	});
-	if (!values.entry) fail('usage: bun run toybox:add --entry toy.json [--shot shot.png]');
+	if (!values.entry) {
+		fail(
+			'usage: bun run toybox:add --entry toy.json [--shot shot.png] [--artifact-version <version id>]'
+		);
+	}
 
 	const raw = JSON.parse(readFileSync(values.entry, 'utf8')) as Record<string, unknown>;
-	const entry = normaliseEntry(raw, new Date().toISOString().slice(0, 10));
+	const version = values['artifact-version'];
+	let now = utcTimestamp(new Date());
+	if (version !== undefined) {
+		if (raw.date !== undefined) fail('give the date or --artifact-version, not both');
+		const published = publishTimeFromVersion(version);
+		if (!published) fail(`${version} is not an artifact version id (like 1797076284-7fcd)`);
+		now = published;
+	}
+	const entry = normaliseEntry(raw, now);
 	if (typeof entry.slug !== 'string') fail('the entry needs a slug');
 	if (entry.banger !== undefined) {
 		fail('banger is for Jason to award by hand once the toy is in, never on the way in');

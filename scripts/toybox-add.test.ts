@@ -1,15 +1,30 @@
 import { describe, it, expect } from 'vitest';
 import toyboxSchema from '../src/lib/data/toybox.schema.json';
-import { normaliseEntry, pngSize } from './toybox-add.ts';
+import { normaliseEntry, pngSize, publishTimeFromVersion, utcTimestamp } from './toybox-add.ts';
 
 describe('normaliseEntry', () => {
 	it("trims the artifact's Toybox prefix from the title", () => {
 		expect(normaliseEntry({ title: 'Toybox · Grue' }, '2026-12-12').title).toBe('Grue');
 	});
 
-	it('defaults a missing date to today and keeps a given one', () => {
-		expect(normaliseEntry({}, '2026-12-12').date).toBe('2026-12-12');
-		expect(normaliseEntry({ date: '2026-12-11' }, '2026-12-12').date).toBe('2026-12-11');
+	it('defaults a missing date to the moment given and keeps a given one', () => {
+		expect(normaliseEntry({}, '2026-12-12T03:41:07Z').date).toBe('2026-12-12T03:41:07Z');
+		expect(normaliseEntry({ date: '2026-12-11' }, '2026-12-12T03:41:07Z').date).toBe('2026-12-11');
+	});
+});
+
+describe('publish times', () => {
+	it('stores timestamps to the second, in UTC', () => {
+		expect(utcTimestamp(new Date('2026-12-12T03:41:07.912Z'))).toBe('2026-12-12T03:41:07Z');
+	});
+
+	it("reads the epoch seconds at the front of an artifact's version id", () => {
+		expect(publishTimeFromVersion('1797076284-7fcd')).toBe('2026-12-12T11:51:24Z');
+	});
+
+	it('refuses anything not shaped like a version id', () => {
+		expect(publishTimeFromVersion('7fcd')).toBeNull();
+		expect(publishTimeFromVersion('2026-12-12')).toBeNull();
 	});
 });
 

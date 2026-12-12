@@ -2,7 +2,7 @@ import type { PageLoad } from './$types';
 import { browser } from '$app/environment';
 import { EXPLAINERS_ORIGIN } from '$lib/config.js';
 import { getGames } from '$lib/data/games.js';
-import { getToysNewestFirst } from '$lib/data/toybox.js';
+import { getToysInDisplayOrder } from '$lib/data/toybox.js';
 import { getExperimentsOldestFirst } from '$lib/data/experiments.js';
 
 /** Where the explainers site publishes its own count (explainers repo, src/routes/count.json). */
@@ -38,7 +38,7 @@ async function explainersCount(fetcher: typeof fetch): Promise<string | null> {
 export const load: PageLoad = async ({ fetch }) => {
 	const counts: Record<string, string> = {
 		'/gallery/games': `${getGames().length} games`,
-		'/gallery/toybox': `${getToysNewestFirst().length} toys`,
+		'/gallery/toybox': `${getToysInDisplayOrder().length} toys`,
 		'/gallery/experiments': `${getExperimentsOldestFirst().length} experiments`
 	};
 	const explainers = await explainersCount(fetch);
