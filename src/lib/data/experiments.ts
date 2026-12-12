@@ -27,6 +27,8 @@ export interface Experiment {
 	summary: string;
 	/** Where Jason was when he made it: what was new, and what it led to. */
 	arc: string;
+	/** What happened to it after it was built; absent when nothing did. */
+	postscript?: string;
 	/** Lowercase chips, one to three. */
 	tags: string[];
 	/** GitHub logins of the other people who built it; absent for solo work. */

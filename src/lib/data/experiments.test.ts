@@ -69,7 +69,8 @@ describe('experiments.json schema conformance', () => {
 
 	it('copy stays within its limits and avoids em-dashes', () => {
 		for (const entry of experiments) {
-			for (const field of ['summary', 'arc'] as const) {
+			for (const field of ['summary', 'arc', 'postscript'] as const) {
+				if (entry[field] === undefined) continue;
 				const text = entry[field] as string;
 				expect(text.length, `${slugOf(entry)}.${field}`).toBeLessThanOrEqual(
 					schema.properties[field].maxLength

@@ -128,10 +128,16 @@
 				{/snippet}
 				{#snippet detail()}
 					<p class="experiment__summary">{experiment.summary}</p>
-					<div class="experiment__arc">
-						<h3 class="experiment__arc-label">Where I was</h3>
+					<div class="experiment__note">
+						<h3 class="experiment__note-label">Where I was</h3>
 						<p>{experiment.arc}</p>
 					</div>
+					{#if experiment.postscript}
+						<div class="experiment__note">
+							<h3 class="experiment__note-label">Afterwards</h3>
+							<p>{experiment.postscript}</p>
+						</div>
+					{/if}
 				{/snippet}
 			</GalleryCard>
 		{/each}
@@ -202,7 +208,7 @@
 		color: var(--color-text);
 	}
 
-	.experiment__arc {
+	.experiment__note {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1);
@@ -210,7 +216,7 @@
 		border-left: 2px solid var(--color-accent);
 	}
 
-	.experiment__arc-label {
+	.experiment__note-label {
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
 		font-weight: 600;
@@ -219,7 +225,7 @@
 		color: var(--color-accent-text);
 	}
 
-	.experiment__arc p {
+	.experiment__note p {
 		font-size: var(--text-sm);
 		line-height: 1.65;
 	}
