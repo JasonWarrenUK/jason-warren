@@ -43,6 +43,22 @@ export type ProjectProgress = 'in-progress' | 'dormant';
 
 export type ProjectKind = 'app' | 'game' | 'website' | 'toy' | 'library' | 'tool' | 'tui' | 'repo';
 
+/**
+ * How each kind is written wherever it is shown: the social card's eyebrow,
+ * the project map's type chips. One owner, so "TUI" is never left to CSS
+ * capitalisation (which printed "Tui" on the map).
+ */
+export const PROJECT_KIND_LABELS: Record<ProjectKind, string> = {
+	app: 'App',
+	game: 'Game',
+	website: 'Website',
+	toy: 'Toy',
+	library: 'Library',
+	tool: 'Tool',
+	tui: 'TUI',
+	repo: 'Repo'
+};
+
 export type TagKind = 'language' | 'framework' | 'data' | 'ai' | 'concept' | 'tool' | 'runtime';
 
 /**
