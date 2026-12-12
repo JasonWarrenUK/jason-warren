@@ -22,7 +22,7 @@ export function writeParam(key: string, value: string | null): void {
  * row would race: the second reads the page URL before the first goto has
  * landed and puts the first param back.
  */
-export function writeParams(params: Record<string, string | null>): void {
+export function writeParams(params: Record<string, string | null>): Promise<void> {
 	const url = new URL(get(page).url);
 	for (const [key, value] of Object.entries(params)) {
 		if (value === null) {
@@ -31,5 +31,5 @@ export function writeParams(params: Record<string, string | null>): void {
 			url.searchParams.set(key, value);
 		}
 	}
-	goto(url.toString(), { replaceState: true, keepFocus: true, noScroll: true });
+	return goto(url.toString(), { replaceState: true, keepFocus: true, noScroll: true });
 }
