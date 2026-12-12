@@ -1,26 +1,26 @@
 {
 	"$schema": "./toybox.schema.json",
-	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page sorts newest first itself. A screenshot is optional: save an in-play shot (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays) and two or three `themes` (what it is about), each from the closed lists in toybox.schema.json; when nothing fits, propose a new genre or theme to Jason instead of stretching one. `banger` (the Certified Banger sticker) is Jason's call alone, so never set it when adding a toy. A renamed toy keeps its old slug in `formerSlugs` so old links still land on it. See toybox.schema.json for the field contract.",
+	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page sorts newest first itself. A screenshot is optional: save its title screen (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays) and two or three `themes` (what it is about), each from the closed lists in toybox.schema.json; when nothing fits, propose a new genre or theme to Jason instead of stretching one. `banger` (the Certified Banger sticker) is Jason's call alone, so never set it when adding a toy. A renamed toy keeps its old slug in `formerSlugs` so old links still land on it. See toybox.schema.json for the field contract.",
 	"toys": [
 		{
 			"slug": "whale-road",
 			"title": "Whale-Road",
 			"url": "https://claude.ai/artifact/GLLKy5axZk7MAcLfG52QKH",
 			"date": "2026-12-09",
-			"summary": "A mead-hall word game. The lord names a thing and you forge an Old English kenning for it from carved word tiles, keeping the alliteration with the half-line already sung. The real Beowulf kennings are hidden in the hoard.",
+			"summary": "The lord wants a tale and you sing it in kennings, chiming each line with the half-line before it from a hand of word tiles. Boast first and a bold new line pays double; flop and the hearth dims. Twenty-six real kennings from Beowulf and its kin wait in the hoard.",
 			"genres": ["word game"],
 			"themes": ["literature", "linguistics"],
-			"imageAlt": "Mid-game in Whale-Road: the half-line Raw and ragged, his riddle-sweat opened, with the tiles riddle and sweat chosen and the first line of tonight's poem beside it."
+			"imageAlt": "Title screen of Whale-Road: the gold title over a moonlit sea with a whale's tail breaking the water and a lit mead-hall on the shore, above the menu Begin the evening, How the hall works, The song-book and The old hoard."
 		},
 		{
 			"slug": "memory-of-a-memory",
 			"title": "Memory of a Memory",
 			"url": "https://claude.ai/artifact/2TJCuPWcbSwPSGgd9jz4Vp",
 			"date": "2026-12-09",
-			"summary": "Source criticism as a puzzle. A valley's past survives only in biased sources (a song that turns old rulers into giants, a boastful chronicle, broken stones, a king list with impossible reigns) and you put the events back in order.",
+			"summary": "Every source remembers wrongly. A song turns old rulers into giants, a court chronicle slips in a flattering forgery and a king list hands out impossible reigns; you put the valley's past back in order. Eighteen cases, a daily valley and finally your own old entry as a source.",
 			"genres": ["deduction"],
 			"themes": ["history", "mythology", "historiography"],
-			"imageAlt": "Mid-case in Memory of a Memory: the Marrow valley's chronicle beside a four-event chronology being put in order before submitting.",
+			"imageAlt": "Title screen of Memory of a Memory: the second Memory fading into the night sky above a valley road, under the line Every source remembers wrongly. Work out how., with Begin the casebook, Today's valley and Free valleys below.",
 			"banger": true
 		},
 		{
@@ -28,50 +28,50 @@
 			"title": "Seven Ships",
 			"url": "https://claude.ai/artifact/DAVXhAWeVNxNXJyR4HgHZM",
 			"date": "2026-12-09",
-			"summary": "Strategy at the Late Bronze Age collapse, 1250 to 1150 BC. Answer palace letters, stock granaries and get the scribes out as the Sea Peoples advance. The score is how many writing systems survive.",
+			"summary": "Seven ships, one century and every palace from Pylos to Babylon wanting grain, copper and tin. Stock granaries, brace cities on the raiders' route and keep a strong neighbour ready for fleeing scribes. You score the scripts that survive; the ending tells the century through them.",
 			"genres": ["strategy"],
 			"themes": ["history", "writing"],
-			"imageAlt": "The 1250s BC turn in Seven Ships: a map of Hatti, Ahhiyawa, Alashiya, Ugarit, Assyria, Babylon and Egypt with ships under way, and each city's request listed beside it."
+			"imageAlt": "Title screen of Seven Ships: the title over a dusk sea with a burning palace on the headland and a fleet under sail, above Begin the century, Begin in 1200 BC, Today's century and the six scripts you must keep written."
 		},
 		{
 			"slug": "distance-number",
 			"title": "Distance Number",
 			"url": "https://claude.ai/artifact/Tw1CnspL7qhe6CeZCEBHdm",
 			"date": "2026-12-09",
-			"summary": "A Maya calendar puzzle. A carved stone gives two dates with the count between them eroded; turn the Long Count dials and watch the Tzolk'in and Haab' wheels mesh until it lands. Includes real dates from Palenque, Copán and Toniná.",
+			"summary": "A Maya stela with the count between two dates worn away. Set the Long Count dials and watch the Tzolk'in gears and Haab' wheel grind round to where you landed, and how far off you are. Eight cases with real dates from Palenque, Copán and Toniná, then a fresh stone every day.",
 			"genres": ["puzzle"],
 			"themes": ["time", "history"],
-			"imageAlt": "Mid-count in Distance Number: the carved stone on the left and the meshing number and day-name wheels on the right, still two parts short of the target date."
+			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons."
 		},
 		{
 			"slug": "grue",
 			"title": "Grue",
 			"url": "https://claude.ai/artifact/LgxAS266VWTQoWt52znP3K",
 			"date": "2026-12-09",
-			"summary": "Colour-naming fieldwork. Ask the speaker of an invented language what each colour chip is called, then get tested on where their words begin and end. Built on the Berlin and Kay stages of basic colour terms.",
+			"summary": "Four invented languages, a few colour words each and a handful of questions to find where each word starts and stops before the speakers test you. Come back two generations later and predict what shifted. Built on World Color Survey data from 110 unwritten languages.",
 			"genres": ["deduction"],
 			"themes": ["linguistics", "colour"],
-			"imageAlt": "An expedition in Grue: a grid of colour chips with several already asked about, and the speaker's three colour words for the Mushom language beside it."
+			"imageAlt": "Title screen of Grue: the gradient title and Fieldwork in colour beside a tilted grid of colour chips with one language's word boundaries traced across it, and the menu Today's expedition, Random expedition, How to play and Logbook."
 		},
 		{
 			"slug": "the-lie-of-the-land",
 			"title": "The Lie of the Land",
 			"url": "https://claude.ai/artifact/Azy8PR1VXnPDjbcyVTMAaB",
 			"date": "2026-12-10",
-			"summary": "Old English place-names as a map. Every village name, Ashford or Hendon, describes the ground it was given to: paint the woods, marsh, hills and rivers back onto a blank county from the names alone, then survey the real thing.",
+			"summary": "The land is gone; the names kept it. Every village name describes the ground it was given, so paint the woods, marsh, hills and river back onto a blank county from the names alone, use the Danish bank to place the river, then survey the real landscape and see how close you came.",
 			"genres": ["puzzle"],
 			"themes": ["etymology", "linguistics"],
-			"imageAlt": "A half-painted county in The Lie of the Land: woods, marsh, hills and a river painted around villages such as Longney and Hazelhurst, with the name Longney explained beside the map."
+			"imageAlt": "Title screen of The Lie of the Land: the title and The land is gone. The names kept it. over a painted countryside of woods, hills and a river past Hendon, Oakley, Ashford and Selby, above Survey today's county and Any county."
 		},
 		{
 			"slug": "three-times-nightly",
 			"title": "Three Times Nightly",
 			"url": "https://claude.ai/artifact/AqwbMbNRxBW6LGXECUqjED",
 			"date": "2026-12-10",
-			"summary": "An immersive-theatre whodunnit. A masked show plays the same hour three times across a nine-room house; follow the performers, overhear scenes and use what earlier runs taught you to name who doctored the glass.",
+			"summary": "One party, one poisoned glass and the same hour three times. Prowl a nine-room house after masked performers, check the tray of glasses before and after each of them is alone with it, then at the curtain call name who doctored the glass and whose bottle it came from.",
 			"genres": ["deduction", "mystery"],
 			"themes": ["theatre", "time"],
-			"imageAlt": "Run one of Three Times Nightly at 9:05: the nine-room floor plan with the player in the Foyer beside Dr Hale and voices heard from the Ballroom."
+			"imageAlt": "Title screen of Three Times Nightly: red velvet curtains and gold lettering over a spotlit stage where the ribboned glass stands alone on a plinth, under One party. One poisoned glass. The same hour, three times."
 		},
 		{
 			"slug": "ten-thousand-names",
@@ -79,10 +79,10 @@
 			"title": "Ten Thousand Names",
 			"url": "https://claude.ai/artifact/Ckni1v4syKbBhS5R6ZoyjS",
 			"date": "2026-12-11",
-			"summary": "A tile-placing puzzle about ancient syncretism. Gods from Rome, Greece, Egypt, Gaul and beyond arrive one at a time; shrine two with a shared domain side by side and they merge, with attested fusions like Sulis Minerva scoring highest.",
+			"summary": "Gods from twenty-nine cultures arrive at a different ancient city each time, all needing shrines. Neighbours who share a job merge into one god with several names, younger gods depose their elders and Tiamat waits to be slain. Real fusions such as Sulis Minerva fill the codex.",
 			"genres": ["puzzle"],
 			"themes": ["mythology", "religion"],
-			"imageAlt": "Mid-game in Ten Thousand Names: merged gods such as Mars and Brigantia and El Hebat on the temple floor, a score of 17 with two real fusions found, and the frost giant Ymir arriving from the north, where he must be placed and cannot be turned away.",
+			"imageAlt": "Title screen of Ten Thousand Names: the gold title and Every god needs a shrine. Not every god keeps a name. above a temple against a sunset, the names of gods such as Nergal, Demeter and Minerva drifting round it, and Rite of the day, Campaign and Free rites below.",
 			"banger": true
 		},
 		{
@@ -90,20 +90,20 @@
 			"title": "Borrowed Letters",
 			"url": "https://claude.ai/artifact/ANh9vkcemkx5wKawCuRAJn",
 			"date": "2026-12-11",
-			"summary": "An alphabet handed down three times. Squeeze one people's sounds into too few runic letters, then pass the script on to two later peoples whose sounds don't match, and watch every cheap early merge come back as a pile of words nobody can tell apart.",
+			"summary": "Squeeze one people's sounds into too few runic letters, then hand the script on. The next peoples speak languages descended from the first, and every cheap merge you made returns as words they misread off their own tablets. Scandinavian carvers made the same bet around AD 800.",
 			"genres": ["strategy", "puzzle"],
 			"themes": ["writing", "linguistics", "history"],
-			"imageAlt": "Second of three peoples, the Son: four new sounds wait to be placed beside six runic letters, one re-teaching used of two, and a panel lists 53 words now spelt alike, such as sol (pig) and rez (priest)."
+			"imageAlt": "Title screen of Borrowed Letters: the title and Three peoples. One alphabet. Every sound you merge, they inherit. above a runestone under a pale moon, with Play, New peoples and Today's peoples below."
 		},
 		{
 			"slug": "now-the-tale-leaves",
 			"title": "Now the Tale Leaves",
 			"url": "https://claude.ai/artifact/H5MZ5Lm7h9ZTPZFz3CCeFW",
 			"date": "2026-12-12",
-			"summary": "Tell an Arthurian romance the medieval way, cutting between several knights' quests. Leave one in peril and the hall hangs on your every word; leave him too long and it forgets him entirely. Each tale is marked against the best possible telling, which is humbling.",
+			"summary": "Tell an Arthurian romance the medieval way, cutting between questing knights. Leave one in peril and the hall leans in; leave three hanging and it's a muddle. Four tales a book, from the Round Table's glory to the years after Arthur, each marked against the best possible telling.",
 			"genres": ["puzzle"],
 			"themes": ["literature", "mythology"],
-			"imageAlt": "Third tale of Now the Tale Leaves: Sir Lionel is being told while Sir Sagremor and Sir Bors are both left hanging for suspense, each knight's quest shown as a row of beads, beside the manuscript's lines cutting between them. Score 5, telling 4 of 17."
+			"imageAlt": "Title screen of Now the Tale Leaves: the gold title over a woven thread, three mounted knights with coloured pennants riding towards a castle under a full moon, and the menu A new book, Today's book and How to play."
 		}
 	]
 }

@@ -27,13 +27,13 @@ export interface Toy {
 	genres: string[];
 	/** What it is about: two or three of TOY_THEMES. */
 	themes: string[];
-	/** Alt text for the in-play screenshot; present exactly when the screenshot exists. */
+	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
 	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
 	banger?: boolean;
 }
 
-/** Every toy screenshot is a 1280x800 in-play capture, so the card can reserve its space. */
+/** Every toy screenshot is a 1280x800 title-screen capture, so the card can reserve its space. */
 export const TOY_IMAGE_WIDTH = 1280;
 export const TOY_IMAGE_HEIGHT = 800;
 
