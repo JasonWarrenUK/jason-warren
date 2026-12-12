@@ -13,7 +13,6 @@ export const flyt: AuthoredProject = {
 	track: 'product',
 	highlights: [
 		'Custom DendryNexus compiler: scripts/compile-dendry.js parses .dry format → static/game.json, consumed by the hand-written Riffle engine.',
-		'Authored .dry narrative content across two story areas: the contest and the great-hall.',
 		'Card priority/frequency draw ordering, broad/narrow difficulty checks with configurable curves, tag-based choice expansion.',
 		'Claude Code hooks auto-compile .dry files on save, keeping the developer loop tight.',
 		'Two story areas authored in .dry: the contest (verbal duel against an opponent with escalating stakes) and the great-hall (social navigation ahead of the contest).'

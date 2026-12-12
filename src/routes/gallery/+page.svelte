@@ -21,8 +21,7 @@
 		<h1>Gallery</h1>
 		<p class="page__intro">
 			Things you can actually play with. Nothing here expects you to know or care how software
-			works, apart from the Experiments room, which is where the workings show. For the full story,
-			the
+			works, apart from the Experiments room. For the full story, the
 			<a href="{base}/portfolio" class="link">portfolio</a> has it.
 		</p>
 	</header>
