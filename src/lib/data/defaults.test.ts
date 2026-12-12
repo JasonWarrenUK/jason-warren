@@ -464,6 +464,17 @@ describe('defaultProjectFromManifest', () => {
 describe('mergeAuthored', () => {
 	const base = defaultProjectFromManifest('test-slug', { detectedLanguages: ['TypeScript'] });
 
+	it('a solo overlay on a repo inferred as team work takes the solo label', () => {
+		const teamBase = defaultProjectFromManifest('test-slug', {
+			commitsAny: 82,
+			commitsMe: 77,
+			authorsDistinctHuman: 3
+		});
+		expect(teamBase.contribution.role).not.toBe('solo');
+		const merged = mergeAuthored(teamBase, { slug: 'test-slug', contribution: { role: 'solo' } });
+		expect(merged.contribution).toEqual({ role: 'solo', collaboration: { team: 'Solo (Jason)' } });
+	});
+
 	it('authored track wins and flips the provenance flag', () => {
 		const merged = mergeAuthored(base, { slug: 'test-slug', track: 'product' });
 		expect(merged.track).toBe('product');

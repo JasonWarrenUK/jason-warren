@@ -108,11 +108,12 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	letter-spacing: -0.02em;
 }
 
-/* Prose links get a wavy pop-coloured underline. */
+/* Prose links get a double pop-coloured underline. Not wavy: a red wavy line
+   is what a spellchecker draws under a typo (Jason chose double, 12 Dec). */
 [data-aesthetic='gallery'] :is(a:not([class]), a.link) {
 	color: var(--gallery-ink);
-	text-decoration: underline wavy var(--gallery-sticker) 2px;
-	text-underline-offset: 5px;
+	text-decoration: underline double var(--gallery-sticker) 3px;
+	text-underline-offset: 4px;
 }
 
 /* Sticker cards: the game, toy and experiment cards on the gallery's room
