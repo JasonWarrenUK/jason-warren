@@ -351,17 +351,47 @@
 		color-mix(in oklab, var(--color-gray-5) calc(100% - var(--warmth)), var(--color-cinnamon-5)),
 		color-mix(in oklab, var(--color-gray-3) calc(100% - var(--warmth)), var(--color-cinnamon-3))
 	);
-	/* Identical mix in both themes: gray-4 leaning cinnamon-4. */
-	--color-text-muted: color-mix(
-		in oklab,
-		var(--color-gray-4) calc(100% - var(--warmth)),
-		var(--color-cinnamon-4)
+	/* Muted carries 10-12px labels (legends, card kinds, the footer), so it
+	   is held to the 4.5:1 body floor; the old gray-4 mix in both themes
+	   measured 3.0:1 in light and 3.1:1 in dark. In light it sits a step
+	   quieter than subtle: subtle's grey shade leaning a shade nearer the
+	   ground. In dark no Reasonable Colors step between gray-3 and gray-4
+	   clears 4.5:1 on the raised card ground (gray-3 leaning cinnamon-4
+	   gives 4.37:1), so muted shares subtle's mix there and the label's
+	   smaller mono setting carries the difference. */
+	--color-text-muted: light-dark(
+		color-mix(in oklab, var(--color-gray-5) calc(100% - var(--warmth)), var(--color-cinnamon-4)),
+		color-mix(in oklab, var(--color-gray-3) calc(100% - var(--warmth)), var(--color-cinnamon-3))
 	);
 
 	/* Foreground for text sitting on a --color-primary-text ground (the
 	   skip-link pill). That ground is dark in both themes, so the on-ink
 	   stays plain white rather than flipping with the theme. */
 	--color-on-primary: #fff;
+
+	/*
+	 * Code colours.
+	 *
+	 * Shiki highlights with its css-variables theme ($lib/code/highlight.ts), so
+	 * every token span is coloured by one of the --code-* properties below and
+	 * nothing else: the palette is Reasonable Colors behind semantic names, like
+	 * every other colour on the site, and light-dark() switches it with the
+	 * theme. Each ink sits three shades from the sunken code ground in light and
+	 * at shade 3 on the near-black ground in dark, and contrast.test.ts holds
+	 * every one to 4.5:1 there. (Vitesse, used before, measured as low as 1.81:1
+	 * on this ground.)
+	 */
+	--code-background: var(--color-surface-sunken);
+	--code-foreground: var(--color-text);
+	--code-token-comment: var(--color-text-muted);
+	--code-token-punctuation: var(--color-text-subtle);
+	--code-token-keyword: light-dark(var(--color-raspberry-5), var(--color-raspberry-3));
+	--code-token-string: light-dark(var(--color-green-5), var(--color-green-3));
+	--code-token-string-expression: var(--code-token-string);
+	--code-token-constant: light-dark(var(--color-azure-5), var(--color-azure-3));
+	--code-token-function: light-dark(var(--color-violet-5), var(--color-violet-3));
+	--code-token-parameter: light-dark(var(--color-orange-5), var(--color-orange-3));
+	--code-token-link: var(--color-primary-text);
 
 	/* --- Overlays ---
 	   Scrim behind modals: a transparent black wash over arbitrary page
@@ -515,43 +545,5 @@
 @media (prefers-reduced-motion: reduce) {
 	:root {
 		--motion-scale: 0;
-	}
-}
-
-/*
- * Shiki dual-theme wiring.
- *
- * Shiki is invoked with defaultColor:false, so each .shiki block and every
- * token span carries paired custom properties — --shiki / --shiki-bg for
- * the light theme, --shiki-dark / --shiki-dark-bg for dark — but no
- * concrete colour. The rules below choose which set is active.
- *
- * Background is deliberately excluded: code blocks use --color-surface-sunken
- * so they match other sunken surfaces on the page rather than Shiki's own bg.
- *
- * Colour rides light-dark() like every other colour on the page; the three
- * font channels are not colours, so they keep attribute/media selectors that
- * mirror the color-scheme wiring above exactly.
- */
-.shiki span {
-	color: light-dark(var(--shiki-light), var(--shiki-dark));
-	font-style: var(--shiki-light-font-style);
-	font-weight: var(--shiki-light-font-weight);
-	text-decoration: var(--shiki-light-text-decoration);
-}
-
-/* Dark font channels, trigger 1: explicit choice in the corridor. */
-:root[data-theme='dark'] .shiki span {
-	font-style: var(--shiki-dark-font-style);
-	font-weight: var(--shiki-dark-font-weight);
-	text-decoration: var(--shiki-dark-text-decoration);
-}
-
-/* Dark font channels, trigger 2: OS preference, unless forced light. */
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) .shiki span {
-		font-style: var(--shiki-dark-font-style);
-		font-weight: var(--shiki-dark-font-weight);
-		text-decoration: var(--shiki-dark-text-decoration);
 	}
 }

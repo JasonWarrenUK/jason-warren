@@ -1303,8 +1303,11 @@
 	}
 
 	.split__box--mono {
+		/* The retired monolith: a dashed outline says "gone" without
+		   fading its text below contrast, as opacity used to. */
 		border-color: var(--color-text-muted);
-		opacity: 0.7;
+		border-style: dashed;
+		background-color: var(--color-surface);
 	}
 
 	.split__box-title {

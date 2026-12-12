@@ -64,7 +64,6 @@
 	.contribution__org {
 		font-size: var(--text-sm);
 		color: var(--color-text-muted);
-		opacity: 0.75;
 	}
 
 	.contribution__note {

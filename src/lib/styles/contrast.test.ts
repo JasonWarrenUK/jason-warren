@@ -231,9 +231,9 @@ beforeAll(() => {
  * Text/surface pairs to check, in [textToken, surfaceToken, minRatio] form.
  * Ratios follow how each token is actually used: --color-text is body copy
  * (AAA, 7:1), --color-text-subtle is body-adjacent prose/taglines (AA body,
- * 4.5:1), --color-text-muted is exclusively small secondary metadata/legend
- * labels in this codebase — never body text — so it's held to AA large-text
- * (3:1), the WCAG floor for that use.
+ * 4.5:1), and --color-text-muted, though never body text, is set at 10-12px
+ * for legends, card kinds and the footer, which is small text by any reading
+ * of WCAG, so it is held to the same AA 4.5:1 floor on every ground it sits on.
  */
 const BODY_PAIRS: [string, string, number][] = [
 	['--color-text', '--color-surface', 7],
@@ -242,8 +242,17 @@ const BODY_PAIRS: [string, string, number][] = [
 	['--color-text-subtle', '--color-surface', 4.5],
 	['--color-text-subtle', '--color-surface-raised', 4.5],
 	['--color-text-subtle', '--color-surface-sunken', 4.5],
-	['--color-text-muted', '--color-surface', 3],
-	['--color-text-muted', '--color-surface-raised', 3],
+	['--color-text-muted', '--color-surface', 4.5],
+	['--color-text-muted', '--color-surface-raised', 4.5],
+	['--color-text-muted', '--color-surface-sunken', 4.5],
+	// Syntax inks on the sunken code ground (the Drift Engine excerpts).
+	['--code-token-comment', '--code-background', 4.5],
+	['--code-token-punctuation', '--code-background', 4.5],
+	['--code-token-keyword', '--code-background', 4.5],
+	['--code-token-string', '--code-background', 4.5],
+	['--code-token-constant', '--code-background', 4.5],
+	['--code-token-function', '--code-background', 4.5],
+	['--code-token-parameter', '--code-background', 4.5],
 	['--color-primary-text', '--color-primary-bg', 4.5],
 	['--color-accent-text', '--color-accent-bg', 4.5],
 	['--progress-in-progress-text', '--progress-in-progress-bg', 4.5],
