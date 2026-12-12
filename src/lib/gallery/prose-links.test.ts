@@ -24,6 +24,14 @@ describe('parseProse', () => {
 		expect(() => parseProse('[Elsewhere](https://example.com)')).toThrow(/Unsupported link/);
 		expect(() => parseProse('[Up](/gallery/games)')).toThrow(/Unsupported link/);
 	});
+
+	it('refuses half-written and empty links instead of showing raw brackets', () => {
+		expect(() => parseProse('After [Sakura](#sakura, then')).toThrow(/Malformed link/);
+		expect(() => parseProse('After [Sakura] (#sakura)')).toThrow(/Malformed link/);
+		expect(() => parseProse('Nothing [](#sakura) here')).toThrow(/Malformed link/);
+		expect(() => parseProse('Nothing [here]() at all')).toThrow(/Malformed link/);
+		expect(() => parseProse('Spaced [out](#sa kura)')).toThrow(/Malformed link/);
+	});
 });
 
 describe('plainProse', () => {

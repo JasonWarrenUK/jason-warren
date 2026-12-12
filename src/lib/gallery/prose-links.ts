@@ -4,8 +4,9 @@
  * Card copy lives in JSON, so a link is written Markdown-style inside the
  * sentence: `[Beacons](#beacons)` for another card in the same room, and
  * `[WorkWise](/portfolio/projects/workwise)` for a project that only the
- * portfolio has. Nothing else is accepted: a link to anywhere else throws,
- * so a typo fails the build instead of shipping a dead end.
+ * portfolio has. Nothing else is accepted: a link to anywhere else, or a
+ * half-written one (`[Sakura](#sakura`, `[]()`), throws, so a typo fails the
+ * build instead of shipping a dead end or raw brackets.
  */
 
 export type ProseSegment =
@@ -16,6 +17,8 @@ export type ProseSegment =
 	| { kind: 'portfolio'; text: string; slug: string };
 
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+/** Link syntax left over after parsing: a half-written or empty link. */
+const STRAY = /\[|\]\(/;
 const CARD_HREF = /^#([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 const PORTFOLIO_HREF = /^\/portfolio\/projects\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
@@ -35,6 +38,11 @@ export function parseProse(source: string): ProseSegment[] {
 		cursor = start + whole.length;
 	}
 	if (cursor < source.length) segments.push({ kind: 'text', text: source.slice(cursor) });
+	for (const segment of segments) {
+		if (segment.kind === 'text' && STRAY.test(segment.text)) {
+			throw new Error(`Malformed link in: ${source}`);
+		}
+	}
 	return segments;
 }
 

@@ -162,9 +162,12 @@ describe('cross-links in card prose', () => {
 	const projects = getAllProjects();
 	const projectSlugs = new Set<string>(projects.map((project) => project.slug));
 	const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	/** Whole-word, case-sensitive: "the work is" must not read as The Work. */
+	/**
+	 * Whole-word, case-sensitive: "the work is" must not read as The Work.
+	 * Letters are Unicode-aware, so "Cafés" never counts as a mention of "Cafe".
+	 */
 	const mentions = (text: string, name: string): boolean =>
-		new RegExp(`(^|[^\\w])${escape(name)}(?![\\w])`).test(text);
+		new RegExp(`(^|[^\\p{L}\\p{N}_])${escape(name)}(?![\\p{L}\\p{N}_])`, 'u').test(text);
 
 	it('every link parses and points at a card on the page or a portfolio project', () => {
 		for (const entry of experiments) {
