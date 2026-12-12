@@ -40,10 +40,16 @@
 			background-color var(--dur-micro) var(--ease-standard);
 	}
 
-	.filter-chip:hover:not(:disabled) {
-		color: var(--color-primary-text);
-		border-color: var(--color-primary-light);
-		background-color: var(--color-primary-bg);
+	/* Only where a pointer can really hover. A touch screen keeps :hover on
+	   the last chip tapped, and this fill is the selected chip's fill, so a
+	   tapped chip went on looking selected whether or not it was (Jason's
+	   phone, 12 Dec 2026). */
+	@media (hover: hover) {
+		.filter-chip:hover:not(:disabled) {
+			color: var(--color-primary-text);
+			border-color: var(--color-primary-light);
+			background-color: var(--color-primary-bg);
+		}
 	}
 
 	.filter-chip--active {
