@@ -308,10 +308,17 @@
 	}
 
 	/* A page that keeps a fixed look of its own (an individual explainer) says
-	   so with <meta name="corridor-theme" content="off">: no control there,
-	   since it would change nothing. */
-	:global(:root:has(meta[name='corridor-theme'][content='off'])) .corridor__theme {
-		display: none;
+	   so with <meta name="corridor-theme" content="off">. The control stays,
+	   so the bar keeps its shape and the saved choice still shows, but faded:
+	   wireThemeControl marks it aria-disabled and labels why. */
+	:global(:root:has(meta[name='corridor-theme'][content='off'])) .corridor__choice {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	:global(:root:has(meta[name='corridor-theme'][content='off'])) .corridor__choice:hover {
+		color: var(--corridor-ink-soft);
+		background: none;
 	}
 
 	@media (max-width: 40rem) {

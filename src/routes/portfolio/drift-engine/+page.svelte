@@ -222,10 +222,10 @@
 						one registry at build time.
 					</p>
 					<p class="flip-front__body">
-						The "libraries from the inside out" thread on the home page is a clear example. Nothing
-						declares those pairings by hand. A library says it <code>powers</code> an application; the
-						derivation walks the graph and finds every such pair, so the story stays true to the data
-						rather than to my memory of it.
+						The "libraries from the inside out" thread on the portfolio's first page is a clear
+						example. Nothing declares those pairings by hand. A library says it <code>powers</code> an
+						application; the derivation walks the graph and finds every such pair, so the story stays
+						true to the data rather than to my memory of it.
 					</p>
 					<span class="flip-front__hint" aria-hidden="true">Flip for the code →</span>
 				</div>
@@ -1303,8 +1303,11 @@
 	}
 
 	.split__box--mono {
+		/* The retired monolith: a dashed outline says "gone" without
+		   fading its text below contrast, as opacity used to. */
 		border-color: var(--color-text-muted);
-		opacity: 0.7;
+		border-style: dashed;
+		background-color: var(--color-surface);
 	}
 
 	.split__box-title {

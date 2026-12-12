@@ -33,9 +33,9 @@
 	let { data }: Props = $props();
 
 	// Tags (?tags=) and, once the page holds both solo and collaborative
-	// work, Made (?made=). Order is ?sort=oldest or the default, newest
+	// work, Made (?made=). Order is ?sort=newest or the default, oldest
 	// first. All in the URL so a view can be linked; prerender has no query
-	// string, so the server renders everything, newest first.
+	// string, so the server renders everything, oldest first.
 	// Filters apply only once hydrated. Hydration has to see exactly what the
 	// server rendered (everything), or Svelte reuses a server-rendered card
 	// for a different item and keeps its old screenshot: it does not repair
@@ -47,7 +47,7 @@
 	const readParam = (name: string): Set<string> =>
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
 	const order: ExperimentOrder = $derived(
-		hydrated ? parseExperimentOrder($page.url.searchParams.get('sort')) : 'newest'
+		hydrated ? parseExperimentOrder($page.url.searchParams.get('sort')) : 'oldest'
 	);
 	const facets: Facet<Experiment>[] = $derived([
 		{ param: 'tags', label: 'Tags', values: (experiment) => experiment.tags },
@@ -57,7 +57,7 @@
 	const visibleExperiments = $derived(orderExperiments(filtered.visible, order));
 
 	function setOrder(next: ExperimentOrder): void {
-		writeParam('sort', next === 'newest' ? null : next);
+		writeParam('sort', next === 'oldest' ? null : next);
 	}
 
 	/**
@@ -125,14 +125,14 @@
 				<button
 					type="button"
 					class="order__option"
-					aria-pressed={order === 'newest'}
-					onclick={() => setOrder('newest')}>Newest first</button
+					aria-pressed={order === 'oldest'}
+					onclick={() => setOrder('oldest')}>Oldest first</button
 				>
 				<button
 					type="button"
 					class="order__option"
-					aria-pressed={order === 'oldest'}
-					onclick={() => setOrder('oldest')}>Oldest first</button
+					aria-pressed={order === 'newest'}
+					onclick={() => setOrder('newest')}>Newest first</button
 				>
 			</div>
 		{/snippet}

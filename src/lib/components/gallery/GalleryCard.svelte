@@ -38,11 +38,14 @@
 	 * Arriving at #id (a "Same world as" link, a shared URL) opens the card.
 	 *
 	 * A corner sticker (the toybox's "Certified Banger", Jason, 12 Dec 2026)
-	 * runs diagonally across the face's top-right corner, over the
-	 * screenshot. It sits on the face rather than the card so it stays on the
-	 * picture when an opened card spreads across the row, and it ignores the
-	 * pointer so the corner still opens the card. Its words are real text,
-	 * read after the title.
+	 * is a round sticker slapped on the screenshot's top-right corner, as if
+	 * by someone in a hurry: each card's copy sits at its own angle and
+	 * offset, with its own peeling edge and scuffing, all derived from the
+	 * card's id so a card always looks the same (Jason, 12 Dec 2026: "if it
+	 * still covers a letter or two, it doesn't matter"). It sits on the face
+	 * rather than the card so it stays on the picture when an opened card
+	 * spreads across the row, and it ignores the pointer so the corner still
+	 * opens the card. Its words are real text, read after the title.
 	 */
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
@@ -107,6 +110,26 @@
 		card.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
 	}
 	const detailId = $derived(`${id}-detail`);
+
+	/**
+	 * How carelessly this card's sticker went on: a turn, an offset from the
+	 * corner, which edge is peeling and how scuffed it is. Seeded by the id
+	 * (FNV-1a), so the same card gets the same sticker on every build.
+	 */
+	function stickerStyle(seed: string): string {
+		let hash = 2166136261;
+		for (let index = 0; index < seed.length; index++) {
+			hash ^= seed.charCodeAt(index);
+			hash = Math.imul(hash, 16777619);
+		}
+		const pick = (shift: number): number => ((hash >>> shift) & 0xff) / 255;
+		const turn = Math.round(-26 + pick(0) * 40);
+		const top = (0.35 + pick(8) * 1.1).toFixed(2);
+		const right = (0.35 + pick(16) * 1.3).toFixed(2);
+		const peel = Math.round(pick(24) * 360);
+		const wear = (0.25 + pick(4) * 0.5).toFixed(2);
+		return `--sticker-turn: ${turn}deg; --sticker-top: ${top}rem; --sticker-right: ${right}rem; --sticker-peel: ${peel}deg; --sticker-wear: ${wear};`;
+	}
 	const headingTag = $derived(`h${level}`);
 
 	onMount(() => {
@@ -146,7 +169,7 @@
 				>
 			</svelte:element>
 			{#if cornerSticker}
-				<p class="gcard__corner corner-sticker">{cornerSticker}</p>
+				<p class="gcard__corner corner-sticker" style={stickerStyle(id)}>{cornerSticker}</p>
 			{/if}
 			{#if strapline}
 				{#if typeof strapline === 'string'}
@@ -205,32 +228,63 @@
 		overflow: hidden;
 	}
 
-	/* A sash across the top-right corner: centred on a point inset equally
-	   from the top and right edges, then turned 45 degrees, so both ends run
-	   off the card and the face clips them. The inset sets how much corner
-	   it crosses; at 4.2rem the band's inner edge is about 10rem long, room
-	   for the words at this size without either end being cut off. */
+	/* A round sticker on the screenshot's top-right corner, put on in a hurry:
+	   the turn, the offset, the peeling edge and the scuffing come from
+	   stickerStyle(), so no two cards wear it the same way. Colours come from
+	   the room's look (.corner-sticker in aesthetics.css). */
 	.gcard__corner {
-		--corner-inset: 4.2rem;
 		position: absolute;
-		top: var(--corner-inset);
-		right: var(--corner-inset);
+		top: var(--sticker-top, 0.75rem);
+		right: var(--sticker-right, 0.75rem);
 		z-index: 1;
-		width: 18rem;
+		display: grid;
+		place-items: center;
+		width: 5.75rem;
+		aspect-ratio: 1;
 		margin: 0;
-		padding: var(--space-1) 0;
-		transform: translate(50%, -50%) rotate(45deg);
+		padding: var(--space-2);
+		border-radius: 50%;
+		transform: rotate(var(--sticker-turn, -12deg));
 		pointer-events: none;
 		text-align: center;
 		font-family: var(--font-display);
 		font-size: var(--text-xs);
 		font-weight: 800;
-		line-height: 1.3;
-		letter-spacing: 0.08em;
+		line-height: 1.05;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		color: var(--color-accent-text);
 		background-color: var(--color-accent-bg);
-		border-block: 2px solid var(--color-border-strong);
+		border: 2px solid var(--color-border-strong);
+	}
+
+	/* Scuffs: pale patches where it has been rubbed, stronger on some copies. */
+	.gcard__corner::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background:
+			radial-gradient(circle at 28% 72%, rgb(255 255 255 / 0.9) 0 0.18rem, transparent 0.5rem),
+			radial-gradient(circle at 70% 24%, rgb(255 255 255 / 0.8) 0 0.1rem, transparent 0.35rem),
+			radial-gradient(circle at 62% 80%, rgb(255 255 255 / 0.7) 0 0.08rem, transparent 0.3rem);
+		opacity: var(--sticker-wear, 0.4);
+	}
+
+	/* The peeling edge: one stretch of the rim lifted off the picture, showing
+	   the sticker's pale backing. A wedge of the circle, masked to the rim. */
+	.gcard__corner::after {
+		content: '';
+		position: absolute;
+		inset: -2px;
+		border-radius: inherit;
+		background: conic-gradient(
+			from var(--sticker-peel, 40deg),
+			rgb(250 248 240) 0 38deg,
+			transparent 38deg
+		);
+		mask: radial-gradient(circle closest-side, transparent 80%, #000 81%);
+		filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
 	}
 
 	/* 16:10 in-play captures; the ratio and width/height attributes reserve

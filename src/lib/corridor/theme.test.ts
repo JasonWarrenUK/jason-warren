@@ -101,8 +101,8 @@ describe('PREPAINT_SCRIPT', () => {
 });
 
 describe('wireThemeControl', () => {
-	function wired(stored: Record<string, string> = {}) {
-		const page = fakePage(stored);
+	function wired(stored: Record<string, string> = {}, metaOff = false) {
+		const page = fakePage(stored, metaOff);
 		runPrepaint(page);
 		// Run the serialised copy, exactly as the proxy inlines it.
 		new Function(
@@ -133,6 +133,17 @@ describe('wireThemeControl', () => {
 		page.listeners.click({ target: page.buttons[1] });
 		expect(page.html.getAttribute('data-theme')).toBeNull();
 		expect(page.store.has(THEME_KEY)).toBe(false);
+	});
+
+	it('keeps the control on a fixed-look page, disabled, showing the saved choice', () => {
+		const page = wired({ [THEME_KEY]: 'dark' }, true);
+		expect(pressed(page)).toEqual(['dark']);
+		expect(page.buttons.every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
+		expect(page.buttons[0].getAttribute('title')).toContain('keeps its own look');
+
+		page.listeners.click({ target: page.buttons[0] });
+		expect(page.html.getAttribute('data-theme')).toBeNull();
+		expect(page.store.get(THEME_KEY)).toBe('dark');
 	});
 
 	it('follows a choice made in another tab', () => {

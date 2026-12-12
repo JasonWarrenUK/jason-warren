@@ -161,7 +161,7 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 .gallery[data-aesthetic='gallery'] .corner-sticker {
 	color: var(--gallery-on-sun);
 	background-color: var(--gallery-sun);
-	border-block: 3px solid var(--gallery-ink);
+	border: 3px solid var(--gallery-ink);
 	box-shadow: 0 3px 0 var(--gallery-ink);
 }
 
