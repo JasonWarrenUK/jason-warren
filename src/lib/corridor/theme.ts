@@ -42,14 +42,32 @@ export const PREPAINT_SCRIPT = `(function(){try{var d=document.documentElement,k
  * injected into a subsite by the proxy behave identically. Self-contained on
  * purpose: the proxy inlines it with Function#toString, so it may not refer
  * to anything outside its own body.
+ *
+ * On a page with a fixed look of its own (<meta name="corridor-theme"
+ * content="off">, an individual explainer) the control stays in the bar so
+ * the bar keeps its shape, but it is marked aria-disabled, says why in its
+ * label and title, shows the choice saved for the rest of the site, and
+ * ignores clicks (Jason, 12 Dec 2026: hiding it left dark-mode visitors on
+ * bright paper with no sign of the control they had used).
  */
 export function wireThemeControl(doc: Document, key: string): void {
 	const html = doc.documentElement;
 	if (html.hasAttribute('data-corridor-wired')) return;
 	html.setAttribute('data-corridor-wired', '');
 
+	const fixedLook = doc.querySelector('meta[name="corridor-theme"][content="off"]') !== null;
+
+	const saved = (): string | null => {
+		try {
+			return localStorage.getItem(key);
+		} catch {
+			return null;
+		}
+	};
+
 	const current = (): string => {
-		const theme = html.getAttribute('data-theme');
+		// A fixed-look page never carries data-theme, so read the saved choice.
+		const theme = fixedLook ? saved() : html.getAttribute('data-theme');
 		return theme === 'light' || theme === 'dark' ? theme : 'system';
 	};
 
@@ -60,10 +78,18 @@ export function wireThemeControl(doc: Document, key: string): void {
 				'aria-pressed',
 				String(button.getAttribute('data-corridor-theme') === choice)
 			);
+			if (fixedLook && button.getAttribute('aria-disabled') !== 'true') {
+				const why = 'this page keeps its own look';
+				const label = button.getAttribute('aria-label') || '';
+				button.setAttribute('aria-disabled', 'true');
+				button.setAttribute('aria-label', label + ' (' + why + ')');
+				button.setAttribute('title', label + ': ' + why);
+			}
 		});
 	};
 
 	const apply = (choice: string | null): void => {
+		if (fixedLook) return sync();
 		if (choice === 'light' || choice === 'dark') html.setAttribute('data-theme', choice);
 		else html.removeAttribute('data-theme');
 		sync();
@@ -72,7 +98,7 @@ export function wireThemeControl(doc: Document, key: string): void {
 	doc.addEventListener('click', (event) => {
 		const target = event.target as Element | null;
 		const button = target && target.closest ? target.closest('[data-corridor-theme]') : null;
-		if (!button) return;
+		if (!button || fixedLook) return;
 		const choice = button.getAttribute('data-corridor-theme');
 		apply(choice);
 		try {
