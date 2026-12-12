@@ -6,10 +6,13 @@
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
 	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
+	import CardActions from '$lib/components/gallery/CardActions.svelte';
+	import LinkedProse from '$lib/components/gallery/LinkedProse.svelte';
+	import type { CardAction } from '$lib/gallery/card-action.js';
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
 	import { authorshipFacet } from '$lib/gallery/authorship.js';
 	import { decodeTagSet } from '$lib/url-state.js';
-	import { writeParam } from '$lib/url-write.js';
+	import { writeParam, writeParams } from '$lib/url-write.js';
 	import {
 		experimentImagePath,
 		experimentLinkLabel,
@@ -55,6 +58,43 @@
 
 	function setOrder(next: ExperimentOrder): void {
 		writeParam('sort', next === 'newest' ? null : next);
+	}
+
+	/**
+	 * The card's links: the deployment or playable build first (it also sits
+	 * on the closed face), then the repository when the first link isn't it.
+	 */
+	function actionsFor(experiment: Experiment): CardAction[] {
+		const actions: CardAction[] = [
+			{
+				href: experiment.link.url,
+				label: experimentLinkLabel(experiment.link.kind),
+				subject: experiment.title,
+				external: true
+			}
+		];
+		if (experiment.repo) {
+			actions.push({
+				href: experiment.repo,
+				label: 'See it on GitHub',
+				subject: experiment.title,
+				external: true
+			});
+		}
+		return actions;
+	}
+
+	/**
+	 * A cross-link to a card the filters are hiding: clear the filters (the
+	 * order stays), then go to the card, which opens itself on arrival.
+	 */
+	async function showHiddenCard(slug: string): Promise<void> {
+		await writeParams(Object.fromEntries(facets.map((facet) => [facet.param, null])));
+		if (window.location.hash === `#${slug}`) {
+			document.getElementById(slug)?.scrollIntoView({ block: 'start' });
+		} else {
+			window.location.hash = slug;
+		}
 	}
 </script>
 
@@ -104,12 +144,7 @@
 				id={experiment.slug}
 				title={experiment.title}
 				strapline={experiment.strapline}
-				action={{
-					href: experiment.link.url,
-					label: experimentLinkLabel(experiment.link.kind),
-					subject: experiment.title,
-					external: true
-				}}
+				action={actionsFor(experiment)[0]}
 				collaborators={experiment.collaborators}
 				image={experiment.imageAlt
 					? {
@@ -127,16 +162,21 @@
 					{#each experiment.tags as tag (tag)}<TagChip label={tag} />{/each}
 				{/snippet}
 				{#snippet detail()}
-					<p class="experiment__summary">{experiment.summary}</p>
+					<p class="experiment__summary">
+						<LinkedProse text={experiment.summary} onMissingCard={showHiddenCard} />
+					</p>
 					<div class="experiment__note">
 						<h3 class="experiment__note-label">Where I was</h3>
-						<p>{experiment.arc}</p>
+						<p><LinkedProse text={experiment.arc} onMissingCard={showHiddenCard} /></p>
 					</div>
 					{#if experiment.postscript}
 						<div class="experiment__note">
 							<h3 class="experiment__note-label">Afterwards</h3>
-							<p>{experiment.postscript}</p>
+							<p><LinkedProse text={experiment.postscript} onMissingCard={showHiddenCard} /></p>
 						</div>
+					{/if}
+					{#if actionsFor(experiment).length > 1}
+						<CardActions actions={actionsFor(experiment).slice(1)} />
 					{/if}
 				{/snippet}
 			</GalleryCard>
