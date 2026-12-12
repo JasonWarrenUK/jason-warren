@@ -42,9 +42,16 @@
 	const filtered = $derived(applyFacets(allGames, facets, readParam));
 	const shownIds = $derived(new Set(filtered.visible.map((game) => game.id)));
 
+	// Sections run newest first, by their most recent game, so each header
+	// shows that date: it is what puts Released last (Jason, 12 Dec 2026). It
+	// is taken before filtering, so the date stays the section's own.
 	const visibleGroups = $derived(
 		data.groups
-			.map((group) => ({ ...group, games: group.games.filter((game) => shownIds.has(game.id)) }))
+			.map((group) => ({
+				...group,
+				latest: group.games[0].lastWorkedOn,
+				games: group.games.filter((game) => shownIds.has(game.id))
+			}))
 			.filter((group) => group.games.length > 0)
 	);
 	const shownCount = $derived(visibleGroups.reduce((sum, group) => sum + group.games.length, 0));
@@ -85,10 +92,13 @@
 
 	<FilterPanel rows={filtered.rows} shown={shownCount} total={allGames.length} noun="games" />
 
-	{#each visibleGroups as { section, games } (section.id)}
+	{#each visibleGroups as { section, games, latest } (section.id)}
 		<section class="group" aria-labelledby="{section.id}-heading">
 			<header class="group__header">
 				<h2 id="{section.id}-heading">{section.title}</h2>
+				<p class="group__latest">
+					Most recent: <time datetime={latest}>{formatMonthYear(latest)}</time>
+				</p>
 				<p class="group__intro">{section.intro}</p>
 			</header>
 
@@ -185,6 +195,17 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
+	}
+
+	/* Set like the cards' own date line, so the two read as the same scale.
+	   It comes after the heading in the source, so the heading is what a
+	   screen reader's heading list lands on, and sits above it on screen. */
+	.group__latest {
+		order: -1;
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
 	}
 
 	.group__header h2 {

@@ -64,8 +64,13 @@ export const gameSections: GameSection[] = [
  */
 export type GameWorldId = 'department';
 
-/** Every game says whether it is played alone, together, or either. */
-export type PlayerMode = 'solo' | 'multiplayer';
+/**
+ * Every game says whether it is played alone, together, or either.
+ * "single-player", not "solo": on this site "solo" means made alone (the
+ * portfolio's role chip, the Made row), and the two rows sat together
+ * reading as one question asked twice (Jason, 12 Dec 2026).
+ */
+export type PlayerMode = 'single-player' | 'multiplayer';
 
 /** Where each game's screenshot lives, relative to the site base. */
 export function gameImagePath(slug: string): string {
@@ -185,7 +190,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'Prisms opening in amber on black: These are memories. Memories are imperfect. You lift... with two ways to finish the line, the curved piece of wooden track or your pencil from the paper.',
 		tags: ['interactive fiction'],
-		players: ['solo'],
+		players: ['single-player'],
 		lastWorkedOn: '2021-02-22',
 		datedByHand:
 			'The repo was re-uploaded in March 2023; the date is the timestamp inside the last exported build, Prisms 0.3.'
@@ -203,7 +208,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'A tile map of forest, marsh, steppe and mountain, with a prompt asking where your band should settle within two days of the homeland.',
 		tags: ['strategy', 'procedural'],
-		players: ['solo'],
+		players: ['single-player'],
 		lastWorkedOn: '2026-11-30'
 	},
 	{
@@ -219,7 +224,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'The title screen: THE DEPARTMENT in tall lettering under a hanging lamp in a dim green office of bookshelves, with buttons to open the file or read the terms of employment.',
 		tags: ['deduction', 'mystery'],
-		players: ['solo'],
+		players: ['single-player'],
 		lastWorkedOn: '2026-12-08',
 		world: 'department'
 	},
@@ -232,7 +237,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			"Four generations into a language's life: a family tree, a territory map split by terrain and a list of sound changes waiting to be applied.",
 		tags: ['simulation', 'linguistics', 'procedural'],
-		players: ['solo'],
+		players: ['single-player'],
 		lastWorkedOn: '2026-09-17'
 	},
 	{
@@ -242,8 +247,8 @@ export const gameEntries: GameEntry[] = [
 		image: 'top-girls',
 		strapline: 'Gilmore Girls Top Trumps: an attempt to get my partner interested in my work.',
 		imageAlt: "Two character cards face to face: Sookie St. James's Charm of 9 beats Mrs. Kim's 2.",
-		tags: ['card game'],
-		players: ['solo', 'multiplayer'],
+		tags: ['cards'],
+		players: ['single-player', 'multiplayer'],
 		lastWorkedOn: '2026-06-16'
 	},
 	{
@@ -267,7 +272,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'A Frosthaven campaign tracker with town statistics and a column of resources: lumber, metal, hide, herbs and gold.',
 		tags: ['tabletop tool'],
-		players: ['solo', 'multiplayer'],
+		players: ['single-player', 'multiplayer'],
 		lastWorkedOn: '2026-01-24'
 	},
 	{
@@ -282,7 +287,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'Setting up a three-player round of Quiz Night: Lorelai has picked the Bronze Age collapse on Hard, Luke diners of New England and Sookie French cooking, both on Medium.',
 		tags: ['quiz', 'party game'],
-		players: ['solo', 'multiplayer'],
+		players: ['single-player', 'multiplayer'],
 		lastWorkedOn: '2026-09-12'
 	},
 	{
@@ -293,8 +298,8 @@ export const gameEntries: GameEntry[] = [
 		strapline: ['Viking ', { struck: 'Battle', inserted: 'insult poetry' }, ' Simulator'],
 		imageAlt:
 			'A mead hall scene in candlelit gold on black, with qualities for wit, courage and reputation tallied down the side.',
-		tags: ['interactive fiction', 'card-driven', 'procedural'],
-		players: ['solo'],
+		tags: ['interactive fiction', 'cards', 'procedural'],
+		players: ['single-player'],
 		lastWorkedOn: '2026-10-15'
 	},
 	{
@@ -306,7 +311,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'Pale text on near-black: "Don\'t think about it. You will need..." above a short numbered list of choices.',
 		tags: ['interactive fiction'],
-		players: ['solo'],
+		players: ['single-player'],
 		lastWorkedOn: '2026-10-15',
 		world: 'department'
 	},
@@ -322,7 +327,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'First round of a pixel-art battle in Bronze Remembers: Hattusili, Muwatti and Alalu7 face outlaw spearmen and a slinger across a grassy field broken by dark rocks, with the turn order and Strike, Wall, Taunt and Stand orders beside it.',
 		tags: ['tactics', 'rpg'],
-		players: ['solo'],
+		players: ['single-player'],
 		lastWorkedOn: '2026-09-28'
 	},
 	{
@@ -334,7 +339,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'A storylet in the Psyche terminal: all six traits at 50 above A Chance Meeting, where a troubled figure in the shadows offers three choices, each listing its effect on Compassion or Discernment.',
 		tags: ['rpg', 'interactive fiction'],
-		players: ['solo'],
+		players: ['single-player'],
 		lastWorkedOn: '2025-11-24',
 		collaborators: ['Jaz-spec']
 	},
@@ -350,7 +355,7 @@ export const gameEntries: GameEntry[] = [
 		imageAlt:
 			'Banner art, not a screenshot: a dusk valley of carved standing stones, with hooded figures sitting among the ruins.',
 		tags: ['procedural', 'interpretation'],
-		players: ['solo'],
+		players: ['single-player'],
 		lastWorkedOn: '2026-11-18'
 	}
 ];
