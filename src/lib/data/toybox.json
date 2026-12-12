@@ -91,6 +91,16 @@
 			"genres": ["strategy", "puzzle"],
 			"themes": ["writing", "linguistics", "history"],
 			"imageAlt": "Second of three peoples, the Son: four new sounds wait to be placed beside six runic letters, one re-teaching used of two, and a panel lists 53 words now spelt alike, such as sol (pig) and rez (priest)."
+		},
+		{
+			"slug": "now-the-tale-leaves",
+			"title": "Now the Tale Leaves",
+			"url": "https://claude.ai/artifact/H5MZ5Lm7h9ZTPZFz3CCeFW",
+			"date": "2026-12-12",
+			"summary": "Tell an Arthurian romance the medieval way, cutting between several knights' quests. Leave one in peril and the hall hangs on your every word; leave him too long and it forgets him entirely. Each tale is marked against the best possible telling, which is humbling.",
+			"genres": ["puzzle"],
+			"themes": ["literature", "mythology"],
+			"imageAlt": "Third tale of Now the Tale Leaves: Sir Lionel is being told while Sir Sagremor and Sir Bors are both left hanging for suspense, each knight's quest shown as a row of beads, beside the manuscript's lines cutting between them. Score 5, telling 4 of 17."
 		}
 	]
 }
