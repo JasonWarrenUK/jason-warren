@@ -87,12 +87,12 @@
 				"tags": {
 					"type": "array",
 					"minItems": 1,
-					"maxItems": 3,
+					"maxItems": 4,
 					"uniqueItems": true,
 					"items": {
 						"$ref": "#/$defs/Tag"
 					},
-					"description": "Chips, one to three, from the closed list in $defs.Tag. A new tag goes into that list first, so a typo cannot become a filter chip of its own."
+					"description": "Chips, one to four, from the closed list in $defs.Tag. A new tag goes into that list first, so a typo cannot become a filter chip of its own."
 				},
 				"collaborators": {
 					"type": "array",

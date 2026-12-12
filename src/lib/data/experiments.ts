@@ -34,7 +34,7 @@ export interface Experiment {
 	arc: string;
 	/** What happened to it after it was built; absent when nothing did. */
 	postscript?: string;
-	/** Lowercase chips, one to three. */
+	/** Chips from the closed list in experiments.schema.json, one to four. */
 	tags: string[];
 	/** GitHub logins of the other people who built it; absent for solo work. */
 	collaborators?: string[];

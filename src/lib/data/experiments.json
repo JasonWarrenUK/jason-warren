@@ -42,7 +42,7 @@
 			},
 			"summary": "A birthday present for my oldest little brother, dressed up as an HR onboarding terminal that has already scraped your social media and would like you to choose a photo.",
 			"arc": "A year after [the piglet](#hungry-piglet) and still in ink, now with a passphrase you assemble a fragment at a time. It ran on Calico, a JavaScript template for ink, and choosing which of its patches to import and binding the number keys to choices was the first JavaScript I had any say over.",
-			"tags": ["interactive fiction", "game"],
+			"tags": ["interactive fiction", "game", "absurd"],
 			"imageAlt": "Melonhead's red-on-black terminal: Welcome, ERROR EMPLOYEE UNIDENTIFIED, noting that your social media images have been scraped and offering tinder.jpg, grindr.jpg or linkedin.jpg as your ID photo."
 		},
 		{
@@ -57,7 +57,7 @@
 			"repo": "https://github.com/FAC29A/Pickpockets-For-Hire",
 			"summary": "The website of a Victorian firm of pickpockets, offering a roster of associates (Arabella Nozzle and Erstwhile Crumpkin among them), a rich diversity of service and an enquiry form. All HTML and CSS: the README promises zero JavaScript bugs.",
 			"arc": "From the first month of FAC29, my first Founders and Coders cohort, and the first website I built with someone else. It was a fortnight of semantic HTML, CSS grid and coaxing a hand-drawn hero into place, plus my first pull requests and code reviews from a teammate.",
-			"tags": ["website"],
+			"tags": ["website", "absurd"],
 			"collaborators": ["Luciensday"],
 			"imageAlt": "The Pickpockets for Hire home page: a parchment-coloured hero with the tagline No Article Left Unpocketed and an engraved hand reaching in from the right, above a section headed Procurers of Note."
 		},
@@ -73,7 +73,7 @@
 			"repo": "https://github.com/FAC29A/seriousTranslationTool",
 			"summary": "A deadly serious translation tool from the fictional Nurpledurp Industries. Pick two target languages (Old English, Pig Latin, Mandalorian, Shakespeare or Pirate), type some English and get both translations side by side, courtesy of the Funtranslations API.",
 			"arc": "A month into FAC29, and the first time I fetched from somebody else's API: building a request URL from two dropdowns, awaiting two responses and putting both on the page. The free tier allows very few calls, so a polite message for when they run out was a feature in its own right.",
-			"tags": ["website"],
+			"tags": ["website", "absurd"],
 			"collaborators": ["PAZHames"]
 		},
 		{
@@ -231,7 +231,7 @@
 			},
 			"summary": "A Telegram bot that promises hats and only ever recommends vests. Describe what you need and it picks the closest of two dozen, including chainmail, inflatable and one that doubles as a hammock.",
 			"arc": "My first go at embeddings and vector search: the vests sit in a Chroma collection embedded by OpenAI, and your message finds its nearest vest by meaning. Six months earlier [Sakura](#sakura) had matched colour names with hand-written perceptual distance; this handed the same kind of problem to a model. Semantic search is what I'm now learning properly, with pgvector in [CHIRPdb](/portfolio/projects/chirpdb).",
-			"tags": ["ai", "chatbot", "integration"]
+			"tags": ["ai", "chatbot", "integration", "absurd"]
 		},
 		{
 			"slug": "nihilistic-onboarder",
@@ -244,7 +244,7 @@
 			},
 			"summary": "A terminal project manager for the [Beacons](#beacons) team. It assesses you with a confidential HR memo about a weakness you obviously don't have, then assigns you a GitHub issue written by a passive-aggressive, Dadaist or death-cult project lead.",
 			"arc": "Made the same week as the [Hat Recommender](#hat-recommender), while I was facilitating FAC-31 and mentoring on the AI apprenticeship, so language models were the day job's subject. This one was about the plumbing: LangChain, system prompts doing the comedy and the model's reply streamed into the terminal as it arrives. It was also my first interactive command-line tool, a long way upstream of [Wyrd](/portfolio/projects/wyrd-tui).",
-			"tags": ["ai", "command line"]
+			"tags": ["ai", "command line", "absurd"]
 		},
 		{
 			"slug": "the-forgotten-one",
@@ -257,7 +257,7 @@
 			},
 			"summary": "The [petulant god](#petulant-god) again, now properly awake. A Mesopotamian deity who speaks only in capitals, demands byzantine etiquette, renames modern things in Bronze Age compounds and will curse anyone you name, along with their ancestors, friends and enemies.",
 			"arc": "My first agent: a LangGraph loop that decides for itself when to reach for its tools (a curse and a web search), served from FastAPI with a Streamlit front end and Docker round the lot. It's also the earliest Python in this room, five months before Python turned up in shipped work on [Guardrails](/portfolio/projects/guardrails).",
-			"tags": ["ai", "chatbot", "web app"]
+			"tags": ["ai", "chatbot", "web app", "absurd"]
 		},
 		{
 			"slug": "prism",
