@@ -53,7 +53,7 @@
 					"properties": {
 						"kind": {
 							"enum": ["play", "site", "source"],
-							"description": "play: a playable build (itch.io and the like); site: a running deployment; source: the repository."
+							"description": "play: a playable build (itch.io and the like); site: a running deployment; source: the repository. A card with a deployment leads with it and keeps the repository in `repo`."
 						},
 						"url": {
 							"type": "string",
@@ -61,34 +61,38 @@
 						}
 					}
 				},
+				"repo": {
+					"type": "string",
+					"pattern": "^https://github\\.com/[^/]+/[^/]+$",
+					"description": "The repository, when `link` points at a deployment or a playable build. Omit when `link` is already the repository."
+				},
 				"summary": {
 					"type": "string",
 					"minLength": 1,
-					"maxLength": 280,
-					"description": "What it is and what it does, for someone who has never seen it."
+					"description": "What it is and what it does, for someone who has never seen it. Prose may link with Markdown-style [words](#slug) to another experiment's card, or [words](/portfolio/projects/slug) to a project that is only in the portfolio. visibleMaxLength counts only the words a reader sees.",
+					"visibleMaxLength": 280
 				},
 				"arc": {
 					"type": "string",
 					"minLength": 1,
-					"maxLength": 420,
-					"description": "Where Jason was when he made it: what was new to him, and what it led to."
+					"description": "Where Jason was when he made it: what was new to him, and what it led to. Prose may link with Markdown-style [words](#slug) to another experiment's card, or [words](/portfolio/projects/slug) to a project that is only in the portfolio. visibleMaxLength counts only the words a reader sees.",
+					"visibleMaxLength": 420
 				},
 				"postscript": {
 					"type": "string",
 					"minLength": 1,
-					"maxLength": 420,
-					"description": "What happened to it after it was built, when something outside the project changed what it could do."
+					"description": "What happened to it after it was built, when something outside the project changed what it could do. Prose may link with Markdown-style [words](#slug) to another experiment's card, or [words](/portfolio/projects/slug) to a project that is only in the portfolio. visibleMaxLength counts only the words a reader sees.",
+					"visibleMaxLength": 420
 				},
 				"tags": {
 					"type": "array",
 					"minItems": 1,
-					"maxItems": 3,
+					"maxItems": 4,
 					"uniqueItems": true,
 					"items": {
-						"type": "string",
-						"pattern": "^[a-z0-9]+([ -][a-z0-9]+)*$"
+						"$ref": "#/$defs/Tag"
 					},
-					"description": "Lowercase chips, one to three. Keep the set small and general; reuse an existing tag where one fits."
+					"description": "Chips, one to four, from the closed list in $defs.Tag. A new tag goes into that list first, so a typo cannot become a filter chip of its own."
 				},
 				"collaborators": {
 					"type": "array",
@@ -107,6 +111,28 @@
 					"description": "Alt text for the in-use screenshot at static/gallery/experiments/<slug>.webp. Present exactly when that file exists."
 				}
 			}
+		},
+		"Tag": {
+			"enum": [
+				"absurd",
+				"ai",
+				"art",
+				"chatbot",
+				"civic",
+				"command line",
+				"data modelling",
+				"education",
+				"game",
+				"integration",
+				"interactive fiction",
+				"language",
+				"planning",
+				"tooling",
+				"web app",
+				"web server",
+				"website"
+			],
+			"description": "integration: plugs into someone else's platform (a Discord or Telegram bot, an MCP server, a GitHub Action, a third-party API at the core). language: programmatic work with language itself (compromise, Tracery); interactive fiction does not count. game: something you play, with a goal. absurd: the joke is the premise."
 		}
 	}
 }

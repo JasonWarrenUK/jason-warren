@@ -23,13 +23,18 @@ export interface Experiment {
 	/** YYYY-MM when the work happened. */
 	month: string;
 	link: ExperimentLink;
-	/** What it is, for someone who has never seen it. */
+	/** The repository, when `link` is a deployment or a playable build. */
+	repo?: string;
+	/**
+	 * What it is, for someone who has never seen it. Summary, arc and
+	 * postscript may carry links: see $lib/gallery/prose-links.
+	 */
 	summary: string;
 	/** Where Jason was when he made it: what was new, and what it led to. */
 	arc: string;
 	/** What happened to it after it was built; absent when nothing did. */
 	postscript?: string;
-	/** Lowercase chips, one to three. */
+	/** Chips from the closed list in experiments.schema.json, one to four. */
 	tags: string[];
 	/** GitHub logins of the other people who built it; absent for solo work. */
 	collaborators?: string[];
