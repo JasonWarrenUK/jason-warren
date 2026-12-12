@@ -21,6 +21,8 @@
 		"toybox:add": "bun run scripts/toybox-add.ts",
 		"liveries:render": "bun run scripts/check-livery-render.ts",
 		"corridor:contract": "bun run scripts/check-corridor-contract.ts",
+		"prose:extract": "bun run scripts/prose-extract.ts",
+		"prose:apply": "bun run scripts/prose-apply.ts",
 		"drift": "bun run scripts/check-drift.js",
 		"drift:sync": "bun run scripts/check-drift.js sync",
 		"drift:keep": "bun run scripts/check-drift.js keep",
