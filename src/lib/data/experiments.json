@@ -170,6 +170,7 @@
 			},
 			"summary": "Give it a date, describe the occasion and pick a genre, and it returns a ten-song Spotify playlist to suit. A language model reads the mood in your description and Spotify supplies the tracks.",
 			"arc": "The first project of FAC30, and the first time I owned the middle of a system: the Express server and its routes, sitting between one teammate's OpenAI module and another's Spotify one. Each of us took a box on the architecture diagram, which is how I learned that the boxes are easy and the arrows are where the work is.",
+			"postscript": "It matched mood by numbers: the model set target valence, energy, danceability, acousticness and tempo, and the server scored 300 tracks from GET /v1/search against GET /v1/audio-features. On 27 November 2024, seven weeks after launch, Spotify shut new and development-mode apps out of Audio Features. The December patch shuffles 50 search results instead: the mood is still read, then ignored.",
 			"tags": ["ai", "web app"],
 			"collaborators": ["maxitect", "gurtatiLND", "Gaajia"]
 		},

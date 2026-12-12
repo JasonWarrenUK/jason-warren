@@ -73,6 +73,12 @@
 					"maxLength": 420,
 					"description": "Where Jason was when he made it: what was new to him, and what it led to."
 				},
+				"postscript": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 420,
+					"description": "What happened to it after it was built, when something outside the project changed what it could do."
+				},
 				"tags": {
 					"type": "array",
 					"minItems": 1,
