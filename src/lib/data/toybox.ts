@@ -16,6 +16,8 @@ export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
 
 export interface Toy {
 	slug: string;
+	/** Slugs from before a rename; links to them are sent on to `slug`. */
+	formerSlugs?: string[];
 	title: string;
 	url: string;
 	/** ISO date (UTC) the toy was published. */
@@ -39,6 +41,14 @@ export function toyImagePath(slug: string): string {
 }
 
 const toys: Toy[] = toyboxManifest.toys;
+
+/**
+ * The current slug for a slug a toy used to have, or undefined when no toy
+ * ever had it. Lets an old /gallery/toybox#anchor land on the renamed card.
+ */
+export function currentToySlug(formerSlug: string, list: Toy[] = toys): string | undefined {
+	return list.find((toy) => toy.formerSlugs?.includes(formerSlug))?.slug;
+}
 
 /**
  * Every toy, newest first. Same-day toys keep their reverse file order, so the

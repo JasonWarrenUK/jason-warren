@@ -8,7 +8,13 @@
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
 	import { decodeTagSet } from '$lib/url-state.js';
-	import { toyImagePath, TOY_IMAGE_WIDTH, TOY_IMAGE_HEIGHT, type Toy } from '$lib/data/toybox.js';
+	import {
+		currentToySlug,
+		toyImagePath,
+		TOY_IMAGE_WIDTH,
+		TOY_IMAGE_HEIGHT,
+		type Toy
+	} from '$lib/data/toybox.js';
 	import { formatDayMonthYear } from '$lib/format-date.js';
 	import type { PageData } from './$types';
 
@@ -28,6 +34,11 @@
 	let hydrated = $state(false);
 	onMount(() => {
 		hydrated = true;
+		// A link to a renamed toy's old anchor goes on to its new one. replace()
+		// adds no history entry, and the hashchange it fires opens the card.
+		const formerSlug = decodeURIComponent(window.location.hash.slice(1));
+		const slug = formerSlug ? currentToySlug(formerSlug, data.toys) : undefined;
+		if (slug) window.location.replace(`#${slug}`);
 	});
 	const readParam = (name: string): Set<string> =>
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();

@@ -38,6 +38,7 @@ describe('normaliseEntry key order', () => {
 				summary: 's',
 				url: 'u',
 				title: 't',
+				formerSlugs: ['y'],
 				slug: 'z'
 			},
 			'2026-12-12'

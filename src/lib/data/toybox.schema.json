@@ -30,6 +30,16 @@
 					"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
 					"description": "Kebab-case identifier, unique across the file. Used as the list item's anchor id."
 				},
+				"formerSlugs": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+					},
+					"description": "Slugs this toy had before a rename, oldest first. A link to /gallery/toybox#<former slug> is sent on to the toy's current anchor. Never reuse one as another toy's slug."
+				},
 				"title": {
 					"type": "string",
 					"minLength": 1,
