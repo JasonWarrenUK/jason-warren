@@ -419,7 +419,12 @@ function mergeContribution(
 	const collaboration: Collaboration = authored.collaboration ?? base.collaboration;
 
 	if (authored.role === 'solo') {
-		return { role: 'solo', collaboration };
+		// A solo overlay on a repo inferred as team work must not inherit the team
+		// label ("Collaborators" under a SOLO chip, as Psyche showed on 12 Dec).
+		const soloCollaboration: Collaboration =
+			authored.collaboration ??
+			(base.role === 'solo' ? base.collaboration : { team: 'Solo (Jason)' });
+		return { role: 'solo', collaboration: soloCollaboration };
 	}
 
 	// For team variants, carry contributionNote from the overlay when present,
