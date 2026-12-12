@@ -6,7 +6,6 @@
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
 	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
-	import Credits from '$lib/components/gallery/Credits.svelte';
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
 	import { authorshipFacet } from '$lib/gallery/authorship.js';
 	import { decodeTagSet } from '$lib/url-state.js';
@@ -111,6 +110,7 @@
 					subject: experiment.title,
 					external: true
 				}}
+				collaborators={experiment.collaborators}
 				image={experiment.imageAlt
 					? {
 							src: `${base}${experimentImagePath(experiment.slug)}`,
@@ -132,7 +132,6 @@
 						<h3 class="experiment__arc-label">Where I was</h3>
 						<p>{experiment.arc}</p>
 					</div>
-					<Credits logins={experiment.collaborators} />
 				{/snippet}
 			</GalleryCard>
 		{/each}
