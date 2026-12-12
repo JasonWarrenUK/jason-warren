@@ -8,10 +8,12 @@
  * Expects explainers and goblin-mode checked out beside this repo
  * (../explainers, ../goblin-mode); override with PROSE_REPOS_ROOT.
  *
- * Drift's territory is left out on purpose: everything the Drift Engine writes
- * (sources, overrides, excluded, in-progress, topology) and everything authored
- * in its overlay shape (projects/*.ts, tech-overlays.ts, tech-relationships.ts,
- * themes.ts). Those are edited through drift, not here.
+ * Drift's own data is left out: everything the Drift Engine writes (sources,
+ * overrides, excluded, in-progress, topology). The prose authored in its
+ * overlay shape is in (project write-ups, themes, tech lineage notes); the
+ * drift CLI splices only the fields its verbs name, so edits here are safe.
+ * Tags, tech labels and relationship targets are identities, not prose, and
+ * are skipped.
  */
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -24,6 +26,8 @@ import {
 	extractFromSvelte,
 	type ProseEntry
 } from './prose-lib.ts';
+import { ruleGoblinMode, ruleJasonWarren, type RuledEntry } from './prose-rule-map.ts';
+import type { RuleRefs } from './prose-rules.ts';
 
 const HERE = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SIBLINGS = resolve(process.env.PROSE_REPOS_ROOT ?? join(HERE, '..'));
@@ -37,6 +41,12 @@ interface RepoScope {
 	exclude: RegExp[];
 	/** Where on the site a file's words appear, for grouping in the editor. */
 	areaFor: (file: string) => string;
+	/** Contexts that look like prose but are identities (tag labels, link targets). */
+	skipContext?: RegExp;
+	/** Extra property names whose values are prose in one file, such as a theme's `name`. */
+	extraProseKeys?: Record<string, string[]>;
+	/** Attaches the copy rules this repo's tests enforce. */
+	attachRules?: (root: string, entries: RuledEntry[]) => void;
 }
 
 function routeArea(file: string, routes: string, prefix = ''): string | null {
@@ -82,8 +92,9 @@ export const SCOPES: RepoScope[] = [
 		root: HERE,
 		include: ['src/routes', 'src/lib'],
 		exclude: [
-			// Drift: engine-written data and authored overlays in the engine's shape.
-			/^src\/lib\/data\/(?!experiments\.json$|toybox\.json$|games\.ts$)/,
+			// Drift's engine-written data, and the data plumbing around it. Authored
+			// overlays (projects/*.ts, themes.ts, tech-relationships.ts) stay in.
+			/^src\/lib\/data\/(?!experiments\.json$|toybox\.json$|games\.ts$|themes\.ts$|tech-relationships\.ts$|projects\/)/,
 			// Plumbing with no reader-facing words.
 			/^src\/lib\/server\//,
 			/^src\/routes\/.*\+server\.ts$/,
@@ -93,11 +104,19 @@ export const SCOPES: RepoScope[] = [
 			/^src\/lib\/gallery\/(tag-filter|facets|motion|card-action|prose-links|authorship|strapline)\.ts$/,
 			/^src\/lib\/components\/(graph|toolkit)\/[\w-]+\.ts$/
 		],
+		skipContext:
+			/\.tags\.|\.relationships\.\[\]\.(?!note$)|\.collaboration\.team|^techRelationships\.\[\]\.(source|target)$/,
+		extraProseKeys: { 'src/lib/data/themes.ts': ['name'] },
+		attachRules: ruleJasonWarren,
 		areaFor: (file) => {
 			if (file.endsWith('+layout.svelte') || file.endsWith('+error.svelte')) return 'Site-wide';
 			const route = routeArea(file, 'src/routes');
 			if (route) return route;
+			const project = file.match(/^src\/lib\/data\/projects\/([\w-]+)\.ts$/);
+			if (project) return `Project: ${project[1]}`;
 			const data: Record<string, string> = {
+				'src/lib/data/themes.ts': 'Themes',
+				'src/lib/data/tech-relationships.ts': 'Tech lineage notes',
 				'src/lib/data/experiments.json': '/gallery/experiments',
 				'src/lib/data/toybox.json': '/gallery/toybox',
 				'src/lib/data/games.ts': '/gallery/games'
@@ -143,6 +162,7 @@ export const SCOPES: RepoScope[] = [
 			/^site\/src\/lib\/(paths|theme-choice|line-breaks|core-site|facts)\.ts$/,
 			/\.types\.ts$/
 		],
+		attachRules: ruleGoblinMode,
 		areaFor: (file) => {
 			if (/tutorial/.test(file)) return '/skills/tutorial';
 			if (/metadata/.test(file)) return '/skills/metadata';
@@ -173,8 +193,8 @@ function headCommit(root: string): string | null {
 	}
 }
 
-export function extractRepo(scope: RepoScope): Array<ProseEntry & { area: string }> {
-	const entries: Array<ProseEntry & { area: string }> = [];
+export function extractRepo(scope: RepoScope): RuledEntry[] {
+	const entries: RuledEntry[] = [];
 	for (const directory of scope.include) {
 		for (const path of walk(join(scope.root, directory))) {
 			const file = relative(scope.root, path);
@@ -184,30 +204,80 @@ export function extractRepo(scope: RepoScope): Array<ProseEntry & { area: string
 			const found = file.endsWith('.svelte')
 				? extractFromSvelte(scope.repo, file, source)
 				: /\.(ts|js)$/.test(file)
-					? extractFromScript(scope.repo, file, source, { fileName: file })
+					? extractFromScript(scope.repo, file, source, {
+							fileName: file,
+							extraKeys: new Set(scope.extraProseKeys?.[file] ?? [])
+						})
 					: file.endsWith('.json') && !file.endsWith('.schema.json')
 						? extractFromJson(scope.repo, file, source)
 						: [];
 			const area = scope.areaFor(file);
-			entries.push(...found.map((entry) => ({ ...entry, area })));
+			const kept = scope.skipContext
+				? found.filter((entry) => !scope.skipContext!.test(entry.context))
+				: found;
+			entries.push(...kept.map((entry) => ({ ...entry, area })));
 		}
 	}
+	scope.attachRules?.(scope.root, entries);
 	return entries;
 }
 
-if (import.meta.main) {
-	const outIndex = process.argv.indexOf('--out');
-	const out = outIndex > -1 ? process.argv[outIndex + 1] : 'prose-inventory.json';
+/**
+ * What the link and mention rules check against: the experiments, and every
+ * portfolio project as the site's own registry builds it (through Vite, since
+ * the registry uses import.meta.glob).
+ */
+export async function ruleRefs(): Promise<RuleRefs> {
+	const experiments = JSON.parse(
+		readFileSync(join(HERE, 'src/lib/data/experiments.json'), 'utf8')
+	) as {
+		experiments?: Array<{ slug: string; title: string }>;
+	} & Array<{ slug: string; title: string }>;
+	const list = Array.isArray(experiments) ? experiments : (experiments.experiments ?? []);
+	const { createServer } = await import('vite');
+	const server = await createServer({
+		root: HERE,
+		server: { middlewareMode: true, hmr: false },
+		appType: 'custom',
+		logLevel: 'error',
+		optimizeDeps: { noDiscovery: true }
+	});
+	try {
+		const queries = await server.ssrLoadModule('/src/lib/data/queries.ts');
+		const projects = (queries.getAllProjects() as Array<{ slug: string; name: string }>).map(
+			({ slug, name }) => ({ slug, name })
+		);
+		return { experiments: list.map(({ slug, title }) => ({ slug, title })), projects };
+	} finally {
+		await server.close();
+	}
+}
+
+export interface Inventory {
+	generatedAt: string;
+	refs: RuleRefs;
+	repos: Array<{ repo: string; commit: string | null; count: number }>;
+	entries: RuledEntry[];
+}
+
+export async function buildInventory(): Promise<Inventory> {
 	const repos = SCOPES.map((scope) => ({
 		repo: scope.repo,
 		commit: headCommit(scope.root),
 		entries: extractRepo(scope)
 	}));
-	const inventory = {
+	return {
 		generatedAt: new Date().toISOString(),
+		refs: await ruleRefs(),
 		repos: repos.map(({ repo, commit, entries }) => ({ repo, commit, count: entries.length })),
 		entries: repos.flatMap((repo) => repo.entries)
 	};
+}
+
+if (import.meta.main) {
+	const outIndex = process.argv.indexOf('--out');
+	const out = outIndex > -1 ? process.argv[outIndex + 1] : 'prose-inventory.json';
+	const inventory = await buildInventory();
 	writeFileSync(out, JSON.stringify(inventory) + '\n');
 	for (const repo of inventory.repos)
 		console.log(`${repo.repo}: ${repo.count} entries at ${repo.commit?.slice(0, 7)}`);
