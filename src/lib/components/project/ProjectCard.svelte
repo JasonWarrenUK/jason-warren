@@ -14,7 +14,7 @@
 	let { project }: Props = $props();
 </script>
 
-<ExpandableCard slug={project.slug} name={project.name} blurb={project.blurb}>
+<ExpandableCard slug={project.slug} name={project.name} blurb={project.blurb} level={2}>
 	{#snippet expanded()}
 		<!-- Text region navigates to the case study; the footer controls stay outside it. -->
 		<a
