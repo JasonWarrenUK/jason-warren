@@ -62,6 +62,12 @@ describe('toybox.json schema conformance', () => {
 		expect(new Set(former).size).toBe(former.length);
 	});
 
+	it('banger is either absent or exactly true', () => {
+		for (const toy of toys) {
+			if ('banger' in toy) expect(toy.banger, String(toy.slug)).toBe(true);
+		}
+	});
+
 	it("titles drop the artifact's 'Toybox · ' prefix", () => {
 		for (const toy of toys) expect(toy.title as string, String(toy.slug)).not.toMatch(/^Toybox\b/i);
 	});

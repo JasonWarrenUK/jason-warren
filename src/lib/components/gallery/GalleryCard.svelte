@@ -36,6 +36,13 @@
 	 * into view.
 	 *
 	 * Arriving at #id (a "Same world as" link, a shared URL) opens the card.
+	 *
+	 * A corner sticker (the toybox's "Certified Banger", Jason, 12 Dec 2026)
+	 * runs diagonally across the face's top-right corner, over the
+	 * screenshot. It sits on the face rather than the card so it stays on the
+	 * picture when an opened card spreads across the row, and it ignores the
+	 * pointer so the corner still opens the card. Its words are real text,
+	 * read after the title.
 	 */
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
@@ -69,6 +76,8 @@
 		action?: CardAction;
 		/** Other people's GitHub logins, credited on the closed face. */
 		collaborators?: string[];
+		/** Words on a sticker across the face's top-right corner, e.g. "Certified Banger". */
+		cornerSticker?: string;
 		/** Everything the open card adds. */
 		detail: Snippet;
 	}
@@ -83,6 +92,7 @@
 		chips,
 		action,
 		collaborators = [],
+		cornerSticker,
 		detail
 	}: Props = $props();
 
@@ -135,6 +145,9 @@
 					onclick={toggle}>{title}</button
 				>
 			</svelte:element>
+			{#if cornerSticker}
+				<p class="gcard__corner corner-sticker">{cornerSticker}</p>
+			{/if}
 			{#if strapline}
 				{#if typeof strapline === 'string'}
 					<p class="gcard__strapline">{strapline}</p>
@@ -188,6 +201,36 @@
 		display: flex;
 		flex-direction: column;
 		cursor: pointer;
+		/* Clips the corner sticker to the face. */
+		overflow: hidden;
+	}
+
+	/* A sash across the top-right corner: centred on a point inset equally
+	   from the top and right edges, then turned 45 degrees, so both ends run
+	   off the card and the face clips them. The inset sets how much corner
+	   it crosses; at 4.2rem the band's inner edge is about 10rem long, room
+	   for the words at this size without either end being cut off. */
+	.gcard__corner {
+		--corner-inset: 4.2rem;
+		position: absolute;
+		top: var(--corner-inset);
+		right: var(--corner-inset);
+		z-index: 1;
+		width: 18rem;
+		margin: 0;
+		padding: var(--space-1) 0;
+		transform: translate(50%, -50%) rotate(45deg);
+		pointer-events: none;
+		text-align: center;
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		font-weight: 800;
+		line-height: 1.3;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-accent-text);
+		background-color: var(--color-accent-bg);
+		border-block: 2px solid var(--color-border-strong);
 	}
 
 	/* 16:10 in-play captures; the ratio and width/height attributes reserve

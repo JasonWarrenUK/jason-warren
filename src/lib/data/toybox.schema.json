@@ -86,6 +86,10 @@
 					"minLength": 1,
 					"maxLength": 300,
 					"description": "Alt text for the in-play screenshot at static/gallery/toybox/<slug>.webp. Present exactly when that file exists. Describe the game state on screen, not the game in general."
+				},
+				"banger": {
+					"const": true,
+					"description": "Jason's mark for an exceptional toy: the card wears a Certified Banger sticker and the page gains a filter row for them. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
 				}
 			}
 		},

@@ -9,6 +9,7 @@
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
 	import { decodeTagSet } from '$lib/url-state.js';
 	import {
+		BANGER_LABEL,
 		currentToySlug,
 		toyImagePath,
 		TOY_IMAGE_WIDTH,
@@ -24,8 +25,9 @@
 
 	let { data }: Props = $props();
 
-	// Two rows: how it plays (?genres=) and what it is about (?themes=). Any
-	// chip within a row, every row with a selection. Prerender has no query
+	// Rows: how it plays (?genres=), what it is about (?themes=) and, once
+	// Jason has flagged any toy, his Certified Banger mark (?banger=) on a row
+	// of its own. Any chip within a row, every row with a selection. Prerender has no query
 	// string, so the server always renders the full list.
 	// Filters apply only once hydrated. Hydration has to see exactly what the
 	// server rendered (everything), or Svelte reuses a server-rendered card
@@ -42,10 +44,17 @@
 	});
 	const readParam = (name: string): Set<string> =>
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
-	const facets: Facet<Toy>[] = [
+	const bangerFacet: Facet<Toy> = {
+		param: 'banger',
+		label: 'Sticker',
+		values: (toy) => (toy.banger ? [BANGER_LABEL] : []),
+		order: [BANGER_LABEL]
+	};
+	const facets: Facet<Toy>[] = $derived([
 		{ param: 'genres', label: 'Genre', values: (toy) => toy.genres },
-		{ param: 'themes', label: 'Theme', values: (toy) => toy.themes }
-	];
+		{ param: 'themes', label: 'Theme', values: (toy) => toy.themes },
+		...(data.toys.some((toy) => toy.banger) ? [bangerFacet] : [])
+	]);
 	const filtered = $derived(applyFacets(data.toys, facets, readParam));
 	const visibleToys = $derived(filtered.visible);
 </script>
@@ -79,6 +88,7 @@
 				id={toy.slug}
 				title={toy.title}
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
+				cornerSticker={toy.banger ? 'Certified Banger' : undefined}
 				image={toy.imageAlt
 					? {
 							src: `${base}${toyImagePath(toy.slug)}`,

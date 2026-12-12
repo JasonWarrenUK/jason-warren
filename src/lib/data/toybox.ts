@@ -29,6 +29,8 @@ export interface Toy {
 	themes: string[];
 	/** Alt text for the in-play screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
+	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
+	banger?: boolean;
 }
 
 /** Every toy screenshot is a 1280x800 in-play capture, so the card can reserve its space. */
@@ -41,6 +43,9 @@ export function toyImagePath(slug: string): string {
 }
 
 const toys: Toy[] = toyboxManifest.toys;
+
+/** The chip, sticker and filter value for a flagged toy. */
+export const BANGER_LABEL = 'certified banger';
 
 /**
  * The current slug for a slug a toy used to have, or undefined when no toy
