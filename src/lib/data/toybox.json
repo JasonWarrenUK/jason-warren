@@ -7,7 +7,7 @@
 			"title": "Whale-Road",
 			"url": "https://claude.ai/artifact/GLLKy5axZk7MAcLfG52QKH",
 			"date": "2026-12-09",
-			"summary": "The lord wants a tale and you sing it in kennings, chiming each line with the half-line before it from a hand of word tiles. Boast first and a bold new line pays double; flop and the hearth dims. Twenty-six real kennings from Beowulf and its kin wait in the hoard.",
+			"summary": "The lord wants a tale and you sing it in kennings, chiming each line with the half-line before it from a hand of word tiles. Boast first and a bold new line pays double; flop and the hearth dims. Thirty-six real kennings from Beowulf and its kin wait in the hoard.",
 			"genres": ["word game"],
 			"themes": ["literature", "linguistics"],
 			"imageAlt": "Title screen of Whale-Road: the gold title over a moonlit sea with a whale's tail breaking the water and a lit mead-hall on the shore, above the menu Begin the evening, How the hall works, The song-book and The old hoard."
@@ -28,10 +28,10 @@
 			"title": "Seven Ships",
 			"url": "https://claude.ai/artifact/DAVXhAWeVNxNXJyR4HgHZM",
 			"date": "2026-12-09",
-			"summary": "Seven ships, one century and every palace from Pylos to Babylon wanting grain, copper and tin. Stock granaries, brace cities on the raiders' route and keep a strong neighbour ready for fleeing scribes. You score the scripts that survive; the ending tells the century through them.",
+			"summary": "Seven ships, one century and seven palaces begging for grain through drought, war and sea raiders. Egypt is the granary; if Pharaoh falls, nobody stops the Sea Peoples at the Delta. You score the scripts that survive, and a ruined city can be resettled once, minus its scribes.",
 			"genres": ["strategy"],
 			"themes": ["history", "writing"],
-			"imageAlt": "Title screen of Seven Ships: the title over a dusk sea with a burning palace on the headland and a fleet under sail, above Begin the century, Begin in 1200 BC, Today's century and the six scripts you must keep written."
+			"imageAlt": "Title screen of Seven Ships: the title over a dusk sea with a burning palace on the headland, the line You run a trading house with seven ships, and Begin the century, Begin in 1200 BC, Today's century, a Normal or Hard switch and the six scripts you must keep written."
 		},
 		{
 			"slug": "distance-number",
@@ -93,17 +93,18 @@
 			"summary": "Squeeze one people's sounds into too few runic letters, then hand the script on. The next peoples speak languages descended from the first, and every cheap merge you made returns as words they misread off their own tablets. Scandinavian carvers made the same bet around AD 800.",
 			"genres": ["strategy", "puzzle"],
 			"themes": ["writing", "linguistics", "history"],
-			"imageAlt": "Title screen of Borrowed Letters: the title and Three peoples. One alphabet. Every sound you merge, they inherit. above a runestone under a pale moon, with Play, New peoples and Today's peoples below."
+			"imageAlt": "Title screen of Borrowed Letters: the title and One alphabet, handed down. Every sound you merge, they inherit. above a runestone under a pale moon, with Play, New peoples and Today's peoples below."
 		},
 		{
-			"slug": "now-the-tale-leaves",
-			"title": "Now the Tale Leaves",
+			"slug": "meanwhile-sir-gawain",
+			"formerSlugs": ["now-the-tale-leaves"],
+			"title": "Meanwhile, Sir Gawain",
 			"url": "https://claude.ai/artifact/H5MZ5Lm7h9ZTPZFz3CCeFW",
 			"date": "2026-12-12",
-			"summary": "Tell an Arthurian romance the medieval way, cutting between questing knights. Leave one in peril and the hall leans in; leave three hanging and it's a muddle. Four tales a book, from the Round Table's glory to the years after Arthur, each marked against the best possible telling.",
+			"summary": "Tell an Arthurian romance the medieval way, cutting between questing knights to leave the hall hanging. Listeners have their own stakes: one's brother took the Grail vow and hasn't written. Tell a hard thing straight and they may walk out; tell it gently and the clerks object.",
 			"genres": ["puzzle"],
 			"themes": ["literature", "mythology"],
-			"imageAlt": "Title screen of Now the Tale Leaves: the gold title over a woven thread, three mounted knights with coloured pennants riding towards a castle under a full moon, and the menu A new book, Today's book and How to play."
+			"imageAlt": "Title screen of Meanwhile, Sir Gawain: the gold title over a woven thread, three mounted knights with coloured pennants riding towards a castle under a full moon, and the menu A new book, Today's book and How to play."
 		}
 	]
 }
