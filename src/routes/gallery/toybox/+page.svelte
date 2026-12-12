@@ -11,6 +11,7 @@
 	import {
 		BANGER_LABEL,
 		currentToySlug,
+		toyDay,
 		toyImagePath,
 		TOY_IMAGE_WIDTH,
 		TOY_IMAGE_HEIGHT,
@@ -99,7 +100,7 @@
 					: undefined}
 			>
 				{#snippet meta()}
-					<time datetime={toy.date}>{formatDayMonthYear(toy.date)}</time>
+					<time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time>
 				{/snippet}
 				{#snippet chips()}
 					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}

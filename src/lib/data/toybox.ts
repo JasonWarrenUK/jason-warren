@@ -20,7 +20,10 @@ export interface Toy {
 	formerSlugs?: string[];
 	title: string;
 	url: string;
-	/** ISO date (UTC) the toy was published. */
+	/**
+	 * When the toy was first published, UTC: a full timestamp
+	 * (2026-12-12T03:41:07Z) where known, a bare date where only the day is.
+	 */
 	date: string;
 	summary: string;
 	/** How it plays: one or two of TOY_GENRES. */
@@ -55,13 +58,32 @@ export function currentToySlug(formerSlug: string, list: Toy[] = toys): string |
 	return list.find((toy) => toy.formerSlugs?.includes(formerSlug))?.slug;
 }
 
+/** The UTC day a toy was published, whether its date carries a time or not. */
+export function toyDay(date: string): string {
+	return date.slice(0, 10);
+}
+
 /**
- * Every toy, newest first. Same-day toys keep their reverse file order, so the
- * last one appended still reads as the latest.
+ * Newest first by publish time. Days compare first; within a day, two toys
+ * that both carry a time compare by it. Where either lacks one (the toys
+ * seeded before times were recorded), the later-appended toy counts as newer.
  */
-export function getToysNewestFirst(): Toy[] {
-	return toys
+function newestFirst(a: { toy: Toy; index: number }, b: { toy: Toy; index: number }): number {
+	const byDay = toyDay(b.toy.date).localeCompare(toyDay(a.toy.date));
+	if (byDay !== 0) return byDay;
+	const bothTimed = a.toy.date.length > 10 && b.toy.date.length > 10;
+	return (bothTimed && b.toy.date.localeCompare(a.toy.date)) || b.index - a.index;
+}
+
+/**
+ * Every toy in the order the toybox shows them: Certified Bangers first, then
+ * the rest, each group newest first.
+ */
+export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
+	return list
 		.map((toy, index) => ({ toy, index }))
-		.sort((a, b) => b.toy.date.localeCompare(a.toy.date) || b.index - a.index)
+		.sort(
+			(a, b) => Number(Boolean(b.toy.banger)) - Number(Boolean(a.toy.banger)) || newestFirst(a, b)
+		)
 		.map(({ toy }) => toy);
 }

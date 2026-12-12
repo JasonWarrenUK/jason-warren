@@ -1,6 +1,6 @@
 import type { PageLoad } from './$types';
 import { getGames } from '$lib/data/games.js';
-import { getToysNewestFirst } from '$lib/data/toybox.js';
+import { getToysInDisplayOrder } from '$lib/data/toybox.js';
 import { getExperimentsOldestFirst } from '$lib/data/experiments.js';
 
 /**
@@ -12,7 +12,7 @@ import { getExperimentsOldestFirst } from '$lib/data/experiments.js';
 export const load: PageLoad = () => ({
 	counts: {
 		'/gallery/games': `${getGames().length} games`,
-		'/gallery/toybox': `${getToysNewestFirst().length} toys`,
+		'/gallery/toybox': `${getToysInDisplayOrder().length} toys`,
 		'/gallery/experiments': `${getExperimentsOldestFirst().length} experiments`
 	} as Record<string, string>
 });
