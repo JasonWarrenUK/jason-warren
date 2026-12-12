@@ -1,6 +1,6 @@
 /**
  * Add one toy to the toybox: append its entry to src/lib/data/toybox.json and,
- * if there is one, turn its in-play screenshot into the card's WebP.
+ * if there is one, turn its title-screen screenshot into the card's WebP.
  *
  *   bun run toybox:add --entry toy.json [--shot shot.png]
  *
@@ -14,9 +14,10 @@
  * conveniences: a title still wearing the artifact's "Toybox · " prefix is
  * trimmed, and a missing date defaults to today in UTC.
  *
- * The shot must be a 1280x800 PNG taken mid-game (not an intro or how-to
- * screen). It is re-encoded to WebP in Chromium, so no image library is
- * needed. Set CHROMIUM_PATH to use a Chromium other than Playwright's own.
+ * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
+ * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
+ * Chromium, so no image library is needed. Set CHROMIUM_PATH to use a
+ * Chromium other than Playwright's own.
  */
 
 import { spawnSync } from 'node:child_process';
