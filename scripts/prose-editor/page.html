@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="en-GB">
+	<head>
+		<meta charset="utf-8" />
+		<title>Site prose editor</title>
+		<meta
+			name="claude:search"
+			content="An editor for the hand-written prose across a portfolio site, its explainers and its Goblin Mode pages. Pick a page, rewrite any sentence in place, see a red-pen diff of the change, then submit a batch that becomes a pull request. Works like a proofing desk or a copy-editing queue."
+		/>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--paper: light-dark(#fbf8f4, #1a1b1e);
+				--card: light-dark(#fff, #232428);
+				--rule: light-dark(#e6dfd6, #3a3b40);
+				--text: light-dark(#2a2622, #ece8e3);
+				--muted: light-dark(#6e655c, #a39d96);
+				--ink: light-dark(#0067c9, #1b93fc);
+				--ink-bg: light-dark(#eef3ff, #1c2a3b);
+				--pen: light-dark(#de0060, #ff4278);
+				--pen-bg: light-dark(#fff2f3, #3a1a24);
+				--ochre: light-dark(#ac5a00, #d58000);
+				--ochre-bg: light-dark(#fff6ec, #33261a);
+				--ok: light-dark(#2c7a00, #5fae2b);
+			}
+			:root[data-theme='light'] {
+				color-scheme: light;
+			}
+			:root[data-theme='dark'] {
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+				min-width: 0;
+			}
+			body {
+				margin: 0;
+				background: var(--paper);
+				color: var(--text);
+				font:
+					15px/1.5 Inter,
+					system-ui,
+					sans-serif;
+				overflow-x: clip;
+			}
+			button,
+			input,
+			select,
+			textarea {
+				font: inherit;
+				color: inherit;
+			}
+			button {
+				cursor: pointer;
+			}
+			a {
+				color: var(--ink);
+			}
+			:focus-visible {
+				outline: 2px solid var(--ink);
+				outline-offset: 2px;
+			}
+			header {
+				position: sticky;
+				top: 0;
+				z-index: 5;
+				background: var(--paper);
+				border-bottom: 1px solid var(--rule);
+			}
+			.bar {
+				max-width: 1240px;
+				margin: 0 auto;
+				padding: 12px 20px;
+				display: flex;
+				gap: 16px;
+				align-items: center;
+				flex-wrap: wrap;
+			}
+			h1 {
+				font:
+					700 22px/1.1 Inter,
+					sans-serif;
+				margin: 0;
+				letter-spacing: -0.01em;
+			}
+			h1 small {
+				display: block;
+				font:
+					400 13px/1.4 Inter,
+					sans-serif;
+				color: var(--muted);
+				letter-spacing: 0;
+				margin-top: 3px;
+			}
+			.tally {
+				margin-left: auto;
+				display: flex;
+				gap: 10px;
+				align-items: center;
+				flex-wrap: wrap;
+			}
+			.count {
+				font-variant-numeric: tabular-nums;
+				color: var(--muted);
+				font-size: 14px;
+			}
+			.count b {
+				color: var(--pen);
+				font-size: 17px;
+			}
+			.btn {
+				min-height: 44px;
+				padding: 0 16px;
+				border-radius: 8px;
+				border: 1px solid var(--rule);
+				background: var(--card);
+				font-weight: 600;
+			}
+			.btn.primary {
+				background: var(--pen);
+				border-color: var(--pen);
+				color: #fff;
+			}
+			.btn.primary:disabled {
+				opacity: 0.4;
+				cursor: default;
+			}
+			.btn.quiet {
+				border-color: transparent;
+				background: none;
+				color: var(--muted);
+				font-weight: 500;
+				min-height: 36px;
+				padding: 0 10px;
+			}
+			.btn.quiet:hover {
+				color: var(--text);
+			}
+			.repos {
+				max-width: 1240px;
+				margin: 0 auto;
+				padding: 0 20px;
+				display: flex;
+				gap: 4px;
+				overflow-x: auto;
+			}
+			.repos button {
+				flex: none;
+				min-height: 44px;
+				padding: 0 14px;
+				border: 0;
+				border-bottom: 3px solid transparent;
+				background: none;
+				font-weight: 600;
+				color: var(--muted);
+			}
+			.repos button[aria-pressed='true'] {
+				color: var(--text);
+				border-bottom-color: var(--ink);
+			}
+			.repos .n {
+				font-weight: 400;
+				font-size: 13px;
+				margin-left: 6px;
+				font-variant-numeric: tabular-nums;
+			}
+			.repos .e {
+				color: var(--pen);
+				margin-left: 4px;
+			}
+			.wrap {
+				max-width: 1240px;
+				margin: 0 auto;
+				padding: 20px;
+				display: grid;
+				grid-template-columns: 260px minmax(0, 1fr);
+				gap: 28px;
+				align-items: start;
+			}
+			nav.areas {
+				position: sticky;
+				top: 132px;
+				max-height: calc(100vh - 150px);
+				overflow: auto;
+				padding-right: 4px;
+			}
+			.search {
+				width: 100%;
+				min-height: 44px;
+				padding: 0 12px;
+				border: 1px solid var(--rule);
+				border-radius: 8px;
+				background: var(--card);
+				font-size: 16px;
+				margin-bottom: 12px;
+			}
+			.areas ul {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.areas li button {
+				width: 100%;
+				text-align: left;
+				display: flex;
+				gap: 8px;
+				align-items: baseline;
+				min-height: 40px;
+				padding: 8px 10px;
+				border: 0;
+				border-radius: 6px;
+				background: none;
+			}
+			.areas li button:hover {
+				background: var(--ink-bg);
+			}
+			.areas li button[aria-current='true'] {
+				background: var(--ink-bg);
+				color: var(--ink);
+				font-weight: 600;
+			}
+			.areas .label {
+				flex: 1;
+			}
+			.areas .n {
+				font-size: 13px;
+				color: var(--muted);
+				font-variant-numeric: tabular-nums;
+			}
+			.areas .e {
+				font-size: 12px;
+				color: #fff;
+				background: var(--pen);
+				border-radius: 9px;
+				padding: 0 6px;
+				font-weight: 600;
+			}
+			.scope {
+				font-size: 13px;
+				color: var(--muted);
+				border-top: 1px solid var(--rule);
+				margin-top: 14px;
+				padding-top: 12px;
+			}
+			.areapick {
+				display: none;
+			}
+			main h2 {
+				font:
+					600 30px/1.1 'Source Serif 4',
+					Georgia,
+					serif;
+				margin: 0 0 4px;
+			}
+			.sub {
+				color: var(--muted);
+				margin: 0 0 18px;
+				font-size: 14px;
+			}
+			.filters {
+				display: flex;
+				gap: 8px;
+				flex-wrap: wrap;
+				margin-bottom: 16px;
+			}
+			.chip {
+				min-height: 36px;
+				padding: 0 12px;
+				border-radius: 18px;
+				border: 1px solid var(--rule);
+				background: var(--card);
+				font-size: 14px;
+			}
+			.chip[aria-pressed='true'] {
+				background: var(--text);
+				color: var(--paper);
+				border-color: var(--text);
+			}
+			.file {
+				margin: 22px 0 8px;
+				font-size: 13px;
+				color: var(--muted);
+				display: flex;
+				gap: 8px;
+				align-items: baseline;
+				flex-wrap: wrap;
+			}
+			.file code {
+				font:
+					500 13px/1.3 ui-monospace,
+					SFMono-Regular,
+					Menlo,
+					monospace;
+				color: var(--text);
+			}
+			.entry {
+				background: var(--card);
+				border: 1px solid var(--rule);
+				border-radius: 10px;
+				padding: 12px 14px 12px;
+				margin-bottom: 10px;
+			}
+			.entry.edited {
+				border-color: var(--pen);
+				box-shadow: inset 3px 0 0 var(--pen);
+			}
+			.entry.locked {
+				border-color: var(--ochre);
+				box-shadow: inset 3px 0 0 var(--ochre);
+			}
+			.meta {
+				display: flex;
+				gap: 10px;
+				align-items: baseline;
+				flex-wrap: wrap;
+				font-size: 13px;
+				color: var(--muted);
+				margin-bottom: 6px;
+			}
+			.ctx {
+				font:
+					500 12.5px/1.3 ui-monospace,
+					SFMono-Regular,
+					Menlo,
+					monospace;
+				color: var(--text);
+				background: var(--paper);
+				border-radius: 4px;
+				padding: 2px 6px;
+				overflow-wrap: anywhere;
+			}
+			.meta a {
+				margin-left: auto;
+				font-size: 13px;
+				white-space: nowrap;
+			}
+			.kind {
+				font-size: 12px;
+			}
+			.entry textarea {
+				display: block;
+				width: 100%;
+				border: 1px solid transparent;
+				border-radius: 6px;
+				background: transparent;
+				padding: 6px 8px;
+				margin: 0 -8px;
+				width: calc(100% + 16px);
+				font:
+					17px/1.55 'Source Serif 4',
+					Georgia,
+					serif;
+				resize: vertical;
+				field-sizing: content;
+				min-height: 2.4em;
+			}
+			.entry textarea:hover {
+				border-color: var(--rule);
+			}
+			.entry textarea:focus {
+				border-color: var(--ink);
+				background: var(--paper);
+				outline: none;
+			}
+			.entry.code textarea {
+				font:
+					14px/1.6 ui-monospace,
+					SFMono-Regular,
+					Menlo,
+					monospace;
+			}
+			.entry textarea[readonly] {
+				color: var(--muted);
+			}
+			.diff {
+				font:
+					16px/1.6 'Source Serif 4',
+					Georgia,
+					serif;
+				margin-top: 8px;
+				padding-top: 8px;
+				border-top: 1px dashed var(--rule);
+				overflow-wrap: anywhere;
+			}
+			.diff del {
+				color: var(--pen);
+				text-decoration: line-through;
+				text-decoration-thickness: 2px;
+				background: var(--pen-bg);
+			}
+			.diff ins {
+				color: var(--text);
+				text-decoration: underline wavy var(--pen);
+				text-underline-offset: 3px;
+				background: var(--pen-bg);
+			}
+			.tools {
+				display: flex;
+				gap: 8px;
+				align-items: center;
+				flex-wrap: wrap;
+				margin-top: 8px;
+			}
+			.note {
+				flex: 1;
+				min-width: 180px;
+				min-height: 40px;
+				padding: 0 10px;
+				border: 1px solid var(--rule);
+				border-radius: 6px;
+				background: var(--paper);
+				font-size: 16px;
+			}
+			.findings {
+				list-style: none;
+				margin: 8px 0 0;
+				padding: 0;
+				display: grid;
+				gap: 4px;
+			}
+			.findings li {
+				border-radius: 6px;
+				padding: 6px 10px;
+				font-size: 13.5px;
+				overflow-wrap: anywhere;
+			}
+			.findings li.fail {
+				background: var(--pen-bg);
+				color: var(--pen);
+			}
+			.findings li.style {
+				background: var(--ochre-bg);
+				color: var(--ochre);
+			}
+			.findings b {
+				font-weight: 600;
+				margin-right: 6px;
+			}
+			.fixlist {
+				list-style: none;
+				margin: 0 0 12px;
+				padding: 0;
+				display: grid;
+				gap: 6px;
+				max-height: 40vh;
+				overflow: auto;
+			}
+			.fixlist li {
+				background: var(--pen-bg);
+				border-radius: 8px;
+				padding: 8px 10px;
+				font-size: 14px;
+				display: flex;
+				gap: 10px;
+				align-items: baseline;
+				flex-wrap: wrap;
+			}
+			.fixlist span {
+				flex: 1;
+				min-width: 200px;
+			}
+			.entry.failing {
+				border-color: var(--pen);
+			}
+			.warn {
+				color: var(--ochre);
+				background: var(--ochre-bg);
+				border-radius: 6px;
+				padding: 6px 10px;
+				font-size: 13.5px;
+				margin-top: 8px;
+			}
+			.state {
+				font-size: 13px;
+				color: var(--muted);
+			}
+			.state.saved {
+				color: var(--ok);
+			}
+			.empty {
+				padding: 40px 0;
+				color: var(--muted);
+				font:
+					17px/1.5 'Source Serif 4',
+					Georgia,
+					serif;
+			}
+			.more {
+				margin: 16px 0;
+			}
+			.banner {
+				background: var(--ochre-bg);
+				color: var(--text);
+				border-bottom: 1px solid var(--rule);
+				font-size: 14px;
+			}
+			.banner div {
+				max-width: 1240px;
+				margin: 0 auto;
+				padding: 8px 20px;
+			}
+			dialog {
+				border: 0;
+				border-radius: 14px;
+				padding: 0;
+				max-width: 640px;
+				width: calc(100% - 32px);
+				background: var(--card);
+				color: var(--text);
+				box-shadow: 0 20px 60px #0005;
+			}
+			dialog::backdrop {
+				background: #0006;
+			}
+			.dlg {
+				padding: 22px;
+			}
+			.dlg h3 {
+				font:
+					600 24px/1.15 'Source Serif 4',
+					Georgia,
+					serif;
+				margin: 0 0 10px;
+			}
+			.dlg p {
+				margin: 0 0 12px;
+			}
+			.dlg textarea {
+				width: 100%;
+				min-height: 80px;
+				border: 1px solid var(--rule);
+				border-radius: 8px;
+				padding: 8px 10px;
+				background: var(--paper);
+				font-size: 16px;
+			}
+			.dlg .row {
+				display: flex;
+				gap: 8px;
+				justify-content: flex-end;
+				flex-wrap: wrap;
+				margin-top: 14px;
+			}
+			.say {
+				font:
+					600 16px/1.4 ui-monospace,
+					Menlo,
+					monospace;
+				background: var(--ink-bg);
+				color: var(--ink);
+				padding: 10px 12px;
+				border-radius: 8px;
+				overflow-wrap: anywhere;
+			}
+			.split {
+				display: flex;
+				gap: 6px;
+				flex-wrap: wrap;
+				margin: 0 0 12px;
+				padding: 0;
+				list-style: none;
+			}
+			.split li {
+				background: var(--paper);
+				border-radius: 6px;
+				padding: 4px 10px;
+				font-size: 14px;
+			}
+			.batches {
+				margin-top: 40px;
+				border-top: 1px solid var(--rule);
+				padding-top: 16px;
+			}
+			.batches h3 {
+				font:
+					600 20px/1.2 'Source Serif 4',
+					Georgia,
+					serif;
+				margin: 0 0 10px;
+			}
+			.batch {
+				display: flex;
+				gap: 12px;
+				flex-wrap: wrap;
+				align-items: baseline;
+				padding: 8px 0;
+				border-bottom: 1px solid var(--rule);
+				font-size: 14px;
+			}
+			.batch b {
+				font-family: ui-monospace, Menlo, monospace;
+			}
+			.pill {
+				border-radius: 10px;
+				padding: 1px 8px;
+				font-size: 12.5px;
+				font-weight: 600;
+			}
+			.pill.submitted {
+				background: var(--ochre-bg);
+				color: var(--ochre);
+			}
+			.pill.applied {
+				background: light-dark(#eefbe2, #1f2e16);
+				color: var(--ok);
+			}
+			.pill.partly {
+				background: var(--pen-bg);
+				color: var(--pen);
+			}
+			@media (max-width: 900px) {
+				.wrap {
+					grid-template-columns: minmax(0, 1fr);
+					gap: 8px;
+					padding-top: 12px;
+				}
+				nav.areas {
+					position: static;
+					max-height: none;
+					overflow: visible;
+				}
+				.areas ul,
+				.scope {
+					display: none;
+				}
+				.areapick {
+					display: block;
+					width: 100%;
+					min-height: 44px;
+					border: 1px solid var(--rule);
+					border-radius: 8px;
+					background: var(--card);
+					padding: 0 10px;
+					font-size: 16px;
+					margin-bottom: 8px;
+				}
+				main h2 {
+					font-size: 26px;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				* {
+					transition: none !important;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<div class="bar">
+				<h1>Site prose editor<small id="sum">Loading the words…</small></h1>
+				<div class="tally">
+					<span class="count" id="tally"></span>
+					<button class="btn primary" id="submit" disabled>Submit edits</button>
+				</div>
+			</div>
+			<div class="repos" id="repos" role="group" aria-label="Site"></div>
+		</header>
+		<div class="banner" id="banner" hidden><div id="bannertext"></div></div>
+		<div class="wrap">
+			<nav class="areas" aria-label="Pages">
+				<input
+					class="search"
+					id="search"
+					type="search"
+					placeholder="Search every page"
+					aria-label="Search every page"
+				/>
+				<select class="areapick" id="areapick" aria-label="Page"></select>
+				<ul id="areas"></ul>
+				<p class="scope">
+					Covers hand-written copy in the portfolio and gallery, every explainer and the Goblin Mode
+					site. Project write-ups, themes and tech notes are drift's and are edited through drift.
+				</p>
+			</nav>
+			<main>
+				<h2 id="title"></h2>
+				<p class="sub" id="subtitle"></p>
+				<div class="filters" id="filters"></div>
+				<div id="list"></div>
+				<section class="batches" id="batches" hidden>
+					<h3>Submitted batches</h3>
+					<div id="batchlist"></div>
+				</section>
+			</main>
+		</div>
+		<dialog id="dlg"><div class="dlg" id="dlgbody"></div></dialog>
+		<script>
+			/*PROSE_RULES*/
+		</script>
+		<script>
+			{
+				const REPO_LABELS = {
+					'jason-warren': 'Portfolio and gallery',
+					explainers: 'Explainers',
+					'goblin-mode': 'Goblin Mode'
+				};
+				const KIND_LABELS = {
+					markup: 'markup',
+					attribute: 'attribute',
+					string: 'string',
+					template: 'template',
+					'template-source': 'template with values',
+					json: 'JSON'
+				};
+				const PAGE = 150;
+				const $ = (id) => document.getElementById(id);
+				const esc = (s) =>
+					String(s).replace(
+						/[&<>"']/g,
+						(c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+					);
+				const docId = (id) =>
+					btoa(unescape(encodeURIComponent(id)))
+						.replace(/\+/g, '-')
+						.replace(/\//g, '_')
+						.replace(/=+$/, '');
+				const store = {
+					get(k, d) {
+						try {
+							const v = localStorage.getItem('prose-editor:' + k);
+							return v == null ? d : JSON.parse(v);
+						} catch {
+							return d;
+						}
+					},
+					set(k, v) {
+						try {
+							localStorage.setItem('prose-editor:' + k, JSON.stringify(v));
+						} catch {}
+					}
+				};
+
+				let inventory = null;
+				let byId = new Map();
+				let edits = new Map(); // entryId -> edit record
+				let batches = [];
+				let db = null;
+				let mode = 'local';
+				let view = store.get('view', { repo: 'jason-warren', area: null, kind: 'all', query: '' });
+				let shown = PAGE;
+				const timers = new Map();
+
+				function structureOf(kind, text) {
+					if (kind === 'markup') return text.match(/<\/?[A-Za-z][^>]*>|\{[^{}]*\}/g) || [];
+					if (kind === 'template-source') return text.match(/\$\{[^}]*\}/g) || [];
+					return text.match(/\{[A-Za-z]+\}/g) || [];
+				}
+				function warningsFor(entry, text) {
+					const was = structureOf(entry.kind, entry.text),
+						now = structureOf(entry.kind, text);
+					const out = [];
+					for (const p of was) if (!now.includes(p)) out.push('removed ' + p);
+					for (const p of now) if (!was.includes(p)) out.push('added ' + p);
+					return out;
+				}
+
+				function wordDiff(a, b) {
+					const A = a.split(/(\s+)/),
+						B = b.split(/(\s+)/);
+					if (A.length * B.length > 250000)
+						return '<del>' + esc(a) + '</del> <ins>' + esc(b) + '</ins>';
+					const n = A.length,
+						m = B.length,
+						dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+					for (let i = n - 1; i >= 0; i--)
+						for (let j = m - 1; j >= 0; j--)
+							dp[i][j] =
+								A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+					let i = 0,
+						j = 0,
+						out = '';
+					while (i < n && j < m) {
+						if (A[i] === B[j]) {
+							out += esc(A[i]);
+							i++;
+							j++;
+						} else if (dp[i + 1][j] >= dp[i][j + 1]) {
+							out += '<del>' + esc(A[i]) + '</del>';
+							i++;
+						} else {
+							out += '<ins>' + esc(B[j]) + '</ins>';
+							j++;
+						}
+					}
+					while (i < n) out += '<del>' + esc(A[i++]) + '</del>';
+					while (j < m) out += '<ins>' + esc(B[j++]) + '</ins>';
+					return out.replace(/<\/del><del>/g, '').replace(/<\/ins><ins>/g, '');
+				}
+
+				const ghLink = (e) => {
+					const repo = inventory.repos.find((r) => r.repo === e.repo);
+					return `https://github.com/JasonWarrenUK/${e.repo}/blob/${repo && repo.commit ? repo.commit : 'main'}/${e.file}#L${e.line}`;
+				};
+
+				function pending() {
+					return [...edits.values()].filter(
+						(e) => e.state === 'draft' && e.proposed !== e.original
+					);
+				}
+
+				// Copy rules: RULES comes from scripts/prose-rules.ts, the same code the repo's own test of it runs.
+				let dependents = new Map(); // entryId -> ids whose rules read it
+				const valueOf = (id) => {
+					const ed = edits.get(id);
+					if (ed && ed.state !== 'applied') return ed.proposed;
+					const e = byId.get(id);
+					return e ? e.text : undefined;
+				};
+				function findingsFor(e) {
+					const text = valueOf(e.id);
+					const out =
+						typeof RULES === 'undefined'
+							? []
+							: RULES.evaluate(e.rules || [], text, e.text, valueOf, inventory.refs);
+					const structure = warningsFor(e, text);
+					if (structure.length)
+						out.push({
+							level: 'style',
+							message: `this changes code or a slot the page fills: ${structure.join(', ')}. Keep it only if you mean it.`
+						});
+					return out;
+				}
+				function findingsHTML(e) {
+					const f = findingsFor(e);
+					return f
+						.map(
+							(x) =>
+								`<li class="${x.level}"><b>${x.level === 'fail' ? 'Would fail ' + esc(x.test || 'a test') : x.test ? 'Careful' : 'House style'}</b>${esc(x.message)}</li>`
+						)
+						.join('');
+				}
+				/** Entries with a failing rule that an unsent edit caused: the edited ones and those whose rules read them. */
+				function failing() {
+					const ids = new Set();
+					for (const ed of pending()) {
+						ids.add(ed.entryId);
+						for (const d of dependents.get(ed.entryId) || []) ids.add(d);
+					}
+					return [...ids]
+						.map((id) => byId.get(id))
+						.filter((e) => e && findingsFor(e).some((f) => f.level === 'fail'));
+				}
+				function refreshFindings(id) {
+					for (const target of [id, ...(dependents.get(id) || [])]) {
+						const card = document.querySelector(`.entry[data-id="${CSS.escape(target)}"]`);
+						if (!card) continue;
+						const e = byId.get(target);
+						const html = findingsHTML(e);
+						card.querySelector('.findings').innerHTML = html;
+						card.classList.toggle('failing', html.includes('class="fail"'));
+					}
+				}
+
+				function renderHeader() {
+					const n = pending().length;
+					const bad = n ? failing().length : 0;
+					$('tally').innerHTML = n
+						? `<b>${n}</b> unsent edit${n === 1 ? '' : 's'}${bad ? ` · <b>${bad}</b> would fail tests` : ''}`
+						: mode === 'db'
+							? 'All edits saved'
+							: 'Edits kept in this browser';
+					$('submit').disabled = n === 0;
+					$('repos').innerHTML = inventory.repos
+						.map((r) => {
+							const e = pending().filter((x) => x.repo === r.repo).length;
+							return `<button aria-pressed="${view.repo === r.repo && !view.query}" data-repo="${esc(r.repo)}">${esc(REPO_LABELS[r.repo] || r.repo)}<span class="n">${r.count.toLocaleString('en-GB')}</span>${e ? `<span class="e">· ${e} edited</span>` : ''}</button>`;
+						})
+						.join('');
+				}
+
+				function areasFor(repo) {
+					const map = new Map();
+					for (const e of inventory.entries)
+						if (e.repo === repo) map.set(e.area, (map.get(e.area) || 0) + 1);
+					return [...map].sort((a, b) => {
+						const pa = a[0].startsWith('/')
+							? 0
+							: a[0].match(/^(Site-wide|Shared|Index|Explainer frame|Unhurried)/)
+								? 2
+								: 1;
+						const pb = b[0].startsWith('/')
+							? 0
+							: b[0].match(/^(Site-wide|Shared|Index|Explainer frame|Unhurried)/)
+								? 2
+								: 1;
+						return pa - pb || a[0].localeCompare(b[0]);
+					});
+				}
+
+				function renderAreas() {
+					const areas = areasFor(view.repo);
+					if (!view.area || !areas.some(([a]) => a === view.area)) view.area = areas[0][0];
+					const editedIn = (a) =>
+						pending().filter((e) => e.repo === view.repo && e.area === a).length;
+					$('areas').innerHTML = areas
+						.map(
+							([a, n]) =>
+								`<li><button data-area="${esc(a)}" aria-current="${!view.query && a === view.area}"><span class="label">${esc(a)}</span>${editedIn(a) ? `<span class="e">${editedIn(a)}</span>` : ''}<span class="n">${n}</span></button></li>`
+						)
+						.join('');
+					$('areapick').innerHTML = areas
+						.map(
+							([a, n]) =>
+								`<option value="${esc(a)}"${a === view.area ? ' selected' : ''}>${esc(a)} (${n})</option>`
+						)
+						.join('');
+				}
+
+				function currentEntries() {
+					let list;
+					if (view.query) {
+						const q = view.query.toLowerCase();
+						list = inventory.entries.filter(
+							(e) =>
+								e.text.toLowerCase().includes(q) ||
+								(edits.get(e.id)?.proposed || '').toLowerCase().includes(q)
+						);
+					} else {
+						list = inventory.entries.filter((e) => e.repo === view.repo && e.area === view.area);
+					}
+					if (view.kind === 'edited') list = list.filter((e) => edits.has(e.id));
+					if (view.kind === 'sentences') list = list.filter((e) => e.text.split(/\s+/).length >= 6);
+					if (view.kind === 'warnings') list = list.filter((e) => findingsFor(e).length);
+					return list;
+				}
+
+				function entryHTML(e) {
+					const ed = edits.get(e.id);
+					const locked = ed && ed.state === 'submitted';
+					const value = ed ? ed.proposed : e.text;
+					const changed = ed && ed.proposed !== e.text;
+					const code = e.kind === 'markup' || e.kind === 'template-source';
+					const found = findingsHTML(e);
+					return `<article class="entry${changed ? ' edited' : ''}${locked ? ' locked' : ''}${found.includes('class="fail"') ? ' failing' : ''}${code && /[<{]/.test(e.text) ? ' code' : ''}" data-id="${esc(e.id)}">
+		<div class="meta"><span class="ctx">${esc(e.context)}</span><span class="kind">${esc(KIND_LABELS[e.kind] || e.kind)}</span>${view.query ? `<span>${esc(REPO_LABELS[e.repo])} · ${esc(e.area)}</span>` : ''}<a href="${esc(ghLink(e))}" target="_blank" rel="noopener">line ${e.line}</a></div>
+		<textarea aria-label="Text at ${esc(e.file)} line ${e.line}" spellcheck="true" lang="en-GB"${locked ? ' readonly' : ''} rows="${Math.min(12, Math.ceil(value.length / 90) || 1)}">${esc(value)}</textarea>
+		${changed ? `<div class="diff">${wordDiff(e.text, ed.proposed)}</div>` : ''}
+		<ul class="findings" aria-live="polite">${found}</ul>
+		${changed || (ed && ed.note) ? `<div class="tools">${locked ? `<span class="state">Submitted in batch ${esc(ed.batch)}; waiting for its PR.</span>` : `<input class="note" placeholder="Note for the PR (optional)" aria-label="Note for this edit" value="${esc(ed.note || '')}"><button class="btn quiet" data-revert>Undo edit</button><span class="state" data-state></span>`}</div>` : ''}
+	</article>`;
+				}
+
+				function renderList() {
+					const list = currentEntries();
+					if (view.query) {
+						$('title').textContent = `Search: “${view.query}”`;
+						$('subtitle').textContent =
+							`${list.length.toLocaleString('en-GB')} match${list.length === 1 ? '' : 'es'} across all three sites.`;
+					} else {
+						$('title').textContent = view.area;
+						$('subtitle').textContent =
+							`${REPO_LABELS[view.repo]} · ${list.length.toLocaleString('en-GB')} pieces of text. Edit in place; changes save as you type.`;
+					}
+					$('filters').innerHTML = [
+						['all', 'Everything'],
+						['sentences', 'Sentences only'],
+						['edited', 'Edited'],
+						['warnings', 'Has warnings']
+					]
+						.map(
+							([k, l]) =>
+								`<button class="chip" data-kind="${k}" aria-pressed="${view.kind === k}">${l}</button>`
+						)
+						.join('');
+					if (!list.length) {
+						$('list').innerHTML =
+							`<p class="empty">${view.kind === 'edited' ? 'Nothing edited here yet.' : view.kind === 'warnings' ? 'Nothing here breaks a rule.' : 'No text matches.'}</p>`;
+						return;
+					}
+					let html = '',
+						lastFile = '';
+					for (const e of list.slice(0, shown)) {
+						if (e.file !== lastFile) {
+							html += `<div class="file"><code>${esc(e.file)}</code>${view.query ? '' : ''}</div>`;
+							lastFile = e.file;
+						}
+						html += entryHTML(e);
+					}
+					if (list.length > shown)
+						html += `<button class="btn more" id="more">Show ${Math.min(PAGE, list.length - shown)} more of ${list.length - shown}</button>`;
+					$('list').innerHTML = html;
+				}
+
+				function renderBatches() {
+					$('batches').hidden = !batches.length;
+					$('batchlist').innerHTML = batches
+						.slice()
+						.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+						.map((b) => {
+							const state =
+								b.state === 'applied'
+									? 'applied'
+									: b.state === 'partly applied'
+										? 'partly'
+										: 'submitted';
+							const prs = (b.prs || [])
+								.filter((p) => /^https:\/\//.test(p.url || ''))
+								.map(
+									(p) =>
+										`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(REPO_LABELS[p.repo] || p.repo)} PR</a>`
+								)
+								.join(' · ');
+							return `<div class="batch"><b>${esc(b.id)}</b><span class="pill ${state}">${esc(b.state || 'submitted')}</span><span>${b.count} edit${b.count === 1 ? '' : 's'} · ${esc(new Date(b.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }))}</span>${prs ? `<span>${prs}</span>` : ''}${b.report ? `<span class="state">${esc(b.report)}</span>` : ''}</div>`;
+						})
+						.join('');
+				}
+
+				function render() {
+					store.set('view', view);
+					renderHeader();
+					renderAreas();
+					renderList();
+					renderBatches();
+				}
+
+				function recordFor(entry, proposed, note) {
+					const repo = inventory.repos.find((r) => r.repo === entry.repo);
+					return {
+						entryId: entry.id,
+						repo: entry.repo,
+						file: entry.file,
+						line: entry.line,
+						kind: entry.kind,
+						area: entry.area,
+						context: entry.context,
+						start: entry.start,
+						end: entry.end,
+						raw: entry.raw,
+						quote: entry.quote || null,
+						before: entry.before,
+						after: entry.after,
+						original: entry.text,
+						proposed,
+						note: note || '',
+						state: 'draft',
+						batch: null,
+						commit: repo ? repo.commit : null,
+						updatedAt: new Date().toISOString()
+					};
+				}
+
+				async function persist(entryId) {
+					const card = document.querySelector(`.entry[data-id="${CSS.escape(entryId)}"]`);
+					const stateEl = card && card.querySelector('[data-state]');
+					const ed = edits.get(entryId);
+					try {
+						if (mode === 'db') {
+							const ref = db.doc('edits/' + docId(entryId));
+							if (!ed) await ref.delete();
+							else await ref.set(ed);
+						} else {
+							store.set(
+								'drafts',
+								[...edits.values()].filter((e) => e.state === 'draft')
+							);
+						}
+						if (stateEl) {
+							stateEl.textContent = 'Saved';
+							stateEl.className = 'state saved';
+						}
+					} catch (err) {
+						if (stateEl) {
+							stateEl.textContent =
+								'Not saved: ' + (err && err.message ? err.message : 'try again');
+							stateEl.className = 'state';
+						}
+					}
+				}
+
+				function schedule(entryId) {
+					clearTimeout(timers.get(entryId));
+					timers.set(
+						entryId,
+						setTimeout(() => {
+							timers.delete(entryId);
+							persist(entryId);
+						}, 700)
+					);
+				}
+
+				function refreshCard(card, entry) {
+					const fresh = document.createElement('div');
+					fresh.innerHTML = entryHTML(entry);
+					const next = fresh.firstElementChild;
+					// Keep the focused textarea in place: swap everything around it.
+					const ta = card.querySelector('textarea');
+					next.replaceChild(ta, next.querySelector('textarea'));
+					card.replaceWith(next);
+					ta.focus();
+				}
+
+				function onInput(ev) {
+					const card = ev.target.closest('.entry');
+					if (!card) return;
+					const entry = byId.get(card.dataset.id);
+					const existing = edits.get(entry.id);
+					if (existing && existing.state === 'submitted') return;
+					if (ev.target.tagName === 'TEXTAREA') {
+						const value = ev.target.value;
+						const hadEdit = !!existing && existing.proposed !== entry.text;
+						if (value === entry.text && !(existing && existing.note)) edits.delete(entry.id);
+						else if (existing) {
+							existing.proposed = value;
+							existing.updatedAt = new Date().toISOString();
+						} else edits.set(entry.id, recordFor(entry, value, ''));
+						const hasEdit = edits.has(entry.id) && edits.get(entry.id).proposed !== entry.text;
+						if (hadEdit !== hasEdit) {
+							refreshCard(card, entry);
+							renderHeader();
+							renderAreas();
+						} else {
+							const diff = card.querySelector('.diff');
+							if (diff && hasEdit) diff.innerHTML = wordDiff(entry.text, value);
+						}
+						refreshFindings(entry.id);
+						renderHeader();
+						const st =
+							card.querySelector('[data-state]') ||
+							document.querySelector(`.entry[data-id="${CSS.escape(entry.id)}"] [data-state]`);
+						if (st) {
+							st.textContent = 'Saving…';
+							st.className = 'state';
+						}
+						schedule(entry.id);
+					} else if (ev.target.classList.contains('note') && existing) {
+						existing.note = ev.target.value;
+						existing.updatedAt = new Date().toISOString();
+						schedule(entry.id);
+					}
+				}
+
+				document.addEventListener('input', onInput);
+				document.addEventListener('click', (ev) => {
+					const t = ev.target.closest('button');
+					if (!t) return;
+					if (t.dataset.repo) {
+						view.repo = t.dataset.repo;
+						view.area = null;
+						view.query = '';
+						$('search').value = '';
+						shown = PAGE;
+						render();
+						scrollTo({ top: 0 });
+					} else if (t.dataset.area) {
+						view.area = t.dataset.area;
+						view.query = '';
+						$('search').value = '';
+						shown = PAGE;
+						render();
+						scrollTo({ top: 0 });
+					} else if (t.dataset.kind) {
+						view.kind = t.dataset.kind;
+						shown = PAGE;
+						render();
+					} else if (t.id === 'more') {
+						shown += PAGE;
+						renderList();
+					} else if (t.hasAttribute('data-revert')) {
+						const card = t.closest('.entry');
+						const entry = byId.get(card.dataset.id);
+						edits.delete(entry.id);
+						persist(entry.id);
+						const fresh = document.createElement('div');
+						fresh.innerHTML = entryHTML(entry);
+						card.replaceWith(fresh.firstElementChild);
+						refreshFindings(entry.id);
+						renderHeader();
+						renderAreas();
+					} else if (t.id === 'submit') openSubmit();
+					else if (t.dataset.jump) jumpTo(t.dataset.jump);
+				});
+				$('areapick').addEventListener('change', (ev) => {
+					view.area = ev.target.value;
+					view.query = '';
+					shown = PAGE;
+					render();
+				});
+				let searchTimer;
+				$('search').addEventListener('input', (ev) => {
+					clearTimeout(searchTimer);
+					searchTimer = setTimeout(() => {
+						view.query = ev.target.value.trim();
+						shown = PAGE;
+						render();
+					}, 250);
+				});
+
+				function jumpTo(id) {
+					const e = byId.get(id);
+					if (!e) return;
+					if ($('dlg').open) $('dlg').close();
+					view.repo = e.repo;
+					view.area = e.area;
+					view.query = '';
+					view.kind = 'all';
+					$('search').value = '';
+					const list = inventory.entries.filter((x) => x.repo === e.repo && x.area === e.area);
+					shown = Math.max(PAGE, list.indexOf(e) + 1);
+					render();
+					const card = document.querySelector(`.entry[data-id="${CSS.escape(id)}"]`);
+					if (card) {
+						card.scrollIntoView({ block: 'center' });
+						card.querySelector('textarea').focus({ preventScroll: true });
+					}
+				}
+
+				function batchPayload(list) {
+					return list.map((e) => ({
+						id: e.entryId,
+						repo: e.repo,
+						file: e.file,
+						kind: e.kind,
+						start: e.start,
+						end: e.end,
+						raw: e.raw,
+						quote: e.quote || undefined,
+						before: e.before,
+						after: e.after,
+						proposed: e.proposed,
+						note: e.note || undefined,
+						original: e.original,
+						context: e.context,
+						line: e.line
+					}));
+				}
+
+				function newBatchId() {
+					const d = new Date(),
+						p = (n) => String(n).padStart(2, '0');
+					return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+				}
+
+				function openSubmit() {
+					const list = pending().filter((e) => e.proposed !== e.original);
+					const split = {};
+					for (const e of list) split[e.repo] = (split[e.repo] || 0) + 1;
+					const bad = failing();
+					$('dlgbody').innerHTML =
+						`<h3>Submit ${list.length} edit${list.length === 1 ? '' : 's'}</h3>
+		<ul class="split">${Object.entries(split)
+			.map(([r, n]) => `<li>${esc(REPO_LABELS[r])}: ${n}</li>`)
+			.join('')}</ul>
+		${
+			bad.length
+				? `<p><b>${bad.length} of these would fail the site's tests</b>, so the PR would go red until they're fixed:</p>
+		<ul class="fixlist">${bad.map((e) => `<li><span><b>${esc(e.area)}</b> · ${esc(e.context)}: ${esc(findingsFor(e).find((f) => f.level === 'fail').message)}</span><button class="btn quiet" data-jump="${esc(e.id)}">Fix it</button></li>`).join('')}</ul>`
+				: ''
+		}
+		<p>Each site that changed gets its own pull request. Anything that has moved in the source since this list was made is reported back, never guessed at.</p>
+		<label for="bnote">Anything Claude should know (optional)</label>
+		<textarea id="bnote" placeholder="Say if some of these belong together, or should wait"></textarea>
+		<div class="row"><button class="btn" id="cancel">Keep editing</button><button class="btn primary" id="go">${bad.length ? 'Submit anyway' : 'Submit'}</button></div>`;
+					$('dlg').showModal();
+					$('cancel').onclick = () => $('dlg').close();
+					$('go').onclick = async () => {
+						$('go').disabled = true;
+						const id = newBatchId();
+						const note = $('bnote').value.trim();
+						const payload = batchPayload(list);
+						try {
+							if (mode === 'db') {
+								await db.doc('batches/' + id).set({
+									id,
+									createdAt: new Date().toISOString(),
+									note,
+									count: list.length,
+									repos: split,
+									state: 'submitted',
+									prs: [],
+									report: ''
+								});
+								for (const e of list) {
+									e.state = 'submitted';
+									e.batch = id;
+									await db.doc('edits/' + docId(e.entryId)).set(e);
+								}
+							}
+							showSubmitted(id, payload, note);
+						} catch (err) {
+							$('dlgbody')
+								.querySelector('.row')
+								.insertAdjacentHTML(
+									'beforebegin',
+									`<p class="warn">Could not submit: ${esc(err && err.message ? err.message : 'unknown error')}. Nothing was lost; try again.</p>`
+								);
+							$('go').disabled = false;
+						}
+					};
+				}
+
+				function showSubmitted(id, payload, note) {
+					const json = JSON.stringify({ batch: id, note, edits: payload }, null, 2);
+					const viaDb = mode === 'db';
+					$('dlgbody').innerHTML = `<h3>Batch ${esc(id)} ${viaDb ? 'submitted' : 'ready'}</h3>
+		<p>${viaDb ? 'It is saved where Claude can read it. To turn it into pull requests, say this in the project:' : 'This page could not reach its saved data, so copy the batch and paste it to Claude in the project, with:'}</p>
+		<p class="say">apply prose batch ${esc(id)}</p>
+		<p>The PR links will appear under Submitted batches once they exist.</p>
+		<div class="row"><button class="btn" id="copy">Copy batch as JSON</button><button class="btn primary" id="done">Done</button></div>`;
+					$('copy').onclick = async () => {
+						try {
+							await navigator.clipboard.writeText(json);
+							$('copy').textContent = 'Copied';
+						} catch {
+							$('copy').textContent = 'Copy blocked by the browser';
+						}
+					};
+					$('done').onclick = () => {
+						$('dlg').close();
+						if (!viaDb) {
+							for (const e of pending()) edits.delete(e.entryId);
+							store.set('drafts', []);
+						}
+						render();
+					};
+					render();
+				}
+
+				async function connect() {
+					let api = null;
+					try {
+						api =
+							window.claude &&
+							(await Promise.race([
+								window.claude.use('db'),
+								new Promise((r) => setTimeout(() => r(null), 12000))
+							]));
+					} catch {
+						api = null;
+					}
+					if (!api) {
+						mode = 'local';
+						for (const d of store.get('drafts', []))
+							if (byId.has(d.entryId)) edits.set(d.entryId, d);
+						$('banner').hidden = false;
+						$('bannertext').textContent =
+							'Saved data is unavailable here, so edits are kept in this browser only. Submitting gives you a batch to copy and paste to Claude.';
+						render();
+						return;
+					}
+					db = api;
+					mode = 'db';
+					let first = true;
+					const timeout = setTimeout(() => {
+						if (first) {
+							$('banner').hidden = false;
+							$('bannertext').textContent =
+								'Still fetching your saved edits. Anything you type now is saved as normal.';
+						}
+					}, 10000);
+					db.collection('edits').onSnapshot(
+						(snap) => {
+							clearTimeout(timeout);
+							if (first) $('banner').hidden = true;
+							const typing =
+								document.activeElement &&
+								document.activeElement.closest &&
+								document.activeElement.closest('.entry');
+							const next = new Map();
+							const orphans = [];
+							for (const d of snap.docs) {
+								const v = { ...d.data() };
+								if (v.state === 'applied') continue;
+								if (byId.has(v.entryId)) next.set(v.entryId, v);
+								else orphans.push(v);
+							}
+							// Keep unsaved local typing over a stale snapshot.
+							for (const [id, v] of edits) if (timers.has(id)) next.set(id, v);
+							edits = next;
+							if (orphans.length) {
+								$('banner').hidden = false;
+								$('bannertext').textContent =
+									`${orphans.length} earlier edit${orphans.length === 1 ? ' points' : 's point'} at text that has since changed in the source. Claude will report ${orphans.length === 1 ? 'it' : 'them'} when the batch is applied.`;
+							}
+							if (first || !typing) render();
+							else {
+								renderHeader();
+								renderAreas();
+							}
+							first = false;
+						},
+						() => {
+							clearTimeout(timeout);
+							$('banner').hidden = false;
+							$('bannertext').textContent =
+								'Could not read saved edits. Edits you make now still try to save.';
+						}
+					);
+					db.collection('batches').onSnapshot(
+						(snap) => {
+							batches = snap.docs.map((d) => ({ ...d.data() }));
+							renderBatches();
+						},
+						() => {}
+					);
+				}
+
+				async function load() {
+					try {
+						const res = await fetch('inventory.json');
+						const reader = res.body.getReader();
+						const chunks = [];
+						let got = 0;
+						for (;;) {
+							const { done, value } = await reader.read();
+							if (done) break;
+							chunks.push(value);
+							got += value.length;
+							$('sum').textContent = `Loading the words… ${(got / 1048576).toFixed(1)} MB`;
+						}
+						const blob = new Blob(chunks);
+						inventory = JSON.parse(await blob.text());
+					} catch (err) {
+						$('sum').textContent = 'Could not load the list of text. Reload to try again.';
+						return;
+					}
+					for (const e of inventory.entries) byId.set(e.id, e);
+					if (typeof RULES !== 'undefined') {
+						for (const e of inventory.entries)
+							for (const dep of RULES.dependencies(e.rules || [])) {
+								if (!dependents.has(dep)) dependents.set(dep, new Set());
+								dependents.get(dep).add(e.id);
+							}
+					}
+					const made = new Date(inventory.generatedAt).toLocaleDateString('en-GB', {
+						day: 'numeric',
+						month: 'long',
+						year: 'numeric'
+					});
+					$('sum').textContent =
+						`${inventory.entries.length.toLocaleString('en-GB')} pieces of text across three sites, read from main on ${made}`;
+					if (!inventory.repos.some((r) => r.repo === view.repo))
+						view.repo = inventory.repos[0].repo;
+					if (view.query) $('search').value = view.query;
+					render();
+					connect();
+				}
+				load();
+			}
+		</script>
+	</body>
+</html>

@@ -23,6 +23,7 @@
 		"corridor:contract": "bun run scripts/check-corridor-contract.ts",
 		"prose:extract": "bun run scripts/prose-extract.ts",
 		"prose:apply": "bun run scripts/prose-apply.ts",
+		"prose:build": "bun run scripts/prose-build.ts",
 		"drift": "bun run scripts/check-drift.js",
 		"drift:sync": "bun run scripts/check-drift.js sync",
 		"drift:keep": "bun run scripts/check-drift.js keep",
