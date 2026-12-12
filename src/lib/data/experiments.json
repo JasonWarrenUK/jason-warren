@@ -170,7 +170,7 @@
 			},
 			"summary": "Give it a date, an occasion and a genre, and it returns a ten-song Spotify playlist. GPT-4o pulls three to five emotion words from your description; one, picked at random, is embedded and matched to the nearest of 28 named moods, each with targets for five Spotify audio features.",
 			"arc": "The first project of FAC30. I owned the middle of the system: the Express server and its routes, sitting between one teammate's OpenAI module and another's Spotify one. Each of us took a box on the architecture diagram, which is how I learned that the boxes are easy and the arrows are where the work is.",
-			"postscript": "The server scored 300 tracks from GET /v1/search against those targets (valence, energy, danceability, acousticness and tempo) via GET /v1/audio-features, keeping the closest per artist. On 27 November 2024, seven weeks after launch, Spotify shut new and development-mode apps out of Audio Features. The December patch shuffles 50 search results instead: the mood is still worked out, then ignored.",
+			"postscript": "The server scored 300 tracks from GET /v1/search against those targets (valence, energy, danceability, acousticness and tempo) via GET /v1/audio-features, keeping the closest per artist. On 27 November 2024, seven weeks after launch, Spotify shut new and development-mode apps out of Audio Features. We tried to find an alternative approach, but sadly that was the end of MoodTime.",
 			"tags": ["ai", "web app"],
 			"collaborators": ["maxitect", "gurtatiLND", "Gaajia"]
 		},
