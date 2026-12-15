@@ -5,6 +5,7 @@ import {
 	extractFromScript,
 	extractFromSvelte,
 	looksLikeProse,
+	stableIds,
 	structureWarnings,
 	type ProseEdit,
 	type ProseEntry
@@ -84,6 +85,35 @@ describe('extractFromSvelte', () => {
 		const sorted = [...entries].sort((a, b) => a.start - b.start);
 		for (let index = 1; index < sorted.length; index++)
 			expect(sorted[index].start).toBeGreaterThanOrEqual(sorted[index - 1].end);
+	});
+});
+
+describe('stableIds', () => {
+	const json = (extra: string): string =>
+		`{\n${extra}\t"intro": "The first card on the shelf, and the dustiest.",\n\t"outro": "The last card, and the one nobody reads."\n}\n`;
+	const idsOf = (source: string): string[] =>
+		stableIds(extractFromJson('site', 'cards.json', source)).map((entry) => entry.id);
+
+	it('keeps an id when the file grows above the entry', () => {
+		const grown = idsOf(json('\t"added": "A brand new card arrived overnight, unannounced.",\n'));
+		for (const id of idsOf(json(''))) expect(grown).toContain(id);
+	});
+
+	it('changes an id only for the entry whose text changed', () => {
+		const before = idsOf(json(''));
+		const after = idsOf(json('').replace('the dustiest', 'the least dusty'));
+		expect(after[1]).toBe(before[1]);
+		expect(after[0]).not.toBe(before[0]);
+	});
+
+	it('numbers identical text in the same context in source order', () => {
+		const source =
+			'<p>Same sentence, said twice over.</p>\n<p>Same sentence, said twice over.</p>\n';
+		const ids = stableIds(extractFromSvelte('site', 'Twice.svelte', source)).map(
+			(entry) => entry.id
+		);
+		expect(ids).toHaveLength(2);
+		expect(ids[1]).toBe(`${ids[0]}~2`);
 	});
 });
 
