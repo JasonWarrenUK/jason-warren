@@ -12,6 +12,7 @@
  * refused rather than guessed at.
  */
 
+import { createHash } from 'node:crypto';
 import { parse as parseSvelte } from 'svelte/compiler';
 import ts from 'typescript';
 
@@ -31,7 +32,11 @@ export type ProseKind =
 	| 'json';
 
 export interface ProseEntry {
-	/** Stable within one extraction: repo, file and source offset. */
+	/**
+	 * Repo, file and a hash of the entry's context and text (see `stableIds`), so
+	 * it survives the file growing or shrinking around it and changes only when
+	 * the entry's own text does.
+	 */
 	id: string;
 	repo: string;
 	/** Path relative to the repo root. */
@@ -184,6 +189,29 @@ export function looksLikeProse(
 }
 
 const ANCHOR = 24;
+
+/**
+ * Give one file's entries ids that outlive the next rebuild. An id made from a
+ * source offset breaks the moment anything above it changes, which would cut a
+ * saved draft loose from its entry every night. Hashing the context and text
+ * instead keeps an edit attached until its own text changes. Identical text in
+ * the same context is numbered in source order (`~2`, `~3`).
+ */
+export function stableIds<T extends ProseEntry>(entries: T[]): T[] {
+	const seen = new Map<string, number>();
+	const ids = new Map<T, string>();
+	for (const entry of [...entries].sort((a, b) => a.start - b.start)) {
+		const digest = createHash('sha1')
+			.update(`${entry.context}\u0000${entry.text}`)
+			.digest('hex')
+			.slice(0, 12);
+		const base = `${entry.repo}:${entry.file}:${digest}`;
+		const count = (seen.get(base) ?? 0) + 1;
+		seen.set(base, count);
+		ids.set(entry, count === 1 ? base : `${base}~${count}`);
+	}
+	return entries.map((entry) => ({ ...entry, id: ids.get(entry)! }));
+}
 
 function lineAt(source: string, offset: number): number {
 	let line = 1;

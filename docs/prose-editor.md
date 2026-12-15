@@ -40,8 +40,14 @@ The rules live in `scripts/prose-rules.ts` (evaluation, shared with the page) an
 
 - `scripts/prose-lib.ts`: finds prose in Svelte markup and attributes, TS/JS string literals and JSON values, and writes edits back. Each entry records its exact source span plus the 24 characters either side; an edit lands only where all three still match, so a file that has moved on is reported, never guessed at.
 - `scripts/prose-extract.ts` (`bun run prose:extract --out inventory.json`): builds the list the artefact shows. Expects `../explainers` and `../goblin-mode` beside this repo, or `PROSE_REPOS_ROOT`.
-- `scripts/prose-build.ts` (`bun run prose:build [--out .prose-editor]`): writes the artefact's `index.html` (the page in `scripts/prose-editor/page.html` with the rules compiled in) and a fresh `inventory.json`. Publish both files to the artefact.
+- `scripts/prose-build.ts` (`bun run prose:build [--out .prose-editor]`): writes the artefact's `index.html` (the page in `scripts/prose-editor/page.html` with the rules compiled in) and a fresh `inventory.json`. Publish both files to the artefact. With `--against <dir> [--edits edits.json]` it also compares the build with the live files saved in `<dir>` and writes `report.json`: whether anything changed (timestamps and commit hashes don't count) and which unapplied edits no longer match an entry.
 - `scripts/prose-apply.ts` (`bun run prose:apply batch.json [--dry-run]`): applies a batch across the three repos and runs Prettier where the repo uses it. Exit code 2 means something was skipped.
+
+## Keeping it current
+
+The scheduled task **Prose editor refresh** runs nightly at 05:27 London, after Toybox to site, so the night's new toy is in. It checks out `main` of all three repos, saves the artefact's live `index.html` and `inventory.json` and its `edits` collection, runs `bun run prose:build --against`, and republishes both files only when `report.json` says `changed`. A night with nothing new ends quietly.
+
+Entry ids are the repo, the file and a hash of the entry's context and text, so a saved draft stays attached however much the file around it moves. It comes loose only when its own text changes in the source; the editor then shows a banner, and the nightly run reports each such edit by its original text instead of dropping it. Ids made before 15 Dec were source offsets and are all different.
 
 ## Applying a batch (for Claude)
 
@@ -49,6 +55,6 @@ The rules live in `scripts/prose-rules.ts` (evaluation, shared with the page) an
 2. Save the records as a JSON array and run `bun run prose:apply batch.json --dry-run`, then without `--dry-run`, with all three repos on a fresh branch from `main`.
 3. Run each touched repo's checks (here: `bun run lint`, `bun run check`, `bun run test`), then open one PR per repo. Quote each edit's `note` in the PR, and list anything skipped and why.
 4. Write back: set each applied edit's `state` to `applied`, and the batch's `state` (`applied` or `partly applied`), `prs` (`[{repo, url}]`) and `report` (one line naming anything skipped).
-5. Once the PRs merge, run `bun run prose:build` and republish both files to the artefact, so the editor shows the new text and current rules.
+5. Once the PRs merge, the nightly refresh picks the new text up. To see it sooner, run `bun run prose:build` and republish both files to the artefact.
 
 Markup entries are edited as source: inline tags and `{expressions}` stay in the text. The editor warns when an edit drops or adds one, and so does `prose:apply`.

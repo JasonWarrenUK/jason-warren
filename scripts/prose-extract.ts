@@ -24,6 +24,7 @@ import {
 	extractFromJson,
 	extractFromScript,
 	extractFromSvelte,
+	stableIds,
 	type ProseEntry
 } from './prose-lib.ts';
 import { ruleGoblinMode, ruleJasonWarren, type RuledEntry } from './prose-rule-map.ts';
@@ -201,7 +202,7 @@ export function extractRepo(scope: RepoScope): RuledEntry[] {
 			if (ALWAYS_EXCLUDE.some((pattern) => pattern.test(file))) continue;
 			if (scope.exclude.some((pattern) => pattern.test(file))) continue;
 			const source = readFileSync(path, 'utf8');
-			const found = file.endsWith('.svelte')
+			const extracted = file.endsWith('.svelte')
 				? extractFromSvelte(scope.repo, file, source)
 				: /\.(ts|js)$/.test(file)
 					? extractFromScript(scope.repo, file, source, {
@@ -211,6 +212,7 @@ export function extractRepo(scope: RepoScope): RuledEntry[] {
 					: file.endsWith('.json') && !file.endsWith('.schema.json')
 						? extractFromJson(scope.repo, file, source)
 						: [];
+			const found = stableIds(extracted);
 			const area = scope.areaFor(file);
 			const kept = scope.skipContext
 				? found.filter((entry) => !scope.skipContext!.test(entry.context))
