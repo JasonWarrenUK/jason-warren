@@ -106,6 +106,36 @@
 			"genres": ["puzzle"],
 			"themes": ["literature", "mythology"],
 			"imageAlt": "Title screen of Meanwhile, Sir Gawain: the gold title over a woven thread, three mounted knights with coloured pennants riding towards a castle under a full moon, and the menu A new book, Today's book and How to play."
+		},
+		{
+			"slug": "ten-into-four",
+			"title": "Ten Into Four",
+			"url": "https://claude.ai/artifact/CHsupc3JykpEh19iBc2w37",
+			"date": "2026-12-15T15:56:49Z",
+			"summary": "A post-punk band, ten parts and four tracks of tape. Bounce tracks together to make room, knowing every copy dulls the hi-hats and anything sharing a track can clash. Choose what gets to wear out, then press Play and hear exactly what you've done to them.",
+			"genres": ["strategy", "puzzle"],
+			"themes": ["music", "history"],
+			"imageAlt": "Title screen of Ten Into Four: the striped title beside a reel-to-reel tape machine with four VU meters, a red Recording sign overhead, a city window at dusk, and the menu Learn the desk, New session, Today's session, How to play, Record box and a Hard switch."
+		},
+		{
+			"slug": "not-one-ox",
+			"title": "Not One Ox",
+			"url": "https://claude.ai/artifact/8q79mjEjSS3retjkfsWXUB",
+			"date": "2026-12-15T15:57:38Z",
+			"summary": "Essex, 1086, and the King wants it all written down. Design the Domesday return one column at a time as each hundred's jurors swear: whatever your columns can't hold goes unrecorded, and royal riders keep arriving with new questions. Real hundreds, real lords, real Walthamstow.",
+			"genres": ["strategy"],
+			"themes": ["history", "historiography"],
+			"imageAlt": "Title screen of Not One Ox: a painted Essex field with a ploughman, two oxen, a church, a watermill and a written return, the red and black title beneath, and the menu Begin the campaign, Today's circuit, A new circuit, Hard, Enter a code and How to play."
+		},
+		{
+			"slug": "azure-a-bend-or",
+			"title": "Azure, a Bend Or",
+			"url": "https://claude.ai/artifact/9Wh3uc8pSzZSTFyaJipcJ1",
+			"date": "2026-12-15T16:50:25Z",
+			"summary": "Be the herald keeping the roll: no two houses may bear the same arms. Earls pay handsomely for plain shields, kin want to sit one step from their head and strangers must keep two away, until the simple arms run out. Born of a real 1385 row in which Chaucer gave evidence.",
+			"genres": ["puzzle", "strategy"],
+			"themes": ["history", "colour"],
+			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play."
 		}
 	]
 }
