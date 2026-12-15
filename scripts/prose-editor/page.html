@@ -335,8 +335,13 @@
 				padding: 2px 6px;
 				overflow-wrap: anywhere;
 			}
-			.meta a {
+			.meta .end {
 				margin-left: auto;
+				display: flex;
+				gap: 10px;
+				align-items: center;
+			}
+			.meta a {
 				font-size: 13px;
 				white-space: nowrap;
 			}
@@ -467,6 +472,73 @@
 			}
 			.entry.failing {
 				border-color: var(--pen);
+			}
+			.approve {
+				min-height: 36px;
+				padding: 0 12px;
+				border-radius: 18px;
+				border: 1px solid var(--rule);
+				background: var(--card);
+				font-size: 13px;
+				font-weight: 600;
+				color: var(--ok);
+				white-space: nowrap;
+			}
+			.approve:hover {
+				border-color: var(--ok);
+			}
+			.entry.approved {
+				box-shadow: inset 3px 0 0 var(--ok);
+			}
+			.entry.approved textarea {
+				background: none;
+			}
+			.entry.approved .approve {
+				color: var(--muted);
+			}
+			.badge {
+				font-size: 12.5px;
+				font-weight: 600;
+				color: var(--ok);
+			}
+			.since {
+				margin-top: 8px;
+				font-size: 13.5px;
+				color: var(--muted);
+			}
+			.since .diff {
+				margin-top: 4px;
+				color: var(--text);
+			}
+			.stub {
+				display: flex;
+				gap: 10px;
+				align-items: center;
+				flex-wrap: wrap;
+				border: 1px dashed var(--rule);
+				border-radius: 10px;
+				padding: 4px 4px 4px 14px;
+				margin-bottom: 10px;
+				font-size: 13.5px;
+				color: var(--muted);
+			}
+			.stub span {
+				flex: 1;
+				min-width: 160px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.stub b {
+				color: var(--ok);
+				font-weight: 600;
+			}
+			.chip.toggle {
+				margin-left: auto;
+			}
+			.areas .n.done {
+				color: var(--ok);
+				font-weight: 600;
 			}
 			.warn {
 				color: var(--ochre);
@@ -740,11 +812,21 @@
 				let inventory = null;
 				let byId = new Map();
 				let edits = new Map(); // entryId -> edit record
+				let approvals = new Map(); // entryId -> approval record ({ text } is the copy approved)
+				let changedSince = new Map(); // entryId -> an older approval of this spot, before its text changed
 				let batches = [];
 				let db = null;
 				let mode = 'local';
-				let view = store.get('view', { repo: 'jason-warren', area: null, kind: 'all', query: '' });
+				let view = {
+					repo: 'jason-warren',
+					area: null,
+					kind: 'all',
+					query: '',
+					showApproved: false,
+					...store.get('view', {})
+				};
 				let shown = PAGE;
+				let made = '';
 				const timers = new Map();
 
 				function structureOf(kind, text) {
@@ -803,6 +885,91 @@
 					return [...edits.values()].filter(
 						(e) => e.state === 'draft' && e.proposed !== e.original
 					);
+				}
+
+				// Approvals: "this copy is fine". An entry's id hashes its text, so a reworded
+				// entry gets a new id and comes back for review; the text check is belt and braces.
+				const isApproved = (e) => {
+					const a = approvals.get(e.id);
+					return !!a && a.text === e.text;
+				};
+				/** Hidden from the list: approved, with no edit of its own in flight. */
+				const isHidden = (e) => !view.showApproved && isApproved(e) && !edits.has(e.id);
+				const toReview = (list) => list.reduce((n, e) => n + (isApproved(e) ? 0 : 1), 0);
+				/**
+				 * Approvals whose entry has gone are kept, and matched to the entry that replaced
+				 * them (same file and context, one anchor unchanged) so the card can show what moved.
+				 */
+				function linkChanged() {
+					changedSince = new Map();
+					const loose = [...approvals.values()].filter((a) => !byId.has(a.entryId));
+					if (!loose.length) return;
+					const bySpot = new Map();
+					for (const e of inventory.entries) {
+						if (isApproved(e)) continue;
+						const key = e.repo + '\u0000' + e.file + '\u0000' + e.context;
+						if (!bySpot.has(key)) bySpot.set(key, []);
+						bySpot.get(key).push(e);
+					}
+					for (const a of loose) {
+						const near = (
+							bySpot.get(a.repo + '\u0000' + a.file + '\u0000' + a.context) || []
+						).filter((e) => e.before === a.before || e.after === a.after);
+						if (near.length === 1 && !changedSince.has(near[0].id)) changedSince.set(near[0].id, a);
+					}
+				}
+				function approvalRecord(e) {
+					return {
+						entryId: e.id,
+						repo: e.repo,
+						file: e.file,
+						area: e.area,
+						context: e.context,
+						before: e.before,
+						after: e.after,
+						text: e.text,
+						approvedAt: new Date().toISOString()
+					};
+				}
+				async function saveApproval(entryId, record) {
+					if (mode === 'db') {
+						const ref = db.doc('approvals/' + docId(entryId));
+						if (record) await ref.set(record);
+						else await ref.delete();
+					} else store.set('approvals', [...approvals.values()]);
+				}
+				async function approve(e) {
+					const old = changedSince.get(e.id);
+					approvals.set(e.id, approvalRecord(e));
+					if (old) approvals.delete(old.entryId);
+					linkChanged();
+					try {
+						await saveApproval(e.id, approvals.get(e.id));
+						if (old) await saveApproval(old.entryId, null);
+					} catch (err) {
+						approvals.delete(e.id);
+						if (old) approvals.set(old.entryId, old);
+						linkChanged();
+						render();
+						$('banner').hidden = false;
+						$('bannertext').textContent =
+							'Could not save that approval: ' + (err && err.message ? err.message : 'try again');
+					}
+				}
+				async function unapprove(e) {
+					const had = approvals.get(e.id);
+					approvals.delete(e.id);
+					linkChanged();
+					try {
+						await saveApproval(e.id, null);
+					} catch (err) {
+						if (had) approvals.set(e.id, had);
+						linkChanged();
+						render();
+						$('banner').hidden = false;
+						$('bannertext').textContent =
+							'Could not undo that approval: ' + (err && err.message ? err.message : 'try again');
+					}
 				}
 
 				// Copy rules: RULES comes from scripts/prose-rules.ts, the same code the repo's own test of it runs.
@@ -867,10 +1034,15 @@
 							? 'All edits saved'
 							: 'Edits kept in this browser';
 					$('submit').disabled = n === 0;
+					const left = toReview(inventory.entries);
+					$('sum').textContent = left
+						? `${left.toLocaleString('en-GB')} of ${inventory.entries.length.toLocaleString('en-GB')} pieces of text left to review, read from main on ${made}`
+						: `All ${inventory.entries.length.toLocaleString('en-GB')} pieces of text approved, read from main on ${made}`;
 					$('repos').innerHTML = inventory.repos
 						.map((r) => {
 							const e = pending().filter((x) => x.repo === r.repo).length;
-							return `<button aria-pressed="${view.repo === r.repo && !view.query}" data-repo="${esc(r.repo)}">${esc(REPO_LABELS[r.repo] || r.repo)}<span class="n">${r.count.toLocaleString('en-GB')}</span>${e ? `<span class="e">· ${e} edited</span>` : ''}</button>`;
+							const todo = toReview(inventory.entries.filter((x) => x.repo === r.repo));
+							return `<button aria-pressed="${view.repo === r.repo && !view.query}" data-repo="${esc(r.repo)}" title="${todo.toLocaleString('en-GB')} of ${r.count.toLocaleString('en-GB')} left to review">${esc(REPO_LABELS[r.repo] || r.repo)}<span class="n">${todo ? todo.toLocaleString('en-GB') : '✓'}</span>${e ? `<span class="e">· ${e} edited</span>` : ''}</button>`;
 						})
 						.join('');
 				}
@@ -878,7 +1050,7 @@
 				function areasFor(repo) {
 					const map = new Map();
 					for (const e of inventory.entries)
-						if (e.repo === repo) map.set(e.area, (map.get(e.area) || 0) + 1);
+						if (e.repo === repo) map.set(e.area, (map.get(e.area) || 0) + (isApproved(e) ? 0 : 1));
 					return [...map].sort((a, b) => {
 						const pa = a[0].startsWith('/')
 							? 0
@@ -902,13 +1074,13 @@
 					$('areas').innerHTML = areas
 						.map(
 							([a, n]) =>
-								`<li><button data-area="${esc(a)}" aria-current="${!view.query && a === view.area}"><span class="label">${esc(a)}</span>${editedIn(a) ? `<span class="e">${editedIn(a)}</span>` : ''}<span class="n">${n}</span></button></li>`
+								`<li><button data-area="${esc(a)}" aria-current="${!view.query && a === view.area}"><span class="label">${esc(a)}</span>${editedIn(a) ? `<span class="e">${editedIn(a)}</span>` : ''}<span class="n${n ? '' : ' done'}" title="${n ? n + ' left to review' : 'All approved'}">${n || '✓'}</span></button></li>`
 						)
 						.join('');
 					$('areapick').innerHTML = areas
 						.map(
 							([a, n]) =>
-								`<option value="${esc(a)}"${a === view.area ? ' selected' : ''}>${esc(a)} (${n})</option>`
+								`<option value="${esc(a)}"${a === view.area ? ' selected' : ''}>${esc(a)} (${n ? n + ' to review' : 'all approved'})</option>`
 						)
 						.join('');
 				}
@@ -930,6 +1102,9 @@
 					if (view.kind === 'warnings') list = list.filter((e) => findingsFor(e).length);
 					return list;
 				}
+				function visibleEntries(list) {
+					return view.showApproved ? list : list.filter((e) => !isHidden(e));
+				}
 
 				function entryHTML(e) {
 					const ed = edits.get(e.id);
@@ -938,40 +1113,53 @@
 					const changed = ed && ed.proposed !== e.text;
 					const code = e.kind === 'markup' || e.kind === 'template-source';
 					const found = findingsHTML(e);
-					return `<article class="entry${changed ? ' edited' : ''}${locked ? ' locked' : ''}${found.includes('class="fail"') ? ' failing' : ''}${code && /[<{]/.test(e.text) ? ' code' : ''}" data-id="${esc(e.id)}">
-		<div class="meta"><span class="ctx">${esc(e.context)}</span><span class="kind">${esc(KIND_LABELS[e.kind] || e.kind)}</span>${view.query ? `<span>${esc(REPO_LABELS[e.repo])} · ${esc(e.area)}</span>` : ''}<a href="${esc(ghLink(e))}" target="_blank" rel="noopener">line ${e.line}</a></div>
+					const approved = isApproved(e);
+					const earlier = !approved && changedSince.get(e.id);
+					// Approving vouches for the text on the site, so not while an edit is in flight.
+					const approveButton = approved
+						? `<span class="badge">Approved</span><button class="approve" data-unapprove>Unapprove</button>`
+						: ed
+							? ''
+							: `<button class="approve" data-approve aria-label="Approve this text: it is fine as it is">Approve</button>`;
+					return `<article class="entry${approved ? ' approved' : ''}${changed ? ' edited' : ''}${locked ? ' locked' : ''}${found.includes('class="fail"') ? ' failing' : ''}${code && /[<{]/.test(e.text) ? ' code' : ''}" data-id="${esc(e.id)}">
+		<div class="meta"><span class="ctx">${esc(e.context)}</span><span class="kind">${esc(KIND_LABELS[e.kind] || e.kind)}</span>${view.query ? `<span>${esc(REPO_LABELS[e.repo])} · ${esc(e.area)}</span>` : ''}<span class="end"><a href="${esc(ghLink(e))}" target="_blank" rel="noopener">line ${e.line}</a>${approveButton}</span></div>
 		<textarea aria-label="Text at ${esc(e.file)} line ${e.line}" spellcheck="true" lang="en-GB"${locked ? ' readonly' : ''} rows="${Math.min(12, Math.ceil(value.length / 90) || 1)}">${esc(value)}</textarea>
 		${changed ? `<div class="diff">${wordDiff(e.text, ed.proposed)}</div>` : ''}
+		${earlier ? `<div class="since">Changed since you approved it on ${esc(new Date(earlier.approvedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}:<div class="diff">${wordDiff(earlier.text, e.text)}</div></div>` : ''}
 		<ul class="findings" aria-live="polite">${found}</ul>
 		${changed || (ed && ed.note) ? `<div class="tools">${locked ? `<span class="state">Submitted in batch ${esc(ed.batch)}; waiting for its PR.</span>` : `<input class="note" placeholder="Note for the PR (optional)" aria-label="Note for this edit" value="${esc(ed.note || '')}"><button class="btn quiet" data-revert>Undo edit</button><span class="state" data-state></span>`}</div>` : ''}
 	</article>`;
 				}
 
 				function renderList() {
-					const list = currentEntries();
+					const all = currentEntries();
+					const list = visibleEntries(all);
+					const approvedHere = all.filter(isApproved).length;
 					if (view.query) {
 						$('title').textContent = `Search: “${view.query}”`;
 						$('subtitle').textContent =
-							`${list.length.toLocaleString('en-GB')} match${list.length === 1 ? '' : 'es'} across all three sites.`;
+							`${all.length.toLocaleString('en-GB')} match${all.length === 1 ? '' : 'es'} across all three sites${approvedHere ? `, ${approvedHere.toLocaleString('en-GB')} approved` : ''}.`;
 					} else {
 						$('title').textContent = view.area;
 						$('subtitle').textContent =
-							`${REPO_LABELS[view.repo]} · ${list.length.toLocaleString('en-GB')} pieces of text. Edit in place; changes save as you type.`;
+							`${REPO_LABELS[view.repo]} · ${all.length.toLocaleString('en-GB')} pieces of text${approvedHere ? `, ${approvedHere.toLocaleString('en-GB')} approved` : ''}. Edit in place; changes save as you type. Approve what's fine and it stays out of the way until it changes.`;
 					}
-					$('filters').innerHTML = [
-						['all', 'Everything'],
-						['sentences', 'Sentences only'],
-						['edited', 'Edited'],
-						['warnings', 'Has warnings']
-					]
-						.map(
-							([k, l]) =>
-								`<button class="chip" data-kind="${k}" aria-pressed="${view.kind === k}">${l}</button>`
-						)
-						.join('');
+					$('filters').innerHTML =
+						[
+							['all', 'Everything'],
+							['sentences', 'Sentences only'],
+							['edited', 'Edited'],
+							['warnings', 'Has warnings']
+						]
+							.map(
+								([k, l]) =>
+									`<button class="chip" data-kind="${k}" aria-pressed="${view.kind === k}">${l}</button>`
+							)
+							.join('') +
+						`<button class="chip toggle" data-toggle-approved aria-pressed="${view.showApproved}">Show approved${approvedHere ? ` (${approvedHere.toLocaleString('en-GB')})` : ''}</button>`;
 					if (!list.length) {
 						$('list').innerHTML =
-							`<p class="empty">${view.kind === 'edited' ? 'Nothing edited here yet.' : view.kind === 'warnings' ? 'Nothing here breaks a rule.' : 'No text matches.'}</p>`;
+							`<p class="empty">${all.length && !view.showApproved ? `All ${all.length === 1 ? 'of it' : all.length.toLocaleString('en-GB')} approved. It comes back here if the text changes on the site; <b>Show approved</b> brings it back now.` : view.kind === 'edited' ? 'Nothing edited here yet.' : view.kind === 'warnings' ? 'Nothing here breaks a rule.' : 'No text matches.'}</p>`;
 						return;
 					}
 					let html = '',
@@ -1173,6 +1361,39 @@
 						refreshFindings(entry.id);
 						renderHeader();
 						renderAreas();
+					} else if (t.hasAttribute('data-approve')) {
+						const card = t.closest('.entry');
+						const entry = byId.get(card.dataset.id);
+						approve(entry);
+						renderHeader();
+						renderAreas();
+						if (view.showApproved) {
+							const fresh = document.createElement('div');
+							fresh.innerHTML = entryHTML(entry);
+							card.replaceWith(fresh.firstElementChild);
+						} else {
+							// Fold the card to a one-line stub so the list doesn't jump, with a way back.
+							const stub = document.createElement('div');
+							stub.className = 'stub';
+							stub.dataset.id = entry.id;
+							stub.innerHTML = `<b>Approved</b><span>${esc(entry.text)}</span><button class="btn quiet" data-undo-approve>Undo</button>`;
+							card.replaceWith(stub);
+							stub.querySelector('button').focus();
+						}
+					} else if (t.hasAttribute('data-unapprove') || t.hasAttribute('data-undo-approve')) {
+						const holder = t.closest('[data-id]');
+						const entry = byId.get(holder.dataset.id);
+						unapprove(entry);
+						const fresh = document.createElement('div');
+						fresh.innerHTML = entryHTML(entry);
+						holder.replaceWith(fresh.firstElementChild);
+						refreshFindings(entry.id);
+						renderHeader();
+						renderAreas();
+					} else if (t.hasAttribute('data-toggle-approved')) {
+						view.showApproved = !view.showApproved;
+						shown = PAGE;
+						render();
 					} else if (t.id === 'submit') openSubmit();
 					else if (t.dataset.jump) jumpTo(t.dataset.jump);
 				});
@@ -1338,6 +1559,8 @@
 						mode = 'local';
 						for (const d of store.get('drafts', []))
 							if (byId.has(d.entryId)) edits.set(d.entryId, d);
+						for (const a of store.get('approvals', [])) approvals.set(a.entryId, a);
+						linkChanged();
 						$('banner').hidden = false;
 						$('bannertext').textContent =
 							'Saved data is unavailable here, so edits are kept in this browser only. Submitting gives you a batch to copy and paste to Claude.';
@@ -1392,6 +1615,22 @@
 								'Could not read saved edits. Edits you make now still try to save.';
 						}
 					);
+					db.collection('approvals').onSnapshot(
+						(snap) => {
+							approvals = new Map(snap.docs.map((d) => [d.data().entryId, { ...d.data() }]));
+							linkChanged();
+							const typing =
+								document.activeElement &&
+								document.activeElement.closest &&
+								document.activeElement.closest('.entry');
+							if (!typing && !document.querySelector('.stub')) render();
+							else {
+								renderHeader();
+								renderAreas();
+							}
+						},
+						() => {}
+					);
 					db.collection('batches').onSnapshot(
 						(snap) => {
 							batches = snap.docs.map((d) => ({ ...d.data() }));
@@ -1428,13 +1667,11 @@
 								dependents.get(dep).add(e.id);
 							}
 					}
-					const made = new Date(inventory.generatedAt).toLocaleDateString('en-GB', {
+					made = new Date(inventory.generatedAt).toLocaleDateString('en-GB', {
 						day: 'numeric',
 						month: 'long',
 						year: 'numeric'
 					});
-					$('sum').textContent =
-						`${inventory.entries.length.toLocaleString('en-GB')} pieces of text across three sites, read from main on ${made}`;
 					if (!inventory.repos.some((r) => r.repo === view.repo))
 						view.repo = inventory.repos[0].repo;
 					if (view.query) $('search').value = view.query;

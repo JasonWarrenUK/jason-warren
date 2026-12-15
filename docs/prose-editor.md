@@ -14,6 +14,14 @@ Drift edits overlays through the TypeScript AST, splicing one property at a time
 
 Text that the page builds at run time (counts, dates, "Next in …" labels) has no single source string, so it is not listed; its fixed parts are.
 
+## Approving copy
+
+**Approve** on a card says the text is fine as it stands. Approved cards drop out of the list, so what is left is what still needs reading: the header counts it (`4,812 of 4,961 left to review`), the site tabs and page list count it per site and page, and a page with nothing left shows a tick. **Show approved** brings them back, with **Unapprove** on each. A card with an unsent edit has no Approve button, since the approval is for the text on the site, not the draft.
+
+An approval holds while the text does. Entry ids hash the text, so when a sentence changes on the site, its entry comes back unapproved. Where the editor can tell which spot it was (same file and context, one neighbouring anchor unchanged), the card says **Changed since you approved it** with a diff from the approved wording. Approving it again clears the old record.
+
+Approvals live in the artefact's `approvals` collection, one document per entry (`approvals/<base64url(entryId)>`: entry id, repo, file, area, context, the two anchors, the approved `text` and `approvedAt`), apart from `edits` and `batches`. Without the database they stay in the browser, like drafts. Nothing in the repo reads them: applying a batch and the nightly refresh leave them alone, and an approval whose text has gone simply stops matching.
+
 ## Warnings as you type
 
 Each entry carries the copy rules its repo's tests enforce, so the editor says so before a batch goes anywhere near a PR:
@@ -47,7 +55,7 @@ The rules live in `scripts/prose-rules.ts` (evaluation, shared with the page) an
 
 The scheduled task **Prose editor refresh** runs nightly at 05:27 London, after Toybox to site, so the night's new toy is in. It checks out `main` of all three repos, saves the artefact's live `index.html` and `inventory.json` and its `edits` collection, runs `bun run prose:build --against`, and republishes both files only when `report.json` says `changed`. A night with nothing new ends quietly.
 
-Entry ids are the repo, the file and a hash of the entry's context and text, so a saved draft stays attached however much the file around it moves. It comes loose only when its own text changes in the source; the editor then shows a banner, and the nightly run reports each such edit by its original text instead of dropping it. Ids made before 15 Dec were source offsets and are all different.
+Entry ids are the repo, the file and a hash of the entry's context and text, so a saved draft or approval stays attached however much the file around it moves. It comes loose only when its own text changes in the source; the editor then shows a banner, and the nightly run reports each such edit by its original text instead of dropping it. Ids made before 15 Dec were source offsets and are all different.
 
 ## Applying a batch (for Claude)
 
