@@ -10,9 +10,11 @@
 	import { decodeTagSet } from '$lib/url-state.js';
 	import {
 		BANGER_LABEL,
+		STINKER_LABEL,
 		currentToySlug,
 		toyDay,
 		toyImagePath,
+		toySticker,
 		TOY_IMAGE_WIDTH,
 		TOY_IMAGE_HEIGHT,
 		type Toy
@@ -27,8 +29,10 @@
 	let { data }: Props = $props();
 
 	// Rows: how it plays (?genres=), what it is about (?themes=) and, once
-	// Jason has flagged any toy, his Certified Banger mark (?banger=) on a row
-	// of its own. Any chip within a row, every row with a selection. Prerender has no query
+	// Jason has flagged any toy, his stickers (Certified Banger, Proper
+	// Stinker) on a row of their own (?banger=, the param it had before
+	// stinkers existed, so old links still work). A sticker gets a chip only
+	// once some toy wears it. Any chip within a row, every row with a selection. Prerender has no query
 	// string, so the server always renders the full list.
 	// Filters apply only once hydrated. Hydration has to see exactly what the
 	// server rendered (everything), or Svelte reuses a server-rendered card
@@ -45,16 +49,29 @@
 	});
 	const readParam = (name: string): Set<string> =>
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
-	const bangerFacet: Facet<Toy> = {
-		param: 'banger',
-		label: 'Sticker',
-		values: (toy) => (toy.banger ? [BANGER_LABEL] : []),
-		order: [BANGER_LABEL]
-	};
+	const stickerLabels = { banger: BANGER_LABEL, stinker: STINKER_LABEL } as const;
+	const stickerWords = { banger: 'Certified Banger', stinker: 'Proper Stinker' } as const;
+	const stickerOrder = $derived(
+		(['banger', 'stinker'] as const)
+			.filter((sticker) => data.toys.some((toy) => toySticker(toy) === sticker))
+			.map((sticker) => stickerLabels[sticker])
+	);
 	const facets: Facet<Toy>[] = $derived([
 		{ param: 'genres', label: 'Genre', values: (toy) => toy.genres },
 		{ param: 'themes', label: 'Theme', values: (toy) => toy.themes },
-		...(data.toys.some((toy) => toy.banger) ? [bangerFacet] : [])
+		...(stickerOrder.length > 0
+			? [
+					{
+						param: 'banger',
+						label: 'Sticker',
+						values: (toy: Toy) => {
+							const sticker = toySticker(toy);
+							return sticker ? [stickerLabels[sticker]] : [];
+						},
+						order: stickerOrder
+					}
+				]
+			: [])
 	]);
 	const filtered = $derived(applyFacets(data.toys, facets, readParam));
 	const visibleToys = $derived(filtered.visible);
@@ -85,11 +102,13 @@
 
 	<ol class="toys">
 		{#each visibleToys as toy (toy.slug)}
+			{@const sticker = toySticker(toy)}
 			<GalleryCard
 				id={toy.slug}
 				title={toy.title}
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
-				cornerSticker={toy.banger ? 'Certified Banger' : undefined}
+				cornerSticker={sticker && stickerWords[sticker]}
+				cornerStickerTone={sticker === 'stinker' ? 'scorn' : 'praise'}
 				image={toy.imageAlt
 					? {
 							src: `${base}${toyImagePath(toy.slug)}`,
