@@ -109,7 +109,7 @@
 		<h1>Experiments</h1>
 		<p class="page__intro">
 			Built mostly to find out whether I could. Few of them are finished, several are overtly
-			hostile and none of them are going on my CB.
+			hostile and none of them are going on my CV.
 		</p>
 	</header>
 
