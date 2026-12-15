@@ -16,8 +16,8 @@
 </script>
 
 <Seo
-	title="Jason Warren | Developer Goblin"
-	description="Jason Warren's corner of the web: a developer portfolio, Goblin Mode for Claude Code and a gallery of games and explainers."
+	title="Jason Warren | Dev Goblin"
+	description="Jason Warren's lair: a developer portfolio, a Claude Code plugin marketplace and a gallery of games & explainers."
 />
 
 <div class="entry" data-aesthetic="front">
@@ -51,7 +51,7 @@
 					{#if doorLines[hub.path]}
 						<p class="door__line">{doorLines[hub.path]}</p>
 					{/if}
-					<span class="door__go" aria-hidden="true">Go in →</span>
+					<span class="door__go" aria-hidden="true">In you go →</span>
 				</a>
 			</li>
 		{/each}
