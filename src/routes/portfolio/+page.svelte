@@ -67,10 +67,7 @@
 	<header class="page__intro">
 		<h1 class="page__name">Jason Warren</h1>
 		{#if audience === 'developer'}
-			<p class="page__bio">
-				I build data models that make complex things easy to use. The hard part is finding the
-				representation that's faithful to the world and tractable for the application on top of it.
-			</p>
+			<p class="page__bio">I build data models that make complex things easy to represent.</p>
 		{:else}
 			<p class="page__bio">
 				I write software; I'm particularly interested in the part of it that decides how to
