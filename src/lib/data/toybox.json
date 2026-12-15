@@ -135,7 +135,8 @@
 			"summary": "Be the herald keeping the roll: no two houses may bear the same arms. Earls pay handsomely for plain shields, kin want to sit one step from their head and strangers must keep two away, until the simple arms run out. Born of a real 1385 row in which Chaucer gave evidence.",
 			"genres": ["puzzle", "strategy"],
 			"themes": ["history", "colour"],
-			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play."
+			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play.",
+			"banger": true
 		}
 	]
 }
