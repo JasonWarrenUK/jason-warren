@@ -19,14 +19,14 @@
 		{
 			"slug": "hungry-piglet",
 			"title": "The Ballad of the Hungry Piglet",
-			"strapline": "A hungry piglet's three attempts on a cracker",
+			"strapline": "Pig is hungry. Pig wants cracker",
 			"month": "2021-07",
 			"link": {
 				"kind": "play",
 				"url": "https://neurosocialist.itch.io/ballad-of-the-hungry-piglet"
 			},
 			"repo": "https://github.com/JasonWarrenUK/hungry-piglet",
-			"summary": "Rupert J Piggit is hungry and would quite like a cracker. Over three playthroughs you help him find it, get it and eat it, while he narrates in phonetic piglet and the rabbit gets on with fighting Ganon. The ending judges all three runs together.",
+			"summary": "Rupert J Piggit is hungry and would quite like a cracker. Over three playthroughs you help him find it, get it and eat it.",
 			"arc": "Begun the same month as [the brothers](#my-brothers-counting) and built over the next seven: my first big ink project. Where the brothers were four tiny state machines, this has variables, functions, a debug mode with its own developer menu and a results sorter that reads three playthroughs as one score. It was also my first go at release discipline, with a dated build kept for every version.",
 			"tags": ["interactive fiction", "game"],
 			"imageAlt": "Mid-game in The Ballad of the Hungry Piglet: the rabbit announces she is going to fight Ganon, Rupert replies in misspelt piglet that it is almost time for tea, and one choice waits below: This isn't really that important, Rupert."
@@ -34,7 +34,7 @@
 		{
 			"slug": "melonhead",
 			"title": "Melonhead",
-			"strapline": "A birthday present disguised as an HR terminal",
+			"strapline": "Birthday present/Kafka-esque HR onboarding",
 			"month": "2022-05",
 			"link": {
 				"kind": "play",
@@ -55,7 +55,7 @@
 				"url": "https://fac29a.github.io/Pickpockets-For-Hire/"
 			},
 			"repo": "https://github.com/FAC29A/Pickpockets-For-Hire",
-			"summary": "The website of a Victorian firm of pickpockets, offering a roster of associates (Arabella Nozzle and Erstwhile Crumpkin among them), a rich diversity of service and an enquiry form. All HTML and CSS: the README promises zero JavaScript bugs.",
+			"summary": "The website of a Victorian firm of pickpockets, offering a roster of associates (including, of course, Arabella Nozzle and Erstwhile Crumpkin), “a rich diversity of service” and an enquiry form. All HTML and CSS, and therefore the README can genuinely promise 0 JavaScript bugs.",
 			"arc": "From the first month of FAC29, my first Founders and Coders cohort, and the first website I built with someone else. It was a fortnight of semantic HTML, CSS grid and coaxing a hand-drawn hero into place, plus my first pull requests and code reviews from a teammate.",
 			"tags": ["website", "absurd"],
 			"collaborators": ["Luciensday"],
@@ -64,14 +64,14 @@
 		{
 			"slug": "chronolecticon",
 			"title": "The Chronolecticon",
-			"strapline": "Translate English into Mandalorian, twice at once",
+			"strapline": "Translate English into Mandalorian (or Pirate)",
 			"month": "2023-10",
 			"link": {
 				"kind": "site",
 				"url": "https://fac29a.github.io/seriousTranslationTool/"
 			},
 			"repo": "https://github.com/FAC29A/seriousTranslationTool",
-			"summary": "A deadly serious translation tool from the fictional Nurpledurp Industries. Pick two target languages (Old English, Pig Latin, Mandalorian, Shakespeare or Pirate), type some English and get both translations side by side, courtesy of the Funtranslations API.",
+			"summary": "A deadly serious translation tool. Pick two target languages (Old English, Pig Latin, Mandalorian, Shakespeare or Pirate), type some English and get both translations side by side.",
 			"arc": "A month into FAC29, and the first time I fetched from somebody else's API: building a request URL from two dropdowns, awaiting two responses and putting both on the page. The free tier allows very few calls, so a polite message for when they run out was a feature in its own right.",
 			"tags": ["website", "absurd"],
 			"collaborators": ["PAZHames"]
@@ -86,7 +86,7 @@
 				"url": "https://fac29a.github.io/ToDoodle/"
 			},
 			"repo": "https://github.com/FAC29A/ToDoodle",
-			"summary": "A lightweight task manager: give a task a due date and one of five levels of importance, tick it off and hide the finished ones. Tasks survive a reload in local storage, and there's a dark mode that the commit log calls janky as hell.",
+			"summary": "The obligatory task manager project: give a task a due date and importance, tick it off, hide the finished ones. Tasks survive a reload in local storage, and there's a ~~janky as fuck~~ dark mode.",
 			"arc": "Two months into FAC29, and the first time I wrote tests: no framework, just a few helper functions loaded into the page and a test file that runs in the browser. It was also my first app whose state outlived the page, and the first where accessibility was checked rather than hoped for.",
 			"tags": ["website"],
 			"collaborators": ["Frannerz"],
@@ -109,7 +109,7 @@
 		{
 			"slug": "memory-bot",
 			"title": "Memory Bot",
-			"strapline": "A Discord bot that spreads flattering gossip",
+			"strapline": "Erroneously named Discord bot that spreads flattering gossip",
 			"month": "2023-11",
 			"link": {
 				"kind": "source",

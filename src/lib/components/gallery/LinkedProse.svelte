@@ -2,7 +2,10 @@
 	/**
 	 * Card prose with its links drawn in (see $lib/gallery/prose-links).
 	 *
-	 * Two kinds, styled apart because they go to different places:
+	 * Struck-through words (`~~janky~~`) render as <s>, so the crossing-out is
+	 * in the markup and reaches screen readers that announce it.
+	 *
+	 * Two kinds of link, styled apart because they go to different places:
 	 * - A link to another card stays in the room: a plain underline in the
 	 *   page's own accent. If that card is hidden by the filters, the page's
 	 *   `onMissingCard` clears them first, so the link never lands on nothing.
@@ -32,7 +35,9 @@
 	}
 </script>
 
-{#each segments as segment, index (index)}{#if segment.kind === 'text'}{segment.text}{:else if segment.kind === 'card'}<a
+{#each segments as segment, index (index)}{#if segment.kind === 'text'}{segment.text}{:else if segment.kind === 'struck'}<s
+			>{segment.text}</s
+		>{:else if segment.kind === 'card'}<a
 			href="#{segment.slug}"
 			class="prose-link"
 			onclick={(event) => followCard(event, segment.slug)}>{segment.text}</a

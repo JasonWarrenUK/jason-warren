@@ -100,7 +100,7 @@
 
 <Seo
 	title="Experiments | Jason Warren"
-	description="One-off builds by Jason Warren, from ink stories in 2020 to agents and teaching tools, each dated and placed in how he learned."
+	description="One-off builds by Jason Warren, from ink stories in 2020 to agents and teaching tools."
 />
 
 <div class="page">
@@ -108,9 +108,8 @@
 		<p class="page__eyebrow"><a href="{base}/gallery" class="link">Gallery</a></p>
 		<h1>Experiments</h1>
 		<p class="page__intro">
-			Things I built mostly to find out whether I could. None of them is finished and several are
-			rude. Read oldest first, they make a rough map of how I learned to do this, so each one says
-			where I was when I made it.
+			Built mostly to find out whether I could. Few of them are finished, several are overtly
+			hostile and none of them are going on my CV.
 		</p>
 	</header>
 
@@ -166,12 +165,12 @@
 						<LinkedProse text={experiment.summary} onMissingCard={showHiddenCard} />
 					</p>
 					<div class="experiment__note">
-						<h3 class="experiment__note-label">Where I was</h3>
+						<h3 class="experiment__note-label">Commentary</h3>
 						<p><LinkedProse text={experiment.arc} onMissingCard={showHiddenCard} /></p>
 					</div>
 					{#if experiment.postscript}
 						<div class="experiment__note">
-							<h3 class="experiment__note-label">Afterwards</h3>
+							<h3 class="experiment__note-label">Epilogue</h3>
 							<p><LinkedProse text={experiment.postscript} onMissingCard={showHiddenCard} /></p>
 						</div>
 					{/if}

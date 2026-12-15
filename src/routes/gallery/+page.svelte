@@ -13,16 +13,17 @@
 
 <Seo
 	title="Gallery | Jason Warren"
-	description="Games, interactive explainers and experiments by Jason Warren, plus a toybox a Claude job fills overnight. No reading about the code required."
+	description="Games, interactive explainers, experiments and an ongoing AI toybox laboratory."
 />
 
 <div class="page">
 	<header class="page__header">
 		<h1>Gallery</h1>
 		<p class="page__intro">
-			Things you can actually play with. Nothing here expects you to know or care how software
-			works, apart from the Experiments room. For the full story, the
-			<a href="{base}/portfolio" class="link">portfolio</a> has it.
+			Games, interactive explainers, experiments and an ongoing AI toybox laboratory. Head to the <a
+				href="{base}/portfolio"
+				class="link">portfolio</a
+			> for more serious work.
 		</p>
 	</header>
 
