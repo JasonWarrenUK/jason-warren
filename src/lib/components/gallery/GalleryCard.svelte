@@ -46,6 +46,11 @@
 	 * rather than the card so it stays on the picture when an opened card
 	 * spreads across the row, and it ignores the pointer so the corner still
 	 * opens the card. Its words are real text, read after the title.
+	 *
+	 * Its tone says which way the verdict goes. Praise is the banger's yellow;
+	 * scorn (the toybox's "Proper Stinker", Jason, 15 Dec 2026) is a bilious
+	 * green with stink lines rising off it, so the two can never be confused
+	 * at a glance.
 	 */
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
@@ -81,6 +86,8 @@
 		collaborators?: string[];
 		/** Words on a sticker across the face's top-right corner, e.g. "Certified Banger". */
 		cornerSticker?: string;
+		/** Which way the sticker's verdict goes: praise (the default) or scorn. */
+		cornerStickerTone?: 'praise' | 'scorn';
 		/** Everything the open card adds. */
 		detail: Snippet;
 	}
@@ -96,6 +103,7 @@
 		action,
 		collaborators = [],
 		cornerSticker,
+		cornerStickerTone = 'praise',
 		detail
 	}: Props = $props();
 
@@ -169,7 +177,21 @@
 				>
 			</svelte:element>
 			{#if cornerSticker}
-				<p class="gcard__corner corner-sticker" style={stickerStyle(id)}>{cornerSticker}</p>
+				<p
+					class="gcard__corner corner-sticker"
+					data-tone={cornerStickerTone}
+					style={stickerStyle(id)}
+				>
+					{#if cornerStickerTone === 'scorn'}<svg
+							class="gcard__fumes"
+							viewBox="0 0 36 24"
+							aria-hidden="true"
+							focusable="false"
+							><path
+								d="M6 22c-3-3 3-5 0-8s3-5 0-8M18 22c-3-3 3-5 0-8s3-5 0-8s3-4 1-6M30 22c-3-3 3-5 0-8s3-5 0-8"
+							/></svg
+						>{/if}{cornerSticker}
+				</p>
 			{/if}
 			{#if strapline}
 				{#if typeof strapline === 'string'}
@@ -259,6 +281,23 @@
 	}
 
 	/* Scuffs: pale patches where it has been rubbed, stronger on some copies. */
+	/* Scorn: a lumpier sticker, as if it has been sat on, with stink lines
+	   rising over the words. The lines sit inside the sticker because the
+	   face clips anything past its edge. */
+	.gcard__corner[data-tone='scorn'] {
+		align-content: center;
+		gap: 0.1rem;
+		border-radius: 47% 53% 44% 56% / 55% 46% 54% 45%;
+	}
+	.gcard__fumes {
+		width: 1.6rem;
+		height: auto;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		opacity: 0.8;
+	}
 	.gcard__corner::before {
 		content: '';
 		position: absolute;

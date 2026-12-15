@@ -34,6 +34,8 @@ export interface Toy {
 	imageAlt?: string;
 	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
 	banger?: boolean;
+	/** Jason's Proper Stinker mark, for a toy that doesn't work great. Never alongside `banger`. */
+	stinker?: boolean;
 }
 
 /** Every toy screenshot is a 1280x800 title-screen capture, so the card can reserve its space. */
@@ -49,6 +51,21 @@ const toys: Toy[] = toyboxManifest.toys;
 
 /** The chip, sticker and filter value for a flagged toy. */
 export const BANGER_LABEL = 'certified banger';
+export const STINKER_LABEL = 'proper stinker';
+
+/** Which of Jason's stickers a toy wears, if any. */
+export function toySticker(toy: Toy): 'banger' | 'stinker' | undefined {
+	if (toy.banger) return 'banger';
+	if (toy.stinker) return 'stinker';
+	return undefined;
+}
+
+/** Bangers lead, stinkers trail, everything else sits between. */
+function stickerRank(toy: Toy): number {
+	if (toy.banger) return 0;
+	if (toy.stinker) return 2;
+	return 1;
+}
 
 /**
  * The current slug for a slug a toy used to have, or undefined when no toy
@@ -77,13 +94,11 @@ function newestFirst(a: { toy: Toy; index: number }, b: { toy: Toy; index: numbe
 
 /**
  * Every toy in the order the toybox shows them: Certified Bangers first, then
- * the rest, each group newest first.
+ * the unmarked toys, then Proper Stinkers, each group newest first.
  */
 export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
 	return list
 		.map((toy, index) => ({ toy, index }))
-		.sort(
-			(a, b) => Number(Boolean(b.toy.banger)) - Number(Boolean(a.toy.banger)) || newestFirst(a, b)
-		)
+		.sort((a, b) => stickerRank(a.toy) - stickerRank(b.toy) || newestFirst(a, b))
 		.map(({ toy }) => toy);
 }

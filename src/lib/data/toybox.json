@@ -71,7 +71,8 @@
 			"summary": "One party, one poisoned glass and the same hour three times. Prowl a nine-room house after masked performers, check the tray of glasses before and after each of them is alone with it, then at the curtain call name who doctored the glass and whose bottle it came from.",
 			"genres": ["deduction", "mystery"],
 			"themes": ["theatre", "time"],
-			"imageAlt": "Title screen of Three Times Nightly: red velvet curtains and gold lettering over a spotlit stage where the ribboned glass stands alone on a plinth, under One party. One poisoned glass. The same hour, three times."
+			"imageAlt": "Title screen of Three Times Nightly: red velvet curtains and gold lettering over a spotlit stage where the ribboned glass stands alone on a plinth, under One party. One poisoned glass. The same hour, three times.",
+			"stinker": true
 		},
 		{
 			"slug": "ten-thousand-names",

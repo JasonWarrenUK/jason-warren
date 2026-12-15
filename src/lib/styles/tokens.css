@@ -289,6 +289,10 @@
 	   sits on it in both themes. */
 	--gallery-sun: var(--color-yellow-2);
 	--gallery-on-sun: var(--color-gray-6);
+	/* Bog green: the Proper Stinker sticker, the yellow's sickly twin. Dark
+	   text on it in both themes, like the sun. */
+	--gallery-bog: color-mix(in oklab, var(--color-chartreuse-2) 72%, var(--color-gray-4));
+	--gallery-on-bog: var(--color-gray-6);
 	/* The highlighter stroke behind page titles. Yellow under dark ink in
 	   light; in dark the title is pale, so the stroke goes deep raspberry. */
 	--gallery-highlight: light-dark(var(--gallery-sun), var(--color-raspberry-5));

@@ -166,6 +166,12 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	box-shadow: 0 3px 0 var(--gallery-ink);
 }
 
+/* Its scornful twin (Proper Stinker) swaps the yellow for bog green. */
+.gallery[data-aesthetic='gallery'] .corner-sticker[data-tone='scorn'] {
+	color: var(--gallery-on-bog);
+	background-color: var(--gallery-bog);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.gallery[data-aesthetic='gallery'] .sticker:is(:hover, :focus-within, :target) {
 		transform: rotate(var(--sticker-tilt));
