@@ -32,6 +32,21 @@ describe('parseProse', () => {
 		expect(() => parseProse('Nothing [here]() at all')).toThrow(/Malformed link/);
 		expect(() => parseProse('Spaced [out](#sa kura)')).toThrow(/Malformed link/);
 	});
+
+	it('crosses out words between double tildes', () => {
+		expect(parseProse('A ~~janky~~ dark mode, after [Sakura](#sakura).')).toEqual([
+			{ kind: 'text', text: 'A ' },
+			{ kind: 'struck', text: 'janky' },
+			{ kind: 'text', text: ' dark mode, after ' },
+			{ kind: 'card', text: 'Sakura', slug: 'sakura' },
+			{ kind: 'text', text: '.' }
+		]);
+	});
+
+	it('refuses an unclosed strike instead of showing raw tildes', () => {
+		expect(() => parseProse('A ~~janky dark mode')).toThrow(/Malformed link/);
+		expect(() => parseProse('A ~~~~ dark mode')).toThrow(/Malformed link/);
+	});
 });
 
 describe('plainProse', () => {
@@ -39,6 +54,7 @@ describe('plainProse', () => {
 		expect(
 			plainProse('Six months after [Sakura](#sakura), in [CHIRPdb](/portfolio/projects/chirpdb).')
 		).toBe('Six months after Sakura, in CHIRPdb.');
+		expect(plainProse('A ~~janky~~ dark mode')).toBe('A janky dark mode');
 	});
 });
 
