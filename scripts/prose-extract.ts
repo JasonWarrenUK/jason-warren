@@ -149,9 +149,12 @@ export const SCOPES: RepoScope[] = [
 				if (id === 'livery' || id === 'registry') return 'Shared components';
 				return EXPLAINER_TITLES[id] ?? id;
 			}
-			if (file.startsWith('src/lib/data/')) return 'Index and collections';
-			if (file.startsWith('src/routes/'))
-				return file.includes('/explainer/') ? 'Explainer frame' : 'Index and collections';
+			if (file === 'src/lib/data/collections.ts' || file.startsWith('src/routes/collection/'))
+				return 'Collections';
+			if (file.startsWith('src/routes/tag/')) return 'Tags';
+			if (file.startsWith('src/routes/explainer/')) return 'Explainer frame';
+			// The index's own copy, the card blurbs it lists and the site chrome (+layout, +error).
+			if (file.startsWith('src/lib/data/') || file.startsWith('src/routes/')) return 'Index';
 			return 'Shared components';
 		}
 	},

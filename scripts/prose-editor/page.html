@@ -1051,19 +1051,21 @@
 					const map = new Map();
 					for (const e of inventory.entries)
 						if (e.repo === repo) map.set(e.area, (map.get(e.area) || 0) + (isApproved(e) ? 0 : 1));
-					return [...map].sort((a, b) => {
-						const pa = a[0].startsWith('/')
-							? 0
-							: a[0].match(/^(Site-wide|Shared|Index|Explainer frame|Unhurried)/)
-								? 2
-								: 1;
-						const pb = b[0].startsWith('/')
-							? 0
-							: b[0].match(/^(Site-wide|Shared|Index|Explainer frame|Unhurried)/)
-								? 2
-								: 1;
-						return pa - pb || a[0].localeCompare(b[0]);
-					});
+					return [...map].sort(
+						(a, b) => areaRank(repo, a[0]) - areaRank(repo, b[0]) || a[0].localeCompare(b[0])
+					);
+				}
+
+				/** Page list order: hub pages first, then the pages under them, then shared pieces. */
+				const EXPLAINER_HUBS = ['Index', 'Collections', 'Tags'];
+				function areaRank(repo, area) {
+					if (repo === 'explainers') {
+						const hub = EXPLAINER_HUBS.indexOf(area);
+						if (hub > -1) return hub;
+						return /^(Explainer frame|Shared|Unhurried)/.test(area) ? 9 : 5;
+					}
+					if (area.startsWith('/')) return 0;
+					return /^(Site-wide|Shared)/.test(area) ? 2 : 1;
 				}
 
 				function renderAreas() {
