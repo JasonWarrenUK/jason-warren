@@ -63,10 +63,20 @@ describe('toybox.json schema conformance', () => {
 		expect(new Set(former).size).toBe(former.length);
 	});
 
-	it('banger is either absent or exactly true', () => {
+	it('banger and stinker are each either absent or exactly true', () => {
 		for (const toy of toys) {
 			if ('banger' in toy) expect(toy.banger, String(toy.slug)).toBe(true);
+			if ('stinker' in toy) expect(toy.stinker, String(toy.slug)).toBe(true);
 		}
+	});
+
+	it('no toy is both a Certified Banger and a Proper Stinker', () => {
+		const both = toys.filter((toy) => 'banger' in toy && 'stinker' in toy).map((toy) => toy.slug);
+		expect(both).toEqual([]);
+	});
+
+	it('the schema itself forbids a toy carrying both marks', () => {
+		expect(toySchema.not).toEqual({ required: ['banger', 'stinker'] });
 	});
 
 	it("titles drop the artifact's 'Toybox · ' prefix", () => {
@@ -168,8 +178,8 @@ describe('currentToySlug', () => {
 });
 
 describe('getToysInDisplayOrder', () => {
-	const toy = (slug: string, date: string, banger?: true): Toy =>
-		({ slug, date, ...(banger ? { banger } : {}) }) as Toy;
+	const toy = (slug: string, date: string, mark?: 'banger' | 'stinker'): Toy =>
+		({ slug, date, ...(mark ? { [mark]: true } : {}) }) as Toy;
 
 	it('shows every toy once', () => {
 		expect(getToysInDisplayOrder()).toHaveLength(toys.length);
@@ -182,14 +192,30 @@ describe('getToysInDisplayOrder', () => {
 		expect(ordered.slice(firstPlain).some((t) => t.banger)).toBe(false);
 	});
 
+	it('puts every Proper Stinker after every other toy', () => {
+		const ordered = getToysInDisplayOrder();
+		const firstStinker = ordered.findIndex((t) => t.stinker);
+		if (firstStinker === -1) return;
+		expect(ordered.slice(firstStinker).every((t) => t.stinker)).toBe(true);
+	});
+
 	it('orders each group newest first, by day', () => {
 		const ordered = getToysInDisplayOrder([
-			toy('old-banger', '2026-12-09', true),
+			toy('old-stinker', '2026-12-08', 'stinker'),
+			toy('old-banger', '2026-12-09', 'banger'),
 			toy('old', '2026-12-09'),
-			toy('new-banger', '2026-12-11', true),
+			toy('new-stinker', '2026-12-13', 'stinker'),
+			toy('new-banger', '2026-12-11', 'banger'),
 			toy('new', '2026-12-12')
 		]);
-		expect(ordered.map((t) => t.slug)).toEqual(['new-banger', 'old-banger', 'new', 'old']);
+		expect(ordered.map((t) => t.slug)).toEqual([
+			'new-banger',
+			'old-banger',
+			'new',
+			'old',
+			'new-stinker',
+			'old-stinker'
+		]);
 	});
 
 	it('orders same-day toys by time when both have one, whatever the file order', () => {

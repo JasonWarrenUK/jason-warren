@@ -90,7 +90,14 @@
 				"banger": {
 					"const": true,
 					"description": "Jason's mark for an exceptional toy: the card wears a Certified Banger sticker and the page gains a filter row for them. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
+				},
+				"stinker": {
+					"const": true,
+					"description": "Jason's mark for a toy that doesn't work great: the card wears a Proper Stinker sticker, sorts after every other toy and joins the Sticker filter row. Only Jason awards it; the nightly job never sets it. A toy is never both a banger and a stinker. Leave the field out rather than writing false."
 				}
+			},
+			"not": {
+				"required": ["banger", "stinker"]
 			}
 		},
 		"Genre": {
