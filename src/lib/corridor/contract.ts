@@ -4,6 +4,9 @@
  * $lib/corridor/theme.ts: the shared key, and the opt-out and step-aside
  * hooks. scripts/check-corridor-contract.ts reads each file from the
  * subsite's main daily, so a rename over there fails here.
+ *
+ * The site-wide icon rides along: each subsite links it from app.html and
+ * carries byte-identical copies of this repo's static/ set (iconCopies).
  */
 
 import { THEME_KEY } from './theme.js';
@@ -14,6 +17,38 @@ export interface ContractClause {
 	/** What the clause guarantees, for the failure message. */
 	promise: string;
 	pattern: RegExp;
+}
+
+/** The icon files static/ holds and every subsite copies (scripts/build-favicon.ts). */
+export const ICON_FILES = ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'] as const;
+
+export interface IconCopy {
+	repo: string;
+	/** Where the subsite keeps its copies, relative to its repository root. */
+	dir: string;
+}
+
+export const iconCopies: IconCopy[] = [
+	{ repo: 'JasonWarrenUK/goblin-mode', dir: 'site/static' },
+	{ repo: 'JasonWarrenUK/explainers', dir: 'static' }
+];
+
+function iconLinkClauses(repo: string, path: string, site: string): ContractClause[] {
+	return [
+		{
+			repo,
+			path,
+			promise: `${site} links the shared SVG icon`,
+			pattern: /<link rel="icon" href="%sveltekit\.assets%\/favicon\.svg" type="image\/svg\+xml"/
+		},
+		{
+			repo,
+			path,
+			promise: `${site} links the shared ICO and touch icons`,
+			pattern:
+				/href="%sveltekit\.assets%\/favicon\.ico"[\s\S]*href="%sveltekit\.assets%\/apple-touch-icon\.png"/
+		}
+	];
 }
 
 const key = THEME_KEY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -54,7 +89,9 @@ export const corridorContract: ContractClause[] = [
 		path: 'src/routes/explainer/[id]/+layout.svelte',
 		promise: `leaving an explainer restores the choice stored under '${THEME_KEY}'`,
 		pattern: new RegExp(`getItem\\(\\s*['"]${key}['"]\\s*\\)`)
-	}
+	},
+	...iconLinkClauses('JasonWarrenUK/goblin-mode', 'site/src/app.html', 'Goblin Mode'),
+	...iconLinkClauses('JasonWarrenUK/explainers', 'src/app.html', 'explainers')
 ];
 
 /** The clauses a file's text breaks; empty when it keeps them all. */

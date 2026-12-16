@@ -8,14 +8,25 @@
  * liveries:parity in CI and on the same daily schedule.
  */
 
-import { brokenClauses, corridorContract } from '../src/lib/corridor/contract.ts';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import {
+	brokenClauses,
+	corridorContract,
+	ICON_FILES,
+	iconCopies
+} from '../src/lib/corridor/contract.ts';
 
-async function fetchFile(repo: string, path: string): Promise<string | null> {
+async function fetchRaw(repo: string, path: string): Promise<Response | null> {
 	const url = `https://raw.githubusercontent.com/${repo}/main/${path}`;
 	const response = await fetch(url);
 	if (response.status === 404) return null;
 	if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-	return response.text();
+	return response;
+}
+
+async function fetchFile(repo: string, path: string): Promise<string | null> {
+	return (await fetchRaw(repo, path))?.text() ?? null;
 }
 
 const files = new Map<string, typeof corridorContract>();
@@ -38,9 +49,24 @@ for (const clauses of files.values()) {
 	broken += failures.length;
 }
 
+// The icon copies must match this repo's static/ set byte for byte.
+const staticDir = join(import.meta.dirname, '..', 'static');
+for (const { repo, dir } of iconCopies) {
+	for (const file of ICON_FILES) {
+		const ours = await readFile(join(staticDir, file));
+		const response = await fetchRaw(repo, `${dir}/${file}`);
+		const theirs = response ? Buffer.from(await response.arrayBuffer()) : null;
+		const ok = theirs !== null && ours.equals(theirs);
+		console.log(
+			`${ok ? '✓' : '✗'} ${repo} ${dir}/${file}: same icon as static/${file}${theirs === null ? ' (file not on main)' : ''}`
+		);
+		if (!ok) broken += 1;
+	}
+}
+
 if (broken > 0) {
 	console.error(
-		`\n${broken} clause(s) broken. Fix the subsite, or change src/lib/corridor/theme.ts and contract.ts with it.`
+		`\n${broken} clause(s) broken. Fix the subsite (for icons: bun run favicon:build <its static dir>), or change src/lib/corridor/theme.ts and contract.ts with it.`
 	);
 	process.exit(1);
 }
