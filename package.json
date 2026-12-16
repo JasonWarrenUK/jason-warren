@@ -21,6 +21,7 @@
 		"toybox:add": "bun run scripts/toybox-add.ts",
 		"liveries:render": "bun run scripts/check-livery-render.ts",
 		"corridor:contract": "bun run scripts/check-corridor-contract.ts",
+		"favicon:build": "bun run scripts/build-favicon.ts",
 		"prose:extract": "bun run scripts/prose-extract.ts",
 		"prose:apply": "bun run scripts/prose-apply.ts",
 		"prose:build": "bun run scripts/prose-build.ts",

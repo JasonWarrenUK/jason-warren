@@ -50,7 +50,6 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href="{base}/favicon.png" />
 	<meta name="author" content="Jason Warren" />
 	<meta property="og:site_name" content="Jason Warren" />
 	<link rel="me" href={BLUESKY_URL} />
