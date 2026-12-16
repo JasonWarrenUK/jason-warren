@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatMonthYear } from './format-date.js';
+import { formatMonthYear, formatDayMonthYear } from './format-date.js';
 
 describe('formatMonthYear', () => {
 	it('formats a mid-year date', () => {
@@ -16,5 +16,19 @@ describe('formatMonthYear', () => {
 		expect(() => formatMonthYear('2024-00-01')).toThrow(/invalid ISO date/);
 		expect(() => formatMonthYear('June 2024')).toThrow(/invalid ISO date/);
 		expect(() => formatMonthYear('')).toThrow(/invalid ISO date/);
+	});
+});
+
+describe('formatDayMonthYear', () => {
+	it('drops the leading zero on the day', () => {
+		expect(formatDayMonthYear('2026-12-09')).toBe('9 December 2026');
+		expect(formatDayMonthYear('2026-01-31')).toBe('31 January 2026');
+	});
+
+	it('throws on malformed input', () => {
+		expect(() => formatDayMonthYear('2026-12-00')).toThrow(/invalid ISO date/);
+		expect(() => formatDayMonthYear('2026-12-32')).toThrow(/invalid ISO date/);
+		expect(() => formatDayMonthYear('2026-13-01')).toThrow(/invalid ISO date/);
+		expect(() => formatDayMonthYear('9 December 2026')).toThrow(/invalid ISO date/);
 	});
 });

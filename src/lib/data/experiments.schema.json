@@ -1,0 +1,138 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Gallery experiments",
+	"description": "Small one-off builds, each placed in the arc of how Jason learned. Entries are oldest first; the /gallery/experiments page shows them oldest first by default and lets the reader reverse the order.",
+	"type": "object",
+	"required": ["experiments"],
+	"additionalProperties": false,
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"_note": {
+			"type": "string"
+		},
+		"experiments": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/Experiment"
+			}
+		}
+	},
+	"$defs": {
+		"Experiment": {
+			"type": "object",
+			"required": ["slug", "title", "strapline", "month", "link", "summary", "arc", "tags"],
+			"additionalProperties": false,
+			"properties": {
+				"slug": {
+					"type": "string",
+					"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+					"description": "Kebab-case identifier, unique across the file. Names the screenshot and the card's anchor."
+				},
+				"title": {
+					"type": "string",
+					"minLength": 1
+				},
+				"strapline": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 60,
+					"pattern": "[^.]$",
+					"description": "A very short fragment, the only prose on the collapsed card. No closing full stop; don't repeat the title."
+				},
+				"month": {
+					"type": "string",
+					"pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+					"description": "YYYY-MM when the work happened. Never earlier than the entry before it."
+				},
+				"link": {
+					"type": "object",
+					"required": ["kind", "url"],
+					"additionalProperties": false,
+					"properties": {
+						"kind": {
+							"enum": ["play", "site", "source"],
+							"description": "play: a playable build (itch.io and the like); site: a running deployment; source: the repository. A card with a deployment leads with it and keeps the repository in `repo`."
+						},
+						"url": {
+							"type": "string",
+							"pattern": "^https://"
+						}
+					}
+				},
+				"repo": {
+					"type": "string",
+					"pattern": "^https://github\\.com/[^/]+/[^/]+$",
+					"description": "The repository, when `link` points at a deployment or a playable build. Omit when `link` is already the repository."
+				},
+				"summary": {
+					"type": "string",
+					"minLength": 1,
+					"description": "What it is and what it does, for someone who has never seen it. Prose may link with Markdown-style [words](#slug) to another experiment's card, or [words](/portfolio/projects/slug) to a project that is only in the portfolio. visibleMaxLength counts only the words a reader sees.",
+					"visibleMaxLength": 280
+				},
+				"arc": {
+					"type": "string",
+					"minLength": 1,
+					"description": "Where Jason was when he made it: what was new to him, and what it led to. Prose may link with Markdown-style [words](#slug) to another experiment's card, or [words](/portfolio/projects/slug) to a project that is only in the portfolio. visibleMaxLength counts only the words a reader sees.",
+					"visibleMaxLength": 420
+				},
+				"postscript": {
+					"type": "string",
+					"minLength": 1,
+					"description": "What happened to it after it was built, when something outside the project changed what it could do. Prose may link with Markdown-style [words](#slug) to another experiment's card, or [words](/portfolio/projects/slug) to a project that is only in the portfolio. visibleMaxLength counts only the words a reader sees.",
+					"visibleMaxLength": 420
+				},
+				"tags": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 4,
+					"uniqueItems": true,
+					"items": {
+						"$ref": "#/$defs/Tag"
+					},
+					"description": "Chips, one to four, from the closed list in $defs.Tag. A new tag goes into that list first, so a typo cannot become a filter chip of its own."
+				},
+				"collaborators": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$"
+					},
+					"description": "GitHub logins of the other people who built it, from the repo's contributors (bots and Jason's own login left out). Omit for solo work. Decides the card's credits and the page's made-alone/made-with-others filter."
+				},
+				"imageAlt": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 300,
+					"description": "Alt text for the in-use screenshot at static/gallery/experiments/<slug>.webp. Present exactly when that file exists."
+				}
+			}
+		},
+		"Tag": {
+			"enum": [
+				"absurd",
+				"ai",
+				"art",
+				"chatbot",
+				"civic",
+				"command line",
+				"data modelling",
+				"education",
+				"game",
+				"integration",
+				"interactive fiction",
+				"language",
+				"planning",
+				"tooling",
+				"web app",
+				"web server",
+				"website"
+			],
+			"description": "integration: plugs into someone else's platform (a Discord or Telegram bot, an MCP server, a GitHub Action, a third-party API at the core). language: programmatic work with language itself (compromise, Tracery); interactive fiction does not count. game: something you play, with a goal. absurd: the joke is the premise."
+		}
+	}
+}

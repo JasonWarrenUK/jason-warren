@@ -20,6 +20,7 @@ Adopting Drift rather than reading about it? Start at [`docs/drift/`](./docs/dri
 - [Commands](#commands)
   - [Site](#site)
   - [Drift](#drift)
+  - [Gallery and cross-site checks](#gallery-and-cross-site-checks)
 - [Conventions](#conventions)
   - [Verification before commit](#verification-before-commit)
   - [Documentation](#documentation)
@@ -105,9 +106,9 @@ The model lives in `src/lib/data/types.ts` and leans on the type system to keep 
 
 The Portfolio's connection views show what these structures support in practice:
 
-- **`/map`** plots every project into themed territories, with extraction lineage and related links as edges; a Technologies mode maps the tools themselves, sized by usage and linked by co-occurrence or authored lineage.
-- **`/timeline`** orders projects by activity and draws extraction lineages as ribbons across time.
-- **`/toolkit`** traces technology adoption as a dot-to-dot chart, routing lineage rails forward-only through a crossing-minimising lane refinement pass.
+- **`/portfolio/map`** plots every project into themed territories, with extraction lineage and related links as edges; a Technologies mode maps the tools themselves, sized by usage and linked by co-occurrence or authored lineage.
+- **`/portfolio/timeline`** orders projects by activity and draws extraction lineages as ribbons across time.
+- **`/portfolio/toolkit`** traces technology adoption as a dot-to-dot chart, routing lineage rails forward-only through a crossing-minimising lane refinement pass.
 - Each project page shows a **local neighbourhood graph** of its immediate connections.
 
 The full module-by-module API is in [`docs/drift/04-framework.md`](./docs/drift/04-framework.md).
@@ -126,7 +127,7 @@ See [`docs/drift-authoring.md`](./docs/drift-authoring.md) for the full per-fiel
 
 ## The Portfolio
 
-[jason-warren.vercel.app](https://jason-warren.vercel.app) is the worked example: one site built on the Framework, whose behaviours are catalogued as an implementation-agnostic parity roster in [`docs/drift/05-build-guide.md`](./docs/drift/05-build-guide.md). The site is fully prerendered and ships a no-JavaScript content baseline; every interactive view renders as static SVG first, and JavaScript only enhances it.
+[jason-warren.vercel.app/portfolio](https://jason-warren.vercel.app/portfolio) is the worked example: one site built on the Framework, whose behaviours are catalogued as an implementation-agnostic parity roster in [`docs/drift/05-build-guide.md`](./docs/drift/05-build-guide.md). The site is fully prerendered and ships a no-JavaScript content baseline; every interactive view renders as static SVG first, and JavaScript only enhances it.
 
 Its stack:
 
@@ -138,7 +139,9 @@ Its stack:
 - **d3-force / d3-polygon** for graph layout and territory hulls
 - **satori + resvg** to generate Open Graph images at build time
 
-Beyond the connection views above, it renders a hero rotation and breadth summary derived from scoring on `/`, a filterable grid at `/projects`, narrative pages at `/about` and `/hire` and a Drift deep-dive at `/drift-engine`. `/og/[slug].png` and `/sitemap.xml` are generated server routes, both prerendered.
+Beyond the connection views above, it renders a hero rotation and breadth summary derived from scoring on `/portfolio`, a filterable grid at `/portfolio/projects`, narrative pages at `/portfolio/about` and `/portfolio/hire` and a Drift deep-dive at `/portfolio/drift-engine`. The old top-level paths (`/projects`, `/map` and so on) redirect to their `/portfolio` equivalents. `/og/[slug].png` and `/sitemap.xml` are generated server routes, both prerendered.
+
+The portfolio is one of three hubs on the domain. `/` is an entry page for all three; `/gallery` holds the experiments, games, toybox and explainers rooms; `/goblin-mode` and `/gallery/explainers` are served from their own repos through this one, with a shared top bar (the corridor) injected on every hub.
 
 The visual direction (Atlas: a survey-map signature) is specified in [`docs/design/visual-direction.md`](./docs/design/visual-direction.md), and the colour system in [`docs/design/colour-system.md`](./docs/design/colour-system.md). Every colour token is defined once via `light-dark()`; semantic aliases only, with Reasonable Colors variables never used directly in components.
 
@@ -156,7 +159,23 @@ bun run test       # Vitest (drift engine suite runs isolated)
 bun run check      # svelte-check (strict types)
 bun run lint       # prettier --check, whole repo
 bun run format     # prettier --write
+bun run verify     # lint, check and test in one go
 ```
+
+### Gallery and cross-site checks
+
+```sh
+bun run toybox:add --entry toy.json [--shot shot.png]  # append a toy to the toybox (used by the nightly job)
+bun run games:dates [--write]   # recompute each game's last-worked-on date from GitHub (needs gh)
+bun run liveries:parity         # borrowed liveries still match their destination repos (network)
+bun run liveries:render         # after a build: cards wear their livery in a real browser
+bun run corridor:contract       # subsites still keep the shared top bar's contract (network)
+bun run prose:extract           # list hand-written prose across the three site repos
+bun run prose:build             # build the prose editor artefact
+bun run prose:apply edits.json  # write prose editor edits back (--dry-run to preview)
+```
+
+The prose scripts expect `explainers` and `goblin-mode` checked out beside this repo (or `PROSE_REPOS_ROOT` set); see [`docs/prose-editor.md`](./docs/prose-editor.md).
 
 ### Drift
 
@@ -183,6 +202,7 @@ British English throughout, tabs for indentation, Conventional Commits. See [`CL
 - [`docs/drift-boundary.md`](./docs/drift-boundary.md): the Engine/Framework contract
 - [`docs/drift-authoring.md`](./docs/drift-authoring.md): per-field authoring guide, where overrides live
 - [`docs/drift-engine-reference.md`](./docs/drift-engine-reference.md): config reference, data model, metric-precedence lifecycle
+- [`docs/prose-editor.md`](./docs/prose-editor.md): the prose editor artefact, its copy rules and build step
 - [`docs/design/`](./docs/design/): visual direction and colour system
 - [`docs/roadmaps/mvp.md`](./docs/roadmaps/mvp.md): task list and dependency diagram
 - [`docs/reports/ROADMAP_OVERVIEW.md`](./docs/reports/ROADMAP_OVERVIEW.md): roadmap prose

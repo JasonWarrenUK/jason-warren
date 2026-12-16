@@ -16,6 +16,7 @@
 		type TechTag
 	} from '$lib/data/types.js';
 	import { techRelationships } from '$lib/data/tech-relationships.js';
+	import { PROJECT_KIND_LABELS } from '$lib/data/types.js';
 	import { parseSet, serialiseSet, encodeTechLabel, decodeTechLabel } from '$lib/url-state.js';
 	import { writeParam } from '$lib/url-write.js';
 	import SelectionModal from '$lib/components/ui/SelectionModal.svelte';
@@ -1435,7 +1436,7 @@
 						class:map__node--hidden={nodeHidden(node)}
 						class:map__node--labelled={node.labelled}
 						class:map__node--pinned={pinnedSlug === node.slug}
-						href="{base}/projects/{node.slug}"
+						href="{base}/portfolio/projects/{node.slug}"
 						role="button"
 						aria-haspopup="dialog"
 						aria-pressed={pinnedSlug === node.slug}
@@ -1740,7 +1741,7 @@
 						aria-pressed={!kindChipOff(kind)}
 						onclick={() => toggleKind(kind)}
 					>
-						{kind}
+						{PROJECT_KIND_LABELS[kind]}
 					</button>
 				{/each}
 			{/if}

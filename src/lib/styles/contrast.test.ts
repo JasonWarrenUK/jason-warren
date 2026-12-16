@@ -231,9 +231,9 @@ beforeAll(() => {
  * Text/surface pairs to check, in [textToken, surfaceToken, minRatio] form.
  * Ratios follow how each token is actually used: --color-text is body copy
  * (AAA, 7:1), --color-text-subtle is body-adjacent prose/taglines (AA body,
- * 4.5:1), --color-text-muted is exclusively small secondary metadata/legend
- * labels in this codebase — never body text — so it's held to AA large-text
- * (3:1), the WCAG floor for that use.
+ * 4.5:1), and --color-text-muted, though never body text, is set at 10-12px
+ * for legends, card kinds and the footer, which is small text by any reading
+ * of WCAG, so it is held to the same AA 4.5:1 floor on every ground it sits on.
  */
 const BODY_PAIRS: [string, string, number][] = [
 	['--color-text', '--color-surface', 7],
@@ -242,13 +242,52 @@ const BODY_PAIRS: [string, string, number][] = [
 	['--color-text-subtle', '--color-surface', 4.5],
 	['--color-text-subtle', '--color-surface-raised', 4.5],
 	['--color-text-subtle', '--color-surface-sunken', 4.5],
-	['--color-text-muted', '--color-surface', 3],
-	['--color-text-muted', '--color-surface-raised', 3],
+	['--color-text-muted', '--color-surface', 4.5],
+	['--color-text-muted', '--color-surface-raised', 4.5],
+	['--color-text-muted', '--color-surface-sunken', 4.5],
+	// Syntax inks on the sunken code ground (the Drift Engine excerpts).
+	['--code-token-comment', '--code-background', 4.5],
+	['--code-token-punctuation', '--code-background', 4.5],
+	['--code-token-keyword', '--code-background', 4.5],
+	['--code-token-string', '--code-background', 4.5],
+	['--code-token-constant', '--code-background', 4.5],
+	['--code-token-function', '--code-background', 4.5],
+	['--code-token-parameter', '--code-background', 4.5],
 	['--color-primary-text', '--color-primary-bg', 4.5],
 	['--color-accent-text', '--color-accent-bg', 4.5],
 	['--progress-in-progress-text', '--progress-in-progress-bg', 4.5],
 	['--progress-dormant-text', '--progress-dormant-bg', 4.5],
-	['--progress-released-text', '--progress-released-bg', 4.5]
+	['--progress-released-text', '--progress-released-bg', 4.5],
+	['--portfolio-ink', '--portfolio-paper', 7],
+	['--portfolio-ink-soft', '--portfolio-paper', 4.5],
+	['--portfolio-accent', '--portfolio-paper', 4.5],
+	['--portfolio-pop', '--portfolio-paper', 4.5],
+	['--goblin-mode-ink', '--goblin-mode-paper', 7],
+	['--goblin-mode-ink-soft', '--goblin-mode-paper', 4.5],
+	['--goblin-mode-accent', '--goblin-mode-paper', 4.5],
+	['--goblin-mode-pop', '--goblin-mode-paper', 4.5],
+	['--explainers-ink', '--explainers-paper', 7],
+	['--explainers-ink-soft', '--explainers-paper', 4.5],
+	['--explainers-accent', '--explainers-paper', 4.5],
+	['--explainers-pop', '--explainers-paper', 4.5],
+	// Front page (letterboard): letters on felt and on the wall.
+	['--front-ink', '--front-paper', 7],
+	['--front-ink-soft', '--front-paper', 4.5],
+	['--front-accent', '--front-paper', 4.5],
+	['--front-pop', '--front-paper', 4.5],
+	['--front-ink', '--front-ground', 7],
+	['--front-ink-soft', '--front-ground', 4.5],
+	// Gallery (sticker shop): cards, the dotted ground and highlighter yellow.
+	['--gallery-ink', '--gallery-paper', 7],
+	['--gallery-ink-soft', '--gallery-paper', 4.5],
+	['--gallery-accent', '--gallery-paper', 4.5],
+	['--gallery-pop', '--gallery-paper', 4.5],
+	['--gallery-ink', '--gallery-ground', 7],
+	['--gallery-ink-soft', '--gallery-ground', 4.5],
+	['--gallery-accent', '--gallery-accent-bg', 4.5],
+	['--gallery-on-sun', '--gallery-sun', 7],
+	['--gallery-ink', '--gallery-highlight', 4.5],
+	['--gallery-ink', '--gallery-rule', 4.5]
 ];
 
 /**
@@ -258,6 +297,12 @@ const BODY_PAIRS: [string, string, number][] = [
  * pins that so an ink or surface retune cannot silently sink a mark.
  */
 const INK_PAIRS: [string, string, number][] = [
+	// Graphic, not text: the sticker shadows and the letterboard frame must
+	// separate from what they sit on (WCAG 1.4.11, 3:1).
+	['--gallery-sticker', '--gallery-ground', 3],
+	['--gallery-sticker-2', '--gallery-ground', 3],
+	['--gallery-sticker-3', '--gallery-ground', 3],
+	['--front-frame', '--front-ground', 3],
 	['--ink', '--color-surface-sunken', 3],
 	['--ink-oxide', '--color-surface-sunken', 3],
 	['--ink-succession-fwd', '--color-surface-sunken', 3],

@@ -1,0 +1,104 @@
+/**
+ * Nightly toybox artefacts: small browser toys a scheduled Claude job builds
+ * and publishes as claude.ai artifacts. toybox.json is append-only and oldest
+ * first, so the job only ever adds to the end; ordering for display happens
+ * here, not in the data.
+ */
+import toyboxManifest from './toybox.json';
+import toyboxSchema from './toybox.schema.json';
+
+/**
+ * The closed genre and theme vocabularies. toybox.schema.json owns them; these
+ * are read from it so the page, the tests and the nightly job share one list.
+ */
+export const TOY_GENRES: readonly string[] = toyboxSchema.$defs.Genre.enum;
+export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
+
+export interface Toy {
+	slug: string;
+	/** Slugs from before a rename; links to them are sent on to `slug`. */
+	formerSlugs?: string[];
+	title: string;
+	url: string;
+	/**
+	 * When the toy was first published, UTC: a full timestamp
+	 * (2026-12-12T03:41:07Z) where known, a bare date where only the day is.
+	 */
+	date: string;
+	summary: string;
+	/** How it plays: one or two of TOY_GENRES. */
+	genres: string[];
+	/** What it is about: two or three of TOY_THEMES. */
+	themes: string[];
+	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
+	imageAlt?: string;
+	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
+	banger?: boolean;
+	/** Jason's Proper Stinker mark, for a toy that doesn't work great. Never alongside `banger`. */
+	stinker?: boolean;
+}
+
+/** Every toy screenshot is a 1280x800 title-screen capture, so the card can reserve its space. */
+export const TOY_IMAGE_WIDTH = 1280;
+export const TOY_IMAGE_HEIGHT = 800;
+
+/** Base-relative path of a toy's screenshot under static/. */
+export function toyImagePath(slug: string): string {
+	return `/gallery/toybox/${slug}.webp`;
+}
+
+const toys: Toy[] = toyboxManifest.toys;
+
+/** The chip, sticker and filter value for a flagged toy. */
+export const BANGER_LABEL = 'certified banger';
+export const STINKER_LABEL = 'proper stinker';
+
+/** Which of Jason's stickers a toy wears, if any. */
+export function toySticker(toy: Toy): 'banger' | 'stinker' | undefined {
+	if (toy.banger) return 'banger';
+	if (toy.stinker) return 'stinker';
+	return undefined;
+}
+
+/** Bangers lead, stinkers trail, everything else sits between. */
+function stickerRank(toy: Toy): number {
+	if (toy.banger) return 0;
+	if (toy.stinker) return 2;
+	return 1;
+}
+
+/**
+ * The current slug for a slug a toy used to have, or undefined when no toy
+ * ever had it. Lets an old /gallery/toybox#anchor land on the renamed card.
+ */
+export function currentToySlug(formerSlug: string, list: Toy[] = toys): string | undefined {
+	return list.find((toy) => toy.formerSlugs?.includes(formerSlug))?.slug;
+}
+
+/** The UTC day a toy was published, whether its date carries a time or not. */
+export function toyDay(date: string): string {
+	return date.slice(0, 10);
+}
+
+/**
+ * Newest first by publish time. Days compare first; within a day, two toys
+ * that both carry a time compare by it. Where either lacks one (the toys
+ * seeded before times were recorded), the later-appended toy counts as newer.
+ */
+function newestFirst(a: { toy: Toy; index: number }, b: { toy: Toy; index: number }): number {
+	const byDay = toyDay(b.toy.date).localeCompare(toyDay(a.toy.date));
+	if (byDay !== 0) return byDay;
+	const bothTimed = a.toy.date.length > 10 && b.toy.date.length > 10;
+	return (bothTimed && b.toy.date.localeCompare(a.toy.date)) || b.index - a.index;
+}
+
+/**
+ * Every toy in the order the toybox shows them: Certified Bangers first, then
+ * the unmarked toys, then Proper Stinkers, each group newest first.
+ */
+export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
+	return list
+		.map((toy, index) => ({ toy, index }))
+		.sort((a, b) => stickerRank(a.toy) - stickerRank(b.toy) || newestFirst(a, b))
+		.map(({ toy }) => toy);
+}

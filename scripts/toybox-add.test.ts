@@ -1,0 +1,71 @@
+import { describe, it, expect } from 'vitest';
+import toyboxSchema from '../src/lib/data/toybox.schema.json';
+import { normaliseEntry, pngSize, publishTimeFromVersion, utcTimestamp } from './toybox-add.ts';
+
+describe('normaliseEntry', () => {
+	it("trims the artifact's Toybox prefix from the title", () => {
+		expect(normaliseEntry({ title: 'Toybox · Grue' }, '2026-12-12').title).toBe('Grue');
+	});
+
+	it('defaults a missing date to the moment given and keeps a given one', () => {
+		expect(normaliseEntry({}, '2026-12-12T03:41:07Z').date).toBe('2026-12-12T03:41:07Z');
+		expect(normaliseEntry({ date: '2026-12-11' }, '2026-12-12T03:41:07Z').date).toBe('2026-12-11');
+	});
+});
+
+describe('publish times', () => {
+	it('stores timestamps to the second, in UTC', () => {
+		expect(utcTimestamp(new Date('2026-12-12T03:41:07.912Z'))).toBe('2026-12-12T03:41:07Z');
+	});
+
+	it("reads the epoch seconds at the front of an artifact's version id", () => {
+		expect(publishTimeFromVersion('1797076284-7fcd')).toBe('2026-12-12T11:51:24Z');
+	});
+
+	it('refuses anything not shaped like a version id', () => {
+		expect(publishTimeFromVersion('7fcd')).toBeNull();
+		expect(publishTimeFromVersion('2026-12-12')).toBeNull();
+	});
+});
+
+describe('pngSize', () => {
+	it('reads width and height from the IHDR chunk', () => {
+		const bytes = new Uint8Array(24);
+		bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+		const view = new DataView(bytes.buffer);
+		view.setUint32(16, 1280);
+		view.setUint32(20, 800);
+		expect(pngSize(bytes)).toEqual({ width: 1280, height: 800 });
+	});
+
+	it('refuses anything that is not a PNG', () => {
+		expect(pngSize(new Uint8Array(24))).toBeNull();
+	});
+});
+
+describe('normaliseEntry key order', () => {
+	it('stores keys in the order the schema lists them', () => {
+		const entry = normaliseEntry(
+			{
+				stinker: true,
+				banger: true,
+				imageAlt: 'a',
+				themes: ['x', 'y'],
+				genres: ['z'],
+				summary: 's',
+				url: 'u',
+				title: 't',
+				formerSlugs: ['y'],
+				slug: 'z'
+			},
+			'2026-12-12'
+		);
+		const schemaOrder = Object.keys(toyboxSchema.$defs.Toy.properties);
+		expect(Object.keys(entry)).toEqual(schemaOrder);
+	});
+
+	it('puts keys the schema does not know at the end, for the tests to reject', () => {
+		const entry = normaliseEntry({ tags: ['x'], slug: 'z' }, '2026-12-12');
+		expect(Object.keys(entry)).toEqual(['slug', 'date', 'tags']);
+	});
+});

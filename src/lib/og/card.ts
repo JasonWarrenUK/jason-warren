@@ -47,7 +47,7 @@ import {
 	siR,
 	siJulia
 } from 'simple-icons';
-import type { Project, ProjectKind } from '$lib/data/types.js';
+import { PROJECT_KIND_LABELS, type Project, type ProjectKind } from '$lib/data/types.js';
 import { OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '$lib/config.js';
 
 const require = createRequire(import.meta.url);
@@ -140,17 +140,6 @@ const kindPalette: Record<ProjectKind, Palette> = {
 };
 
 const defaultPalette: Palette = { bg: '#11161f', accent: '#6ea8ff' };
-
-const kindLabel: Record<ProjectKind, string> = {
-	app: 'App',
-	game: 'Game',
-	website: 'Website',
-	toy: 'Toy',
-	library: 'Library',
-	tool: 'Tool',
-	tui: 'TUI',
-	repo: 'Repo'
-};
 
 // ---------------------------------------------------------------------------
 // Dimension 2: one glyph per language tag (the significance gate).
@@ -424,7 +413,7 @@ export interface OgCard {
 /** Derive an OgCard from a project. */
 export function projectToOgCard(project: Project): OgCard {
 	return {
-		eyebrow: kindLabel[project.kind],
+		eyebrow: PROJECT_KIND_LABELS[project.kind],
 		title: project.name,
 		kind: project.kind,
 		languages: getLanguages(project),

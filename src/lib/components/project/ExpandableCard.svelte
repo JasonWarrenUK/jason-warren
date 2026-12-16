@@ -11,11 +11,14 @@
 		/** The full detail, rendered when expanded. Its textual region should link
 		 *  to the detail page; interactive controls (links, tags) sit outside it. */
 		expanded: Snippet;
+		/** Heading level for the closed card's name, to fit the page's outline. */
+		level?: 2 | 3;
 	}
 
-	let { slug, name, blurb, expanded }: Props = $props();
+	let { slug, name, blurb, expanded, level = 3 }: Props = $props();
 
 	let open = $state(false);
+	const headingTag = $derived(`h${level}`);
 
 	// Slide is the only motion. svelte/transition needs a numeric ms duration,
 	// so read --dur-base off the resolved CSS rather than hand-picking a
@@ -68,13 +71,11 @@
 			{@render expanded()}
 		</div>
 	{:else}
-		<button
-			type="button"
-			class="ecard__collapsed"
-			aria-expanded="false"
-			aria-label="Expand {name}"
-			onclick={() => (open = true)}
-		>
+		<!-- Closed face, built like the gallery's cards: the expand toggle sits
+		     in the heading and its ::after covers the face, so the picture and
+		     blurb open it; the case-study link is a real link lifted above that
+		     overlay, so it can be crawled, middle-clicked and long-pressed. -->
+		<div class="ecard__collapsed">
 			<span class="ecard__thumb">
 				<img
 					class="ecard__img"
@@ -86,10 +87,25 @@
 				/>
 			</span>
 			<span class="ecard__face">
+				<svelte:element this={headingTag} class="ecard__heading">
+					<button
+						type="button"
+						class="ecard__toggle"
+						aria-expanded="false"
+						onclick={() => (open = true)}
+					>
+						<span class="ecard__name">{name}</span>
+					</button>
+				</svelte:element>
 				<span class="ecard__blurb">{blurb}</span>
-				<span class="ecard__expand" aria-hidden="true">Expand +</span>
+				<span class="ecard__foot">
+					<a class="ecard__link" href="{base}/portfolio/projects/{slug}">
+						Case study<span class="ecard__name"> for {name}</span> →
+					</a>
+					<span class="ecard__expand" aria-hidden="true">Expand +</span>
+				</span>
 			</span>
-		</button>
+		</div>
 	{/if}
 </article>
 
@@ -111,18 +127,75 @@
 		box-shadow: var(--shadow-warm-sm);
 	}
 
-	/* Collapsed face: the whole tile is one expand control. */
+	/* Collapsed face: the heading's toggle covers the tile, so the whole tile
+	   still opens the card; only the case-study link sits above it. */
 	.ecard__collapsed {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		flex: 1;
+		cursor: pointer;
+	}
+
+	.ecard__heading {
+		margin: 0;
+	}
+
+	.ecard__toggle {
 		padding: 0;
 		border: 0;
 		background: none;
-		text-align: left;
-		cursor: pointer;
 		color: inherit;
 		font: inherit;
+		cursor: pointer;
+	}
+
+	.ecard__toggle::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.ecard__toggle:focus-visible {
+		outline: none;
+	}
+
+	.ecard__collapsed:has(.ecard__toggle:focus-visible) {
+		outline: 2px solid var(--color-primary-text);
+		outline-offset: -2px;
+	}
+
+	/* The name is already lettered on the social card above it, so on screen
+	   it would say the same thing twice; it stays in the heading and the link
+	   for screen readers and the outline. */
+	.ecard__name {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.ecard__foot {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-top: auto;
+	}
+
+	.ecard__link {
+		position: relative;
+		z-index: 1;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--color-primary-text);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	/* Thumbnail: wrapper owns the aspect ratio, image fills it. Shared by the
@@ -172,7 +245,6 @@
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		color: var(--color-accent);
-		margin-top: auto;
 	}
 
 	.ecard__detail {
@@ -181,7 +253,6 @@
 		flex: 1;
 	}
 
-	.ecard__collapsed:focus-visible,
 	.ecard__thumb--button:focus-visible {
 		outline: 2px solid var(--color-primary-text);
 		outline-offset: -2px;

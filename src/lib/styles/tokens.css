@@ -8,7 +8,7 @@
  * Every colour token is defined once, with light-dark() carrying both
  * themes in a single declaration. The theme is driven by color-scheme:
  * the :root default (`light dark`) lets the OS preference decide, and
- * the [data-theme] attribute set by ThemeToggle/app.html pins it via
+ * the [data-theme] attribute set by $lib/corridor/theme.ts pins it via
  * the two wiring rules below. There are no duplicated theme blocks.
  *
  * Shade reference (Reasonable Colors):
@@ -152,6 +152,161 @@
 	);
 	--color-accent-text: light-dark(var(--color-cinnamon-6), var(--color-cinnamon-2));
 
+	/* --- Liveries: the looks of the places cards lead to (see $lib/livery).
+	   Every livery declares the same roles as --{livery}-{role}; liveries.css
+	   maps them onto --livery-* for whichever card wears them. Borrowed
+	   liveries copy the destination's own values verbatim, not Reasonable
+	   Colors approximations, because matching the destination is the point.
+	   scripts/check-livery-parity.ts fails CI if a copy drifts from its
+	   source, so edit these only to follow the destination. --- */
+
+	/* Portfolio: this site's own look, by reference. */
+	--portfolio-paper: var(--color-surface-raised);
+	--portfolio-ink: var(--color-text);
+	--portfolio-ink-soft: var(--color-text-subtle);
+	--portfolio-rule: var(--color-border);
+	--portfolio-accent: var(--color-accent-text);
+	--portfolio-pop: var(--color-primary-text);
+	--portfolio-font-display: var(--font-display);
+	--portfolio-font-body: var(--font-sans);
+	--portfolio-card-radius: var(--radius-md);
+	/* Ornament: the survey-mark stripe along a portfolio door's top edge. */
+	--portfolio-stripe: var(--color-accent);
+
+	/* Goblin Mode: the goblin's desk, from goblin-mode's
+	   .claude/themes/goblin-html.json. The door is one of its sheets:
+	   surface paper, ink border, wobbly radius, hard shadow, masking tape. */
+	--goblin-mode-paper: light-dark(#e7e9cf, #22261a);
+	--goblin-mode-ink: light-dark(#1d2718, #e3e8cc);
+	--goblin-mode-ink-soft: light-dark(#4b5a3c, #a3ad8c);
+	--goblin-mode-rule: light-dark(#b2b696, #4a5238);
+	--goblin-mode-accent: light-dark(#8c1d4c, #ff86b4);
+	--goblin-mode-pop: light-dark(#3c6a1c, #a6d46a);
+	--goblin-mode-font-display: 'Cabin Sketch', 'Arial Black', Impact, sans-serif;
+	--goblin-mode-font-body: 'Special Elite', 'Courier New', Courier, monospace;
+	--goblin-mode-card-radius: 255px 18px 225px 16px / 16px 225px 18px 255px;
+	--goblin-mode-card-border: 2px solid var(--goblin-mode-ink);
+	--goblin-mode-card-shadow: 2px 3px 0 rgba(0, 0, 0, 0.3);
+	--goblin-mode-card-tilt: -1.2deg;
+	--goblin-mode-tape: light-dark(rgba(214, 203, 150, 0.9), rgba(120, 112, 70, 0.9));
+
+	/* Explainers: the printed paper of the explainers site, from its
+	   .claude/themes/explainers-html.json. It has one accent, so pop is the
+	   same mark. Its hub pages have had a dark scheme since the shared theme
+	   control (2026-12-11), so the card leading to them has one too. */
+	--explainers-paper: light-dark(#f7f4ed, #161d1f);
+	--explainers-ink: light-dark(#1a2426, #efe9dd);
+	--explainers-ink-soft: light-dark(#40514f, #c9cfc9);
+	--explainers-rule: light-dark(#d6cec0, #3a4644);
+	--explainers-accent: light-dark(#9a5b18, #e2a45e);
+	--explainers-pop: light-dark(#9a5b18, #e2a45e);
+	--explainers-font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+	--explainers-font-body: 'Newsreader', Georgia, serif;
+	--explainers-card-radius: 2px;
+	--explainers-card-shadow: 0 1px 2px rgba(26, 36, 38, 0.12), 0 6px 16px rgba(26, 36, 38, 0.1);
+
+	/* --- Front page aesthetic: the letterboard lobby ---
+	   `/` is a lobby wall with a felt letter board on it: plastic letters
+	   pressed into ribbed felt, a wooden frame, one line in red. Light is
+	   white felt and black letters; dark is black felt and white letters.
+	   The role tokens (paper, ink, ink-soft, rule, accent, pop, fonts, card
+	   shape) are what a card leading to / wears, per $lib/livery; the
+	   front-only extras (ground, groove) only dress the page itself. Dark
+	   felt and wall are hand-picked near-blacks, the same exception the
+	   surface tokens below take. --- */
+	--front-paper: light-dark(
+		color-mix(in oklab, var(--color-gray-1) 85%, var(--color-cinnamon-1)),
+		#1f1f22
+	);
+	--front-ink: light-dark(var(--color-gray-6), var(--color-gray-1));
+	--front-ink-soft: light-dark(var(--color-gray-5), var(--color-gray-3));
+	--front-rule: light-dark(
+		color-mix(in oklab, var(--color-gray-2) 85%, var(--color-cinnamon-2)),
+		color-mix(in oklab, #1f1f22 80%, var(--color-gray-5))
+	);
+	--front-accent: light-dark(var(--color-orange-4), var(--color-orange-3));
+	/* Second ink for a card's call to action: oak-brown, text-safe. */
+	--front-pop: light-dark(var(--color-cinnamon-5), var(--color-cinnamon-2));
+	--front-font-display: 'Oswald', 'Arial Narrow', sans-serif;
+	--front-font-body: 'IBM Plex Sans', system-ui, sans-serif;
+	--front-card-radius: 0.375rem;
+	--front-card-border: 0.5rem solid var(--front-frame);
+	--front-card-shadow: 0 18px 30px -18px rgb(0 0 0 / 0.5);
+	--front-card-tilt: 0deg;
+	/* The board's frame: oiled oak in light, a duller oak in dark that still
+	   stands off the black wall (3:1, asserted in contrast.test.ts). */
+	--front-frame: light-dark(
+		color-mix(in oklab, var(--color-cinnamon-4) 70%, var(--color-gray-4)),
+		color-mix(in oklab, var(--color-cinnamon-4) 60%, var(--color-gray-4))
+	);
+	--front-ground: light-dark(
+		color-mix(in oklab, var(--color-gray-2) 70%, var(--color-cinnamon-1)),
+		#141416
+	);
+	/* The felt's ribs: one darker line every few pixels. */
+	--front-groove: light-dark(
+		color-mix(in oklab, var(--color-gray-2) 70%, var(--color-cinnamon-2)),
+		color-mix(in oklab, #1f1f22 85%, var(--color-gray-5))
+	);
+
+	/* --- Gallery aesthetic: the sticker shop ---
+	   /gallery and its rooms (games, toybox, experiments) are the casual
+	   entrance, so they get the loudest look on the site: chunky Bricolage
+	   type, thick ink outlines, rounded sticker cards with hard offset
+	   shadows in pop colours, a dotted cream ground (deep indigo in dark).
+	   Same split as the front page: role tokens are what a card leading
+	   into the gallery wears; ground, dot, sun and the extra pops dress the
+	   gallery's own pages. --- */
+	--gallery-paper: light-dark(white, color-mix(in oklab, #232429 72%, var(--color-violet-5)));
+	--gallery-ink: light-dark(
+		color-mix(in oklab, var(--color-gray-6) 85%, var(--color-violet-6)),
+		color-mix(in oklab, var(--color-gray-1) 80%, var(--color-violet-1))
+	);
+	--gallery-ink-soft: light-dark(
+		color-mix(in oklab, var(--color-gray-5) 85%, var(--color-violet-5)),
+		color-mix(in oklab, var(--color-gray-2) 70%, var(--color-violet-2))
+	);
+	--gallery-rule: light-dark(var(--color-violet-2), var(--color-violet-5));
+	--gallery-accent: light-dark(var(--color-raspberry-4), var(--color-pink-2));
+	/* Second ink for a card's call to action, text-safe on the card. */
+	--gallery-pop: light-dark(var(--color-violet-4), var(--color-violet-2));
+	--gallery-font-display:
+		'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+	--gallery-font-body: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+	--gallery-card-radius: 1.375rem;
+	--gallery-card-border: 3px solid var(--gallery-ink);
+	--gallery-card-shadow: 7px 7px 0 var(--gallery-sticker);
+	--gallery-card-tilt: 1deg;
+	--gallery-ground: light-dark(
+		color-mix(in oklab, var(--color-yellow-1) 60%, var(--color-amber-1)),
+		color-mix(in oklab, #1a1b1e 70%, var(--color-violet-6))
+	);
+	--gallery-dot: light-dark(
+		color-mix(in oklab, var(--color-amber-2) 55%, var(--color-yellow-1)),
+		color-mix(in oklab, #1a1b1e 50%, var(--color-violet-5))
+	);
+	/* Highlighter yellow: behind page titles and on count badges. Dark text
+	   sits on it in both themes. */
+	--gallery-sun: var(--color-yellow-2);
+	--gallery-on-sun: var(--color-gray-6);
+	/* Bog green: the Proper Stinker sticker, the yellow's sickly twin. Dark
+	   text on it in both themes, like the sun. */
+	--gallery-bog: color-mix(in oklab, var(--color-chartreuse-2) 72%, var(--color-gray-4));
+	--gallery-on-bog: var(--color-gray-6);
+	/* The highlighter stroke behind page titles. Yellow under dark ink in
+	   light; in dark the title is pale, so the stroke goes deep raspberry. */
+	--gallery-highlight: light-dark(var(--gallery-sun), var(--color-raspberry-5));
+	/* Sticker shadows: the hard offset colour under each card. Three, so a
+	   grid of cards isn't one colour. Graphics, not text (3:1 on ground). */
+	--gallery-sticker: var(--color-raspberry-3);
+	--gallery-sticker-2: light-dark(var(--color-teal-3), var(--color-teal-2));
+	--gallery-sticker-3: var(--color-violet-3);
+	/* Ground for small accent labels (a game's world badge). */
+	--gallery-accent-bg: light-dark(
+		var(--color-raspberry-1),
+		color-mix(in oklab, var(--color-raspberry-6) 45%, #232429)
+	);
+
 	/* --- Tech lineage edges (registers over the succession inks) --- */
 	--color-edge-lineage-leads-to: var(--ink-succession-fwd);
 	--color-edge-lineage-replaced-by: var(--ink-succession-back);
@@ -200,17 +355,47 @@
 		color-mix(in oklab, var(--color-gray-5) calc(100% - var(--warmth)), var(--color-cinnamon-5)),
 		color-mix(in oklab, var(--color-gray-3) calc(100% - var(--warmth)), var(--color-cinnamon-3))
 	);
-	/* Identical mix in both themes: gray-4 leaning cinnamon-4. */
-	--color-text-muted: color-mix(
-		in oklab,
-		var(--color-gray-4) calc(100% - var(--warmth)),
-		var(--color-cinnamon-4)
+	/* Muted carries 10-12px labels (legends, card kinds, the footer), so it
+	   is held to the 4.5:1 body floor; the old gray-4 mix in both themes
+	   measured 3.0:1 in light and 3.1:1 in dark. In light it sits a step
+	   quieter than subtle: subtle's grey shade leaning a shade nearer the
+	   ground. In dark no Reasonable Colors step between gray-3 and gray-4
+	   clears 4.5:1 on the raised card ground (gray-3 leaning cinnamon-4
+	   gives 4.37:1), so muted shares subtle's mix there and the label's
+	   smaller mono setting carries the difference. */
+	--color-text-muted: light-dark(
+		color-mix(in oklab, var(--color-gray-5) calc(100% - var(--warmth)), var(--color-cinnamon-4)),
+		color-mix(in oklab, var(--color-gray-3) calc(100% - var(--warmth)), var(--color-cinnamon-3))
 	);
 
 	/* Foreground for text sitting on a --color-primary-text ground (the
 	   skip-link pill). That ground is dark in both themes, so the on-ink
 	   stays plain white rather than flipping with the theme. */
 	--color-on-primary: #fff;
+
+	/*
+	 * Code colours.
+	 *
+	 * Shiki highlights with its css-variables theme ($lib/code/highlight.ts), so
+	 * every token span is coloured by one of the --code-* properties below and
+	 * nothing else: the palette is Reasonable Colors behind semantic names, like
+	 * every other colour on the site, and light-dark() switches it with the
+	 * theme. Each ink sits three shades from the sunken code ground in light and
+	 * at shade 3 on the near-black ground in dark, and contrast.test.ts holds
+	 * every one to 4.5:1 there. (Vitesse, used before, measured as low as 1.81:1
+	 * on this ground.)
+	 */
+	--code-background: var(--color-surface-sunken);
+	--code-foreground: var(--color-text);
+	--code-token-comment: var(--color-text-muted);
+	--code-token-punctuation: var(--color-text-subtle);
+	--code-token-keyword: light-dark(var(--color-raspberry-5), var(--color-raspberry-3));
+	--code-token-string: light-dark(var(--color-green-5), var(--color-green-3));
+	--code-token-string-expression: var(--code-token-string);
+	--code-token-constant: light-dark(var(--color-azure-5), var(--color-azure-3));
+	--code-token-function: light-dark(var(--color-violet-5), var(--color-violet-3));
+	--code-token-parameter: light-dark(var(--color-orange-5), var(--color-orange-3));
+	--code-token-link: var(--color-primary-text);
 
 	/* --- Overlays ---
 	   Scrim behind modals: a transparent black wash over arbitrary page
@@ -221,6 +406,14 @@
 	--layout-max-width: 72rem;
 	--layout-padding: clamp(1rem, 5vw, 3rem);
 	--layout-gap: 1.5rem;
+
+	/* Site header: the corridor (scrolls away; $lib/corridor/Corridor.svelte
+	   falls back to the same height on subsites, where this file isn't
+	   loaded) above the hub's nav row (sticks). Anything pinned under the
+	   header offsets by the part that sticks: the nav row and its hairline. */
+	--corridor-height: 2.5rem;
+	--site-nav-height: 3.5rem;
+	--site-header-height: calc(var(--site-nav-height) + 1px);
 
 	/* Breakpoints. CSS custom properties can't be used inside @media
 	   conditions, so these are a naming/convention layer, not enforcement:
@@ -328,8 +521,8 @@
 }
 
 /*
- * Theme wiring: the [data-theme] attribute (written by ThemeToggle and the
- * no-flash script in app.html) pins color-scheme, which is what light-dark()
+ * Theme wiring: the [data-theme] attribute (written by the corridor's theme
+ * control and its pre-paint script, $lib/corridor/theme.ts) pins color-scheme, which is what light-dark()
  * actually reads. No attribute means the :root default above lets the OS
  * preference decide. The Shiki font-channel rules at the bottom of this file
  * still key off the same attribute, since font-style/weight/decoration are
@@ -356,43 +549,5 @@
 @media (prefers-reduced-motion: reduce) {
 	:root {
 		--motion-scale: 0;
-	}
-}
-
-/*
- * Shiki dual-theme wiring.
- *
- * Shiki is invoked with defaultColor:false, so each .shiki block and every
- * token span carries paired custom properties — --shiki / --shiki-bg for
- * the light theme, --shiki-dark / --shiki-dark-bg for dark — but no
- * concrete colour. The rules below choose which set is active.
- *
- * Background is deliberately excluded: code blocks use --color-surface-sunken
- * so they match other sunken surfaces on the page rather than Shiki's own bg.
- *
- * Colour rides light-dark() like every other colour on the page; the three
- * font channels are not colours, so they keep attribute/media selectors that
- * mirror the color-scheme wiring above exactly.
- */
-.shiki span {
-	color: light-dark(var(--shiki-light), var(--shiki-dark));
-	font-style: var(--shiki-light-font-style);
-	font-weight: var(--shiki-light-font-weight);
-	text-decoration: var(--shiki-light-text-decoration);
-}
-
-/* Dark font channels, trigger 1: explicit override via ThemeToggle. */
-:root[data-theme='dark'] .shiki span {
-	font-style: var(--shiki-dark-font-style);
-	font-weight: var(--shiki-dark-font-weight);
-	text-decoration: var(--shiki-dark-text-decoration);
-}
-
-/* Dark font channels, trigger 2: OS preference, unless forced light. */
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) .shiki span {
-		font-style: var(--shiki-dark-font-style);
-		font-weight: var(--shiki-dark-font-weight);
-		text-decoration: var(--shiki-dark-text-decoration);
 	}
 }

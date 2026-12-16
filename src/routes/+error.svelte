@@ -26,8 +26,8 @@
 	</p>
 	<div class="error__links">
 		<a href="{base}/" class="error__link error__link--primary">Home</a>
-		<a href="{base}/projects" class="error__link">All projects</a>
-		<a href="{base}/map" class="error__link">Project map</a>
+		<a href="{base}/portfolio/projects" class="error__link">All projects</a>
+		<a href="{base}/portfolio/map" class="error__link">Project map</a>
 	</div>
 </div>
 

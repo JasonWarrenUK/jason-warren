@@ -28,3 +28,19 @@ jobs:
 
       - name: Build
         run: bun run build
+
+      # Cards dress as their destinations (src/lib/livery.ts). Render: every
+      # card paints with its livery's tokens and faces in light and dark.
+      # Parity: borrowed liveries still match their destination repos.
+      - name: Install Chromium for the livery render check
+        run: bunx playwright install --with-deps chromium
+
+      - name: Livery render check
+        run: bun run liveries:render
+
+      - name: Livery parity check
+        run: bun run liveries:parity
+
+      # The subsites keep a few lines the shared top bar relies on (src/lib/corridor/contract.ts).
+      - name: Corridor contract check
+        run: bun run corridor:contract

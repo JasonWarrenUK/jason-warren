@@ -220,8 +220,9 @@ container plus the graph it renders, not two separate behaviours.
 **Not a parity behaviour** (generic UI chrome with no data dependency;
 build these to your own taste, or not at all):
 `FlipCard.svelte`, `ScrollStage.svelte`, `SelectionModal.svelte`,
-`ExternalLink.svelte`, `ThemeToggle.svelte` implements the site-wide
-**Theme** row and belongs there, not on this list.
+`ExternalLink.svelte`. The theme control lives in the corridor
+(`$lib/corridor/`), implements the site-wide **Theme** row and belongs
+there, not on this list.
 
 **Covered by a parent row, no separate row needed:** `TechTagList.svelte`,
 `RoleBadge.svelte`, `StageBadge.svelte` render fields already named in the
