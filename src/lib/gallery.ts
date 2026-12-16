@@ -31,7 +31,7 @@ const rooms: GalleryRoom[] = [
 	{
 		path: '/gallery/games',
 		label: 'Games',
-		pitch: 'Games you can play in a browser tab, plus helpers for the ones played round a table.',
+		pitch: 'Mostly unfinished games, plus a few tabletop helpers.',
 		served: 'here',
 		image: '/gallery/games/the-department.webp'
 	},
