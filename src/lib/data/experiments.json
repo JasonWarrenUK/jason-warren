@@ -87,7 +87,7 @@
 			},
 			"repo": "https://github.com/FAC29A/ToDoodle",
 			"summary": "The obligatory task manager project: give a task a due date and importance, tick it off, hide the finished ones. Tasks survive a reload in local storage, and there's a ~~janky as fuck~~ dark mode.",
-			"arc": "Two months into FAC29, and the first time I wrote tests: no framework, just a few helper functions loaded into the page and a test file that runs in the browser. It was also my first app whose state outlived the page, and the first where accessibility was checked rather than hoped for.",
+			"arc": "Two months into FAC29, with tests and no framework: a few helper functions loaded into the page and a test file that runs in the browser. State outlives the page, and accessibility was checked rather than hoped for.",
 			"tags": ["website"],
 			"collaborators": ["Frannerz"],
 			"imageAlt": "ToDoodle on a bright orange page: the Create Task form on the left with five importance levels from Lowest to Vital, and a Task List on the right holding four tasks, each with a tick button, its importance in colour and a bin icon."
@@ -172,9 +172,9 @@
 				"kind": "source",
 				"url": "https://github.com/fac30/mood-time-api"
 			},
-			"summary": "Give it a date, an occasion and a genre, and it returns a ten-song Spotify playlist. GPT-4o pulls three to five emotion words from your description; one, picked at random, is embedded and matched to the nearest of 28 named moods, each with targets for five Spotify audio features.",
+			"summary": "Give it a date, an occasion and a genre, and it returns a ten-song Spotify playlist to match the mood.",
 			"arc": "The first project of FAC30. I owned the middle of the system: the Express server and its routes, sitting between one teammate's OpenAI module and another's Spotify one. Each of us took a box on the architecture diagram, which is how I learned that the boxes are easy and the arrows are where the work is.",
-			"postscript": "The server scored 300 tracks from GET /v1/search against those targets (valence, energy, danceability, acousticness and tempo) via GET /v1/audio-features, keeping the closest per artist. On 27 November 2024, seven weeks after launch, Spotify shut new and development-mode apps out of Audio Features. We tried to find an alternative approach, but sadly that was the end of MoodTime.",
+			"postscript": "Your description became one of 28 named moods, each with targets for five Spotify audio features, and the server scored 300 tracks from GET /v1/search against them via GET /v1/audio-features. On 27 November 2024, seven weeks after launch, Spotify shut new and development-mode apps out of Audio Features. We tried to find an alternative approach, but sadly that was the end of MoodTime.",
 			"tags": ["ai", "web app", "integration"],
 			"collaborators": ["maxitect", "gurtatiLND", "Gaajia"]
 		},
@@ -187,7 +187,7 @@
 				"kind": "source",
 				"url": "https://github.com/fac30/craft-and-graft-front"
 			},
-			"summary": "An online shop for hobbies, from acrylic paint sets to goalkeeper gloves, with accounts, a basket and stock kept in PostgreSQL. A React and Tailwind storefront talks to an Express API, and what you see depends on whether you're logged in.",
+			"summary": "An online shop for hobbies, from acrylic paint sets to goalkeeper gloves, with accounts, a basket and stock, and a shop that changes depending on whether you're logged in.",
 			"arc": "October of FAC30, and the first time a real database sat behind a front end of mine: a PostgreSQL schema drawn as an entity diagram, sessions stored in the database and passwords hashed with bcrypt. I led the React storefront, wired up Netlify deploys from every pull request and added the team's first GitHub Actions bots.",
 			"tags": ["web app", "data modelling"],
 			"collaborators": ["gurtatiLND", "rilez366"]
