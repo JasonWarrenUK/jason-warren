@@ -79,7 +79,7 @@
 
 <Seo
 	title="Toybox | Jason Warren"
-	description="Small browser toys built overnight by a scheduled Claude job: word games, calendar puzzles and history strategy, one at a time."
+	description="Small browser toys built overnight by a scheduled Claude job: word games, calendar puzzles and narrative history."
 />
 
 <div class="page">
@@ -87,9 +87,13 @@
 		<p class="page__eyebrow"><a href="{base}/gallery" class="link">Gallery</a></p>
 		<h1>Toybox</h1>
 		<p class="page__intro">
-			A scheduled Claude job builds a small browser toy overnight and publishes it as an artifact. I
-			wrote the job; Claude writes every line of every toy. They tend towards dead languages, old
-			calendars and gods with too many names.
+			I wrote a scheduled Claude job that builds a small browser toy overnight and publishes it as
+			an artifact.
+		</p>
+		<p class="page__intro">
+			This is mostly just an ongoing experiment for me to see how far I can encode my taste within a
+			model, and to what extent I can push an unattended run towards a holistic interpretation of
+			intent.
 		</p>
 	</header>
 

@@ -32,7 +32,7 @@ export const gameSections: GameSection[] = [
 	{
 		id: 'released',
 		title: 'Released',
-		intro: 'Finished, submitted and out in the world. A jam deadline counts as finished.'
+		intro: '“Finished”, or at least released out in the world.'
 	},
 	{
 		id: 'playable',
@@ -47,14 +47,14 @@ export const gameSections: GameSection[] = [
 	},
 	{
 		id: 'early',
-		title: 'Early works in progress',
+		title: 'Early prototypes and idea seeds',
 		intro: 'Rough edges and missing pieces. Worth a look if you like seeing how things start.'
 	},
 	{
 		id: 'ongoing',
 		title: 'Big ongoing projects',
 		intro:
-			'The long haul. Nothing to play yet, but the thinking is public and you can watch it take shape.'
+			'The long haul. Nothing to play yet, but there’s a shitload of design thinking and dev logs to read.'
 	}
 ];
 
@@ -182,7 +182,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'released',
 		name: 'Prisms',
 		pitch:
-			"An ink story that moves between 1991, 1999 and 2019, written as a tribute to my stepfather. It won Elevate StoryJam '20.",
+			"An ink story that moves between 1991, 1999 and 2019, written as a tribute to my stepfather. It won Elevate StoryJam '20 and set me seriously on my current career path.",
 		repo: 'https://github.com/JasonWarrenUK/prisms',
 		liveUrl: 'https://neurosocialist.itch.io/prisms',
 		image: 'prisms',
@@ -215,12 +215,11 @@ export const gameEntries: GameEntry[] = [
 		project: null,
 		section: 'playable',
 		name: 'The Department',
-		pitch:
-			'A revolution has failed, and the paperwork it left behind is all you have. Read the documents, catch what does not add up and work out what actually happened.',
+		pitch: 'The revolution has failed; ensure the counterrevolution goes the same way.',
 		repo: 'https://github.com/JasonWarrenUK/the-department',
 		liveUrl: 'https://jasonwarrenuk.github.io/the-department/',
 		image: 'the-department',
-		strapline: 'A failed revolution told through its paperwork',
+		strapline: 'A failed revolution leaves a long paper trail',
 		imageAlt:
 			'The title screen: THE DEPARTMENT in tall lettering under a hanging lamp in a dim green office of bookshelves, with buttons to open the file or read the terms of employment.',
 		tags: ['deduction', 'mystery'],
@@ -233,7 +232,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'playable',
 		link: { to: 'live' },
 		image: 'the-tongue',
-		strapline: 'Watch your language split apart',
+		strapline: 'Guide a language through changes, splits and extinction',
 		imageAlt:
 			"Four generations into a language's life: a family tree, a territory map split by terrain and a list of sound changes waiting to be applied.",
 		tags: ['simulation', 'linguistics', 'procedural'],
@@ -256,7 +255,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'tools',
 		link: { to: 'live', url: 'https://grumble-azure.vercel.app' },
 		image: 'grumble',
-		strapline: 'A Gin Rummy scorer that knows your house rules',
+		strapline: 'A Gin Rummy scorer that remembers your house rules',
 		imageAlt:
 			'A green-baize scoresheet two hands into a game: Lorelai on 44 after two knocks, Luke still on 0.',
 		tags: ['tabletop tool'],
@@ -268,7 +267,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'tools',
 		link: { to: 'source' },
 		image: 'rimewarden',
-		strapline: 'Keeps the books for a Frosthaven campaign',
+		strapline: 'Campaign tracking for Frosthaven',
 		imageAlt:
 			'A Frosthaven campaign tracker with town statistics and a column of resources: lumber, metal, hide, herbs and gold.',
 		tags: ['tabletop tool'],
