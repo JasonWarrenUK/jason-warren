@@ -268,7 +268,8 @@ export const gameEntries: GameEntry[] = [
 		link: { to: 'source' },
 		image: 'rimewarden',
 		strapline: 'Campaign tracking for Frosthaven',
-		imageAlt: 'A Frosthaven campaign tracker with town statistics and a storyline visualiser',
+		imageAlt:
+			'A Frosthaven campaign tracker with town statistics and a column of resources: lumber, metal, hide, herbs and gold.',
 		tags: ['tabletop tool'],
 		players: ['single-player', 'multiplayer'],
 		lastWorkedOn: '2026-01-24'
