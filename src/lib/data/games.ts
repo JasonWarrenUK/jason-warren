@@ -37,7 +37,7 @@ export const gameSections: GameSection[] = [
 	{
 		id: 'playable',
 		title: 'Playable works in progress',
-		intro: 'Unfinished, but there is a real game in each of these and it will let you play it.'
+		intro: "Unfinished, but there's a real game in each."
 	},
 	{
 		id: 'tools',
@@ -48,7 +48,7 @@ export const gameSections: GameSection[] = [
 	{
 		id: 'early',
 		title: 'Early prototypes and idea seeds',
-		intro: 'Rough edges and missing pieces. Worth a look if you like seeing how things start.'
+		intro: 'Rough edges and missing pieces.'
 	},
 	{
 		id: 'ongoing',
@@ -244,7 +244,7 @@ export const gameEntries: GameEntry[] = [
 		section: 'playable',
 		link: { to: 'live', url: 'https://top-girls.vercel.app' },
 		image: 'top-girls',
-		strapline: 'Gilmore Girls Top Trumps: an attempt to get my partner interested in my work.',
+		strapline: 'Gilmore Girls Top Trumps: an attempt to get my partner interested in my work',
 		imageAlt: "Two character cards face to face: Sookie St. James's Charm of 9 beats Mrs. Kim's 2.",
 		tags: ['cards'],
 		players: ['single-player', 'multiplayer'],

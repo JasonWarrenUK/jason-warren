@@ -52,8 +52,7 @@ const rooms: GalleryRoom[] = [
 	{
 		path: '/gallery/experiments',
 		label: 'Experiments',
-		pitch:
-			'Odd one-off builds since 2020, each saying what I was learning at the time. This is the room where the workings show.',
+		pitch: 'Odd one-off builds since 2020, mostly to find out whether I could.',
 		served: 'here',
 		image: '/gallery/experiments/melonhead.webp'
 	}
