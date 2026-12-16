@@ -137,6 +137,16 @@
 			"themes": ["history", "colour"],
 			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play.",
 			"banger": true
+		},
+		{
+			"slug": "gone-to-seed",
+			"title": "Gone to Seed",
+			"url": "https://claude.ai/artifact/X4ACqs2p8g3gcbHMGWbiqP",
+			"date": "2026-12-16T09:55:08Z",
+			"summary": "Inherit a knackered farm and make it useless to any farmer. Walk longhorns, pigs and beavers round the fields, let five years pass and watch mud turn to scrub and wood. Get nightingales, storks and kingfishers to stick around long enough to settle. Doing less is the whole skill.",
+			"genres": ["strategy", "puzzle"],
+			"themes": ["nature", "time"],
+			"imageAlt": "Title screen of Gone to Seed: the dark green title on a sunburst sky, a dandelion clock shedding seeds, a river winding past an oak and a grazing longhorn, and the menu Start here, Today's land, New land, How to play, Field notes and a Hard switch."
 		}
 	]
 }
