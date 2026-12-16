@@ -42,8 +42,7 @@ export const gameSections: GameSection[] = [
 	{
 		id: 'tools',
 		title: 'Tools for games',
-		intro:
-			"For the games you already play round a table: they do the bookkeeping so you don't have to."
+		intro: 'Helpers for board and card games, so nobody has to do the maths.'
 	},
 	{
 		id: 'early',
