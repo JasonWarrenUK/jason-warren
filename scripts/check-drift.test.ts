@@ -3987,6 +3987,17 @@ describe('drift enrich', () => {
 // repo (the admission block below).
 // ---------------------------------------------------------------------------
 
+/** True when the temp volume distinguishes `A` from `a`, e.g. Linux CI. */
+function tmpVolumeIsCaseSensitive(): boolean {
+	const probe = mkdtempSync(join(tmpdir(), 'drift-case-probe-'));
+	try {
+		mkdirSync(join(probe, 'A'));
+		return !existsSync(join(probe, 'a'));
+	} finally {
+		rmSync(probe, { recursive: true, force: true });
+	}
+}
+
 function readLocalPaths(dataDir: string): Record<string, string> {
 	return JSON.parse(readFileSync(join(dataDir, 'sources.local.json'), 'utf8')).paths;
 }
@@ -4062,26 +4073,31 @@ describe('drift register', () => {
 		expect(readLocalPaths(dataDir)).toEqual({ 'fresh-repo': join(scanRoot, 'fresh-repo') });
 	});
 
-	it('treats a path in another case as the same checkout on a case-insensitive disk', () => {
-		// Scan root spelt `Code`; the repo is registered through `code`, the
-		// way `drift register .` from a `~/code/...` shell reaches it.
-		const codeRoot = join(scanRoot, 'Code');
-		makeFakeRepo(codeRoot, 'thing');
-		const otherCase = join(scanRoot, 'code', 'thing');
-		if (!existsSync(otherCase)) return; // case-sensitive volume: nothing to fold
-		const caseConfig = makeDriftConfig(dataDir, { scanRoot: codeRoot });
+	// Only meaningful where the temp volume folds case (macOS and Windows
+	// defaults). CI runs on Linux, where this reports as skipped, never as a
+	// pass with nothing asserted.
+	it.skipIf(tmpVolumeIsCaseSensitive())(
+		'treats a path in another case as the same checkout on a case-insensitive disk',
+		() => {
+			// Scan root spelt `Code`; the repo is registered through `code`, the
+			// way `drift register .` from a `~/code/...` shell reaches it.
+			const codeRoot = join(scanRoot, 'Code');
+			makeFakeRepo(codeRoot, 'thing');
+			const otherCase = join(scanRoot, 'code', 'thing');
+			const caseConfig = makeDriftConfig(dataDir, { scanRoot: codeRoot });
 
-		const first = runVerbInSandbox(caseConfig, ['register', otherCase, '--as', 'thing-app']);
-		expect(first.status, first.stderr).toBe(0);
+			const first = runVerbInSandbox(caseConfig, ['register', otherCase, '--as', 'thing-app']);
+			expect(first.status, first.stderr).toBe(0);
 
-		const listed = runVerbInSandbox(caseConfig, ['new', '--json']);
-		expect(JSON.parse(listed.stdout).filteredNew).toEqual([]);
+			const listed = runVerbInSandbox(caseConfig, ['new', '--json']);
+			expect(JSON.parse(listed.stdout).filteredNew).toEqual([]);
 
-		const second = runVerbInSandbox(caseConfig, ['register', join(codeRoot, 'thing')]);
-		expect(second.status).toBe(1);
-		expect(second.stderr).toMatch(/already registered as 'thing-app'/);
-		expect(Object.keys(readLocalPaths(dataDir))).toEqual(['thing-app']);
-	});
+			const second = runVerbInSandbox(caseConfig, ['register', join(codeRoot, 'thing')]);
+			expect(second.status).toBe(1);
+			expect(second.stderr).toMatch(/already registered as 'thing-app'/);
+			expect(Object.keys(readLocalPaths(dataDir))).toEqual(['thing-app']);
+		}
+	);
 
 	it('refuses a slug already in sources.json, writing nothing', () => {
 		makeFakeRepo(scanRoot, 'elsewhere');
