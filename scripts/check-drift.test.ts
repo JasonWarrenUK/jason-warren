@@ -47,6 +47,7 @@ import {
 	readFileSync,
 	readdirSync,
 	cpSync,
+	symlinkSync,
 	existsSync
 } from 'node:fs';
 import { join } from 'node:path';
@@ -4091,6 +4092,28 @@ describe('drift register', () => {
 		expect(result.status).toBe(1);
 		expect(result.stderr).toMatch(/already registered as 'fresh-repo'/);
 		expect(readLocalPaths(dataDir)).toEqual({ 'fresh-repo': join(scanRoot, 'fresh-repo') });
+	});
+
+	it('treats a symlinked path as the same checkout', () => {
+		// The case-folding test below skips on Linux CI; a symlink gives a
+		// second spelling of one checkout on every platform.
+		makeFakeRepo(scanRoot, 'thing');
+		const linkRoot = mkdtempSync(join(tmpdir(), 'drift-link-'));
+		const linked = join(linkRoot, 'thing');
+		symlinkSync(join(scanRoot, 'thing'), linked);
+		try {
+			const first = runVerbInSandbox(configPath, ['register', linked, '--as', 'thing-app']);
+			expect(first.status, first.stderr).toBe(0);
+
+			const listed = runVerbInSandbox(configPath, ['new', '--json']);
+			expect(JSON.parse(listed.stdout).filteredNew).toEqual([]);
+
+			const second = runVerbInSandbox(configPath, ['register', join(scanRoot, 'thing')]);
+			expect(second.status).toBe(1);
+			expect(second.stderr).toMatch(/already registered as 'thing-app'/);
+		} finally {
+			rmSync(linkRoot, { recursive: true, force: true });
+		}
 	});
 
 	// Only meaningful where the temp volume folds case (macOS and Windows
