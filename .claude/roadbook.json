@@ -16,7 +16,8 @@
 						"id": "1CO.1",
 						"description": "Audit every project entry for depth; output in docs/audits/content-depth.md",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.2",
@@ -24,19 +25,22 @@
 						"status": "done",
 						"dependsOn": [
 							"1CO.1"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.3",
 						"description": "Strengthen contributionNote copy across all team projects",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.4",
 						"description": "Rewrite About page narrative (positioning, voice)",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.5",
@@ -44,7 +48,8 @@
 						"status": "done",
 						"dependsOn": [
 							"M5"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.6",
@@ -52,7 +57,8 @@
 						"status": "done",
 						"dependsOn": [
 							"1CO.1"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.7",
@@ -60,7 +66,8 @@
 						"status": "done",
 						"dependsOn": [
 							"1CO.4"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.8",
@@ -71,7 +78,8 @@
 							"1CO.3",
 							"1CO.7",
 							"1CO.9"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.9",
@@ -79,7 +87,8 @@
 						"status": "done",
 						"dependsOn": [
 							"1CO.4"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "1CO.10",
@@ -87,7 +96,8 @@
 						"status": "done",
 						"dependsOn": [
 							"1CO.2"
-						]
+						],
+						"ended": "2026-07-17"
 					}
 				]
 			},
@@ -100,25 +110,29 @@
 						"id": "2FE.1",
 						"description": "Client-side search across projects (title, tags, description)",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "2FE.2",
 						"description": "Deep-link map / timeline / toolkit selections via shared URL params",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "2FE.3",
 						"description": "Polish existing interactions: keyboard and ARIA parity, shared dim tokens, cross-view link fixes",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "2FE.4",
 						"description": "Multi-select filters: OR within a dimension, AND across dimensions",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "2FE.5",
@@ -126,25 +140,29 @@
 						"status": "done",
 						"dependsOn": [
 							"2FE.2"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "2FE.6",
 						"description": "Tech-stack constellation visualisation (technologies mode on the map)",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "2FE.7",
 						"description": "Technology lineage edges (leads-to / replaced-by) on the map and adoption chart",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "2FE.8",
 						"description": "Robust filter-toggle relayout: deterministic best-of-N reheat",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					}
 				]
 			},
@@ -159,7 +177,8 @@
 						"status": "done",
 						"dependsOn": [
 							"M2"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "3DE.1",
@@ -167,7 +186,8 @@
 						"status": "done",
 						"dependsOn": [
 							"3DE.0"
-						]
+						],
+						"ended": "2026-07-18"
 					},
 					{
 						"id": "3DE.2",
@@ -176,7 +196,8 @@
 						"dependsOn": [
 							"3DE.3",
 							"3DE.4"
-						]
+						],
+						"ended": "2026-07-21"
 					},
 					{
 						"id": "3DE.3",
@@ -184,7 +205,8 @@
 						"status": "done",
 						"dependsOn": [
 							"3DE.1"
-						]
+						],
+						"ended": "2026-07-21"
 					},
 					{
 						"id": "3DE.4",
@@ -193,7 +215,8 @@
 						"dependsOn": [
 							"3DE.5",
 							"3DE.6"
-						]
+						],
+						"ended": "2026-07-20"
 					},
 					{
 						"id": "3DE.5",
@@ -201,7 +224,8 @@
 						"status": "done",
 						"dependsOn": [
 							"3DE.0"
-						]
+						],
+						"ended": "2026-07-18"
 					},
 					{
 						"id": "3DE.6",
@@ -209,7 +233,8 @@
 						"status": "done",
 						"dependsOn": [
 							"3DE.0"
-						]
+						],
+						"ended": "2026-07-20"
 					}
 				]
 			},
@@ -240,7 +265,8 @@
 						"status": "done",
 						"dependsOn": [
 							"M3"
-						]
+						],
+						"ended": "2026-09-25"
 					},
 					{
 						"id": "4QU.5",
@@ -262,7 +288,8 @@
 						"id": "4QU.8",
 						"description": "Analyse and reconcile where the map's Technologies mode and the Toolkit get their data: overlapping tech vocabularies from different sources should agree",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-08-12"
 					}
 				]
 			},
@@ -275,7 +302,8 @@
 						"id": "5DR.0",
 						"description": "Drift CLI foundation: dispatcher, fingerprinting, cache, manifest registry, core verbs",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.1",
@@ -283,7 +311,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.0"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.2",
@@ -291,7 +320,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.12"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.3",
@@ -300,7 +330,8 @@
 						"dependsOn": [
 							"5DR.1",
 							"5DR.2"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.4",
@@ -308,7 +339,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.3"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.5",
@@ -316,7 +348,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.1"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.6",
@@ -325,7 +358,8 @@
 						"dependsOn": [
 							"5DR.4",
 							"5DR.14"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.7",
@@ -333,7 +367,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.6"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.11",
@@ -342,13 +377,15 @@
 						"dependsOn": [
 							"5DR.5",
 							"5DR.6"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.12",
 						"description": "Migrate the repo package manager from npm to Bun",
 						"status": "done",
-						"dependsOn": []
+						"dependsOn": [],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.13",
@@ -356,7 +393,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.7"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.14",
@@ -364,7 +402,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.0"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.15",
@@ -372,7 +411,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.6"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.16",
@@ -380,7 +420,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.6"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.17",
@@ -388,7 +429,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.16"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.18",
@@ -396,7 +438,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.6"
-						]
+						],
+						"ended": "2026-07-17"
 					},
 					{
 						"id": "5DR.19",
@@ -404,7 +447,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.6"
-						]
+						],
+						"ended": "2026-07-20"
 					},
 					{
 						"id": "5DR.20",
@@ -412,7 +456,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.7"
-						]
+						],
+						"ended": "2026-08-12"
 					},
 					{
 						"id": "5DR.21",
@@ -420,7 +465,8 @@
 						"status": "done",
 						"dependsOn": [
 							"5DR.6"
-						]
+						],
+						"ended": "2026-08-12"
 					},
 					{
 						"id": "5DR.22",
@@ -429,7 +475,8 @@
 						"dependsOn": [
 							"5DR.5",
 							"5DR.6"
-						]
+						],
+						"ended": "2026-09-17"
 					},
 					{
 						"id": "5DR.28",
@@ -438,7 +485,8 @@
 						"dependsOn": [
 							"5DR.22"
 						],
-						"notes": "Raised as a deliberately out-of-scope follow-up during PR 45 review. Both ways out named in review were sequential; concurrency is a larger change than that PR's fix warranted."
+						"notes": "Raised as a deliberately out-of-scope follow-up during PR 45 review. Both ways out named in review were sequential; concurrency is a larger change than that PR's fix warranted.",
+						"ended": "2026-09-23"
 					},
 					{
 						"id": "5DR.24",
@@ -446,7 +494,8 @@
 						"status": "done",
 						"dependsOn": [],
 						"notes": "Covers SyncedSource, AuthoredProject, Project, ProjectMetrics and the nested Contribution/TechTag/ProjectRelationship shapes. Overlap precedent: deployed is derived from liveUrl presence; progress and released were split because one field made two claims; retired and hide both carried the hero-pool exclusion. Coverage gap already known: spanMonthsActive, spanMonthsAll and spanGapMaxDays are synced but reach no Project field (resolved by 5DR.25).",
-						"assignee": "Jason"
+						"assignee": "Jason",
+						"ended": "2026-08-12"
 					},
 					{
 						"id": "5DR.25",
@@ -456,7 +505,8 @@
 							"5DR.24"
 						],
 						"notes": "Finding F6 of the property census (docs/design/property-census.md), now FIXED. All three were measured by check-drift.js on every sync and persisted for all 33 repos, but nothing in src/ read them. Added to SyncedMetricKey and the withSyncedMetrics gate; ProjectMetrics picked them up via the Pick derived from F4's fix, no second declaration needed. Deliberately data-layer only: these are visualisation inputs (the timeline's rail currently renders regardless of how work was distributed across a project's span), not a MetricsPanel row: the active/total ratio is confounded by project age, so a displayed percentage was rejected in favour of raw counts reaching Project.metrics for chart consumers to draw honestly (span as an axis, not a score). Presentation work is a follow-up task.",
-						"assignee": "Jason"
+						"assignee": "Jason",
+						"ended": "2026-09-17"
 					},
 					{
 						"id": "5DR.26",
@@ -466,21 +516,24 @@
 							"5DR.3",
 							"5DR.13"
 						],
-						"notes": "Fixed. drift init now scaffolds author.botPattern with a generic default (\\[bot\\]|github-actions), narrowed from Jason's personal AI-agent identity pattern in DEFAULTS (scripts/drift-config.js). A comment in the scaffolded config shows how to extend it with AI-agent identities. Design decision: empty string was ruled out (an empty botPattern silently zeroes commitsHuman/authorsDistinctHuman via an always-failing PCRE negative lookahead, verified against this repo's own history). DEFAULTS was narrowed to match (breaking change, v8.0.0) since Jason's own drift.config.ts sets botPattern explicitly and is unaffected."
+						"notes": "Fixed. drift init now scaffolds author.botPattern with a generic default (\\[bot\\]|github-actions), narrowed from Jason's personal AI-agent identity pattern in DEFAULTS (scripts/drift-config.js). A comment in the scaffolded config shows how to extend it with AI-agent identities. Design decision: empty string was ruled out (an empty botPattern silently zeroes commitsHuman/authorsDistinctHuman via an always-failing PCRE negative lookahead, verified against this repo's own history). DEFAULTS was narrowed to match (breaking change, v8.0.0) since Jason's own drift.config.ts sets botPattern explicitly and is unaffected.",
+						"ended": "2026-09-15"
 					},
 					{
 						"id": "5DR.30",
 						"description": "drift CLI: filtered \"new repos only\" verb (e.g. `drift new` or `--new-only`) that reports newly-discovered repos under scanRoot without the full drift/conflict report",
 						"status": "done",
 						"dependsOn": [],
-						"notes": "New-repo discovery already exists inside the default `drift report`/`--check` path (check-drift.js:2068-2105, 2193, 3190, 7263); this exposes that subset as its own filtered output rather than building discovery from scratch."
+						"notes": "New-repo discovery already exists inside the default `drift report`/`--check` path (check-drift.js:2068-2105, 2193, 3190, 7263); this exposes that subset as its own filtered output rather than building discovery from scratch.",
+						"ended": "2026-09-23"
 					},
 					{
 						"id": "5DR.31",
 						"description": "Adoption history is append-only in the engine: drift sync keeps a detectedTechFirstSeen entry for an identity that leaves detection and records lastSeen, so a major migration retires the old identity instead of erasing it",
 						"status": "done",
 						"dependsOn": [],
-						"notes": "code-arcana's Svelte 4 to 5 migration in the 2026-09-17 sync dropped svelte-4 from detectedFramework and from detectedTechFirstSeen (sources.json, code-arcana), leaving no synced record it was ever used, even though check-drift.js:811 dates that exact migration with a per-major regex pickaxe. detectedTechFirstSeen is already skipped by the drift comparison (DRIFT_SKIP_FIELDS, check-drift.js:247), so a ratchet there adds no drift noise. Shape: keep the firstSeen date, add lastSeen (the commit that removed the identity, from the same pickaxe run in reverse, or the sync date as a fallback) and extend sources.schema.json (5DR.5) to match. Present-tense fields (detectedFramework et al.) stay as they are; only the history object ratchets."
+						"notes": "code-arcana's Svelte 4 to 5 migration in the 2026-09-17 sync dropped svelte-4 from detectedFramework and from detectedTechFirstSeen (sources.json, code-arcana), leaving no synced record it was ever used, even though check-drift.js:811 dates that exact migration with a per-major regex pickaxe. detectedTechFirstSeen is already skipped by the drift comparison (DRIFT_SKIP_FIELDS, check-drift.js:247), so a ratchet there adds no drift noise. Shape: keep the firstSeen date, add lastSeen (the commit that removed the identity, from the same pickaxe run in reverse, or the sync date as a fallback) and extend sources.schema.json (5DR.5) to match. Present-tense fields (detectedFramework et al.) stay as they are; only the history object ratchets.",
+						"ended": "2026-09-23"
 					},
 					{
 						"id": "5DR.32",
@@ -489,7 +542,8 @@
 						"dependsOn": [
 							"5DR.31"
 						],
-						"notes": "Lineage edges are statements about history (replaced-by Svelte 4 to Svelte 5, tech-relationships.ts:87), yet tech-relationships.test.ts validated every endpoint against the tags projects carry today, so the edge became invalid the moment the migration it describes happened. Three tests were removed in 780a817 rather than left red: every source and target is a real tag label, every edge resolves on at least one surface, and surface-vocabulary's dropped-map-edge check. Reinstate them against the union of present tags, ratcheted history (5DR.31) and overlay-declared historical labels, with a retired endpoint as a second legitimate reason for a map edge to drop. Present-tense surfaces (toolkit, stack, constellation) keep reading project tags only; hiddenFrom already exists for keeping a label off them. The Svelte 4 firstUsed floor (tech-overlays.ts:35, 2024-11-01) predates every synced date and becomes the first overlay to gain a lastUsed."
+						"notes": "Lineage edges are statements about history (replaced-by Svelte 4 to Svelte 5, tech-relationships.ts:87), yet tech-relationships.test.ts validated every endpoint against the tags projects carry today, so the edge became invalid the moment the migration it describes happened. Three tests were removed in 780a817 rather than left red: every source and target is a real tag label, every edge resolves on at least one surface, and surface-vocabulary's dropped-map-edge check. Reinstate them against the union of present tags, ratcheted history (5DR.31) and overlay-declared historical labels, with a retired endpoint as a second legitimate reason for a map edge to drop. Present-tense surfaces (toolkit, stack, constellation) keep reading project tags only; hiddenFrom already exists for keeping a label off them. The Svelte 4 firstUsed floor (tech-overlays.ts:35, 2024-11-01) predates every synced date and becomes the first overlay to gain a lastUsed.",
+						"ended": "2026-09-24"
 					}
 				]
 			},
@@ -505,7 +559,8 @@
 						"dependsOn": [
 							"M3",
 							"5DR.6"
-						]
+						],
+						"ended": "2026-09-21"
 					},
 					{
 						"id": "5DR.9",
@@ -514,7 +569,8 @@
 						"dependsOn": [
 							"M3",
 							"5DR.6"
-						]
+						],
+						"ended": "2026-08-27"
 					},
 					{
 						"id": "5DR.10",
@@ -523,7 +579,8 @@
 						"dependsOn": [
 							"M3",
 							"5DR.6"
-						]
+						],
+						"ended": "2026-08-27"
 					}
 				]
 			},
@@ -745,7 +802,8 @@
 						"softDependsOn": [
 							"M5"
 						],
-						"notes": "Decided in docs/adr/0001-extraction-shape.md (ADR-001, accepted 2026-09-25). Three artefacts: Engine (every verb, including the nine overlay verbs; authored is the ninth the task list missed), Framework (Svelte-consumer utilities), Portfolio (one example site). The Engine owns the overlay contract, canonical as scripts/overlay.schema.json with a mirrored .d.ts held by a parity test, the same pattern as sources.schema.json. Neither shape the spike offered was taken: the adapter split duplicated the Engine's own schema, and the host-declared schema contract is stage 2, deferred until a named consumer with a data model of their own exists. M5 gate demoted from hard to soft: M5's only open task (5DR.28, parallelise gh repo view calls) has no bearing on extraction. The 'after decoupling settles' intent is real but not an artefact dependency, so it's recorded here rather than blocking the spike. Decided in the roadmap-review session that scoped M10 against M7."
+						"notes": "Decided in docs/adr/0001-extraction-shape.md (ADR-001, accepted 2026-09-25). Three artefacts: Engine (every verb, including the nine overlay verbs; authored is the ninth the task list missed), Framework (Svelte-consumer utilities), Portfolio (one example site). The Engine owns the overlay contract, canonical as scripts/overlay.schema.json with a mirrored .d.ts held by a parity test, the same pattern as sources.schema.json. Neither shape the spike offered was taken: the adapter split duplicated the Engine's own schema, and the host-declared schema contract is stage 2, deferred until a named consumer with a data model of their own exists. M5 gate demoted from hard to soft: M5's only open task (5DR.28, parallelise gh repo view calls) has no bearing on extraction. The 'after decoupling settles' intent is real but not an artefact dependency, so it's recorded here rather than blocking the spike. Decided in the roadmap-review session that scoped M10 against M7.",
+						"ended": "2026-09-25"
 					},
 					{
 						"id": "10EX.2",
@@ -851,22 +909,24 @@
 					{
 						"id": "11LC.2",
 						"description": "drift register verb: add a discovered repo to sources.local.json by path or folder name, with --as <slug> and --companion-of <slug>, from the CLI and the menu",
-						"status": "todo",
+						"status": "done",
 						"dependsOn": [],
 						"notes": "Urgent: the working assumption so far was that drift report --full registers new repos; it never has. The report only lists discovered repos (filteredNew, check-drift.js:2105), and no verb writes sources.local.json after drift init, so every repo added since the manifest was seeded got there by hand edit. Pulled off the resolver dependency so it can ship now: the collision check it needs (slug already in sources.json, source-topology.json or sources.local.json) is three lookups, not the full classifier. The slug derives from the folder name through the same normalisation the scan uses (lowercase, underscores and spaces to hyphens), overridable with --as; --companion-of <slug> records the source under an existing project in source-topology.json instead of creating a new slug. Add the verb to the write-isolation contract in docs/drift-boundary.md and to the menu (Reconcile section, beside Sync). Register without 11LC.3 still leaves the repo off the site; the two ship back to back.",
 						"assignee": "Jason",
-						"started": "2026-12-17"
+						"started": "2026-12-17",
+						"ended": "2026-12-17"
 					},
 					{
 						"id": "11LC.3",
 						"description": "drift sync admits registered slugs: fingerprint every primary source in sources.local.json, not only slugs already in sources.json, so a registered repo enters the manifest and the site on the next sync",
-						"status": "blocked",
+						"status": "done",
 						"dependsOn": [
 							"11LC.2"
 						],
 						"notes": "computeDrift iterates Object.entries(manifest.sources) (check-drift.js:1869), so a slug present in sources.local.json but absent from sources.json is never fingerprinted, and drift sync <slug> reports it as not resolvable. docs/drift-authoring.md (\"Adding a new project, end to end\", step 1) says sync picks a registered repo up; it does not, and that sentence needs correcting when this lands. Depends on 11LC.2 rather than the resolver: \"registered and awaiting admission\" is one set difference (sources.local.json primaries minus manifest slugs minus topology companions). Admission is publication under today's default: index.ts puts every non-excluded manifest slug on the site, so the confirm prompt must say so (\"admits N registered repos to the site\"); 7DR.10's publishOnSync switch is what would later change that. Decide and record whether --check treats a registered-but-unsynced repo as drift (recommended: yes, it is exactly the state the gate exists to catch).",
 						"assignee": "Jason",
-						"started": "2026-12-17"
+						"started": "2026-12-17",
+						"ended": "2026-12-17"
 					},
 					{
 						"id": "11LC.4",
@@ -894,7 +954,7 @@
 					{
 						"id": "11LC.6",
 						"description": "drift ignore verb: dismiss a discovered repo at scan level by writing excludedRepoNames, so deliberate hiding is reachable from the CLI before registration as well as after sync",
-						"status": "blocked",
+						"status": "todo",
 						"dependsOn": [
 							"11LC.2"
 						],

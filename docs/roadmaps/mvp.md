@@ -201,15 +201,15 @@ The site is live and substantially built: full routes, the graph/timeline/map/to
 
 - [ ] **11LC.1**: Project lifecycle resolver: classify every repo Drift can see into exactly one state (discovered, ignored, registered, companion, synced-only, approved, authored, hidden) from the scan, sources.local.json, source-topology.json, sources.json, approved.json, projects/ and excluded.json
   - Note: Today the CLI answers "what state is this repo in" from six places that nothing reconciles: the scan under scanRoot (check-drift.js:2069-2105), sources.local.json, source-topology.json, sources.json, the projects/ directory and excluded.json; approved.json (11LC.11) makes seven. Precedence to settle and test: hidden beats authored (kamino has an overlay and sits in excluded.json); authored beats approved (an overlay supersedes a standing approval); a companion source is never a project (beacons-frontend-v2, craft-and-graft-api and sakura-front are registered today yet correctly absent from the site). Two per-machine overlays sit on top of any manifest state rather than being states themselves: broken path (configured in sources.local.json, not found on disk) and not on this machine (no path configured); 11LC.12 gives each its own report heading. Engine-side and framework-agnostic: it reads JSON and a directory listing only, so it stays in the portable core.
-- [ ] **11LC.2**: drift register verb: add a discovered repo to sources.local.json by path or folder name, with --as <slug> and --companion-of <slug>, from the CLI and the menu
+- [x] **11LC.2**: drift register verb: add a discovered repo to sources.local.json by path or folder name, with --as <slug> and --companion-of <slug>, from the CLI and the menu
   - Note: Urgent: the working assumption so far was that drift report --full registers new repos; it never has. The report only lists discovered repos (filteredNew, check-drift.js:2105), and no verb writes sources.local.json after drift init, so every repo added since the manifest was seeded got there by hand edit. Pulled off the resolver dependency so it can ship now: the collision check it needs (slug already in sources.json, source-topology.json or sources.local.json) is three lookups, not the full classifier. The slug derives from the folder name through the same normalisation the scan uses (lowercase, underscores and spaces to hyphens), overridable with --as; --companion-of <slug> records the source under an existing project in source-topology.json instead of creating a new slug. Add the verb to the write-isolation contract in docs/drift-boundary.md and to the menu (Reconcile section, beside Sync). Register without 11LC.3 still leaves the repo off the site; the two ship back to back.
-- [ ] **11LC.3**: drift sync admits registered slugs: fingerprint every primary source in sources.local.json, not only slugs already in sources.json, so a registered repo enters the manifest and the site on the next sync _(blocked: depends on 11LC.2)_
+- [x] **11LC.3**: drift sync admits registered slugs: fingerprint every primary source in sources.local.json, not only slugs already in sources.json, so a registered repo enters the manifest and the site on the next sync
   - Note: computeDrift iterates Object.entries(manifest.sources) (check-drift.js:1869), so a slug present in sources.local.json but absent from sources.json is never fingerprinted, and drift sync <slug> reports it as not resolvable. docs/drift-authoring.md ("Adding a new project, end to end", step 1) says sync picks a registered repo up; it does not, and that sentence needs correcting when this lands. Depends on 11LC.2 rather than the resolver: "registered and awaiting admission" is one set difference (sources.local.json primaries minus manifest slugs minus topology companions). Admission is publication under today's default: index.ts puts every non-excluded manifest slug on the site, so the confirm prompt must say so ("admits N registered repos to the site"); 7DR.10's publishOnSync switch is what would later change that. Decide and record whether --check treats a registered-but-unsynced repo as drift (recommended: yes, it is exactly the state the gate exists to catch).
 - [ ] **11LC.4**: drift projects list verb: every repo Drift can see, one row per repo, grouped by lifecycle state, with --state filter and --json _(blocked: depends on 11LC.1)_
   - Note: One row per repo, grouped by lifecycle state, --state <state> to filter and --json for scripts. The registered group is acceptance scenario 2 (registered, neither hidden nor on the site); synced-only is scenario 4's population, with approved (11LC.11) beside it as the reviewed counterpart. drift new (5DR.30) becomes the discovered-state filter of this list once both exist, hence the soft edge. 7DR.7 later adds the track, role, tier and kind facets on top of the state grouping, which is why it now depends on this task.
 - [ ] **11LC.5**: Lifecycle summary in the default report and menu: counts per state, each naming the exact next command (register, sync, author or hide) _(blocked: depends on 11LC.2, 11LC.3, 11LC.4)_
   - Note: Replaces the report's bare "New repos not yet in portfolio" list. Each state line names the command that moves a repo forward, the same pattern as the drift keep line the override-drift flag already prints. Extend buildCoverageStats (check-drift.js:2343) so the coverage line counts registered-awaiting-sync alongside excluded and manifest-only.
-- [ ] **11LC.6**: drift ignore verb: dismiss a discovered repo at scan level by writing excludedRepoNames, so deliberate hiding is reachable from the CLI before registration as well as after sync _(blocked: depends on 11LC.2)_
+- [ ] **11LC.6**: drift ignore verb: dismiss a discovered repo at scan level by writing excludedRepoNames, so deliberate hiding is reachable from the CLI before registration as well as after sync _(depends on 11LC.2)_
   - Note: Scan-level hiding lives in drift.config.ts excludedRepoNames (moved out of excluded.json when it was paired to scanRoot), which only a hand edit reaches today. Write it with the TypeScript-compiler splice the overlay verbs already use, since the config is a .ts module; the alternative is a gitignored JSON sidecar beside sources.local.json, which avoids writing config but splits the ignore list across two files. Offer the action from the same discovered-repo picker as drift register, so every discovered repo has two exits: register or ignore.
 - [ ] **11LC.7**: drift card <slug>: render the fields the site's ProjectCard shows, resolved through the same manifest-plus-overlay merge as the site, so a synced-only project's derived card is visible before anyone authors it
   - Note: ProjectCard.svelte shows name, the role badge, tagline, blurb (expanded), the first four tags, the live link and the stage badge. Rendering those for a synced-only project needs the manifest-to-Project defaults merge in src/lib/data/defaults.ts, which is integration-layer code, so this verb is portfolio-shaped in the same way drift audit is (Bun's native ESM import of .ts) and its extraction shape is decided by the 10EX.1 spike; hence the soft edge. drift authored <slug> is not this view: it shows authored fields only and exits non-zero when no overlay exists, which is precisely the case scenario 4 needs to see. 7DR.2 later wraps this card in the full per-field provenance view. ADR-001 resolved the soft edge: the manifest-plus-overlay merge stays Framework code, so drift card either reimplements the defaults merge in the Engine or imports it the way drift audit imports overlays (Bun only). Pick when the task starts.
@@ -243,15 +243,15 @@ The site is live and substantially built: full routes, the graph/timeline/map/to
 
 ```mermaid
 graph LR
-	classDef todo fill:#f6f6f6,stroke:#6f6f6f,color:#6f6f6f
-	classDef inProgress fill:#e8f2ff,stroke:#0071af,color:#0071af
-	classDef blocked fill:#fff8f6,stroke:#e0002b,color:#e0002b,stroke-width:2px
-	classDef paused fill:#fdf4ff,stroke:#b01fe3,color:#b01fe3,stroke-dasharray:4 3
-	classDef deferred fill:#fff8f3,stroke:#ac5c00,color:#ac5c00,stroke-dasharray:2 4,font-style:italic
-	classDef done fill:#e0ffd9,stroke:#008217,color:#008217
-	classDef outOfScope fill:#f6f6f6,stroke:#717171,color:#717171,stroke-dasharray:2 2
-	classDef mile fill:#e3f7ff,stroke:#007590,color:#007590,font-weight:bold
-	classDef external fill:#fff9e5,stroke:#7d6f00,color:#7d6f00,stroke-dasharray:4 3,font-style:italic
+	classDef todo fill:#f5f6f0,stroke:#4b5a3c,color:#4b5a3c
+	classDef inProgress fill:#ebefef,stroke:#2d5a8c,color:#2d5a8c
+	classDef blocked fill:#f5ece7,stroke:#a3361f,color:#a3361f,stroke-width:2px
+	classDef paused fill:#f3eaea,stroke:#8c1d4c,color:#8c1d4c,stroke-dasharray:4 3
+	classDef deferred fill:#f3efe4,stroke:#8a5a00,color:#8a5a00,stroke-dasharray:2 4,font-style:italic
+	classDef done fill:#edf0e6,stroke:#3c6a1c,color:#3c6a1c
+	classDef outOfScope fill:#fcfcf8,stroke:#686e57,color:#686e57,stroke-dasharray:2 2
+	classDef mile fill:#1d2718,stroke:#1d2718,color:#e7e9cf,font-weight:bold
+	classDef external fill:#e9f1c0,stroke:#1d2718,color:#1d2718,stroke-dasharray:4 3,font-style:italic
 	1CO.1["1CO.1: Audit every project entry for depth; out…"]
 	1CO.2["1CO.2: Bring every project entry to flagship-re…"]
 	1CO.3["1CO.3: Strengthen contributionNote copy across…"]
@@ -546,7 +546,7 @@ graph LR
 	M11 --> 5DR.29
 	5DR.29 --> M9
 	12PK.1 --> M12
-	class 10EX.2,10EX.3,10EX.5,10EX.6,10EX.7,11LC.1,11LC.14,11LC.2,11LC.7,11LC.8,4QU.5,5DR.23,5DR.27,7DR.1,8DE.1 todo
-	class 10EX.10,10EX.4,10EX.8,10EX.9,11LC.10,11LC.11,11LC.12,11LC.13,11LC.3,11LC.4,11LC.5,11LC.6,11LC.9,12PK.1,4QU.1,4QU.3,4QU.7,5DR.29,7DR.10,7DR.11,7DR.2,7DR.3,7DR.4,7DR.5,7DR.6,7DR.7,7DR.8,7DR.9,8DE.2,8DE.3,8DE.4,8DE.5 blocked
-	class 10EX.1,1CO.1,1CO.10,1CO.2,1CO.3,1CO.4,1CO.5,1CO.6,1CO.7,1CO.8,1CO.9,2FE.1,2FE.2,2FE.3,2FE.4,2FE.5,2FE.6,2FE.7,2FE.8,3DE.0,3DE.1,3DE.2,3DE.3,3DE.4,3DE.5,3DE.6,4QU.4,4QU.8,5DR.0,5DR.1,5DR.10,5DR.11,5DR.12,5DR.13,5DR.14,5DR.15,5DR.16,5DR.17,5DR.18,5DR.19,5DR.2,5DR.20,5DR.21,5DR.22,5DR.24,5DR.25,5DR.26,5DR.28,5DR.3,5DR.30,5DR.31,5DR.32,5DR.4,5DR.5,5DR.6,5DR.7,5DR.8,5DR.9 done
+	class 10EX.2,10EX.3,10EX.5,10EX.6,10EX.7,11LC.1,11LC.14,11LC.6,11LC.7,11LC.8,4QU.5,5DR.23,5DR.27,7DR.1,8DE.1 todo
+	class 10EX.10,10EX.4,10EX.8,10EX.9,11LC.10,11LC.11,11LC.12,11LC.13,11LC.4,11LC.5,11LC.9,12PK.1,4QU.1,4QU.3,4QU.7,5DR.29,7DR.10,7DR.11,7DR.2,7DR.3,7DR.4,7DR.5,7DR.6,7DR.7,7DR.8,7DR.9,8DE.2,8DE.3,8DE.4,8DE.5 blocked
+	class 10EX.1,11LC.2,11LC.3,1CO.1,1CO.10,1CO.2,1CO.3,1CO.4,1CO.5,1CO.6,1CO.7,1CO.8,1CO.9,2FE.1,2FE.2,2FE.3,2FE.4,2FE.5,2FE.6,2FE.7,2FE.8,3DE.0,3DE.1,3DE.2,3DE.3,3DE.4,3DE.5,3DE.6,4QU.4,4QU.8,5DR.0,5DR.1,5DR.10,5DR.11,5DR.12,5DR.13,5DR.14,5DR.15,5DR.16,5DR.17,5DR.18,5DR.19,5DR.2,5DR.20,5DR.21,5DR.22,5DR.24,5DR.25,5DR.26,5DR.28,5DR.3,5DR.30,5DR.31,5DR.32,5DR.4,5DR.5,5DR.6,5DR.7,5DR.8,5DR.9 done
 ```
