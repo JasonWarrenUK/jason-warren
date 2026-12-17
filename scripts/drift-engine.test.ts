@@ -374,12 +374,16 @@ describe('mergeFingerprint', () => {
 		expect(changedFields.find((c) => c.field === 'commitsAny')).toBeUndefined();
 	});
 
-	it('does not preserve when both saved and current are nullish', () => {
+	it('leaves the key absent when current is null and nothing is saved', () => {
+		// A written null fails schema validation and blocks the whole sync;
+		// absent reads as "unknown". Reached by a newly admitted slug (11LC.3).
 		const saved = {};
-		const current = { commitsAny: null };
-		const { merged, preservedFields } = mergeFingerprint(saved, current);
-		expect(merged.commitsAny).toBeNull();
+		const current = { commitsAny: null, commitHead: 'abc1234' };
+		const { merged, preservedFields, changedFields } = mergeFingerprint(saved, current);
+		expect('commitsAny' in merged).toBe(false);
+		expect(merged.commitHead).toBe('abc1234');
 		expect(preservedFields).not.toContain('commitsAny');
+		expect(changedFields.find((c) => c.field === 'commitsAny')).toBeUndefined();
 	});
 
 	it('writes a fresh non-null value over a previously null saved value', () => {

@@ -37,6 +37,8 @@
    this machine. Declare companion-repo groupings in
    `source-topology.json` if any project spans multiple repos.
 3. Run `drift sync`. Fingerprints every repo and writes `sources.json`.
+   Repos cloned later go through `drift register <folder-name>` (or the
+   menu's Reconcile → Register) and then `drift sync`, which admits them.
 4. Run `drift` for the report, or `drift snapshot` for every current
    metric.
 5. Optionally run `drift enrich` for GitHub-side facts. Note the ordering
@@ -96,7 +98,8 @@ verb-to-file table is the
 | ----------------------------------- | ---------------------------------------------------------------------- |
 | `drift` / `report`                  | Compare synced fingerprints to current git state; flag stale overrides |
 | `drift snapshot`                    | Show every current metric, changed and unchanged                       |
-| `drift sync`                        | Rewrite `sources.json` fingerprints (schema-validated, fail-closed)    |
+| `drift register <path\|name>`       | Add a discovered repo to `sources.local.json` for sync to admit        |
+| `drift sync`                        | Rewrite `sources.json` fingerprints and admit registered slugs         |
 | `drift enrich`                      | Opt-in, `gh`-backed: GitHub's archived flag and homepage URL           |
 | `drift keep <slug> <field>`         | Keep an override value, refresh its drift baseline                     |
 | `drift keep --all-projects <field>` | Ditto for one field across all flagged projects                        |
@@ -125,7 +128,7 @@ per-field detail lives in
 
 ## Flags
 
-- `--check`: exit non-zero on any drift. This is the CI gate.
+- `--check`: exit non-zero on any drift, including a registered repo not yet synced. This is the CI gate.
 - `--json`: machine-readable report.
 - `--full`: field-level diff across all repos, skipping the HEAD-sha cache
   gate.

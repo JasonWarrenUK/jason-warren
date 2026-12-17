@@ -47,6 +47,7 @@ import {
 	readFileSync,
 	readdirSync,
 	cpSync,
+	symlinkSync,
 	existsSync
 } from 'node:fs';
 import { join } from 'node:path';
@@ -3976,5 +3977,346 @@ describe('drift enrich', () => {
 		expect(enriched['enrich-test-repo-b'].enrichError).toMatch(/could not resolve/i);
 		expect(enriched['enrich-test-repo-c']).not.toHaveProperty('enrichError');
 		expect(result.stdout).toMatch(/2 resolved, 1 failed/);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// drift register (11LC.2) tests
+//
+// Reuses the drift new sandbox: register resolves a folder name through the
+// same scan, so a fake `.git` directory is enough until sync needs a real
+// repo (the admission block below).
+// ---------------------------------------------------------------------------
+
+/** True when the temp volume distinguishes `A` from `a`, e.g. Linux CI. */
+function tmpVolumeIsCaseSensitive(): boolean {
+	const probe = mkdtempSync(join(tmpdir(), 'drift-case-probe-'));
+	try {
+		mkdirSync(join(probe, 'A'));
+		return !existsSync(join(probe, 'a'));
+	} finally {
+		rmSync(probe, { recursive: true, force: true });
+	}
+}
+
+function readLocalPaths(dataDir: string): Record<string, string> {
+	return JSON.parse(readFileSync(join(dataDir, 'sources.local.json'), 'utf8')).paths;
+}
+
+describe('drift register', () => {
+	let dataDir: string;
+	let scanRoot: string;
+	let configPath: string;
+
+	beforeEach(() => {
+		({ dataDir, scanRoot, configPath } = makeNewVerbSandbox());
+		writeFileSync(
+			join(dataDir, 'sources.local.json'),
+			JSON.stringify({ _note: 'per-machine', paths: {} }, null, '\t')
+		);
+	});
+
+	afterEach(() => {
+		rmSync(dataDir, { recursive: true, force: true });
+		rmSync(scanRoot, { recursive: true, force: true });
+	});
+
+	it('registers a discovered repo by folder name under its normalised slug', () => {
+		makeFakeRepo(scanRoot, 'Fresh_Repo');
+		const sourcesBefore = readFileSync(join(dataDir, 'sources.json'), 'utf8');
+
+		const result = runVerbInSandbox(configPath, ['register', 'Fresh_Repo']);
+
+		expect(result.status, result.stderr).toBe(0);
+		expect(readLocalPaths(dataDir)).toEqual({ 'fresh-repo': join(scanRoot, 'Fresh_Repo') });
+		// Write-isolation: the _note survives, sources.json is untouched and
+		// no topology file appears for a plain project.
+		const local = JSON.parse(readFileSync(join(dataDir, 'sources.local.json'), 'utf8'));
+		expect(local._note).toBe('per-machine');
+		expect(readFileSync(join(dataDir, 'sources.json'), 'utf8')).toBe(sourcesBefore);
+		expect(existsSync(join(dataDir, 'source-topology.json'))).toBe(false);
+	});
+
+	it('registers by absolute path under the --as slug', () => {
+		makeFakeRepo(scanRoot, 'fresh-repo');
+		const result = runVerbInSandbox(configPath, [
+			'register',
+			join(scanRoot, 'fresh-repo'),
+			'--as',
+			'renamed'
+		]);
+		expect(result.status, result.stderr).toBe(0);
+		expect(readLocalPaths(dataDir)).toEqual({ renamed: join(scanRoot, 'fresh-repo') });
+	});
+
+	it('drops a registered repo from drift new, even under an --as slug', () => {
+		makeFakeRepo(scanRoot, 'fresh-repo');
+		runVerbInSandbox(configPath, ['register', 'fresh-repo', '--as', 'renamed']);
+		const result = runVerbInSandbox(configPath, ['new', '--json']);
+		expect(result.status, result.stderr).toBe(0);
+		expect(JSON.parse(result.stdout).filteredNew).toEqual([]);
+	});
+
+	it('is a no-op when the repo is already registered under the same slug', () => {
+		makeFakeRepo(scanRoot, 'fresh-repo');
+		runVerbInSandbox(configPath, ['register', 'fresh-repo']);
+		const result = runVerbInSandbox(configPath, ['register', 'fresh-repo']);
+		expect(result.status, result.stderr).toBe(0);
+		expect(result.stdout).toMatch(/already registered/);
+	});
+
+	it('refuses a role change on a repo already registered under the same slug', () => {
+		// Re-running with --companion-of must not report "nothing to do":
+		// the repo would stay a standalone project and sync would publish it.
+		makeFakeRepo(scanRoot, 'tracked-api');
+		runVerbInSandbox(configPath, ['register', 'tracked-api']);
+		const localBefore = readFileSync(join(dataDir, 'sources.local.json'), 'utf8');
+
+		const result = runVerbInSandbox(configPath, [
+			'register',
+			'tracked-api',
+			'--companion-of',
+			'already-tracked'
+		]);
+
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/already registered as a project/);
+		expect(readFileSync(join(dataDir, 'sources.local.json'), 'utf8')).toBe(localBefore);
+		expect(existsSync(join(dataDir, 'source-topology.json'))).toBe(false);
+	});
+
+	it('refuses a path already registered under another slug', () => {
+		makeFakeRepo(scanRoot, 'fresh-repo');
+		runVerbInSandbox(configPath, ['register', 'fresh-repo']);
+		const result = runVerbInSandbox(configPath, ['register', 'fresh-repo', '--as', 'other']);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/already registered as 'fresh-repo'/);
+		expect(readLocalPaths(dataDir)).toEqual({ 'fresh-repo': join(scanRoot, 'fresh-repo') });
+	});
+
+	it('treats a symlinked path as the same checkout', () => {
+		// The case-folding test below skips on Linux CI; a symlink gives a
+		// second spelling of one checkout on every platform.
+		makeFakeRepo(scanRoot, 'thing');
+		const linkRoot = mkdtempSync(join(tmpdir(), 'drift-link-'));
+		const linked = join(linkRoot, 'thing');
+		symlinkSync(join(scanRoot, 'thing'), linked);
+		try {
+			const first = runVerbInSandbox(configPath, ['register', linked, '--as', 'thing-app']);
+			expect(first.status, first.stderr).toBe(0);
+
+			const listed = runVerbInSandbox(configPath, ['new', '--json']);
+			expect(JSON.parse(listed.stdout).filteredNew).toEqual([]);
+
+			const second = runVerbInSandbox(configPath, ['register', join(scanRoot, 'thing')]);
+			expect(second.status).toBe(1);
+			expect(second.stderr).toMatch(/already registered as 'thing-app'/);
+		} finally {
+			rmSync(linkRoot, { recursive: true, force: true });
+		}
+	});
+
+	// Only meaningful where the temp volume folds case (macOS and Windows
+	// defaults). CI runs on Linux, where this reports as skipped, never as a
+	// pass with nothing asserted.
+	it.skipIf(tmpVolumeIsCaseSensitive())(
+		'treats a path in another case as the same checkout on a case-insensitive disk',
+		() => {
+			// Scan root spelt `Code`; the repo is registered through `code`, the
+			// way `drift register .` from a `~/code/...` shell reaches it.
+			const codeRoot = join(scanRoot, 'Code');
+			makeFakeRepo(codeRoot, 'thing');
+			const otherCase = join(scanRoot, 'code', 'thing');
+			const caseConfig = makeDriftConfig(dataDir, { scanRoot: codeRoot });
+
+			const first = runVerbInSandbox(caseConfig, ['register', otherCase, '--as', 'thing-app']);
+			expect(first.status, first.stderr).toBe(0);
+
+			const listed = runVerbInSandbox(caseConfig, ['new', '--json']);
+			expect(JSON.parse(listed.stdout).filteredNew).toEqual([]);
+
+			const second = runVerbInSandbox(caseConfig, ['register', join(codeRoot, 'thing')]);
+			expect(second.status).toBe(1);
+			expect(second.stderr).toMatch(/already registered as 'thing-app'/);
+			expect(Object.keys(readLocalPaths(dataDir))).toEqual(['thing-app']);
+		}
+	);
+
+	it('refuses a slug already in sources.json, writing nothing', () => {
+		makeFakeRepo(scanRoot, 'elsewhere');
+		const result = runVerbInSandbox(configPath, [
+			'register',
+			'elsewhere',
+			'--as',
+			'already-tracked'
+		]);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/already in use/);
+		expect(readLocalPaths(dataDir)).toEqual({});
+	});
+
+	it('refuses an invalid slug', () => {
+		makeFakeRepo(scanRoot, 'fresh-repo');
+		const result = runVerbInSandbox(configPath, ['register', 'fresh-repo', '--as', 'Bad_Slug']);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/kebab-case/);
+	});
+
+	it('refuses a target that is neither a repo path nor a discovered repo', () => {
+		const result = runVerbInSandbox(configPath, ['register', 'no-such-repo']);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/drift new/);
+	});
+
+	it('--companion-of writes the path and the topology grouping', () => {
+		makeFakeRepo(scanRoot, 'tracked-api');
+		const result = runVerbInSandbox(configPath, [
+			'register',
+			'tracked-api',
+			'--companion-of',
+			'already-tracked'
+		]);
+		expect(result.status, result.stderr).toBe(0);
+		expect(readLocalPaths(dataDir)).toEqual({ 'tracked-api': join(scanRoot, 'tracked-api') });
+		const topology = JSON.parse(readFileSync(join(dataDir, 'source-topology.json'), 'utf8'));
+		expect(topology.projects['already-tracked']).toEqual({
+			primary: 'already-tracked',
+			companions: ['tracked-api']
+		});
+	});
+
+	it('--companion-of refuses a parent that is itself a companion, writing neither file', () => {
+		makeFakeRepo(scanRoot, 'tracked-api');
+		makeFakeRepo(scanRoot, 'tracked-worker');
+		runVerbInSandbox(configPath, ['register', 'tracked-api', '--companion-of', 'already-tracked']);
+		const localBefore = readFileSync(join(dataDir, 'sources.local.json'), 'utf8');
+		const topologyBefore = readFileSync(join(dataDir, 'source-topology.json'), 'utf8');
+
+		const result = runVerbInSandbox(configPath, [
+			'register',
+			'tracked-worker',
+			'--companion-of',
+			'tracked-api'
+		]);
+
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/is not a registered or synced project/);
+		expect(readFileSync(join(dataDir, 'sources.local.json'), 'utf8')).toBe(localBefore);
+		expect(readFileSync(join(dataDir, 'source-topology.json'), 'utf8')).toBe(topologyBefore);
+	});
+
+	it('--companion-of refuses an unknown project, writing neither file', () => {
+		makeFakeRepo(scanRoot, 'orphan-api');
+		const result = runVerbInSandbox(configPath, [
+			'register',
+			'orphan-api',
+			'--companion-of',
+			'nobody'
+		]);
+		expect(result.status).toBe(1);
+		expect(readLocalPaths(dataDir)).toEqual({});
+		expect(existsSync(join(dataDir, 'source-topology.json'))).toBe(false);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// drift sync admission (11LC.3) tests
+//
+// A registered slug absent from sources.json must be fingerprinted, flagged
+// by the report and --check, and written by sync. Needs real git repos.
+// ---------------------------------------------------------------------------
+
+/** Creates a real one-commit git repo at scanRoot/name. */
+function makeRealRepo(scanRoot: string, name: string): string {
+	const repoPath = join(scanRoot, name);
+	mkdirSync(repoPath, { recursive: true });
+	const gitEnv = makeGitEnv();
+	const git = (args: string[]) =>
+		spawnSync('git', args, { cwd: repoPath, env: gitEnv, encoding: 'utf8' });
+	git(['init', '-b', 'main']);
+	writeFileSync(join(repoPath, 'index.ts'), 'export const answer = 42;\n');
+	git(['add', '-A']);
+	git(['commit', '-m', 'init', '--no-gpg-sign']);
+	return repoPath;
+}
+
+describe('drift sync admission', () => {
+	let dataDir: string;
+	let scanRoot: string;
+	let configPath: string;
+
+	beforeEach(() => {
+		({ dataDir, scanRoot, configPath } = makeNewVerbSandbox());
+		// The sandbox's 'already-tracked' entry has no local repo; an empty
+		// manifest keeps these assertions about admission alone.
+		writeFileSync(
+			join(dataDir, 'sources.json'),
+			JSON.stringify(
+				{ $schema: '../../scripts/sources.schema.json', lastSyncedAt: '2026-01-01', sources: {} },
+				null,
+				'\t'
+			)
+		);
+		writeFileSync(join(dataDir, 'sources.local.json'), JSON.stringify({ paths: {} }, null, '\t'));
+		makeRealRepo(scanRoot, 'fresh-repo');
+		runVerbInSandbox(configPath, ['register', 'fresh-repo']);
+	});
+
+	afterEach(() => {
+		rmSync(dataDir, { recursive: true, force: true });
+		rmSync(scanRoot, { recursive: true, force: true });
+	});
+
+	it('the report lists a registered slug as awaiting sync', () => {
+		const result = runVerbInSandbox(configPath, ['--json', '--no-cache']);
+		expect(result.status, result.stderr).toBe(0);
+		const payload = JSON.parse(result.stdout);
+		expect(payload.admissions).toEqual([
+			expect.objectContaining({ slug: 'fresh-repo', path: join(scanRoot, 'fresh-repo') })
+		]);
+		expect(payload.changed).toEqual([]);
+	});
+
+	it('--check counts a registered-but-unsynced slug as drift', () => {
+		const result = runVerbInSandbox(configPath, ['--check', '--no-cache']);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/1 awaiting sync/);
+	});
+
+	it('--dry-run names the admission and writes nothing', () => {
+		const before = readFileSync(join(dataDir, 'sources.json'), 'utf8');
+		const result = runVerbInSandbox(configPath, ['sync', '--dry-run', '--no-cache']);
+		expect(result.status, result.stderr).toBe(0);
+		expect(result.stdout).toMatch(/Would admit 1 registered repo to the site: fresh-repo/);
+		expect(readFileSync(join(dataDir, 'sources.json'), 'utf8')).toBe(before);
+	});
+
+	it('sync admits the slug, and the next sync and check pass cleanly', () => {
+		const first = runVerbInSandbox(configPath, ['sync', '--no-cache']);
+		expect(first.status, first.stderr).toBe(0);
+		expect(first.stdout).toMatch(/Admitted 1 registered repo to the site: fresh-repo/);
+
+		const entry = JSON.parse(readFileSync(join(dataDir, 'sources.json'), 'utf8')).sources[
+			'fresh-repo'
+		];
+		expect(entry.commitsAny).toBe(1);
+		expect(Object.values(entry)).not.toContain(null);
+
+		const second = runVerbInSandbox(configPath, ['sync', '--no-cache']);
+		expect(second.status, second.stderr).toBe(0);
+		expect(second.stdout).not.toMatch(/Admitted/);
+
+		const check = runVerbInSandbox(configPath, ['--check', '--no-cache']);
+		expect(check.status, check.stderr).toBe(0);
+	});
+
+	it('never admits a companion source as a project of its own', () => {
+		makeRealRepo(scanRoot, 'fresh-api');
+		runVerbInSandbox(configPath, ['register', 'fresh-api', '--companion-of', 'fresh-repo']);
+		const result = runVerbInSandbox(configPath, ['--json', '--no-cache']);
+		expect(result.status, result.stderr).toBe(0);
+		expect(JSON.parse(result.stdout).admissions.map((a: { slug: string }) => a.slug)).toEqual([
+			'fresh-repo'
+		]);
 	});
 });

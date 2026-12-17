@@ -267,13 +267,18 @@ per-field authoring guide's own verb-by-verb table, kept current against the sou
 `Write-isolation` declarations in `check-drift.js`.
 
 The Engine enforces single-file writes per verb. No verb touches more than one data file,
-**with one section-scoped exception**: `sources.json` has two sanctioned writers, each
-confined to its own top-level section, and neither reads or writes the other's.
+**with two exceptions**. `sources.json` has two sanctioned writers, each confined to its
+own top-level section, and neither reads or writes the other's. And `drift register
+--companion-of` writes a companion's path to `sources.local.json` (per-machine,
+gitignored) and its grouping to `source-topology.json` (shared, committed): the two facts
+cannot live in one file. Both payloads are built before either write, so a refusal never
+leaves one file written without the other.
 
 | Verb                                         | File written                                                                                |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `drift sync`                                 | `sources.json` `sources` section only                                                       |
 | `drift enrich`                               | `sources.json` `enriched` section only (opt-in, `gh`-backed — **5DR.22**)                   |
+| `drift register`                             | `sources.local.json` only; plus `source-topology.json` with `--companion-of` (**11LC.2**)   |
 | `drift keep` / `drift keep-all`              | `overrides.json` only                                                                       |
 | `drift hide`                                 | `excluded.json` only                                                                        |
 | `drift promote`                              | `in-progress.json` only                                                                     |

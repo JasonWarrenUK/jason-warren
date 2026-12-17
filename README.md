@@ -66,6 +66,7 @@ drift authored     # show every authored field per overlay, absent fields marked
 drift sync         # rewrite sources.json with current fingerprints
 drift enrich       # opt-in, gh-backed: fetch GitHub's archived flag and homepage URL
 drift new          # report newly-discovered repos under scanRoot, writes nothing
+drift register     # add a discovered repo to sources.local.json; sync admits it
 drift keep         # keep a manual override, refreshing its baseline
 drift hide         # remove a slug from the public site
 drift promote      # graduate a landed in-progress entry
@@ -117,9 +118,10 @@ The full module-by-module API is in [`docs/drift/04-framework.md`](./docs/drift/
 
 ## Adding a project
 
-1. Ensure the slug exists as an entry in `sources.json` (run `drift sync` once the repo is registered locally, via `sources.local.json`).
-2. Run `drift author <slug>` to scaffold `src/lib/data/projects/<slug>.ts` from a full commented template and open it in `$EDITOR`. `ProjectSlug` is a plain `string` and overlay discovery is automatic via `import.meta.glob`, so there is no union to update and nothing to register.
-3. Run `bun run test`; the data-integrity tests will tell you if anything (a dangling relationship, a missing note) is off.
+1. Run `drift register <folder-name>` to record the repo's path in `sources.local.json` (`drift new` lists candidates), or pick **Reconcile → Register** in the bare `drift` menu.
+2. Run `drift sync`. It admits the registered slug to `sources.json`, which puts the project on the site on Drift-derived defaults. The menu's Register runs this for you.
+3. Optionally run `drift author <slug>` to scaffold `src/lib/data/projects/<slug>.ts` from a full commented template and open it in `$EDITOR`. `ProjectSlug` is a plain `string` and overlay discovery is automatic via `import.meta.glob`, so there is no union to update.
+4. Run `bun run test`; the data-integrity tests will tell you if anything (a dangling relationship, a missing note) is off.
 
 See [`docs/drift-authoring.md`](./docs/drift-authoring.md) for the full per-field guide: which fields Drift populates, which you author, and where overrides live.
 
