@@ -2025,10 +2025,10 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
  * `drift new` share one walk with identical filtering.
  *
  * A repo whose path is already registered in sources.local.json (11LC.2) is
- * known whatever its folder name, so registering under `--as` does not leave
- * it listed as new.
+ * known whatever its folder name or the casing of its stored path (pathKey),
+ * so registering under `--as` does not leave it listed as new.
  *
- * @param {{ scanRoot: string, scanDepth: number, knownSlugs: Set<string>, registeredPaths?: Map<string, string>, excludedRepoNames: Set<string> }} options
+ * @param {{ scanRoot: string, scanDepth: number, knownSlugs: Set<string>, registeredPaths?: Map<string, { sourceId: string, path: string }>, excludedRepoNames: Set<string> }} options
  * @returns {{ name: string, path: string, normalised: string }[]}
  */
 function scanForNewRepos({
@@ -2062,7 +2062,7 @@ function scanForNewRepos({
 				const known =
 					knownSlugs.has(normalised) ||
 					knownSlugs.has(name) ||
-					registeredPaths.has(resolve(fullPath));
+					registeredPaths.has(pathKey(fullPath));
 				if (!known) {
 					newRepos.push({ name, path: fullPath, normalised });
 				}
@@ -3716,13 +3716,37 @@ function normaliseRepoName(name) {
 }
 
 /**
+ * Identity key for a checkout, so two spellings of one directory compare
+ * equal. macOS and Windows disks are case-insensitive by default
+ * (`~/code/x` and `~/Code/x` are one inode), and a symlinked path names the
+ * same repo too. Keys by device and inode when the path exists; an
+ * offloaded repo that cannot be stat'd falls back to its resolved path,
+ * case-folded where the platform's default disk is. Never compare raw path
+ * strings for "is this the same repo": use this.
+ *
+ * @param {string} path
+ * @returns {string}
+ */
+function pathKey(path) {
+	try {
+		const { dev, ino } = statSync(path);
+		return `inode:${dev}:${ino}`;
+	} catch {
+		const resolved = resolve(path);
+		const caseInsensitive = process.platform === 'darwin' || process.platform === 'win32';
+		return `path:${caseInsensitive ? resolved.toLowerCase() : resolved}`;
+	}
+}
+
+/**
  * The repos and source IDs Drift already knows about, for the scan's
  * "is this new?" test and register's collision checks.
  *
  * @param {{ manifest: object, localPaths: Record<string, string>, sourceTopology: Record<string, { primary: string, companions?: string[] }> }} manifests
- * @returns {{ knownSlugs: Set<string>, registeredPaths: Map<string, string> }}
+ * @returns {{ knownSlugs: Set<string>, registeredPaths: Map<string, { sourceId: string, path: string }> }}
  *   knownSlugs: every manifest slug, registered source ID and topology ID.
- *   registeredPaths: resolved absolute path → the source ID registered there.
+ *   registeredPaths: pathKey → the source ID registered there and its path
+ *   as stored.
  */
 function collectKnownSources({ manifest, localPaths, sourceTopology }) {
 	const knownSlugs = new Set(Object.keys(manifest.sources ?? {}));
@@ -3734,7 +3758,7 @@ function collectKnownSources({ manifest, localPaths, sourceTopology }) {
 	}
 	const registeredPaths = new Map();
 	for (const [sourceId, path] of Object.entries(localPaths ?? {})) {
-		registeredPaths.set(resolve(path), sourceId);
+		registeredPaths.set(pathKey(path), { sourceId, path: resolve(path) });
 	}
 	return { knownSlugs, registeredPaths };
 }
@@ -3768,7 +3792,7 @@ function findAwaitingAdmission({ manifest, localPaths, sourceTopology }) {
  *
  * @param {string} target
  * @param {{ name: string, path: string, normalised: string }[]} discovered
- * @param {Map<string, string>} registeredPaths
+ * @param {Map<string, { sourceId: string, path: string }>} registeredPaths
  * @returns {{ ok: true, path: string, name: string } | { ok: false, error: string }}
  */
 function resolveRegisterTarget(target, discovered, registeredPaths) {
@@ -3779,7 +3803,7 @@ function resolveRegisterTarget(target, discovered, registeredPaths) {
 		}
 		return { ok: true, path: asPath, name: basename(asPath) };
 	}
-	const registered = [...registeredPaths.keys()].map((path) => ({
+	const registered = [...registeredPaths.values()].map(({ path }) => ({
 		name: basename(path),
 		path,
 		normalised: normaliseRepoName(basename(path))
@@ -3841,9 +3865,10 @@ function runRegister({ args, values, manifests, palette, showNextStep = true }) 
 	const slugError = validateProjectSlug(sourceId);
 	if (slugError) fail(`invalid slug '${sourceId}'. ${slugError} Pass --as <slug> to choose one.`);
 
-	// Same path already registered: a no-op when it is under the same ID,
-	// a refusal otherwise (one checkout, one source ID).
-	const existingId = registeredPaths.get(repoPath);
+	// Same checkout already registered, in any spelling of its path: a
+	// no-op when it is under the same ID, a refusal otherwise (one checkout,
+	// one source ID).
+	const existingId = registeredPaths.get(pathKey(repoPath))?.sourceId;
 	if (existingId === sourceId) {
 		process.stdout.write(
 			`${YELLOW}'${sourceId}' is already registered at ${repoPath}; nothing to do.${RESET}\n`
