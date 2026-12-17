@@ -4064,6 +4064,26 @@ describe('drift register', () => {
 		expect(result.stdout).toMatch(/already registered/);
 	});
 
+	it('refuses a role change on a repo already registered under the same slug', () => {
+		// Re-running with --companion-of must not report "nothing to do":
+		// the repo would stay a standalone project and sync would publish it.
+		makeFakeRepo(scanRoot, 'tracked-api');
+		runVerbInSandbox(configPath, ['register', 'tracked-api']);
+		const localBefore = readFileSync(join(dataDir, 'sources.local.json'), 'utf8');
+
+		const result = runVerbInSandbox(configPath, [
+			'register',
+			'tracked-api',
+			'--companion-of',
+			'already-tracked'
+		]);
+
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/already registered as a project/);
+		expect(readFileSync(join(dataDir, 'sources.local.json'), 'utf8')).toBe(localBefore);
+		expect(existsSync(join(dataDir, 'source-topology.json'))).toBe(false);
+	});
+
 	it('refuses a path already registered under another slug', () => {
 		makeFakeRepo(scanRoot, 'fresh-repo');
 		runVerbInSandbox(configPath, ['register', 'fresh-repo']);

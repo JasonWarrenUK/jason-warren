@@ -3870,6 +3870,21 @@ function runRegister({ args, values, manifests, palette, showNextStep = true }) 
 	// one source ID).
 	const existingId = registeredPaths.get(pathKey(repoPath))?.sourceId;
 	if (existingId === sourceId) {
+		// "Nothing to do" only holds when the requested role matches the
+		// current one. A silent no-op on a new --companion-of would leave the
+		// repo a standalone project, which the next sync publishes. Changing
+		// a registered repo's role is 11LC.13's job, so refuse it here.
+		const requestedParent = values['companion-of']?.trim() || null;
+		const currentParent =
+			Object.entries(manifests.sourceTopology ?? {}).find(([, topology]) =>
+				(topology.companions ?? []).includes(sourceId)
+			)?.[0] ?? null;
+		if (requestedParent && requestedParent !== currentParent) {
+			const currentRole = currentParent ? `as a companion of '${currentParent}'` : 'as a project';
+			fail(
+				`'${sourceId}' is already registered ${currentRole}; changing its role is not supported yet.`
+			);
+		}
 		process.stdout.write(
 			`${YELLOW}'${sourceId}' is already registered at ${repoPath}; nothing to do.${RESET}\n`
 		);
