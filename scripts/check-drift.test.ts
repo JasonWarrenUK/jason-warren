@@ -4118,3 +4118,105 @@ describe('drift register', () => {
 		expect(existsSync(join(dataDir, 'source-topology.json'))).toBe(false);
 	});
 });
+
+// ---------------------------------------------------------------------------
+// drift sync admission (11LC.3) tests
+//
+// A registered slug absent from sources.json must be fingerprinted, flagged
+// by the report and --check, and written by sync. Needs real git repos.
+// ---------------------------------------------------------------------------
+
+/** Creates a real one-commit git repo at scanRoot/name. */
+function makeRealRepo(scanRoot: string, name: string): string {
+	const repoPath = join(scanRoot, name);
+	mkdirSync(repoPath, { recursive: true });
+	const gitEnv = makeGitEnv();
+	const git = (args: string[]) =>
+		spawnSync('git', args, { cwd: repoPath, env: gitEnv, encoding: 'utf8' });
+	git(['init', '-b', 'main']);
+	writeFileSync(join(repoPath, 'index.ts'), 'export const answer = 42;\n');
+	git(['add', '-A']);
+	git(['commit', '-m', 'init', '--no-gpg-sign']);
+	return repoPath;
+}
+
+describe('drift sync admission', () => {
+	let dataDir: string;
+	let scanRoot: string;
+	let configPath: string;
+
+	beforeEach(() => {
+		({ dataDir, scanRoot, configPath } = makeNewVerbSandbox());
+		// The sandbox's 'already-tracked' entry has no local repo; an empty
+		// manifest keeps these assertions about admission alone.
+		writeFileSync(
+			join(dataDir, 'sources.json'),
+			JSON.stringify(
+				{ $schema: '../../scripts/sources.schema.json', lastSyncedAt: '2026-01-01', sources: {} },
+				null,
+				'\t'
+			)
+		);
+		writeFileSync(join(dataDir, 'sources.local.json'), JSON.stringify({ paths: {} }, null, '\t'));
+		makeRealRepo(scanRoot, 'fresh-repo');
+		runVerbInSandbox(configPath, ['register', 'fresh-repo']);
+	});
+
+	afterEach(() => {
+		rmSync(dataDir, { recursive: true, force: true });
+		rmSync(scanRoot, { recursive: true, force: true });
+	});
+
+	it('the report lists a registered slug as awaiting sync', () => {
+		const result = runVerbInSandbox(configPath, ['--json', '--no-cache']);
+		expect(result.status, result.stderr).toBe(0);
+		const payload = JSON.parse(result.stdout);
+		expect(payload.admissions).toEqual([
+			expect.objectContaining({ slug: 'fresh-repo', path: join(scanRoot, 'fresh-repo') })
+		]);
+		expect(payload.changed).toEqual([]);
+	});
+
+	it('--check counts a registered-but-unsynced slug as drift', () => {
+		const result = runVerbInSandbox(configPath, ['--check', '--no-cache']);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/1 awaiting sync/);
+	});
+
+	it('--dry-run names the admission and writes nothing', () => {
+		const before = readFileSync(join(dataDir, 'sources.json'), 'utf8');
+		const result = runVerbInSandbox(configPath, ['sync', '--dry-run', '--no-cache']);
+		expect(result.status, result.stderr).toBe(0);
+		expect(result.stdout).toMatch(/Would admit 1 registered repo to the site: fresh-repo/);
+		expect(readFileSync(join(dataDir, 'sources.json'), 'utf8')).toBe(before);
+	});
+
+	it('sync admits the slug, and the next sync and check pass cleanly', () => {
+		const first = runVerbInSandbox(configPath, ['sync', '--no-cache']);
+		expect(first.status, first.stderr).toBe(0);
+		expect(first.stdout).toMatch(/Admitted 1 registered repo to the site: fresh-repo/);
+
+		const entry = JSON.parse(readFileSync(join(dataDir, 'sources.json'), 'utf8')).sources[
+			'fresh-repo'
+		];
+		expect(entry.commitsAny).toBe(1);
+		expect(Object.values(entry)).not.toContain(null);
+
+		const second = runVerbInSandbox(configPath, ['sync', '--no-cache']);
+		expect(second.status, second.stderr).toBe(0);
+		expect(second.stdout).not.toMatch(/Admitted/);
+
+		const check = runVerbInSandbox(configPath, ['--check', '--no-cache']);
+		expect(check.status, check.stderr).toBe(0);
+	});
+
+	it('never admits a companion source as a project of its own', () => {
+		makeRealRepo(scanRoot, 'fresh-api');
+		runVerbInSandbox(configPath, ['register', 'fresh-api', '--companion-of', 'fresh-repo']);
+		const result = runVerbInSandbox(configPath, ['--json', '--no-cache']);
+		expect(result.status, result.stderr).toBe(0);
+		expect(JSON.parse(result.stdout).admissions.map((a: { slug: string }) => a.slug)).toEqual([
+			'fresh-repo'
+		]);
+	});
+});

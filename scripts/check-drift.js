@@ -2091,7 +2091,15 @@ async function computeDrift(
 
 	const { excludedRepoNames } = loadExcluded();
 
-	const entries = Object.entries(manifest.sources);
+	// 11LC.3: a slug registered in sources.local.json but absent from the
+	// manifest is awaiting admission. It is fingerprinted alongside the
+	// manifest entries so `drift sync` can admit it; companion source IDs are
+	// never projects of their own, so they are left out.
+	const awaitingAdmission = findAwaitingAdmission({ manifest, localPaths, sourceTopology });
+	const entries = [
+		...Object.entries(manifest.sources).map(([slug, saved]) => [slug, saved, false]),
+		...awaitingAdmission.map((slug) => [slug, {}, true])
+	];
 	const total = entries.length;
 
 	// Per-entry result store, keyed by original manifest index, assembled in order
@@ -2112,7 +2120,7 @@ async function computeDrift(
 	async function worker() {
 		while (cursor < total) {
 			const i = cursor++;
-			const [slug, saved] = entries[i];
+			const [slug, saved, admitting] = entries[i];
 
 			const projectSources = resolveProjectSources(slug, sourceTopology, localPaths);
 			if (projectSources.missing.length > 0) {
@@ -2208,7 +2216,7 @@ async function computeDrift(
 			// Carry fellBack alongside the fingerprint so the report renderer can
 			// surface the HEAD-fallback advisory for this repo without threading
 			// extra state through computeDrift's return shape.
-			results[i] = { slug, repoPath, saved, current, servedFromCache, fellBack };
+			results[i] = { slug, repoPath, saved, current, servedFromCache, fellBack, admitting };
 			completed++;
 			onProgress?.({ index: completed, total, slug });
 		}
@@ -2227,6 +2235,7 @@ async function computeDrift(
 	const missing = [];
 	const conflicts = [];
 	const fieldDrift = []; // populated only in --full mode
+	const admissions = []; // 11LC.3: registered slugs sync would add
 	const fresh = {};
 
 	for (const entry of results) {
@@ -2238,6 +2247,13 @@ async function computeDrift(
 		const { slug, repoPath, saved, current } = entry;
 
 		fresh[slug] = current;
+
+		// Nothing saved to compare against: an admission is its own kind of
+		// drift, never a head change or an override conflict.
+		if (entry.admitting) {
+			admissions.push({ slug, path: repoPath, commitsAny: current.commitsAny });
+			continue;
+		}
 
 		// Check for manual overrides whose syncedWhenSet baseline has drifted.
 		// Runs regardless of whether head moved (catches head-static drift too).
@@ -2354,7 +2370,16 @@ async function computeDrift(
 		}
 	}
 
-	return { changed, missing, conflicts, fresh, filteredNew, fieldDrift, inProgressStatus };
+	return {
+		changed,
+		missing,
+		conflicts,
+		fresh,
+		filteredNew,
+		fieldDrift,
+		inProgressStatus,
+		admissions
+	};
 }
 
 // ---------------------------------------------------------------------------
@@ -2367,7 +2392,15 @@ async function computeDrift(
 // ---------------------------------------------------------------------------
 
 function renderReportMarkdown(result, manifest, full) {
-	const { changed, missing, conflicts, filteredNew, fieldDrift, inProgressStatus = [] } = result;
+	const {
+		changed,
+		missing,
+		conflicts,
+		filteredNew,
+		fieldDrift,
+		inProgressStatus = [],
+		admissions = []
+	} = result;
 	const lines = [];
 
 	lines.push(`# Portfolio source drift report`);
@@ -2382,6 +2415,7 @@ function renderReportMarkdown(result, manifest, full) {
 	const allClear =
 		changed.length === 0 &&
 		filteredNew.length === 0 &&
+		admissions.length === 0 &&
 		missing.length === 0 &&
 		conflicts.length === 0 &&
 		headFallbacks.length === 0 &&
@@ -2472,6 +2506,17 @@ function renderReportMarkdown(result, manifest, full) {
 				`- **${c.slug}.${c.field}**: you set \`${c.value}\` when synced was \`${c.was}\`; synced is now \`${c.now}\`. Run \`drift keep ${c.slug} ${c.field}\` to keep your value and dismiss.`
 			);
 		}
+		lines.push('');
+	}
+
+	if (admissions.length > 0) {
+		lines.push(`## Registered, awaiting sync (${admissions.length})`);
+		lines.push('');
+		for (const a of admissions) {
+			lines.push(`- \`${a.slug}\` · ${a.path}`);
+		}
+		lines.push('');
+		lines.push('Run `drift sync` to admit them to the site.');
 		lines.push('');
 	}
 
@@ -2757,7 +2802,15 @@ function renderDryRunCard({ slug, current, fields, preservedFields, firstCard, p
 // ---------------------------------------------------------------------------
 
 function runReport({ result, manifest, palette, json, full, useGum }) {
-	const { changed, missing, conflicts, filteredNew, fieldDrift, inProgressStatus = [] } = result;
+	const {
+		changed,
+		missing,
+		conflicts,
+		filteredNew,
+		fieldDrift,
+		inProgressStatus = [],
+		admissions = []
+	} = result;
 	const { RESET, BOLD, GREEN, YELLOW, CYAN, DIM } = palette;
 
 	// Machine-readable mode: emit JSON and suppress the human report entirely.
@@ -2765,7 +2818,7 @@ function runReport({ result, manifest, palette, json, full, useGum }) {
 	// escape sequences escape even if --json is omitted and output is piped.
 	// This branch is structurally first: --json can never reach the gum path.
 	if (json) {
-		const payload = { changed, conflicts, filteredNew, missing, inProgressStatus };
+		const payload = { changed, conflicts, filteredNew, missing, inProgressStatus, admissions };
 		if (full) payload.fieldDrift = fieldDrift;
 		process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
 		return;
@@ -2798,6 +2851,7 @@ function runReport({ result, manifest, palette, json, full, useGum }) {
 	const allClear =
 		changed.length === 0 &&
 		filteredNew.length === 0 &&
+		admissions.length === 0 &&
 		missing.length === 0 &&
 		conflicts.length === 0 &&
 		headFallbacks.length === 0 &&
@@ -2879,6 +2933,15 @@ function runReport({ result, manifest, palette, json, full, useGum }) {
 				`  ${YELLOW}${c.slug}.${c.field}: you set ${c.value} when synced was ${c.was}; synced is now ${c.now} (run \`drift keep ${c.slug} ${c.field}\` to keep your value and dismiss)${RESET}`
 			);
 		}
+		console.log();
+	}
+
+	if (admissions.length > 0) {
+		console.log(`${GREEN}${BOLD}Registered, awaiting sync (${admissions.length}):${RESET}`);
+		for (const a of admissions) {
+			console.log(`  ${CYAN}${a.slug}${RESET}  ${DIM}${a.path}${RESET}`);
+		}
+		console.log(`  ${DIM}Run \`drift sync\` to admit them to the site.${RESET}`);
 		console.log();
 	}
 
@@ -3069,6 +3132,14 @@ function runUpdate({ result, manifest, palette, useGum, args = [], dryRun = fals
 
 	if (Object.keys(fresh).length === 0) return;
 
+	// 11LC.3: registered slugs this run adds to the manifest. Admission is
+	// publication (index.ts lists every non-excluded manifest slug), so both
+	// the preview and the confirm prompt name them.
+	const admitting = (result.admissions ?? [])
+		.map((a) => a.slug)
+		.filter((slug) => scopedFresh[slug]);
+	const admitPhrase = `${admitting.length} registered repo${admitting.length === 1 ? '' : 's'}`;
+
 	// Dry-run: show a faithful field-level preview for each scoped repo using the
 	// same merge logic as the real write, then return without writing.
 	if (dryRun) {
@@ -3076,6 +3147,11 @@ function runUpdate({ result, manifest, palette, useGum, args = [], dryRun = fals
 		console.log(
 			`${DIM}Dry run — showing what ${slugs.length} repo${slugs.length === 1 ? '' : 's'} would change. Nothing will be written.${RESET}\n`
 		);
+		if (admitting.length > 0) {
+			console.log(
+				`${YELLOW}Would admit ${admitPhrase} to the site: ${admitting.join(', ')}.${RESET}\n`
+			);
+		}
 		let firstCard = true;
 		for (const [slug, current] of Object.entries(scopedFresh)) {
 			const saved = manifest.sources[slug] ?? {};
@@ -3098,7 +3174,11 @@ function runUpdate({ result, manifest, palette, useGum, args = [], dryRun = fals
 	if (useGum && process.stdout.isTTY) {
 		const n = Object.keys(scopedFresh).length;
 		const scope = isScoped ? `${n} scoped repo${n === 1 ? '' : 's'}` : `${n} fingerprints`;
-		const res = spawnSync('gum', ['confirm', `Rewrite sources.json with ${scope}?`], {
+		const admitSuffix =
+			admitting.length > 0
+				? ` This admits ${admitPhrase} to the site (${admitting.join(', ')}).`
+				: '';
+		const res = spawnSync('gum', ['confirm', `Rewrite sources.json with ${scope}?${admitSuffix}`], {
 			stdio: 'inherit'
 		});
 		if (res.status !== 0) {
@@ -3149,6 +3229,12 @@ function runUpdate({ result, manifest, palette, useGum, args = [], dryRun = fals
 
 	writeJson(sourcesPath, manifest);
 	console.log(`${GREEN}sources.json synced.${RESET}`);
+	if (admitting.length > 0) {
+		console.log(
+			`${GREEN}Admitted ${admitPhrase} to the site: ${admitting.join(', ')}.${RESET}\n` +
+				`${DIM}Optional next step: \`drift author <slug>\` to write an overlay; until then the site uses derived defaults.${RESET}`
+		);
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -3527,21 +3613,24 @@ function runAccept({ result, args, acceptAll, allProjects, palette }) {
 
 // ---------------------------------------------------------------------------
 // --check exit gating. Called after runReport when --check is set.
-// Exits non-zero when drift, conflicts, or new repos are detected.
+// Exits non-zero when drift, conflicts, new repos or registered repos awaiting
+// sync (11LC.3) are detected.
 // 'missing' is EXCLUDED from this gate: missing local paths are routine when
 // the user offloads dormant projects to free disk space, and should not fail CI.
 // In --full mode, field-level drift also contributes to the non-zero exit.
 // ---------------------------------------------------------------------------
 
 function applyCheckExit(result, palette, full) {
-	const { changed, conflicts, filteredNew, fieldDrift } = result;
+	const { changed, conflicts, filteredNew, fieldDrift, admissions = [] } = result;
 	const { RED, RESET } = palette;
-	const drift = changed.length + conflicts.length + filteredNew.length;
+	// 11LC.3: a registered repo awaiting sync is exactly the half-finished
+	// state this gate exists to catch, so it counts as drift.
+	const drift = changed.length + conflicts.length + filteredNew.length + admissions.length;
 	const fieldCount = full ? fieldDrift.length : 0;
 	if (drift + fieldCount > 0) {
 		const fieldSuffix = full && fieldCount > 0 ? `, ${fieldCount} field-drift` : '';
 		process.stderr.write(
-			`${RED}drift detected: ${changed.length} changed, ${conflicts.length} conflicts, ${filteredNew.length} new${fieldSuffix}.${RESET}\n`
+			`${RED}drift detected: ${changed.length} changed, ${conflicts.length} conflicts, ${filteredNew.length} new, ${admissions.length} awaiting sync${fieldSuffix}.${RESET}\n`
 		);
 		process.exit(1);
 	}
@@ -3648,6 +3737,26 @@ function collectKnownSources({ manifest, localPaths, sourceTopology }) {
 		registeredPaths.set(resolve(path), sourceId);
 	}
 	return { knownSlugs, registeredPaths };
+}
+
+/**
+ * Registered slugs awaiting admission (11LC.3): source IDs in
+ * sources.local.json that are not manifest keys and that no topology entry
+ * claims as another project's source (a companion, or a primary under a
+ * different slug). One set difference, no lifecycle resolver needed.
+ *
+ * @param {{ manifest: object, localPaths: Record<string, string>, sourceTopology: Record<string, { primary: string, companions?: string[] }> }} manifests
+ * @returns {string[]} sorted, so the scan and report order is stable.
+ */
+function findAwaitingAdmission({ manifest, localPaths, sourceTopology }) {
+	const claimed = new Set();
+	for (const [slug, topology] of Object.entries(sourceTopology ?? {})) {
+		if (topology.primary !== slug) claimed.add(topology.primary);
+		for (const companionId of topology.companions ?? []) claimed.add(companionId);
+	}
+	return Object.keys(localPaths ?? {})
+		.filter((sourceId) => !manifest.sources?.[sourceId] && !claimed.has(sourceId))
+		.sort();
 }
 
 /**
@@ -7339,7 +7448,7 @@ Compare synced fingerprints against current git state and surface new repos.
 
 - \`--full\` · field-level diff across ALL resolvable repos, not just HEAD-moved ones; surfaces windowed-metric decay and placeholder dates; with \`--check\`, field drift also fails the gate
 - \`--json\` · machine-readable report to stdout (suppresses the human report)
-- \`--check\` · exit non-zero when drift, conflicts or new repos are detected
+- \`--check\` · exit non-zero when drift, conflicts, new repos or registered repos awaiting sync are detected
 - \`--no-color\` · disable ANSI colour (also honoured via NO_COLOR env var and non-TTY)
 - \`-h\`, \`--help\` · show help; combine with a verb for verb-specific help
 
@@ -7898,7 +8007,7 @@ ${BOLD}Flags:${RESET}
   --full        Field-level diff across ALL resolvable repos (surfaces windowed decay
                 and placeholder dates). With --check, field drift also fails the gate.
   --json        Machine-readable report to stdout (suppresses the human report).
-  --check       Exit non-zero when drift, conflicts or new repos are detected.
+  --check       Exit non-zero when drift, conflicts, new or awaiting-sync repos are detected.
   --no-color    Disable ANSI colour (also honoured via NO_COLOR env var and non-TTY).
   -h, --help    Show help. Combine with a verb for verb-specific help.
 
@@ -8369,8 +8478,8 @@ async function runInteractiveMenu({ manifests, palette, useGum, onProgress, clea
 	};
 
 	// Menu rows grouped by theme so no single gum choose list is ever long
-	// enough to need scrolling (max 6 items per section, 6 sections — gum
-	// choose defaults to --height=10 and no override is passed here, so 6
+	// enough to need scrolling (max 7 items per section, 6 sections — gum
+	// choose defaults to --height=10 and no override is passed here, so 7
 	// rows still renders without scrolling). Each
 	// row is [visible name, description, return value]; descriptions must be
 	// colon-free (label-delimiter splits on ':'). Sections are a presentation
@@ -8397,6 +8506,7 @@ async function runInteractiveMenu({ manifests, palette, useGum, onProgress, clea
 			section: 'Reconcile',
 			header: 'DRIFT · Reconcile',
 			rows: [
+				['Register', 'Add a newly-discovered repo, then sync it onto the site', 'register'],
 				['Sync', 'Rewrite sources.json with current git fingerprints', 'sync'],
 				['Enrich', "Fetch GitHub's archived flag and homepage URL (requires gh)", 'enrich'],
 				['Promote', 'Graduate a landed in-progress entry out of in-progress.json', 'promote'],
@@ -8552,6 +8662,85 @@ async function runInteractiveMenu({ manifests, palette, useGum, onProgress, clea
 					dryRun: false
 				});
 				break;
+			case 'register': {
+				// 11LC.2: pick a discovered repo, settle its slug and role,
+				// register it, then hand straight to a sync scoped to the slug.
+				// Sync's own confirm is the one gate before anything reaches
+				// sources.json (and so the site); cancelling there leaves the
+				// repo registered and awaiting the next sync.
+				const { excludedRepoNames } = loadExcluded();
+				const { knownSlugs, registeredPaths } = collectKnownSources(manifests);
+				const discovered = scanForNewRepos({
+					scanRoot: config.scanRoot,
+					scanDepth: config.scanDepth,
+					knownSlugs,
+					registeredPaths,
+					excludedRepoNames
+				});
+				if (discovered.length === 0) {
+					console.log(`No newly-discovered repos under ${config.scanRoot}.`);
+					return;
+				}
+				const repoPath = choosePlain(
+					'Register which repo?',
+					discovered.map((r) => [r.name, r.path, r.path])
+				);
+				if (repoPath === null) continue outer;
+				const repo = discovered.find((r) => r.path === repoPath);
+
+				// Slug, prefilled with the normalised folder name; re-prompt on
+				// an invalid or taken slug rather than letting register refuse.
+				let sourceId;
+				while (true) {
+					const input = spawnSync(
+						'gum',
+						['input', '--header=Slug', '--value', sourceId ?? repo.normalised],
+						{ stdio: ['inherit', 'pipe', 'inherit'], encoding: 'utf8' }
+					);
+					if (input.status !== 0 || !input.stdout.trim()) continue outer;
+					sourceId = input.stdout.trim();
+					const error =
+						validateProjectSlug(sourceId) ??
+						(knownSlugs.has(sourceId) ? `'${sourceId}' is already in use.` : null);
+					if (error === null) break;
+					console.log(`⚠ ${error}`);
+				}
+
+				const role = choosePlain('New project or companion?', [
+					['New project', 'Its own entry on the site', 'project'],
+					['Companion', 'An extra source folded into an existing project', 'companion']
+				]);
+				if (role === null) continue outer;
+				let companionOf;
+				if (role === 'companion') {
+					companionOf = pickSlug('Companion of which project?', 'project slug');
+					if (companionOf === null) continue outer;
+				}
+
+				const registered = runRegister({
+					args: [repoPath],
+					values: { as: sourceId, 'companion-of': companionOf },
+					manifests,
+					palette,
+					showNextStep: false
+				});
+				if (registered === null) return;
+
+				// Reload so the scan sees the path register just wrote.
+				const reloaded = loadManifests();
+				const syncTarget = registered.companionOf ?? registered.sourceId;
+				const syncResult = await computeDrift(reloaded, { onProgress, useCache: false });
+				clearProgress();
+				runUpdate({
+					result: syncResult,
+					manifest: reloaded.manifest,
+					palette,
+					useGum,
+					args: [syncTarget],
+					dryRun: false
+				});
+				break;
+			}
 			case 'enrich':
 				await runEnrich({
 					manifest: manifests.manifest,
