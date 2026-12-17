@@ -6,6 +6,38 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+## [9.0.0] - 2026-12-17
+
+### Breaking
+
+- The portfolio now lives under `/portfolio`: `/projects` becomes `/portfolio/projects`, and the same goes for the map, timeline, toolkit, about, hire and drift-engine pages. Old URLs redirect permanently with a 308, query string intact, so shared filter links still filter.
+
+### Added
+
+- `/` is now an entry page with three doors (Portfolio, Gallery and Goblin Mode), each with a line saying who it is for.
+- A hub bar and one theme control run across every hub, including the proxied Goblin Mode and explainers pages and their not-found pages. Every hub shares one sticker favicon.
+- Goblin Mode is served at `/goblin-mode` and the explainers at `/gallery/explainers`, both under this domain while keeping their own repos and builds.
+- The Gallery hub at `/gallery`, with a picture and a count on every room card:
+  - **Toybox**: the nightly toys, with title screens, genre and theme filters kept in `?tags=` and Certified Banger and Proper Stinker stickers that sort and filter.
+  - **Games**: three dated sections, among them Released and Ongoing, a Play button and strapline on each card, a separate player-count filter and linked shared-world notes.
+  - **Experiments**: sixteen experiments from five GitHub accounts, with straplines, collaborators, deployment links, in-use screenshots and a date order you can reverse.
+  - **Explainers**: dressed as the explainers site itself.
+- Gallery cards collapse to a summary and open to take the whole row. Their prose supports links and ~~struck-through~~ words, and the tag filters fold away behind a disclosure, with live counts and a way out of zero results.
+- The front page and the gallery each get their own look, and every entry card is dressed in its destination's colours.
+- `bun run prose:extract`, `prose:build` and `prose:apply` build a local editor for the site's copy, with the repos' copy rules shown as warnings. Approved copy stays hidden until it changes.
+- `drift register <path|name>` adds a newly cloned repo to the portfolio from the command line or the `drift` menu, as a project or as a companion of one. The next `drift sync` admits it to the site.
+
+### Fixed
+
+- Muted text and code colours now meet WCAG AA contrast.
+- The theme control applies a stored theme correctly, ignores a stored value that is neither light nor dark and stays available on pages with a fixed look.
+- A tapped filter chip no longer keeps its hover fill on touch screens.
+- Project kinds on the map show their proper labels, and each collapsed project card links to its case study.
+- A solo project overlay no longer keeps the inferred team label.
+- Corrected copy across the experiments, games and project write-ups, including credits and contribution notes.
+- `drift register` treats two spellings of one checkout (a different case or a symlink) as the same repo, and refuses to use another project's companion as a parent or to change a repo's role on re-register.
+- `drift sync` no longer writes `null` fingerprint fields for a repo with nothing saved, which had failed schema validation.
+
 ## [8.4.2] - 2026-09-29
 
 ### Changed
@@ -97,7 +129,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - Graph edges are no longer dropped in a way that fragments the map into disconnected islands. The per-node edge cap now bridges back any cluster it would otherwise sever, so shared-tech, theme, and technology-landscape views stay one connected graph instead of splitting into isolated groups.
 
-[Unreleased]: https://github.com/JasonWarrenUK/jason-warren/compare/v8.4.2...HEAD
+[Unreleased]: https://github.com/JasonWarrenUK/jason-warren/compare/v9.0.0...HEAD
+[9.0.0]: https://github.com/JasonWarrenUK/jason-warren/compare/v8.4.2...v9.0.0
 [8.4.2]: https://github.com/JasonWarrenUK/jason-warren/compare/v8.4.1...v8.4.2
 [8.4.1]: https://github.com/JasonWarrenUK/jason-warren/compare/v8.4.0...v8.4.1
 [8.4.0]: https://github.com/JasonWarrenUK/jason-warren/compare/v8.3.0...v8.4.0
