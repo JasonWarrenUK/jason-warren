@@ -1688,6 +1688,13 @@ function mergeFingerprint(saved, current, syncDate) {
 			// Null-preservation: keep the previously good value rather than
 			// clobbering it with a null from a transient git failure.
 			preservedFields.push(field);
+		} else if (value === null && !(field in saved)) {
+			// Nothing saved to preserve: leave the key absent. A written null
+			// fails validation and blocks the whole sync, and absent already
+			// reads as "unknown" (the rule getFingerprint applies to its own
+			// optional probes). Reached by a newly admitted slug (11LC.3) or a
+			// repo with no countable files yet.
+			continue;
 		} else {
 			merged[field] = value;
 		}
