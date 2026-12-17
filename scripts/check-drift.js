@@ -8015,7 +8015,7 @@ ${BOLD}Verbs:${RESET}
   enrich      Opt-in, gh-backed: fetch GitHub's archived flag and homepage URL (requires gh).
   new         Report newly-discovered repos under scanRoot. Writes nothing.
   register    Add a discovered repo to sources.local.json; the next sync admits it.
-  keep       Keep your manual override value, refreshing its baseline to dismiss the flag.
+  keep        Keep your manual override value, refreshing its baseline to dismiss the flag.
   keep-all    Refresh every flagged override baseline at once.
   hide        Append a slug to excluded.json, removing it from the public site.
   promote     Graduate a landed in-progress entry out of in-progress.json.
