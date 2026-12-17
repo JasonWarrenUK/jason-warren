@@ -8761,7 +8761,20 @@ async function runInteractiveMenu({ manifests, palette, useGum, onProgress, clea
 				if (role === null) continue outer;
 				let companionOf;
 				if (role === 'companion') {
-					companionOf = pickSlug('Companion of which project?', 'project slug');
+					// The same parent set the CLI accepts: synced slugs plus
+					// registered slugs awaiting admission, so a project
+					// registered moments ago (sync cancelled) can take a companion.
+					const parents = [
+						...new Set([
+							...Object.keys(manifests.manifest.sources ?? {}),
+							...findAwaitingAdmission(manifests)
+						])
+					].sort();
+					if (parents.length === 0) {
+						console.log('No projects to attach a companion to yet. Register one first.');
+						return;
+					}
+					companionOf = chooseString('Companion of which project?', parents);
 					if (companionOf === null) continue outer;
 				}
 
