@@ -46,13 +46,14 @@ function findManifests(repoPath, fileNames, maxDepth = 3) {
  *   drift keep <slug> <field>         # keep your override value, refresh its baseline
  *   drift keep --all-projects <field> # refresh one field's baseline across all projects
  *   drift keep-all                    # refresh every flagged override baseline
+ *   drift register <path|name>        # add a discovered repo to sources.local.json
  *   drift hide <slug>                 # append a slug to excluded.json (hide from site)
  *   drift --full                      # field-level diff across ALL repos (no HEAD gate)
  */
 
 import { execFile, spawn, spawnSync } from 'child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
-import { join, dirname, relative } from 'path';
+import { basename, join, dirname, relative, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { cpus } from 'os';
 import { parseArgs, promisify } from 'node:util';
@@ -2023,10 +2024,20 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
  * computeDrift calls it too, so the report's "new repos" section and
  * `drift new` share one walk with identical filtering.
  *
- * @param {{ scanRoot: string, scanDepth: number, knownSlugs: Set<string>, excludedRepoNames: Set<string> }} options
+ * A repo whose path is already registered in sources.local.json (11LC.2) is
+ * known whatever its folder name, so registering under `--as` does not leave
+ * it listed as new.
+ *
+ * @param {{ scanRoot: string, scanDepth: number, knownSlugs: Set<string>, registeredPaths?: Map<string, string>, excludedRepoNames: Set<string> }} options
  * @returns {{ name: string, path: string, normalised: string }[]}
  */
-function scanForNewRepos({ scanRoot, scanDepth, knownSlugs, excludedRepoNames }) {
+function scanForNewRepos({
+	scanRoot,
+	scanDepth,
+	knownSlugs,
+	registeredPaths = new Map(),
+	excludedRepoNames
+}) {
 	const newRepos = [];
 
 	function walk(dir, depth = 0) {
@@ -2047,9 +2058,12 @@ function scanForNewRepos({ scanRoot, scanDepth, knownSlugs, excludedRepoNames })
 			}
 			if (existsSync(join(fullPath, '.git'))) {
 				const name = dirEntry;
-				// Normalise: lowercase, convert to kebab-case (basic)
-				const normalised = name.toLowerCase().replace(/[_\s]+/g, '-');
-				if (!knownSlugs.has(normalised) && !knownSlugs.has(name)) {
+				const normalised = normaliseRepoName(name);
+				const known =
+					knownSlugs.has(normalised) ||
+					knownSlugs.has(name) ||
+					registeredPaths.has(resolve(fullPath));
+				if (!known) {
 					newRepos.push({ name, path: fullPath, normalised });
 				}
 				// Don't recurse into git repos
@@ -2279,11 +2293,16 @@ async function computeDrift(
 	// Configure via drift.config.ts → scanRoot / scanDepth.
 	// 5DR.30: the walk itself is hoisted to scanForNewRepos so `drift new` can
 	// call it without paying for the rest of this scan.
-	const knownSlugs = new Set(Object.keys(manifest.sources));
+	const { knownSlugs, registeredPaths } = collectKnownSources({
+		manifest,
+		localPaths,
+		sourceTopology
+	});
 	const filteredNew = scanForNewRepos({
 		scanRoot: config.scanRoot,
 		scanDepth: config.scanDepth,
 		knownSlugs,
+		registeredPaths,
 		excludedRepoNames
 	});
 
@@ -2462,6 +2481,8 @@ function renderReportMarkdown(result, manifest, full) {
 		for (const r of filteredNew) {
 			lines.push(`- \`${r.name}\` · ${r.path}`);
 		}
+		lines.push('');
+		lines.push('Run `drift register <name>` to add one.');
 		lines.push('');
 	}
 
@@ -2866,6 +2887,7 @@ function runReport({ result, manifest, palette, json, full, useGum }) {
 		for (const r of filteredNew) {
 			console.log(`  ${CYAN}${r.name}${RESET}  ${DIM}${r.path}${RESET}`);
 		}
+		console.log(`  ${DIM}Run \`drift register <name>\` to add one.${RESET}`);
 		console.log();
 	}
 
@@ -2938,6 +2960,8 @@ function renderNewMarkdown(filteredNew) {
 		for (const r of filteredNew) {
 			lines.push(`- \`${r.name}\` · ${r.path}`);
 		}
+		lines.push('');
+		lines.push('Run `drift register <name>` to add one.');
 	} else {
 		lines.push(`No new repos found under \`${config.scanRoot}\`.`);
 	}
@@ -2957,6 +2981,7 @@ function runNewPlain(filteredNew, palette) {
 		for (const r of filteredNew) {
 			console.log(`  ${CYAN}${r.name}${RESET}  ${DIM}${r.path}${RESET}`);
 		}
+		console.log(`  ${DIM}Run \`drift register <name>\` to add one.${RESET}`);
 		console.log();
 	} else {
 		console.log(`${DIM}No new repos found under ${config.scanRoot}.${RESET}`);
@@ -2968,15 +2993,16 @@ function runNewPlain(filteredNew, palette) {
  * without the full drift/conflict report. Mirrors runAuthored's structure:
  * --json first, then gum markdown, then plain ANSI.
  *
- * @param {{ manifest: object, palette: object, json: boolean, useGum: boolean }} options
+ * @param {{ manifests: object, palette: object, json: boolean, useGum: boolean }} options
  */
-function runNew({ manifest, palette, json, useGum }) {
+function runNew({ manifests, palette, json, useGum }) {
 	const { excludedRepoNames } = loadExcluded();
-	const knownSlugs = new Set(Object.keys(manifest.sources ?? {}));
+	const { knownSlugs, registeredPaths } = collectKnownSources(manifests);
 	const filteredNew = scanForNewRepos({
 		scanRoot: config.scanRoot,
 		scanDepth: config.scanDepth,
 		knownSlugs,
+		registeredPaths,
 		excludedRepoNames
 	});
 
@@ -3573,6 +3599,203 @@ function runExclude({ args, manifest, palette }) {
 		`${GREEN}${BOLD}Hidden:${RESET} '${slug}' added to excluded.json.slugs.\n` +
 			`Rebuild the site to remove it from the public portfolio.\n`
 	);
+}
+
+// ---------------------------------------------------------------------------
+// drift register (11LC.2): add a discovered repo to sources.local.json
+// ---------------------------------------------------------------------------
+//
+// Write-isolation: writes ONLY sources.local.json for a new project. With
+// --companion-of it also writes source-topology.json: the path is
+// per-machine (gitignored) and the grouping is shared (committed), so the
+// two facts cannot live in one file. That pairing is the verb's single
+// documented exception to the one-file rule (docs/drift-boundary.md).
+//
+// Register never touches sources.json. `drift sync` admits a registered
+// slug on its next run (11LC.3), keeping sync the sole writer of `sources`.
+
+/**
+ * Normalises a folder name into a slug candidate. Must match the rule
+ * scanForNewRepos applies, so a repo listed by `drift new` registers under
+ * the slug that listing implied.
+ *
+ * @param {string} name
+ * @returns {string}
+ */
+function normaliseRepoName(name) {
+	return name.toLowerCase().replace(/[_\s]+/g, '-');
+}
+
+/**
+ * The repos and source IDs Drift already knows about, for the scan's
+ * "is this new?" test and register's collision checks.
+ *
+ * @param {{ manifest: object, localPaths: Record<string, string>, sourceTopology: Record<string, { primary: string, companions?: string[] }> }} manifests
+ * @returns {{ knownSlugs: Set<string>, registeredPaths: Map<string, string> }}
+ *   knownSlugs: every manifest slug, registered source ID and topology ID.
+ *   registeredPaths: resolved absolute path → the source ID registered there.
+ */
+function collectKnownSources({ manifest, localPaths, sourceTopology }) {
+	const knownSlugs = new Set(Object.keys(manifest.sources ?? {}));
+	for (const sourceId of Object.keys(localPaths ?? {})) knownSlugs.add(sourceId);
+	for (const [slug, topology] of Object.entries(sourceTopology ?? {})) {
+		knownSlugs.add(slug);
+		knownSlugs.add(topology.primary);
+		for (const companionId of topology.companions ?? []) knownSlugs.add(companionId);
+	}
+	const registeredPaths = new Map();
+	for (const [sourceId, path] of Object.entries(localPaths ?? {})) {
+		registeredPaths.set(resolve(path), sourceId);
+	}
+	return { knownSlugs, registeredPaths };
+}
+
+/**
+ * Resolves register's target argument to a repo path: an existing directory
+ * containing `.git`, or the folder name (raw or normalised) of a repo the
+ * scan discovered under scanRoot. A name that matches an already-registered
+ * path resolves to it, so re-registering reports "already registered" rather
+ * than "not found" (registered repos drop out of the discovered list).
+ *
+ * @param {string} target
+ * @param {{ name: string, path: string, normalised: string }[]} discovered
+ * @param {Map<string, string>} registeredPaths
+ * @returns {{ ok: true, path: string, name: string } | { ok: false, error: string }}
+ */
+function resolveRegisterTarget(target, discovered, registeredPaths) {
+	const asPath = resolve(target);
+	if (existsSync(asPath) && statSync(asPath).isDirectory()) {
+		if (!existsSync(join(asPath, '.git'))) {
+			return { ok: false, error: `'${asPath}' is not a git repo (no .git found).` };
+		}
+		return { ok: true, path: asPath, name: basename(asPath) };
+	}
+	const registered = [...registeredPaths.keys()].map((path) => ({
+		name: basename(path),
+		path,
+		normalised: normaliseRepoName(basename(path))
+	}));
+	const matches = [...discovered, ...registered].filter(
+		(r) => r.name === target || r.normalised === target
+	);
+	if (matches.length === 1) return { ok: true, path: matches[0].path, name: matches[0].name };
+	if (matches.length > 1) {
+		return {
+			ok: false,
+			error:
+				`'${target}' matches ${matches.length} discovered repos; pass the path instead:\n` +
+				matches.map((r) => `  ${r.path}`).join('\n')
+		};
+	}
+	return {
+		ok: false,
+		error: `'${target}' is neither a git repo path nor a repo discovered under ${config.scanRoot}. Run \`drift new\` to list them.`
+	};
+}
+
+/**
+ * Registers a repo on this machine, as a new project or as a companion
+ * source of an existing one. Exits 1 on any refusal; writes nothing then.
+ *
+ * @param {{ args: string[], values: { as?: string, 'companion-of'?: string }, manifests: object, palette: object, showNextStep?: boolean }} options
+ * @returns {{ sourceId: string, companionOf: string | null } | null}
+ *   What was registered, or null for an idempotent no-op.
+ */
+function runRegister({ args, values, manifests, palette, showNextStep = true }) {
+	const { GREEN, RED, YELLOW, BOLD, DIM, RESET } = palette;
+	const fail = (message) => {
+		process.stderr.write(`${RED}Error: ${message}${RESET}\n`);
+		process.exit(1);
+	};
+
+	const target = args[0]?.trim();
+	if (!target) {
+		fail('Usage: drift register <path|folder-name> [--as <slug>] [--companion-of <slug>]');
+	}
+
+	const { manifest, localPaths } = manifests;
+	const { knownSlugs, registeredPaths } = collectKnownSources(manifests);
+	const { excludedRepoNames } = loadExcluded();
+	const discovered = scanForNewRepos({
+		scanRoot: config.scanRoot,
+		scanDepth: config.scanDepth,
+		knownSlugs,
+		registeredPaths,
+		excludedRepoNames
+	});
+
+	const resolved = resolveRegisterTarget(target, discovered, registeredPaths);
+	if (!resolved.ok) fail(resolved.error);
+	const { path: repoPath, name } = resolved;
+
+	const sourceId = values.as?.trim() || normaliseRepoName(name);
+	const slugError = validateProjectSlug(sourceId);
+	if (slugError) fail(`invalid slug '${sourceId}'. ${slugError} Pass --as <slug> to choose one.`);
+
+	// Same path already registered: a no-op when it is under the same ID,
+	// a refusal otherwise (one checkout, one source ID).
+	const existingId = registeredPaths.get(repoPath);
+	if (existingId === sourceId) {
+		process.stdout.write(
+			`${YELLOW}'${sourceId}' is already registered at ${repoPath}; nothing to do.${RESET}\n`
+		);
+		return null;
+	}
+	if (existingId) fail(`${repoPath} is already registered as '${existingId}'.`);
+	if (knownSlugs.has(sourceId)) {
+		fail(
+			`'${sourceId}' is already in use (sources.json, sources.local.json or source-topology.json). ` +
+				'Pass --as <slug> to register it under another name.'
+		);
+	}
+
+	const companionOf = values['companion-of']?.trim() || null;
+	if (companionOf && !manifest.sources[companionOf] && !localPaths[companionOf]) {
+		fail(`--companion-of '${companionOf}' is not a registered or synced project.`);
+	}
+
+	// Read the raw file so its _note and any other keys survive the rewrite.
+	let localFile = { paths: {} };
+	if (existsSync(localPath)) {
+		try {
+			localFile = JSON.parse(readFileSync(localPath, 'utf8'));
+		} catch {
+			fail(`could not parse ${localPath}; fix it by hand before registering.`);
+		}
+	}
+	localFile.paths = { ...(localFile.paths ?? {}), [sourceId]: repoPath };
+
+	let topologyFile = null;
+	if (companionOf) {
+		topologyFile = { projects: {} };
+		if (existsSync(topologyPath)) {
+			try {
+				topologyFile = JSON.parse(readFileSync(topologyPath, 'utf8'));
+			} catch {
+				fail(`could not parse ${topologyPath}; fix it by hand before registering.`);
+			}
+		}
+		const projects = topologyFile.projects ?? {};
+		const entry = projects[companionOf] ?? { primary: companionOf, companions: [] };
+		projects[companionOf] = { ...entry, companions: [...(entry.companions ?? []), sourceId] };
+		topologyFile.projects = projects;
+	}
+
+	// Both payloads are built before either write, so a refusal above can
+	// never leave one file written and the other not.
+	writeJson(localPath, localFile);
+	if (topologyFile) writeJson(topologyPath, topologyFile);
+
+	const registeredLine = companionOf
+		? `'${sourceId}' as a companion of '${companionOf}' (${repoPath})`
+		: `'${sourceId}' at ${repoPath}`;
+	const nextLine = companionOf
+		? `Next: \`drift sync ${companionOf}\` adds its stack to '${companionOf}'.`
+		: 'Next: `drift sync` admits it to sources.json and puts it on the site.';
+	process.stdout.write(`${GREEN}${BOLD}Registered:${RESET} ${registeredLine}.\n`);
+	// The menu runs that sync straight away, so it suppresses the hint.
+	if (showNextStep) process.stdout.write(`${DIM}${nextLine}${RESET}\n`);
+	return { sourceId, companionOf };
 }
 
 // ---------------------------------------------------------------------------
@@ -7074,6 +7297,7 @@ Compare synced fingerprints against current git state and surface new repos.
 - \`drift sync [<slug>...] [--dry-run]\`
 - \`drift enrich [<slug>...] [--dry-run]\`
 - \`drift new [--json]\`
+- \`drift register <path|folder-name> [--as <slug>] [--companion-of <slug>]\`
 - \`drift keep <slug> <field>\`
 - \`drift keep --all-projects <field>\`
 - \`drift keep-all\`
@@ -7097,6 +7321,7 @@ Compare synced fingerprints against current git state and surface new repos.
 - \`sync\` · rewrite sources.json with current fingerprints
 - \`enrich\` · opt-in, gh-backed: fetch GitHub's archived flag and homepage URL into sources.json's enriched section (requires \`gh\`)
 - \`new\` · report newly-discovered repos under scanRoot without the full drift/conflict report; writes nothing
+- \`register\` · add a discovered repo to sources.local.json so the next \`drift sync\` admits it; \`--companion-of\` groups it under an existing project instead
 - \`keep\` · keep your manual override value, refreshing its synced baseline to dismiss the flag
 - \`keep-all\` · refresh every flagged override baseline at once
 - \`hide\` · append a slug to excluded.json, removing it from the public site
@@ -7184,8 +7409,9 @@ drift enrich --dry-run          # preview only, writes nothing
 
 	new: `# drift new · newly-discovered repos under scanRoot
 
-Reports git repos found under \`scanRoot\` that are not yet tracked in
-sources.json, without the full drift/conflict report. Read-only: writes
+Reports git repos found under \`scanRoot\` that are neither tracked in
+sources.json nor registered in sources.local.json, without the full
+drift/conflict report. \`drift register <name>\` adds one. Read-only: writes
 nothing. Shares its scan with \`drift report\`'s own "new repos" section,
 so the two can never disagree.
 
@@ -7194,6 +7420,35 @@ so the two can never disagree.
 \`\`\`
 drift new
 drift new --json
+\`\`\``,
+
+	register: `# drift register · add a discovered repo on this machine
+
+Records a repo's path in \`sources.local.json\` under a slug derived from its
+folder name (lowercase, underscores and spaces to hyphens). The target is a
+path to a git repo, or the folder name of one \`drift new\` lists.
+Register never writes sources.json: the next \`drift sync\` admits the slug,
+which puts it on the site.
+
+\`--as <slug>\` registers under another slug. \`--companion-of <slug>\` records
+the repo as a companion source of an existing project instead of a project
+of its own, writing its path to \`sources.local.json\` and the grouping to
+\`source-topology.json\`.
+
+Refuses, writing nothing, when the slug or the path is already in use.
+
+## Usage
+
+\`\`\`
+drift register <path|folder-name> [--as <slug>] [--companion-of <slug>]
+\`\`\`
+
+## Examples
+
+\`\`\`
+drift register baby_names                 # registers as baby-names
+drift register ~/Code/apps/thing --as other-thing
+drift register sakura-front --companion-of sakura
 \`\`\``,
 
 	keep: `# drift keep · dismiss override-drift flags
@@ -7602,6 +7857,7 @@ ${BOLD}Usage:${RESET}
   drift sync [<slug>...] [--dry-run]
   drift enrich [<slug>...] [--dry-run]
   drift new [--json]
+  drift register <path|folder-name> [--as <slug>] [--companion-of <slug>]
   drift keep <slug> <field>
   drift keep --all-projects <field>
   drift keep-all
@@ -7624,7 +7880,8 @@ ${BOLD}Verbs:${RESET}
   sync        Rewrite sources.json with current fingerprints.
   enrich      Opt-in, gh-backed: fetch GitHub's archived flag and homepage URL (requires gh).
   new         Report newly-discovered repos under scanRoot. Writes nothing.
-  keep        Keep your manual override value, refreshing its baseline to dismiss the flag.
+  register    Add a discovered repo to sources.local.json; the next sync admits it.
+  keep       Keep your manual override value, refreshing its baseline to dismiss the flag.
   keep-all    Refresh every flagged override baseline at once.
   hide        Append a slug to excluded.json, removing it from the public site.
   promote     Graduate a landed in-progress entry out of in-progress.json.
@@ -7681,14 +7938,26 @@ for confirmation before writing.${RESET}
 
 		new: `${BOLD}drift new${RESET} - newly-discovered repos under scanRoot
 
-Reports git repos found under scanRoot that are not yet tracked in
-sources.json, without the full drift/conflict report. Read-only: writes
+Reports git repos found under scanRoot that are neither tracked in
+sources.json nor registered in sources.local.json, without the full
+drift/conflict report. drift register <name> adds one. Read-only: writes
 nothing.
 
 ${DIM}Shares its scan with drift report's own "new repos" section, so the two
 can never disagree.${RESET}
 
   Usage: drift new [--json]`,
+
+		register: `${BOLD}drift register <path|folder-name>${RESET} - add a discovered repo on this machine
+
+Records the repo's path in sources.local.json under a slug derived from its
+folder name. Never writes sources.json: the next drift sync admits the slug,
+which puts it on the site.
+
+${DIM}--as <slug> picks another slug. --companion-of <slug> groups the repo under
+an existing project, also writing source-topology.json.${RESET}
+
+  Usage: drift register <path|folder-name> [--as <slug>] [--companion-of <slug>]`,
 
 		keep: `${BOLD}drift keep <slug> <field>${RESET} - dismiss one override-drift flag
 
@@ -8271,7 +8540,7 @@ async function runInteractiveMenu({ manifests, palette, useGum, onProgress, clea
 				await runAuthored({ args: [], palette, useGum, json: false });
 				break;
 			case 'new':
-				runNew({ manifest: manifests.manifest, palette, json: false, useGum });
+				runNew({ manifests, palette, json: false, useGum });
 				break;
 			case 'sync':
 				runUpdate({
@@ -8975,7 +9244,10 @@ async function main() {
 				// `drift theme`: display name, blurb and member slugs (repeatable).
 				name: { type: 'string' },
 				blurb: { type: 'string' },
-				slug: { type: 'string', multiple: true }
+				slug: { type: 'string', multiple: true },
+				// `drift register`: slug override and companion grouping (11LC.2).
+				as: { type: 'string' },
+				'companion-of': { type: 'string' }
 			}
 		}));
 	} catch (err) {
@@ -8995,6 +9267,7 @@ async function main() {
 		'promote',
 		'enrich',
 		'new',
+		'register',
 		'author',
 		'flag',
 		'relate',
@@ -9114,7 +9387,11 @@ async function main() {
 		return;
 	}
 	if (verb === 'new') {
-		runNew({ manifest: manifests.manifest, palette, json: values.json, useGum });
+		runNew({ manifests, palette, json: values.json, useGum });
+		return;
+	}
+	if (verb === 'register') {
+		runRegister({ args, values, manifests, palette });
 		return;
 	}
 
