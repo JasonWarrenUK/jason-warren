@@ -4126,6 +4126,26 @@ describe('drift register', () => {
 		});
 	});
 
+	it('--companion-of refuses a parent that is itself a companion, writing neither file', () => {
+		makeFakeRepo(scanRoot, 'tracked-api');
+		makeFakeRepo(scanRoot, 'tracked-worker');
+		runVerbInSandbox(configPath, ['register', 'tracked-api', '--companion-of', 'already-tracked']);
+		const localBefore = readFileSync(join(dataDir, 'sources.local.json'), 'utf8');
+		const topologyBefore = readFileSync(join(dataDir, 'source-topology.json'), 'utf8');
+
+		const result = runVerbInSandbox(configPath, [
+			'register',
+			'tracked-worker',
+			'--companion-of',
+			'tracked-api'
+		]);
+
+		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/is not a registered or synced project/);
+		expect(readFileSync(join(dataDir, 'sources.local.json'), 'utf8')).toBe(localBefore);
+		expect(readFileSync(join(dataDir, 'source-topology.json'), 'utf8')).toBe(topologyBefore);
+	});
+
 	it('--companion-of refuses an unknown project, writing neither file', () => {
 		makeFakeRepo(scanRoot, 'orphan-api');
 		const result = runVerbInSandbox(configPath, [

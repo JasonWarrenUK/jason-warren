@@ -3846,7 +3846,7 @@ function runRegister({ args, values, manifests, palette, showNextStep = true }) 
 		fail('Usage: drift register <path|folder-name> [--as <slug>] [--companion-of <slug>]');
 	}
 
-	const { manifest, localPaths } = manifests;
+	const { manifest } = manifests;
 	const { knownSlugs, registeredPaths } = collectKnownSources(manifests);
 	const { excludedRepoNames } = loadExcluded();
 	const discovered = scanForNewRepos({
@@ -3884,7 +3884,15 @@ function runRegister({ args, values, manifests, palette, showNextStep = true }) 
 	}
 
 	const companionOf = values['companion-of']?.trim() || null;
-	if (companionOf && !manifest.sources[companionOf] && !localPaths[companionOf]) {
+	// The parent must be a project: a manifest slug, or a registered slug
+	// awaiting admission. Another project's companion source would pass a
+	// plain sources.local.json lookup and leave this repo grouped under a
+	// phantom topology entry that sync never measures.
+	const projectSlugs = new Set([
+		...Object.keys(manifest.sources ?? {}),
+		...findAwaitingAdmission(manifests)
+	]);
+	if (companionOf && !projectSlugs.has(companionOf)) {
 		fail(`--companion-of '${companionOf}' is not a registered or synced project.`);
 	}
 
