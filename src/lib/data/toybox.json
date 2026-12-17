@@ -147,6 +147,16 @@
 			"genres": ["strategy", "puzzle"],
 			"themes": ["nature", "time"],
 			"imageAlt": "Title screen of Gone to Seed: the dark green title on a sunburst sky, a dandelion clock shedding seeds, a river winding past an oak and a grazing longhorn, and the menu Start here, Today's land, New land, How to play, Field notes and a Hard switch."
+		},
+		{
+			"slug": "house-rules",
+			"title": "House Rules",
+			"url": "https://claude.ai/artifact/5QGSCGkwxeF8mp52tv8Nus",
+			"date": "2026-12-17T19:00:10Z",
+			"summary": "Sail round the northern seas, where every hall plays hnefatafl by its own house rules and nobody thinks to mention them. Watch three moves, work out which rule changed, then take over someone's half-played game and win it before the locals notice.",
+			"genres": ["deduction", "strategy"],
+			"themes": ["games", "history"],
+			"imageAlt": "Title screen of House Rules: the cream and gold pixel title on red woven cloth, a longship crossing a blue band of sea, two players facing each other across a hnefatafl board under a gold roof beam, and the menu First voyage, New voyage, Today's voyage, Hard voyage and How to play."
 		}
 	]
 }
