@@ -93,7 +93,7 @@
 			"date": "2026-12-11",
 			"summary": "Squeeze one people's sounds into too few runic letters, then hand the script on. The next peoples speak languages descended from the first, and every cheap merge you made returns as words they misread off their own tablets. Scandinavian carvers made the same bet around AD 800.",
 			"genres": ["strategy", "puzzle"],
-			"themes": ["writing", "linguistics", "history"],
+			"themes": ["writing", "linguistics", "translation"],
 			"imageAlt": "Title screen of Borrowed Letters: the title and One alphabet, handed down. Every sound you merge, they inherit. above a runestone under a pale moon, with Play, New peoples and Today's peoples below."
 		},
 		{
@@ -158,6 +158,26 @@
 			"themes": ["games", "history"],
 			"imageAlt": "Title screen of House Rules: the cream and gold pixel title on red woven cloth, a longship crossing a blue band of sea, two players facing each other across a hnefatafl board under a gold roof beam, and the menu First voyage, New voyage, Today's voyage, Hard voyage and How to play.",
 			"banger": true
+		},
+		{
+			"slug": "lost-in-relay",
+			"title": "Lost in Relay",
+			"url": "https://claude.ai/artifact/PzXA5rncDBzZ1EfmmZkXKK",
+			"date": "2026-12-18T16:35:43Z",
+			"summary": "Run nine interpreting booths at a congress, each fed by the floor or by another booth. Keep he or she, mate or Excellency, one, two or many and saw or told alive through languages that drop them. Mandarin's tā won't help you; Arabic insists on a dual.",
+			"genres": ["strategy", "puzzle"],
+			"themes": ["linguistics", "translation"],
+			"imageAlt": "Title screen of Lost in Relay: the cream block title over a walnut conference hall, nine lit booths labelled EN to TR with a headphoned interpreter in each, rows of headsets below, and the menu First week, Today's congress, New congress, Hard congress, How to play and Booth notes."
+		},
+		{
+			"slug": "kites-and-darts",
+			"title": "Kites and Darts",
+			"url": "https://claude.ai/artifact/J4TV5xZhv7WMi35xVL3HUS",
+			"date": "2026-12-19T14:22:56Z",
+			"summary": "Lay Roger Penrose's kites and darts one at a time into a floor that never repeats. Brass corners must meet brass, every point has to close as one of Conway's seven, from sun to king, and the darts run out first. The rare points score big; the foreman's score is there to beat.",
+			"genres": ["puzzle"],
+			"themes": ["maths", "games"],
+			"imageAlt": "Title screen of Kites and Darts: a ragged patch of cream kites and slate-blue darts with gold-studded corners spreading across a dark floor, the cream and gold title to its right, and the menu New floor, Today's floor, First floors, Tight room, How to play and Point book."
 		}
 	]
 }
