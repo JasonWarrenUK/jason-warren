@@ -168,6 +168,16 @@
 			"genres": ["strategy", "puzzle"],
 			"themes": ["linguistics", "translation"],
 			"imageAlt": "Title screen of Lost in Relay: the cream block title over a walnut conference hall, nine lit booths labelled EN to TR with a headphoned interpreter in each, rows of headsets below, and the menu First week, Today's congress, New congress, Hard congress, How to play and Booth notes."
+		},
+		{
+			"slug": "kites-and-darts",
+			"title": "Kites and Darts",
+			"url": "https://claude.ai/artifact/J4TV5xZhv7WMi35xVL3HUS",
+			"date": "2026-12-19T14:22:56Z",
+			"summary": "Lay Roger Penrose's kites and darts one at a time into a floor that never repeats. Brass corners must meet brass, every point has to close as one of Conway's seven, from sun to king, and the darts run out first. The rare points score big; the foreman's score is there to beat.",
+			"genres": ["puzzle"],
+			"themes": ["games", "history"],
+			"imageAlt": "Title screen of Kites and Darts: a ragged patch of cream kites and slate-blue darts with gold-studded corners spreading across a dark floor, the cream and gold title to its right, and the menu New floor, Today's floor, First floors, Tight room, How to play and Point book."
 		}
 	]
 }
