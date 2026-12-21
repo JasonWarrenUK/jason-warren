@@ -10,7 +10,8 @@
 			"summary": "The lord wants a tale and you sing it in kennings, chiming each line with the half-line before it from a hand of word tiles. Boast first and a bold new line pays double; flop and the hearth dims. Thirty-six real kennings from Beowulf and its kin wait in the hoard.",
 			"genres": ["word game"],
 			"themes": ["literature", "linguistics"],
-			"imageAlt": "Title screen of Whale-Road: the gold title over a moonlit sea with a whale's tail breaking the water and a lit mead-hall on the shore, above the menu Begin the evening, How the hall works, The song-book and The old hoard."
+			"imageAlt": "Title screen of Whale-Road: the gold title over a moonlit sea with a whale's tail breaking the water and a lit mead-hall on the shore, above the menu Begin the evening, How the hall works, The song-book and The old hoard.",
+			"reworked": true
 		},
 		{
 			"slug": "memory-of-a-memory",
@@ -21,7 +22,8 @@
 			"genres": ["deduction"],
 			"themes": ["history", "mythology", "historiography"],
 			"imageAlt": "Title screen of Memory of a Memory: the second Memory fading into the night sky above a valley road, under the line Every source remembers wrongly. Work out how., with Begin the casebook, Today's valley and Free valleys below.",
-			"banger": true
+			"banger": true,
+			"reworked": true
 		},
 		{
 			"slug": "seven-ships",
@@ -31,7 +33,8 @@
 			"summary": "Seven ships, one century and seven palaces begging for grain through drought, war and sea raiders. Egypt is the granary; if Pharaoh falls, nobody stops the Sea Peoples at the Delta. You score the scripts that survive, and a ruined city can be resettled once, minus its scribes.",
 			"genres": ["strategy"],
 			"themes": ["history", "writing"],
-			"imageAlt": "Title screen of Seven Ships: the title over a dusk sea with a burning palace on the headland, the line You run a trading house with seven ships, and Begin the century, Begin in 1200 BC, Today's century, a Normal or Hard switch and the six scripts you must keep written."
+			"imageAlt": "Title screen of Seven Ships: the title over a dusk sea with a burning palace on the headland, the line You run a trading house with seven ships, and Begin the century, Begin in 1200 BC, Today's century, a Normal or Hard switch and the six scripts you must keep written.",
+			"reworked": true
 		},
 		{
 			"slug": "distance-number",
@@ -84,7 +87,8 @@
 			"genres": ["puzzle"],
 			"themes": ["mythology", "religion"],
 			"imageAlt": "Title screen of Ten Thousand Names: the gold title and Every god needs a shrine. Not every god keeps a name. above a temple against a sunset, the names of gods such as Nergal, Demeter and Minerva drifting round it, and Rite of the day, Campaign and Free rites below.",
-			"banger": true
+			"banger": true,
+			"reworked": true
 		},
 		{
 			"slug": "borrowed-letters",
@@ -105,7 +109,8 @@
 			"summary": "Tell an Arthurian romance the medieval way, cutting between questing knights to leave the hall hanging. Listeners have their own stakes: one's brother took the Grail vow and hasn't written. Tell a hard thing straight and they may walk out; tell it gently and the clerks object.",
 			"genres": ["puzzle"],
 			"themes": ["literature", "mythology"],
-			"imageAlt": "Title screen of Meanwhile, Sir Gawain: the gold title over a woven thread, three mounted knights with coloured pennants riding towards a castle under a full moon, and the menu A new book, Today's book and How to play."
+			"imageAlt": "Title screen of Meanwhile, Sir Gawain: the gold title over a woven thread, three mounted knights with coloured pennants riding towards a castle under a full moon, and the menu A new book, Today's book and How to play.",
+			"reworked": true
 		},
 		{
 			"slug": "ten-into-four",
