@@ -44,7 +44,8 @@
 			"summary": "A Maya stela with the count between two dates worn away. Set the Long Count dials and watch the Tzolk'in gears and Haab' wheel grind round to where you landed, and how far off you are. Eight cases with real dates from Palenque, Copán and Toniná, then a fresh stone every day.",
 			"genres": ["puzzle"],
 			"themes": ["time", "history"],
-			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons."
+			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons.",
+			"stinker": true
 		},
 		{
 			"slug": "grue",
@@ -202,7 +203,8 @@
 			"summary": "Conduct six bell-ringers, calling Plain, Bob or Single to steer a touch across 60 leads. Bag the musical rows like Queens and Tittums, never ring a lead twice and bring it back to rounds. Fail to come round and half your music goes in the bin.",
 			"genres": ["puzzle", "strategy"],
 			"themes": ["music", "maths"],
-			"imageAlt": "Title screen of Come Round: a cream church tower at sunset with six gold bells in the belfry and striped sallies hanging below, green hills, a cottage and two trees, the cream title to the right, and the menu Learn the ropes, New touch, Tonight's touch, How to play and Ringers' book."
+			"imageAlt": "Title screen of Come Round: a cream church tower at sunset with six gold bells in the belfry and striped sallies hanging below, green hills, a cottage and two trees, the cream title to the right, and the menu Learn the ropes, New touch, Tonight's touch, How to play and Ringers' book.",
+			"stinker": true
 		}
 	]
 }
