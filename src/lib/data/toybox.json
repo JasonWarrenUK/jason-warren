@@ -188,6 +188,16 @@
 			"genres": ["strategy", "puzzle"],
 			"themes": ["literature", "nature", "time"],
 			"imageAlt": "Title screen of Strandline: a dark serif title, a moonlit arched window, a row of sepia alcoves with statues and a cloaked figure holding a lantern, teal sea below, and the menu Campaign Wing 1, Today's tide, New tide, How to play, Wrack Book and Hard off."
+		},
+		{
+			"slug": "come-round",
+			"title": "Come Round",
+			"url": "https://claude.ai/artifact/QfVuuxXfHeaWEAgrbCtbYG",
+			"date": "2026-12-21T04:27:12Z",
+			"summary": "Conduct six bell-ringers, calling Plain, Bob or Single to steer a touch across 60 leads. Bag the musical rows like Queens and Tittums, never ring a lead twice and bring it back to rounds. Fail to come round and half your music goes in the bin.",
+			"genres": ["puzzle", "strategy"],
+			"themes": ["music", "maths"],
+			"imageAlt": "Title screen of Come Round: a cream church tower at sunset with six gold bells in the belfry and striped sallies hanging below, green hills, a cottage and two trees, the cream title to the right, and the menu Learn the ropes, New touch, Tonight's touch, How to play and Ringers' book."
 		}
 	]
 }
