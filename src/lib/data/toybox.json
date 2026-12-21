@@ -205,6 +205,17 @@
 			"themes": ["music", "maths"],
 			"imageAlt": "Title screen of Come Round: a cream church tower at sunset with six gold bells in the belfry and striped sallies hanging below, green hills, a cottage and two trees, the cream title to the right, and the menu Learn the ropes, New touch, Tonight's touch, How to play and Ringers' book.",
 			"stinker": true
+		},
+		{
+			"slug": "a-frivolous-digression",
+			"title": "A Frivolous Digression",
+			"url": "https://claude.ai/artifact/4qtt5JPukFbXsZ1qGyToZG",
+			"date": "2026-12-21T16:54:46Z",
+			"summary": "Crack Linear B. Signs sit in a grid where columns share a consonant and rows share a vowel: pin a clay word to its place name, spend your few Work Notes on claims and watch the rest of the tablet read itself. It mostly says chariots, no wheels.",
+			"genres": ["deduction", "puzzle"],
+			"themes": ["writing", "linguistics", "history"],
+			"imageAlt": "Title screen of A Frivolous Digression: the black title in a blue sky, a red-columned Minoan palace with horns on its roof, cypresses, a clay tablet of Linear B signs and tally strokes in front, and the menu Start at Knossos, New dig, Today's dig, The five digs and How to play.",
+			"banger": true
 		}
 	]
 }
