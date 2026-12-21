@@ -172,6 +172,22 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	background-color: var(--gallery-bog);
 }
 
+/* Director's Cut: a strip of masking tape, creased lengthways, the ink
+   written straight on in marker. Same pair in both modes, like the sun. */
+.gallery[data-aesthetic='gallery'] .corner-tape {
+	color: var(--gallery-on-tape);
+	background:
+		linear-gradient(
+			to bottom,
+			rgb(255 255 255 / 0.35),
+			transparent 30%,
+			transparent 70%,
+			rgb(0 0 0 / 0.06)
+		),
+		var(--gallery-tape);
+	filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.3));
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.gallery[data-aesthetic='gallery'] .sticker:is(:hover, :focus-within, :target) {
 		transform: rotate(var(--sticker-tilt));

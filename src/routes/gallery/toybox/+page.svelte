@@ -10,6 +10,7 @@
 	import { decodeTagSet } from '$lib/url-state.js';
 	import {
 		BANGER_LABEL,
+		REWORKED_LABEL,
 		STINKER_LABEL,
 		currentToySlug,
 		toyDay,
@@ -30,9 +31,10 @@
 
 	// Rows: how it plays (?genres=), what it is about (?themes=) and, once
 	// Jason has flagged any toy, his stickers (Certified Banger, Proper
-	// Stinker) on a row of their own (?banger=, the param it had before
-	// stinkers existed, so old links still work). A sticker gets a chip only
-	// once some toy wears it. Any chip within a row, every row with a selection. Prerender has no query
+	// Stinker, Director's Cut) on a row of their own (?banger=, the param it
+	// had before stinkers existed, so old links still work). A toy can wear a
+	// verdict and a Director's Cut at once, so it can answer to two chips in
+	// the row. A sticker gets a chip only once some toy wears it. Any chip within a row, every row with a selection. Prerender has no query
 	// string, so the server always renders the full list.
 	// Filters apply only once hydrated. Hydration has to see exactly what the
 	// server rendered (everything), or Svelte reuses a server-rendered card
@@ -51,10 +53,17 @@
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
 	const stickerLabels = { banger: BANGER_LABEL, stinker: STINKER_LABEL } as const;
 	const stickerWords = { banger: 'Certified Banger', stinker: 'Proper Stinker' } as const;
+	const stickersOn = (toy: Toy): string[] => {
+		const verdict = toySticker(toy);
+		return [
+			...(verdict ? [stickerLabels[verdict]] : []),
+			...(toy.reworked ? [REWORKED_LABEL] : [])
+		];
+	};
 	const stickerOrder = $derived(
-		(['banger', 'stinker'] as const)
-			.filter((sticker) => data.toys.some((toy) => toySticker(toy) === sticker))
-			.map((sticker) => stickerLabels[sticker])
+		[BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL].filter((label) =>
+			data.toys.some((toy) => stickersOn(toy).includes(label))
+		)
 	);
 	const facets: Facet<Toy>[] = $derived([
 		{ param: 'genres', label: 'Genre', values: (toy) => toy.genres },
@@ -64,10 +73,7 @@
 					{
 						param: 'banger',
 						label: 'Sticker',
-						values: (toy: Toy) => {
-							const sticker = toySticker(toy);
-							return sticker ? [stickerLabels[sticker]] : [];
-						},
+						values: stickersOn,
 						order: stickerOrder
 					}
 				]
@@ -113,6 +119,7 @@
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
 				cornerSticker={sticker && stickerWords[sticker]}
 				cornerStickerTone={sticker === 'stinker' ? 'scorn' : 'praise'}
+				tape={toy.reworked ? "Director's Cut" : undefined}
 				image={toy.imageAlt
 					? {
 							src: `${base}${toyImagePath(toy.slug)}`,

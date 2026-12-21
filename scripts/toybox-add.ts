@@ -151,6 +151,11 @@ async function main(): Promise<void> {
 	if (entry.stinker !== undefined) {
 		fail('stinker is for Jason to award by hand once the toy is in, never on the way in');
 	}
+	if (entry.reworked !== undefined) {
+		fail(
+			'reworked is for Jason to award by hand once he has reworked the toy, never on the way in'
+		);
+	}
 
 	if (values.shot && entry.imageAlt === undefined) fail('a screenshot needs imageAlt');
 	if (!values.shot && entry.imageAlt !== undefined) fail('imageAlt needs a screenshot (--shot)');
