@@ -94,6 +94,10 @@
 				"stinker": {
 					"const": true,
 					"description": "Jason's mark for a toy that doesn't work great: the card wears a Proper Stinker sticker, sorts after every other toy and joins the Sticker filter row. Only Jason awards it; the nightly job never sets it. A toy is never both a banger and a stinker. Leave the field out rather than writing false."
+				},
+				"reworked": {
+					"const": true,
+					"description": "Jason's mark for a toy he has reworked a lot himself: the card wears a Director's Cut strip of tape and joins the Sticker filter row. It sits alongside a banger or stinker rather than replacing one, and never changes the sort order. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
 				}
 			},
 			"not": {

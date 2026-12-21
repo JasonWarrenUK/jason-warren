@@ -63,11 +63,17 @@ describe('toybox.json schema conformance', () => {
 		expect(new Set(former).size).toBe(former.length);
 	});
 
-	it('banger and stinker are each either absent or exactly true', () => {
+	it('banger, stinker and reworked are each either absent or exactly true', () => {
 		for (const toy of toys) {
 			if ('banger' in toy) expect(toy.banger, String(toy.slug)).toBe(true);
 			if ('stinker' in toy) expect(toy.stinker, String(toy.slug)).toBe(true);
+			if ('reworked' in toy) expect(toy.reworked, String(toy.slug)).toBe(true);
 		}
+	});
+
+	it("the schema lets a Director's Cut sit alongside either verdict", () => {
+		expect(toySchema.properties.reworked).toMatchObject({ const: true });
+		expect(toySchema.not.required).not.toContain('reworked');
 	});
 
 	it('no toy is both a Certified Banger and a Proper Stinker', () => {
@@ -178,7 +184,7 @@ describe('currentToySlug', () => {
 });
 
 describe('getToysInDisplayOrder', () => {
-	const toy = (slug: string, date: string, mark?: 'banger' | 'stinker'): Toy =>
+	const toy = (slug: string, date: string, mark?: 'banger' | 'stinker' | 'reworked'): Toy =>
 		({ slug, date, ...(mark ? { [mark]: true } : {}) }) as Toy;
 
 	it('shows every toy once', () => {
@@ -197,6 +203,21 @@ describe('getToysInDisplayOrder', () => {
 		const firstStinker = ordered.findIndex((t) => t.stinker);
 		if (firstStinker === -1) return;
 		expect(ordered.slice(firstStinker).every((t) => t.stinker)).toBe(true);
+	});
+
+	it("ignores the Director's Cut when sorting", () => {
+		const plain = [
+			toy('old', '2026-12-09'),
+			toy('mid', '2026-12-10', 'stinker'),
+			toy('new', '2026-12-11')
+		];
+		const recut = [
+			toy('old', '2026-12-09', 'reworked'),
+			{ ...toy('mid', '2026-12-10', 'stinker'), reworked: true },
+			toy('new', '2026-12-11')
+		];
+		const slugs = (list: Toy[]): string[] => getToysInDisplayOrder(list).map((t) => t.slug);
+		expect(slugs(recut)).toEqual(slugs(plain));
 	});
 
 	it('orders each group newest first, by day', () => {

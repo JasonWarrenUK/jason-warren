@@ -51,6 +51,12 @@
 	 * scorn (the toybox's "Proper Stinker", Jason, 15 Dec 2026) is a bilious
 	 * green with stink lines rising off it, so the two can never be confused
 	 * at a glance.
+	 *
+	 * Tape (the toybox's "Director's Cut", Jason, 21 Dec 2026) is a strip of
+	 * masking tape across the screenshot's top-left corner, for a toy Jason
+	 * has reworked himself. It is a fact about the toy rather than a verdict,
+	 * so it sits on the opposite corner and can share a card with a sticker.
+	 * Its tilt and reach are hashed from the id like the sticker's.
 	 */
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
@@ -88,6 +94,8 @@
 		cornerSticker?: string;
 		/** Which way the sticker's verdict goes: praise (the default) or scorn. */
 		cornerStickerTone?: 'praise' | 'scorn';
+		/** Words on a strip of tape across the face's top-left corner, e.g. "Director's Cut". */
+		tape?: string;
 		/** Everything the open card adds. */
 		detail: Snippet;
 	}
@@ -104,6 +112,7 @@
 		collaborators = [],
 		cornerSticker,
 		cornerStickerTone = 'praise',
+		tape,
 		detail
 	}: Props = $props();
 
@@ -124,19 +133,29 @@
 	 * corner, which edge is peeling and how scuffed it is. Seeded by the id
 	 * (FNV-1a), so the same card gets the same sticker on every build.
 	 */
-	function stickerStyle(seed: string): string {
+	function seededPick(seed: string): (shift: number) => number {
 		let hash = 2166136261;
 		for (let index = 0; index < seed.length; index++) {
 			hash ^= seed.charCodeAt(index);
 			hash = Math.imul(hash, 16777619);
 		}
-		const pick = (shift: number): number => ((hash >>> shift) & 0xff) / 255;
+		return (shift) => ((hash >>> shift) & 0xff) / 255;
+	}
+	function stickerStyle(seed: string): string {
+		const pick = seededPick(seed);
 		const turn = Math.round(-26 + pick(0) * 40);
 		const top = (0.35 + pick(8) * 1.1).toFixed(2);
 		const right = (0.35 + pick(16) * 1.3).toFixed(2);
 		const peel = Math.round(pick(24) * 360);
 		const wear = (0.25 + pick(4) * 0.5).toFixed(2);
 		return `--sticker-turn: ${turn}deg; --sticker-top: ${top}rem; --sticker-right: ${right}rem; --sticker-peel: ${peel}deg; --sticker-wear: ${wear};`;
+	}
+	/** How the tape went on: a slight tilt and how far down the corner it sits. */
+	function tapeStyle(seed: string): string {
+		const pick = seededPick(`${seed}:tape`);
+		const turn = (-9 + pick(0) * 7).toFixed(1);
+		const top = (0.5 + pick(8) * 0.9).toFixed(2);
+		return `--tape-turn: ${turn}deg; --tape-top: ${top}rem;`;
 	}
 	const headingTag = $derived(`h${level}`);
 
@@ -192,6 +211,9 @@
 							/></svg
 						>{/if}{cornerSticker}
 				</p>
+			{/if}
+			{#if tape}
+				<p class="gcard__tape corner-tape" style={tapeStyle(id)}>{tape}</p>
 			{/if}
 			{#if strapline}
 				{#if typeof strapline === 'string'}
@@ -278,6 +300,41 @@
 		color: var(--color-accent-text);
 		background-color: var(--color-accent-bg);
 		border: 2px solid var(--color-border-strong);
+	}
+
+	/* A strip of masking tape over the screenshot's top-left corner, its left
+	   end running off the face (which clips it) and its right end torn.
+	   Colours come from the room's look (.corner-tape in aesthetics.css). */
+	.gcard__tape {
+		position: absolute;
+		top: var(--tape-top, 0.75rem);
+		left: -0.75rem;
+		z-index: 1;
+		margin: 0;
+		padding: 0.3rem 1.1rem 0.3rem 1.4rem;
+		transform: rotate(var(--tape-turn, -5deg));
+		transform-origin: left center;
+		pointer-events: none;
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--color-text);
+		background-color: var(--color-surface-sunken);
+		clip-path: polygon(
+			0 0,
+			100% 0,
+			calc(100% - 0.3rem) 18%,
+			100% 34%,
+			calc(100% - 0.4rem) 52%,
+			100% 70%,
+			calc(100% - 0.25rem) 86%,
+			100% 100%,
+			0 100%
+		);
 	}
 
 	/* Scuffs: pale patches where it has been rubbed, stronger on some copies. */

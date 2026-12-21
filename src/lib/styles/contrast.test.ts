@@ -286,6 +286,7 @@ const BODY_PAIRS: [string, string, number][] = [
 	['--gallery-ink-soft', '--gallery-ground', 4.5],
 	['--gallery-accent', '--gallery-accent-bg', 4.5],
 	['--gallery-on-sun', '--gallery-sun', 7],
+	['--gallery-on-tape', '--gallery-tape', 7],
 	['--gallery-ink', '--gallery-highlight', 4.5],
 	['--gallery-ink', '--gallery-rule', 4.5]
 ];

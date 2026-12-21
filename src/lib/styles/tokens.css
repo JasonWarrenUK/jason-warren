@@ -293,6 +293,10 @@
 	   text on it in both themes, like the sun. */
 	--gallery-bog: color-mix(in oklab, var(--color-chartreuse-2) 72%, var(--color-gray-4));
 	--gallery-on-bog: var(--color-gray-6);
+	/* Masking tape: the Director's Cut strip. Pale and slightly yellowed,
+	   dark marker ink on it in both themes. */
+	--gallery-tape: color-mix(in oklab, var(--color-amber-1) 70%, var(--color-gray-1));
+	--gallery-on-tape: var(--color-gray-6);
 	/* The highlighter stroke behind page titles. Yellow under dark ink in
 	   light; in dark the title is pale, so the stroke goes deep raspberry. */
 	--gallery-highlight: light-dark(var(--gallery-sun), var(--color-raspberry-5));

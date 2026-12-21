@@ -36,6 +36,12 @@ export interface Toy {
 	banger?: boolean;
 	/** Jason's Proper Stinker mark, for a toy that doesn't work great. Never alongside `banger`. */
 	stinker?: boolean;
+	/**
+	 * Jason's Director's Cut mark, for a toy he has reworked a lot himself.
+	 * Worn alongside a banger or stinker, never instead of one, and ignored
+	 * by the sort.
+	 */
+	reworked?: boolean;
 }
 
 /** Every toy screenshot is a 1280x800 title-screen capture, so the card can reserve its space. */
@@ -52,8 +58,12 @@ const toys: Toy[] = toyboxManifest.toys;
 /** The chip, sticker and filter value for a flagged toy. */
 export const BANGER_LABEL = 'certified banger';
 export const STINKER_LABEL = 'proper stinker';
+export const REWORKED_LABEL = "director's cut";
 
-/** Which of Jason's stickers a toy wears, if any. */
+/**
+ * Which of Jason's verdict stickers a toy wears, if any. The Director's Cut
+ * is not a verdict, so it is not one of these: read `toy.reworked` for it.
+ */
 export function toySticker(toy: Toy): 'banger' | 'stinker' | undefined {
 	if (toy.banger) return 'banger';
 	if (toy.stinker) return 'stinker';
