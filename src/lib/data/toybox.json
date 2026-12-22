@@ -226,6 +226,16 @@
 			"genres": ["strategy"],
 			"themes": ["history", "maths"],
 			"imageAlt": "Title screen of Last Pick: huge navy block title on a yellow sky, purple mountains, a patchwork valley with a river and a smoking cottage, two brothers in red and blue and a small one in yellow holding a rope, and the menu Start here, New valley, Today's valley, Harder valley and How to play."
+		},
+		{
+			"slug": "distributed-relatives",
+			"title": "Distributed Relatives",
+			"url": "https://claude.ai/artifact/W3qQ771LpqX84oDkvSFMjP",
+			"date": "2026-12-21T22:21:00Z",
+			"summary": "Every book has a subject and a place, and can only stand on one shelf, so half your readers will look in the wrong spot. Shelve each week's crate, put useful neighbours together and ration the catalogue cards. Dewey had it easy.",
+			"genres": ["puzzle", "strategy"],
+			"themes": ["literature", "writing"],
+			"imageAlt": "Title screen of Distributed Relatives: the cream serif title over dim wooden shelves of red, green, blue and purple books, a pool of lamplight with drifting dust, the line Every book stands in one place, and the menu Begin, Today's library, New library, Harder library, Enter a code and How to play."
 		}
 	]
 }
