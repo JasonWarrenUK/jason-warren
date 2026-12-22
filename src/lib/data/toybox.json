@@ -266,6 +266,16 @@
 			"genres": ["strategy"],
 			"themes": ["mythology", "history"],
 			"imageAlt": "Title screen of Giants' Work: the cream blackletter title in a dusk sky, a faint giant holding two staves with the moon in its chest, a white chalk horse, a barrow, standing stones and a dark church on green hills, and menu Lessons, New parish, Today's parish, Gazetteer and How to play."
+		},
+		{
+			"slug": "bastard-amber",
+			"title": "Bastard Amber",
+			"url": "https://claude.ai/artifact/EC98HAV2GTeYGhEZpt7Wji",
+			"date": "2026-12-22T04:46:44Z",
+			"summary": "Light The Seagull, Macbeth and other plays: hang the lanterns, pick the gels and set levels until every cue matches the director's notes. Front light spills onto your sky, gels stay in all show and the actors won't always stand where you lit them.",
+			"genres": ["puzzle"],
+			"themes": ["theatre", "colour"],
+			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme."
 		}
 	]
 }
