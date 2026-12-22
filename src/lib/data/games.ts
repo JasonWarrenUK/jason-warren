@@ -223,7 +223,7 @@ export const gameEntries: GameEntry[] = [
 			'The title screen: THE DEPARTMENT in tall lettering under a hanging lamp in a dim green office of bookshelves, with buttons to open the file or read the terms of employment.',
 		tags: ['deduction', 'mystery'],
 		players: ['single-player'],
-		lastWorkedOn: '2026-12-08',
+		lastWorkedOn: '2026-12-18',
 		world: 'department'
 	},
 	{
