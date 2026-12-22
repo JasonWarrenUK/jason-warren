@@ -216,6 +216,16 @@
 			"themes": ["writing", "linguistics", "history"],
 			"imageAlt": "Title screen of A Frivolous Digression: the black title in a blue sky, a red-columned Minoan palace with horns on its roof, cypresses, a clay tablet of Linear B signs and tally strokes in front, and the menu Start at Knossos, New dig, Today's dig, The five digs and How to play.",
 			"banger": true
+		},
+		{
+			"slug": "last-pick",
+			"title": "Last Pick",
+			"url": "https://claude.ai/artifact/9TaCCKzpDEFuHkeuhMU9Pw",
+			"date": "2026-12-21T19:54:04Z",
+			"summary": "Dad's dead and medieval Welsh law says you, the youngest, cut up the land while your brothers choose first. Slice the valley so the share nobody wants is the one you do. Then do it all again with your cousins, and your second cousins.",
+			"genres": ["strategy"],
+			"themes": ["history", "maths"],
+			"imageAlt": "Title screen of Last Pick: huge navy block title on a yellow sky, purple mountains, a patchwork valley with a river and a smoking cottage, two brothers in red and blue and a small one in yellow holding a rope, and the menu Start here, New valley, Today's valley, Harder valley and How to play."
 		}
 	]
 }
