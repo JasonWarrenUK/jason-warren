@@ -236,6 +236,16 @@
 			"genres": ["puzzle", "strategy"],
 			"themes": ["literature", "writing"],
 			"imageAlt": "Title screen of Distributed Relatives: the cream serif title over dim wooden shelves of red, green, blue and purple books, a pool of lamplight with drifting dust, the line Every book stands in one place, and the menu Begin, Today's library, New library, Harder library, Enter a code and How to play."
+		},
+		{
+			"slug": "mark-the-moment",
+			"title": "Mark the Moment",
+			"url": "https://claude.ai/artifact/Ce9iLRjNvWLLWR1sGJLg3r",
+			"date": "2026-12-21T23:00:29Z",
+			"summary": "Teach a dog tricks with a clicker and a finite supply of cheese. Watch each try a moment at a time and click the best bit before she drops it. Hold out and she tries harder; hold out too long and she walks off, which is fair enough.",
+			"genres": ["strategy"],
+			"themes": ["nature", "history"],
+			"imageAlt": "Title screen of Mark the Moment: the navy and red title with a red clicker behind it, a brown dog in a play bow over scattered treats on a green rug, a sunset through the window, and the menu Lessons, Today's dog, New dog, Hard mode: off and How to play."
 		}
 	]
 }
