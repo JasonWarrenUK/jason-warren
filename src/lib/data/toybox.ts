@@ -59,6 +59,8 @@ const toys: Toy[] = toyboxManifest.toys;
 export const BANGER_LABEL = 'certified banger';
 export const STINKER_LABEL = 'proper stinker';
 export const REWORKED_LABEL = "director's cut";
+/** The filter value for a toy wearing none of them. */
+export const UNSTICKERED_LABEL = 'no sticker';
 
 /**
  * Which of Jason's verdict stickers a toy wears, if any. The Director's Cut
@@ -70,6 +72,19 @@ export function toySticker(toy: Toy): 'banger' | 'stinker' | undefined {
 	return undefined;
 }
 
+/**
+ * Every sticker filter value a toy answers to: its verdict, its Director's
+ * Cut, both, or "no sticker" when it wears neither.
+ */
+export function toyStickers(toy: Toy): string[] {
+	const stickers = [
+		...(toy.banger ? [BANGER_LABEL] : []),
+		...(toy.stinker ? [STINKER_LABEL] : []),
+		...(toy.reworked ? [REWORKED_LABEL] : [])
+	];
+	return stickers.length > 0 ? stickers : [UNSTICKERED_LABEL];
+}
+
 /** Bangers lead, stinkers trail, everything else sits between. */
 function stickerRank(toy: Toy): number {
 	if (toy.banger) return 0;
@@ -79,7 +94,7 @@ function stickerRank(toy: Toy): number {
 
 /**
  * The current slug for a slug a toy used to have, or undefined when no toy
- * ever had it. Lets an old /gallery/toybox#anchor land on the renamed card.
+ * ever had it. Lets an old #anchor land on the renamed card.
  */
 export function currentToySlug(formerSlug: string, list: Toy[] = toys): string | undefined {
 	return list.find((toy) => toy.formerSlugs?.includes(formerSlug))?.slug;
