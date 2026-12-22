@@ -17,6 +17,7 @@ const staticPaths = [
 	'/gallery',
 	'/gallery/games',
 	'/gallery/toybox',
+	'/gallery/toybox/all',
 	'/gallery/experiments'
 ];
 

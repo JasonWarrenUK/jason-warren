@@ -31,11 +31,13 @@
 		total: number;
 		/** Plural noun for the status line, e.g. "toys". */
 		noun: string;
+		/** Whether an active filter opens the rows (see FilterDisclosure). */
+		openWhenActive?: boolean;
 		/** Extra controls beside the status line (the experiments sort). */
 		aside?: Snippet;
 	}
 
-	let { rows, shown, total, noun, aside }: Props = $props();
+	let { rows, shown, total, noun, openWhenActive = true, aside }: Props = $props();
 
 	const activeCount = $derived(rows.reduce((sum, row) => sum + row.active.size, 0));
 
@@ -64,7 +66,7 @@
 </script>
 
 <div class="filter-panel">
-	<FilterDisclosure label="Filter" {activeCount}>
+	<FilterDisclosure label="Filter" {activeCount} {openWhenActive}>
 		<div class="filter-panel__rows">
 			{#each rows as row (row.param)}
 				<TagFilter

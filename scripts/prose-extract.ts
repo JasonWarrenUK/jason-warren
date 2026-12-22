@@ -119,7 +119,8 @@ export const SCOPES: RepoScope[] = [
 				'src/lib/data/themes.ts': 'Themes',
 				'src/lib/data/tech-relationships.ts': 'Tech lineage notes',
 				'src/lib/data/experiments.json': '/gallery/experiments',
-				'src/lib/data/toybox.json': '/gallery/toybox',
+				'src/lib/data/toybox.json': '/gallery/toybox/all',
+				'src/lib/gallery/toy-groups.ts': '/gallery/toybox',
 				'src/lib/data/games.ts': '/gallery/games'
 			};
 			if (data[file]) return data[file];

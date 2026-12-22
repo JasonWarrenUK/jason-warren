@@ -216,6 +216,67 @@
 			"themes": ["writing", "linguistics", "history"],
 			"imageAlt": "Title screen of A Frivolous Digression: the black title in a blue sky, a red-columned Minoan palace with horns on its roof, cypresses, a clay tablet of Linear B signs and tally strokes in front, and the menu Start at Knossos, New dig, Today's dig, The five digs and How to play.",
 			"banger": true
+		},
+		{
+			"slug": "last-pick",
+			"title": "Last Pick",
+			"url": "https://claude.ai/artifact/9TaCCKzpDEFuHkeuhMU9Pw",
+			"date": "2026-12-21T19:54:04Z",
+			"summary": "Dad's dead and medieval Welsh law says you, the youngest, cut up the land while your brothers choose first. Slice the valley so the share nobody wants is the one you do. Then do it all again with your cousins, and your second cousins.",
+			"genres": ["strategy"],
+			"themes": ["history", "maths"],
+			"imageAlt": "Title screen of Last Pick: huge navy block title on a yellow sky, purple mountains, a patchwork valley with a river and a smoking cottage, two brothers in red and blue and a small one in yellow holding a rope, and the menu Start here, New valley, Today's valley, Harder valley and How to play."
+		},
+		{
+			"slug": "distributed-relatives",
+			"title": "Distributed Relatives",
+			"url": "https://claude.ai/artifact/W3qQ771LpqX84oDkvSFMjP",
+			"date": "2026-12-21T22:21:00Z",
+			"summary": "Every book has a subject and a place, and can only stand on one shelf, so half your readers will look in the wrong spot. Shelve each week's crate, put useful neighbours together and ration the catalogue cards. Dewey had it easy.",
+			"genres": ["puzzle", "strategy"],
+			"themes": ["classification", "literature"],
+			"imageAlt": "Title screen of Distributed Relatives: the cream serif title over dim wooden shelves of red, green, blue and purple books, a pool of lamplight with drifting dust, the line Every book stands in one place, and the menu Begin, Today's library, New library, Harder library, Enter a code and How to play."
+		},
+		{
+			"slug": "mark-the-moment",
+			"title": "Mark the Moment",
+			"url": "https://claude.ai/artifact/Ce9iLRjNvWLLWR1sGJLg3r",
+			"date": "2026-12-21T23:00:29Z",
+			"summary": "Teach a dog tricks with a clicker and a finite supply of cheese. Watch each try a moment at a time and click the best bit before she drops it. Hold out and she tries harder; hold out too long and she walks off, which is fair enough.",
+			"genres": ["strategy"],
+			"themes": ["psychology", "nature"],
+			"imageAlt": "Title screen of Mark the Moment: the navy and red title with a red clicker behind it, a brown dog in a play bow over scattered treats on a green rug, a sunset through the window, and the menu Lessons, Today's dog, New dog, Hard mode: off and How to play."
+		},
+		{
+			"slug": "desperate-great",
+			"title": "Desperate, Great",
+			"url": "https://claude.ai/artifact/KfH9P9Fq7EWRQX84QurjZx",
+			"date": "2026-12-22T00:02:57Z",
+			"summary": "Run a heist on the dice rules from Blades in the Dark. Pick which of three scoundrels tries what, trade safety for a bigger payoff and decide who soaks up the consequences while the Alarm clock fills. Only the highest die counts, so naturally it's a two.",
+			"genres": ["strategy"],
+			"themes": ["games", "maths"],
+			"imageAlt": "Title screen of Desperate, Great: the cream and gold slab title in a starry night sky, a segmented clock for a moon, three scoundrels in silhouette by a glowing street lamp, a dark tower with one lit window, and the menu Start the lessons, New job, Today's job, Harder job and How to play."
+		},
+		{
+			"slug": "giants-work",
+			"title": "Giants' Work",
+			"url": "https://claude.ai/artifact/QBXAYvjhVDajB1N2e7wDHu",
+			"date": "2026-12-22T03:51:41Z",
+			"summary": "Be the folklore of one English parish from about 550 to the 1880s. Tell people the barrow has a dragon in it and they'll leave it alone; promise them gold and they'll turn up with shovels. Get your monuments past the plough, the Church and the Victorians.",
+			"genres": ["strategy"],
+			"themes": ["mythology", "history"],
+			"imageAlt": "Title screen of Giants' Work: the cream blackletter title in a dusk sky, a faint giant holding two staves with the moon in its chest, a white chalk horse, a barrow, standing stones and a dark church on green hills, and menu Lessons, New parish, Today's parish, Gazetteer and How to play."
+		},
+		{
+			"slug": "bastard-amber",
+			"title": "Bastard Amber",
+			"url": "https://claude.ai/artifact/EC98HAV2GTeYGhEZpt7Wji",
+			"date": "2026-12-22T04:46:44Z",
+			"summary": "Light The Seagull, Macbeth and other plays: hang the lanterns, pick the gels and set levels until every cue matches the director's notes. Front light spills onto your sky, gels stay in all show and the actors won't always stand where you lit them.",
+			"genres": ["puzzle"],
+			"themes": ["theatre", "colour"],
+			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme.",
+			"banger": true
 		}
 	]
 }

@@ -16,14 +16,16 @@
 		label: string;
 		/** How many filters are switched on, shown beside the label. */
 		activeCount: number;
+		/** Whether an active filter opens the rows. Off where the page already says what is showing. */
+		openWhenActive?: boolean;
 		children: Snippet;
 	}
 
-	let { label, activeCount, children }: Props = $props();
+	let { label, activeCount, openWhenActive = true, children }: Props = $props();
 	let open = $state(false);
 
 	$effect(() => {
-		if (activeCount > 0) open = true;
+		if (openWhenActive && activeCount > 0) open = true;
 	});
 </script>
 

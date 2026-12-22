@@ -1,26 +1,17 @@
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import Seo from '$lib/components/seo/Seo.svelte';
-	import TagChip from '$lib/components/gallery/TagChip.svelte';
-	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
-	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
-	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
-	import { decodeTagSet } from '$lib/url-state.js';
+	import GroupBySwitch from '$lib/components/gallery/GroupBySwitch.svelte';
+	import ToyGroupTile from '$lib/components/gallery/ToyGroupTile.svelte';
 	import {
-		BANGER_LABEL,
-		REWORKED_LABEL,
-		STINKER_LABEL,
-		currentToySlug,
-		toyDay,
-		toyImagePath,
-		toySticker,
-		TOY_IMAGE_WIDTH,
-		TOY_IMAGE_HEIGHT,
-		type Toy
-	} from '$lib/data/toybox.js';
-	import { formatDayMonthYear } from '$lib/format-date.js';
+		DEFAULT_GROUPING,
+		groupToys,
+		parseGrouping,
+		toyFilterParams
+	} from '$lib/gallery/toy-groups.js';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -29,58 +20,26 @@
 
 	let { data }: Props = $props();
 
-	// Rows: how it plays (?genres=), what it is about (?themes=) and, once
-	// Jason has flagged any toy, his stickers (Certified Banger, Proper
-	// Stinker, Director's Cut) on a row of their own (?banger=, the param it
-	// had before stinkers existed, so old links still work). A toy can wear a
-	// verdict and a Director's Cut at once, so it can answer to two chips in
-	// the row. A sticker gets a chip only once some toy wears it. Any chip within a row, every row with a selection. Prerender has no query
-	// string, so the server always renders the full list.
-	// Filters apply only once hydrated. Hydration has to see exactly what the
-	// server rendered (everything), or Svelte reuses a server-rendered card
-	// for a different item and keeps its old screenshot: it does not repair
-	// a mismatched src while hydrating.
+	// The server has no query string, so it renders the default grouping;
+	// ?by= applies once hydrated (see the list page for why it must wait).
 	let hydrated = $state(false);
 	onMount(() => {
+		// This page was the full list until 22 Dec 2026. A link to one toy
+		// (#slug) or to a filtered list still has to land on its toys.
+		const { searchParams, hash } = new URL(window.location.href);
+		if (hash.length > 1 || toyFilterParams.some((param) => searchParams.has(param))) {
+			searchParams.delete('by');
+			const query = searchParams.size > 0 ? `?${searchParams}` : '';
+			void goto(`${base}/gallery/toybox/all${query}${hash}`, { replaceState: true });
+			return;
+		}
 		hydrated = true;
-		// A link to a renamed toy's old anchor goes on to its new one. replace()
-		// adds no history entry, and the hashchange it fires opens the card.
-		const formerSlug = decodeURIComponent(window.location.hash.slice(1));
-		const slug = formerSlug ? currentToySlug(formerSlug, data.toys) : undefined;
-		if (slug) window.location.replace(`#${slug}`);
 	});
-	const readParam = (name: string): Set<string> =>
-		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
-	const stickerLabels = { banger: BANGER_LABEL, stinker: STINKER_LABEL } as const;
-	const stickerWords = { banger: 'Certified Banger', stinker: 'Proper Stinker' } as const;
-	const stickersOn = (toy: Toy): string[] => {
-		const verdict = toySticker(toy);
-		return [
-			...(verdict ? [stickerLabels[verdict]] : []),
-			...(toy.reworked ? [REWORKED_LABEL] : [])
-		];
-	};
-	const stickerOrder = $derived(
-		[BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL].filter((label) =>
-			data.toys.some((toy) => stickersOn(toy).includes(label))
-		)
+
+	const by = $derived(
+		hydrated ? parseGrouping($page.url.searchParams.get('by')) : DEFAULT_GROUPING
 	);
-	const facets: Facet<Toy>[] = $derived([
-		{ param: 'genres', label: 'Genre', values: (toy) => toy.genres },
-		{ param: 'themes', label: 'Theme', values: (toy) => toy.themes },
-		...(stickerOrder.length > 0
-			? [
-					{
-						param: 'banger',
-						label: 'Sticker',
-						values: stickersOn,
-						order: stickerOrder
-					}
-				]
-			: [])
-	]);
-	const filtered = $derived(applyFacets(data.toys, facets, readParam));
-	const visibleToys = $derived(filtered.visible);
+	const groups = $derived(groupToys(data.toys, by));
 </script>
 
 <Seo
@@ -103,45 +62,16 @@
 		</p>
 	</header>
 
-	<FilterPanel
-		rows={filtered.rows}
-		shown={visibleToys.length}
-		total={data.toys.length}
-		noun="toys"
-	/>
+	<GroupBySwitch current={by} />
 
-	<ol class="toys">
-		{#each visibleToys as toy (toy.slug)}
-			{@const sticker = toySticker(toy)}
-			<GalleryCard
-				id={toy.slug}
-				title={toy.title}
-				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
-				cornerSticker={sticker && stickerWords[sticker]}
-				cornerStickerTone={sticker === 'stinker' ? 'scorn' : 'praise'}
-				tape={toy.reworked ? "Director's Cut" : undefined}
-				image={toy.imageAlt
-					? {
-							src: `${base}${toyImagePath(toy.slug)}`,
-							alt: toy.imageAlt,
-							width: TOY_IMAGE_WIDTH,
-							height: TOY_IMAGE_HEIGHT
-						}
-					: undefined}
-			>
-				{#snippet meta()}
-					<time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time>
-				{/snippet}
-				{#snippet chips()}
-					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}
-					{#each toy.themes as theme (theme)}<TagChip label={theme} />{/each}
-				{/snippet}
-				{#snippet detail()}
-					<p>{toy.summary}</p>
-				{/snippet}
-			</GalleryCard>
-		{/each}
-	</ol>
+	<!-- Keyed, so switching never leaves one group's pictures on another's tile. -->
+	{#key by}
+		<ul class="groups" class:groups--pairs={groups.length === 4} role="list">
+			{#each groups as group (group.label)}
+				<ToyGroupTile {group} />
+			{/each}
+		</ul>
+	{/key}
 </div>
 
 <style>
@@ -161,8 +91,6 @@
 		flex-direction: column;
 		gap: var(--space-3);
 	}
-
-	/* h1 size/weight/line-height come from the global h1 clamp. */
 
 	.page__intro {
 		font-size: var(--text-lg);
@@ -189,17 +117,19 @@
 		outline-offset: 2px;
 	}
 
-	.toys {
+	.groups {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-		gap: var(--space-6);
-		align-items: start;
-		/* An opened card takes a whole row (see GalleryCard); dense lets the
-		   cards after it fill the cells it left, so no hole opens up. */
-		grid-auto-flow: dense;
-		container: gallery-grid / inline-size;
+		gap: var(--space-8);
+	}
+
+	/* Two by two: four tiles never leave one alone on a row. */
+	@media (min-width: 44rem) {
+		.groups--pairs {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 </style>
