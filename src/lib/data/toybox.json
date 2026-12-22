@@ -275,7 +275,8 @@
 			"summary": "Light The Seagull, Macbeth and other plays: hang the lanterns, pick the gels and set levels until every cue matches the director's notes. Front light spills onto your sky, gels stay in all show and the actors won't always stand where you lit them.",
 			"genres": ["puzzle"],
 			"themes": ["theatre", "colour"],
-			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme."
+			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme.",
+			"banger": true
 		}
 	]
 }
