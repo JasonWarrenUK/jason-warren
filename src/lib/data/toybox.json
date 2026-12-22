@@ -256,6 +256,16 @@
 			"genres": ["strategy"],
 			"themes": ["games", "maths"],
 			"imageAlt": "Title screen of Desperate, Great: the cream and gold slab title in a starry night sky, a segmented clock for a moon, three scoundrels in silhouette by a glowing street lamp, a dark tower with one lit window, and the menu Start the lessons, New job, Today's job, Harder job and How to play."
+		},
+		{
+			"slug": "giants-work",
+			"title": "Giants' Work",
+			"url": "https://claude.ai/artifact/QBXAYvjhVDajB1N2e7wDHu",
+			"date": "2026-12-22T03:51:41Z",
+			"summary": "Be the folklore of one English parish from about 550 to the 1880s. Tell people the barrow has a dragon in it and they'll leave it alone; promise them gold and they'll turn up with shovels. Get your monuments past the plough, the Church and the Victorians.",
+			"genres": ["strategy"],
+			"themes": ["mythology", "history"],
+			"imageAlt": "Title screen of Giants' Work: the cream blackletter title in a dusk sky, a faint giant holding two staves with the moon in its chest, a white chalk horse, a barrow, standing stones and a dark church on green hills, and menu Lessons, New parish, Today's parish, Gazetteer and How to play."
 		}
 	]
 }
