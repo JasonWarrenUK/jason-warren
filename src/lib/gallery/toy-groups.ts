@@ -51,7 +51,10 @@ export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly strin
 		themes: ['linguistics', 'etymology', 'writing', 'translation', 'literature']
 	},
 	{ label: 'Stage, sound and colour', themes: ['theatre', 'music', 'colour'] },
-	{ label: 'Numbers, games and sorting', themes: ['maths', 'games', 'classification'] },
+	{
+		label: 'Numbers, games and sorting',
+		themes: ['maths', 'games', 'classification', 'cryptography']
+	},
 	{ label: 'Nature, time and minds', themes: ['nature', 'time', 'psychology'] }
 ];
 

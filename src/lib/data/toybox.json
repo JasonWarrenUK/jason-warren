@@ -277,6 +277,16 @@
 			"themes": ["theatre", "colour"],
 			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme.",
 			"banger": true
+		},
+		{
+			"slug": "cover-story",
+			"title": "Cover Story",
+			"url": "https://claude.ai/artifact/RJTHXDtS6KLWytbAQkXhoA",
+			"date": "2026-12-23T04:37:18Z",
+			"summary": "Break the day's Enigma key in the morning, then spend the afternoon steering convoys round the U-boats without looking as if you knew. Every lucky escape needs an alibi, usually a plane sent to be seen. Dodge too well and the Germans change the key.",
+			"genres": ["strategy", "deduction"],
+			"themes": ["history", "cryptography"],
+			"imageAlt": "Title screen of Cover Story: the yellow stencilled title in a night sky, a pale moon to the right, a paper strip of cipher letters slung across the screen, black ships on the horizon, a small U-boat, and the menu New game, Lessons, How to play and Hut file."
 		}
 	]
 }
