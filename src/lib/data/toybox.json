@@ -12,7 +12,7 @@
 			"themes": ["Literature"],
 			"setting": {
 				"when": ["800 to 1050 CE"],
-				"where": ["Fictional"]
+				"where": ["England-Wide"]
 			},
 			"imageAlt": "Title screen of Whale-Road: the gold title over a moonlit sea with a whale's tail breaking the water and a lit mead-hall on the shore, above the menu Begin the evening, How the hall works, The song-book and The old hoard.",
 			"reworked": true
@@ -43,7 +43,7 @@
 			"themes": ["Scripts & Print", "War"],
 			"setting": {
 				"when": ["3300 to 1200 BCE", "1200 to 500 BCE"],
-				"where": ["Greece & the Aegean", "Turkey & the Levant", "Egypt & North Africa"]
+				"where": ["Greece", "Turkey", "Syria", "Cyprus", "Egypt", "Iraq"]
 			},
 			"imageAlt": "Title screen of Seven Ships: the title over a dusk sea with a burning palace on the headland, the line You run a trading house with seven ships, and Begin the century, Begin in 1200 BC, Today's century, a Normal or Hard switch and the six scripts you must keep written.",
 			"reworked": true
@@ -58,7 +58,7 @@
 			"themes": ["Time", "Maths"],
 			"setting": {
 				"when": ["500 to 800 CE", "800 to 1050 CE"],
-				"where": ["Mexico & Central America"]
+				"where": ["Mexico", "Honduras"]
 			},
 			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons.",
 			"stinker": true
@@ -101,7 +101,7 @@
 			"themes": ["Theatre", "Time"],
 			"setting": {
 				"when": ["2007 to Now"],
-				"where": ["No Place"]
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Three Times Nightly: red velvet curtains and gold lettering over a spotlit stage where the ribboned glass stands alone on a plinth, under One party. One poisoned glass. The same hour, three times.",
 			"stinker": true
@@ -123,7 +123,28 @@
 					"500 to 800 CE",
 					"800 to 1050 CE"
 				],
-				"where": ["Italy", "Turkey & the Levant", "Mesopotamia & Iran"]
+				"where": [
+					"Italy",
+					"Greece",
+					"Egypt",
+					"Iraq",
+					"Syria",
+					"Turkey",
+					"Iran",
+					"Lebanon",
+					"Tunisia",
+					"Jordan",
+					"Saudi Arabia",
+					"France",
+					"Germany",
+					"East of England",
+					"South-East England",
+					"Wales",
+					"Ireland",
+					"Sweden",
+					"Lithuania",
+					"Ukraine"
+				]
 			},
 			"imageAlt": "Title screen of Ten Thousand Names: the gold title and Every god needs a shrine. Not every god keeps a name. above a temple against a sunset, the names of gods such as Nergal, Demeter and Minerva drifting round it, and Rite of the day, Campaign and Free rites below.",
 			"banger": true,
@@ -154,7 +175,7 @@
 			"themes": ["Literature", "Mythology"],
 			"setting": {
 				"when": ["1200 to 1350"],
-				"where": ["Fictional"]
+				"where": ["Wales", "France", "England-Wide"]
 			},
 			"imageAlt": "Title screen of Meanwhile, Sir Gawain: the gold title over a woven thread, three mounted knights with coloured pennants riding towards a castle under a full moon, and the menu A new book, Today's book and How to play.",
 			"reworked": true
@@ -169,7 +190,7 @@
 			"themes": ["Music", "Technology"],
 			"setting": {
 				"when": ["1970 to 1991"],
-				"where": ["No Place"]
+				"where": ["England-Wide"]
 			},
 			"imageAlt": "Title screen of Ten Into Four: the striped title beside a reel-to-reel tape machine with four VU meters, a red Recording sign overhead, a city window at dusk, and the menu Learn the desk, New session, Today's session, How to play, Record box and a Hard switch."
 		},
@@ -197,7 +218,7 @@
 			"themes": ["Colour", "Law", "Classification"],
 			"setting": {
 				"when": ["1350 to 1500"],
-				"where": ["No Place"]
+				"where": ["England-Wide"]
 			},
 			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play.",
 			"banger": true
@@ -226,7 +247,17 @@
 			"themes": ["Tabletop Games"],
 			"setting": {
 				"when": ["800 to 1050 CE"],
-				"where": ["Nordic Countries", "Scotland & Ireland"]
+				"where": [
+					"Norway",
+					"Sweden",
+					"Denmark",
+					"Iceland",
+					"Midlands & North of England",
+					"Scotland",
+					"Wales",
+					"Northern Ireland",
+					"Ireland"
+				]
 			},
 			"imageAlt": "Title screen of House Rules: the cream and gold pixel title on red woven cloth, a longship crossing a blue band of sea, two players facing each other across a hnefatafl board under a gold roof beam, and the menu First voyage, New voyage, Today's voyage, Hard voyage and How to play.",
 			"banger": true
@@ -255,7 +286,7 @@
 			"themes": ["Maths"],
 			"setting": {
 				"when": ["1970 to 1991"],
-				"where": ["No Place"]
+				"where": ["South-East England"]
 			},
 			"imageAlt": "Title screen of Kites and Darts: a ragged patch of cream kites and slate-blue darts with gold-studded corners spreading across a dark floor, the cream and gold title to its right, and the menu New floor, Today's floor, First floors, Tight room, How to play and Point book."
 		},
@@ -283,7 +314,7 @@
 			"themes": ["Music", "Maths"],
 			"setting": {
 				"when": ["1650 to 1760"],
-				"where": ["Fictional"]
+				"where": ["East of England", "London"]
 			},
 			"imageAlt": "Title screen of Come Round: a cream church tower at sunset with six gold bells in the belfry and striped sallies hanging below, green hills, a cottage and two trees, the cream title to the right, and the menu Learn the ropes, New touch, Tonight's touch, How to play and Ringers' book.",
 			"stinker": true
@@ -298,7 +329,7 @@
 			"themes": ["Scripts & Print", "Linguistics", "Cryptography"],
 			"setting": {
 				"when": ["1945 to 1970"],
-				"where": ["Greece & the Aegean"]
+				"where": ["Greece"]
 			},
 			"imageAlt": "Title screen of A Frivolous Digression: the black title in a blue sky, a red-columned Minoan palace with horns on its roof, cypresses, a clay tablet of Linear B signs and tally strokes in front, and the menu Start at Knossos, New dig, Today's dig, The five digs and How to play.",
 			"banger": true
@@ -327,7 +358,7 @@
 			"themes": ["Classification", "Literature"],
 			"setting": {
 				"when": ["1840 to 1914", "1914 to 1945"],
-				"where": ["No Place"]
+				"where": ["United States", "England-Wide", "India"]
 			},
 			"imageAlt": "Title screen of Distributed Relatives: the cream serif title over dim wooden shelves of red, green, blue and purple books, a pool of lamplight with drifting dust, the line Every book stands in one place, and the menu Begin, Today's library, New library, Harder library, Enter a code and How to play."
 		},
@@ -341,7 +372,7 @@
 			"themes": ["Psychology"],
 			"setting": {
 				"when": ["1970 to 1991"],
-				"where": ["No Place"]
+				"where": ["United States"]
 			},
 			"imageAlt": "Title screen of Mark the Moment: the navy and red title with a red clicker behind it, a brown dog in a play bow over scattered treats on a green rug, a sunset through the window, and the menu Lessons, Today's dog, New dog, Hard mode: off and How to play."
 		},
@@ -393,7 +424,7 @@
 			"themes": ["Theatre", "Colour", "Technology"],
 			"setting": {
 				"when": ["1914 to 1945"],
-				"where": ["No Place"]
+				"where": ["United States", "London"]
 			},
 			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme.",
 			"banger": true

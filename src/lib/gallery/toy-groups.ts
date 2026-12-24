@@ -14,8 +14,8 @@ import {
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_PLACES,
 	TOY_WHENS,
-	TOY_WHERES,
 	UNSTICKERED_LABEL,
 	toyStickers,
 	type Toy
@@ -67,6 +67,8 @@ interface GroupSpec {
 	by: ToyGrouping;
 	label: string;
 	pitch?: string;
+	/** The heading this group's tile sits under, when its grouping has them. */
+	section?: string;
 	/** The filter value that selects this group. */
 	value: string;
 }
@@ -120,7 +122,9 @@ const specs: Record<ToyGrouping, GroupSpec[]> = {
 	genre: valueGroups('genre', TOY_GENRES),
 	subject: subjectGroups,
 	when: valueGroups('when', TOY_WHENS),
-	where: valueGroups('where', TOY_WHERES)
+	where: TOY_PLACES.flatMap(({ label, places }) =>
+		valueGroups('where', places).map((group) => ({ ...group, section: label }))
+	)
 };
 
 /** The values a toy carries for a grouping's filter row. */
@@ -152,6 +156,17 @@ export function groupToys(toys: Toy[], by: ToyGrouping): ToyGroup[] {
 		}))
 		.filter((group) => group.toys.length > 0);
 	return by === 'genre' ? groups.sort((a, b) => b.toys.length - a.toys.length) : groups;
+}
+
+/** Groups split under their headings, in order. A grouping without headings is one unnamed run. */
+export function sectionGroups(
+	groups: ToyGroup[]
+): Array<{ label: string | undefined; groups: ToyGroup[] }> {
+	const labels = [...new Set(groups.map(({ section }) => section))];
+	return labels.map((label) => ({
+		label,
+		groups: groups.filter(({ section }) => section === label)
+	}));
 }
 
 /** The query string that filters the list page down to a group. */

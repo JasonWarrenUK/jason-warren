@@ -15,6 +15,7 @@ import {
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_PLACES,
 	TOY_THEMES,
 	TOY_WHENS,
 	TOY_WHERES,
@@ -207,7 +208,7 @@ describe('toybox.json schema conformance', () => {
 
 	it('title-cases every tag and heading, with ampersands for "and"', () => {
 		const small = ['to', 'of', 'the', 'a', 'in'];
-		const headings = TOY_SUBJECTS.map(({ label }) => label);
+		const headings = [...TOY_SUBJECTS, ...TOY_PLACES].map(({ label }) => label);
 		const stickers = [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL];
 		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, TOY_WHERES, headings, stickers];
 		for (const tag of lists.flat()) {
@@ -247,6 +248,16 @@ describe('describeSetting', () => {
 		expect(describeSetting({ when: [NO_DATE], where: ['Wales'] })).toBe('Wales');
 		expect(describeSetting({ when: ['1200 to 1350'], where: [NO_PLACE] })).toBe('1200 to 1350');
 		expect(describeSetting({ when: [NO_DATE], where: [NO_PLACE] })).toBeUndefined();
+	});
+
+	it('names two places and counts the rest once there are more than three', () => {
+		const when = [NO_DATE];
+		expect(describeSetting({ when, where: ['Wales', 'France', 'Italy'] })).toBe(
+			'Wales, France, Italy'
+		);
+		expect(describeSetting({ when, where: ['Wales', 'France', 'Italy', 'Iraq'] })).toBe(
+			'Wales, France and 2 more'
+		);
 	});
 });
 

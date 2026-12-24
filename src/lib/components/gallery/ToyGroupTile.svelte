@@ -16,11 +16,19 @@
 
 	interface Props {
 		group: ToyGroup;
+		/** Heading level: 3 when the tile sits under a section heading. */
+		level?: 2 | 3;
 	}
 
-	let { group }: Props = $props();
+	let { group, level = 2 }: Props = $props();
 
-	const pictured = $derived(group.toys.filter((toy) => toy.imageAlt));
+	// A place shows its most local toys first, or one toy that travels through
+	// twenty nations would be the picture on every tile.
+	const pictured = $derived.by(() => {
+		const toys = group.toys.filter((toy) => toy.imageAlt);
+		if (group.by !== 'where') return toys;
+		return toys.toSorted((a, b) => a.setting.where.length - b.setting.where.length);
+	});
 	const shots = $derived(pictured.slice(0, pictured.length >= 3 ? 4 : 1));
 </script>
 
@@ -38,9 +46,9 @@
 		{/each}
 	</div>
 	<div class="tile__text">
-		<h2 class="tile__label">
+		<svelte:element this={`h${level}`} class="tile__label">
 			<a href="{base}/gallery/toybox/all{groupQuery(group)}" class="tile__link">{group.label}</a>
-		</h2>
+		</svelte:element>
 		{#if group.pitch}
 			<p class="tile__pitch">{group.pitch}</p>
 		{/if}

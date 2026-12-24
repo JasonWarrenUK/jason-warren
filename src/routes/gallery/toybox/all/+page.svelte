@@ -14,6 +14,7 @@
 		BANGER_LABEL,
 		REWORKED_LABEL,
 		STINKER_LABEL,
+		TOY_PLACES,
 		TOY_WHENS,
 		TOY_WHERES,
 		UNSTICKERED_LABEL,
@@ -82,7 +83,8 @@
 				param: 'where',
 				label: 'Where',
 				values: (toy: Toy) => toy.setting.where,
-				order: TOY_WHERES
+				order: TOY_WHERES,
+				sections: TOY_PLACES.map(({ label, places }) => ({ label, tags: places }))
 			},
 			{
 				param: 'banger',
