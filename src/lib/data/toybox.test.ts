@@ -186,6 +186,25 @@ describe('toybox.json schema conformance', () => {
 		}
 	});
 
+	it('has no theme whose toys all sit inside another theme', () => {
+		// Never retag a toy to get past this. A real overlap is Jason's to settle:
+		// he drops the theme, or allows it here because it will outgrow the other.
+		const allowed = ['Religion < Mythology'];
+		const slugsBy = new Map(
+			TOY_THEMES.map((theme) => [
+				theme,
+				toys.filter((toy) => (toy.themes as string[]).includes(theme)).map((toy) => toy.slug)
+			])
+		);
+		const subsets = TOY_THEMES.flatMap((inner) =>
+			TOY_THEMES.filter((outer) => {
+				const [few, many] = [slugsBy.get(inner)!, slugsBy.get(outer)!];
+				return few.length < many.length && few.every((slug) => many.includes(slug));
+			}).map((outer) => `${inner} < ${outer}`)
+		);
+		expect(subsets.filter((pair) => !allowed.includes(pair))).toEqual([]);
+	});
+
 	it('title-cases every tag and heading, with ampersands for "and"', () => {
 		const small = ['to', 'of', 'the', 'a', 'in'];
 		const headings = TOY_SUBJECTS.map(({ label }) => label);

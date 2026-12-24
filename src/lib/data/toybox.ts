@@ -42,7 +42,7 @@ export interface Toy {
 	summary: string;
 	/** How it plays: one or two of TOY_GENRES. */
 	genres: string[];
-	/** What it is about: two or three of TOY_THEMES. */
+	/** What it is about: one to three of TOY_THEMES. */
 	themes: string[];
 	setting: ToySetting;
 	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */

@@ -1,6 +1,6 @@
 {
 	"$schema": "./toybox.schema.json",
-	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page does its own ordering (Certified Bangers first, then newest first). `date` is the first publish time in UTC as a full timestamp, read from the artifact's version id (pass it with `--artifact-version`); the oldest toys carry a bare date because their times were lost. A screenshot is optional: save its title screen (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays), two or three `themes` (what it is about) and a `setting` (the `when` and `where` it belongs to), each from the closed lists in toybox.schema.json; when nothing fits, propose a new value to Jason instead of stretching one. `banger` (the Certified Banger sticker) is Jason's call alone, so never set it when adding a toy. A renamed toy keeps its old slug in `formerSlugs` so old links still land on it. See toybox.schema.json for the field contract.",
+	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page does its own ordering (Certified Bangers first, then newest first). `date` is the first publish time in UTC as a full timestamp, read from the artifact's version id (pass it with `--artifact-version`); the oldest toys carry a bare date because their times were lost. A screenshot is optional: save its title screen (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays), one to three `themes` (what it is about) and a `setting` (the `when` and `where` it belongs to), each from the closed lists in toybox.schema.json; when nothing fits, propose a new value to Jason instead of stretching one. `banger` (the Certified Banger sticker) is Jason's call alone, so never set it when adding a toy. A renamed toy keeps its old slug in `formerSlugs` so old links still land on it. See toybox.schema.json for the field contract.",
 	"toys": [
 		{
 			"slug": "whale-road",
@@ -9,7 +9,7 @@
 			"date": "2026-12-09",
 			"summary": "The lord wants a tale and you sing it in kennings, chiming each line with the half-line before it from a hand of word tiles. Boast first and a bold new line pays double; flop and the hearth dims. Thirty-six real kennings from Beowulf and its kin wait in the hoard.",
 			"genres": ["Word Game"],
-			"themes": ["Literature", "Linguistics"],
+			"themes": ["Literature"],
 			"setting": {
 				"when": ["800 to 1050 CE"],
 				"where": ["Fictional"]
@@ -40,7 +40,7 @@
 			"date": "2026-12-09",
 			"summary": "Seven ships, one century and seven palaces begging for grain through drought, war and sea raiders. Egypt is the granary; if Pharaoh falls, nobody stops the Sea Peoples at the Delta. You score the scripts that survive, and a ruined city can be resettled once, minus its scribes.",
 			"genres": ["Strategy"],
-			"themes": ["Writing", "War"],
+			"themes": ["Scripts & Print", "War"],
 			"setting": {
 				"when": ["3300 to 1200 BCE", "1200 to 500 BCE"],
 				"where": ["Greece & the Aegean", "Turkey & the Levant", "Egypt & North Africa"]
@@ -84,7 +84,7 @@
 			"date": "2026-12-10",
 			"summary": "The land is gone; the names kept it. Every village name describes the ground it was given, so paint the woods, marsh, hills and river back onto a blank county from the names alone, use the Danish bank to place the river, then survey the real landscape and see how close you came.",
 			"genres": ["Puzzle"],
-			"themes": ["Etymology", "Linguistics"],
+			"themes": ["Linguistics"],
 			"setting": {
 				"when": ["800 to 1050 CE"],
 				"where": ["Midlands & North of England"]
@@ -136,7 +136,7 @@
 			"date": "2026-12-11",
 			"summary": "Squeeze one people's sounds into too few runic letters, then hand the script on. The next peoples speak languages descended from the first, and every cheap merge you made returns as words they misread off their own tablets. Scandinavian carvers made the same bet around AD 800.",
 			"genres": ["Strategy", "Puzzle"],
-			"themes": ["Writing", "Linguistics"],
+			"themes": ["Scripts & Print", "Linguistics"],
 			"setting": {
 				"when": ["500 to 800 CE", "800 to 1050 CE"],
 				"where": ["Fictional"]
@@ -166,7 +166,7 @@
 			"date": "2026-12-15T15:56:49Z",
 			"summary": "A post-punk band, ten parts and four tracks of tape. Bounce tracks together to make room, knowing every copy dulls the hi-hats and anything sharing a track can clash. Choose what gets to wear out, then press Play and hear exactly what you've done to them.",
 			"genres": ["Strategy", "Puzzle"],
-			"themes": ["Music", "Craft"],
+			"themes": ["Music", "Technology"],
 			"setting": {
 				"when": ["1970 to 1991"],
 				"where": ["No Place"]
@@ -180,7 +180,7 @@
 			"date": "2026-12-15T15:57:38Z",
 			"summary": "Essex, 1086, and the King wants it all written down. Design the Domesday return one column at a time as each hundred's jurors swear: whatever your columns can't hold goes unrecorded, and royal riders keep arriving with new questions. Real hundreds, real lords, real Walthamstow.",
 			"genres": ["Strategy"],
-			"themes": ["History", "Historiography"],
+			"themes": ["Historiography"],
 			"setting": {
 				"when": ["1050 to 1200"],
 				"where": ["East of England"]
@@ -209,7 +209,7 @@
 			"date": "2026-12-16T09:55:08Z",
 			"summary": "Inherit a knackered farm and make it useless to any farmer. Walk longhorns, pigs and beavers round the fields, let five years pass and watch mud turn to scrub and wood. Get nightingales, storks and kingfishers to stick around long enough to settle. Doing less is the whole skill.",
 			"genres": ["Strategy", "Puzzle"],
-			"themes": ["Nature", "Time"],
+			"themes": ["Nature"],
 			"setting": {
 				"when": ["2007 to Now"],
 				"where": ["South-East England"]
@@ -223,7 +223,7 @@
 			"date": "2026-12-17T19:00:10Z",
 			"summary": "Sail round the northern seas, where every hall plays hnefatafl by its own house rules and nobody thinks to mention them. Watch three moves, work out which rule changed, then take over someone's half-played game and win it before the locals notice.",
 			"genres": ["Deduction", "Strategy"],
-			"themes": ["Games", "History"],
+			"themes": ["Tabletop Games"],
 			"setting": {
 				"when": ["800 to 1050 CE"],
 				"where": ["Nordic Countries", "Scotland & Ireland"]
@@ -238,7 +238,7 @@
 			"date": "2026-12-18T16:35:43Z",
 			"summary": "Run nine interpreting booths at a congress, each fed by the floor or by another booth. Keep he or she, mate or Excellency, one, two or many and saw or told alive through languages that drop them. Mandarin's tā won't help you; Arabic insists on a dual.",
 			"genres": ["Strategy", "Puzzle"],
-			"themes": ["Linguistics", "Translation"],
+			"themes": ["Linguistics", "Technology"],
 			"setting": {
 				"when": ["1945 to 1970"],
 				"where": ["No Place"]
@@ -252,7 +252,7 @@
 			"date": "2026-12-19T14:22:56Z",
 			"summary": "Lay Roger Penrose's kites and darts one at a time into a floor that never repeats. Brass corners must meet brass, every point has to close as one of Conway's seven, from sun to king, and the darts run out first. The rare points score big; the foreman's score is there to beat.",
 			"genres": ["Puzzle"],
-			"themes": ["Maths", "Games"],
+			"themes": ["Maths"],
 			"setting": {
 				"when": ["1970 to 1991"],
 				"where": ["No Place"]
@@ -295,7 +295,7 @@
 			"date": "2026-12-21T16:54:46Z",
 			"summary": "Crack Linear B. Signs sit in a grid where columns share a consonant and rows share a vowel: pin a clay word to its place name, spend your few Work Notes on claims and watch the rest of the tablet read itself. It mostly says chariots, no wheels.",
 			"genres": ["Deduction", "Puzzle"],
-			"themes": ["Writing", "Linguistics"],
+			"themes": ["Scripts & Print", "Linguistics", "Cryptography"],
 			"setting": {
 				"when": ["1945 to 1970"],
 				"where": ["Greece & the Aegean"]
@@ -338,7 +338,7 @@
 			"date": "2026-12-21T23:00:29Z",
 			"summary": "Teach a dog tricks with a clicker and a finite supply of cheese. Watch each try a moment at a time and click the best bit before she drops it. Hold out and she tries harder; hold out too long and she walks off, which is fair enough.",
 			"genres": ["Strategy"],
-			"themes": ["Psychology", "Nature"],
+			"themes": ["Psychology"],
 			"setting": {
 				"when": ["1970 to 1991"],
 				"where": ["No Place"]
@@ -352,7 +352,7 @@
 			"date": "2026-12-22T00:02:57Z",
 			"summary": "Run a heist on the dice rules from Blades in the Dark. Pick which of three scoundrels tries what, trade safety for a bigger payoff and decide who soaks up the consequences while the Alarm clock fills. Only the highest die counts, so naturally it's a two.",
 			"genres": ["Strategy"],
-			"themes": ["Games", "Maths"],
+			"themes": ["Tabletop Games", "Maths"],
 			"setting": {
 				"when": ["2007 to Now"],
 				"where": ["Fictional"]
@@ -366,7 +366,7 @@
 			"date": "2026-12-22T03:51:41Z",
 			"summary": "Be the folklore of one English parish from about 550 to the 1880s. Tell people the barrow has a dragon in it and they'll leave it alone; promise them gold and they'll turn up with shovels. Get your monuments past the plough, the Church and the Victorians.",
 			"genres": ["Strategy"],
-			"themes": ["Mythology", "History"],
+			"themes": ["Mythology"],
 			"setting": {
 				"when": [
 					"500 to 800 CE",
@@ -390,7 +390,7 @@
 			"date": "2026-12-22T04:46:44Z",
 			"summary": "Light The Seagull, Macbeth and other plays: hang the lanterns, pick the gels and set levels until every cue matches the director's notes. Front light spills onto your sky, gels stay in all show and the actors won't always stand where you lit them.",
 			"genres": ["Puzzle"],
-			"themes": ["Theatre", "Colour"],
+			"themes": ["Theatre", "Colour", "Technology"],
 			"setting": {
 				"when": ["1914 to 1945"],
 				"where": ["No Place"]
@@ -405,7 +405,7 @@
 			"date": "2026-12-23T04:37:18Z",
 			"summary": "Break the day's Enigma key in the morning, then spend the afternoon steering convoys round the U-boats without looking as if you knew. Every lucky escape needs an alibi, usually a plane sent to be seen. Dodge too well and the Germans change the key.",
 			"genres": ["Strategy", "Deduction"],
-			"themes": ["Cryptography", "War"],
+			"themes": ["Cryptography", "War", "Technology"],
 			"setting": {
 				"when": ["1914 to 1945"],
 				"where": ["South-East England", "At Sea"]
@@ -420,7 +420,7 @@
 			"date": "2026-12-24T04:43:59Z",
 			"summary": "Set type in a seventeenth-century Fleet Street printing house. Every line has to fill the measure exactly, so respell words until they fit; nobody's agreed on spelling yet. Ration the letters you're short of and check the Bible proofs, or you'll end up recommending adultery.",
 			"genres": ["Puzzle", "Word Game"],
-			"themes": ["Writing", "Craft"],
+			"themes": ["Scripts & Print", "Technology"],
 			"setting": {
 				"when": ["1500 to 1650"],
 				"where": ["London"]

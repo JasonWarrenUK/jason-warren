@@ -53,18 +53,12 @@ export const toyFilterParams: readonly string[] = [...Object.values(groupingPara
  * list page also uses them as headings over its theme chips.
  */
 export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly string[] }> = [
-	{
-		label: 'History & Myth',
-		themes: ['History', 'Historiography', 'Mythology', 'Religion', 'Law', 'War']
-	},
-	{
-		label: 'Words & Writing',
-		themes: ['Linguistics', 'Etymology', 'Writing', 'Translation', 'Literature']
-	},
-	{ label: 'Stage, Sound & Craft', themes: ['Theatre', 'Music', 'Colour', 'Craft'] },
+	{ label: 'History & Myth', themes: ['Historiography', 'Mythology', 'Religion', 'Law', 'War'] },
+	{ label: 'Words & Writing', themes: ['Linguistics', 'Scripts & Print', 'Literature'] },
+	{ label: 'Stage, Sound & Technology', themes: ['Theatre', 'Music', 'Colour', 'Technology'] },
 	{
 		label: 'Numbers, Games & Sorting',
-		themes: ['Maths', 'Games', 'Classification', 'Cryptography']
+		themes: ['Maths', 'Tabletop Games', 'Classification', 'Cryptography']
 	},
 	{ label: 'Nature, Time & Minds', themes: ['Nature', 'Time', 'Psychology'] }
 ];

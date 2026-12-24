@@ -73,13 +73,13 @@
 				},
 				"themes": {
 					"type": "array",
-					"minItems": 2,
+					"minItems": 1,
 					"maxItems": 3,
 					"uniqueItems": true,
 					"items": {
 						"$ref": "#/$defs/Theme"
 					},
-					"description": "What it is about: two or three, from the Theme list."
+					"description": "What it is about: usually two or three, from the Theme list. One is fine when nothing else honestly fits; never add a second to fill the space."
 				},
 				"setting": {
 					"type": "object",
@@ -191,30 +191,27 @@
 			]
 		},
 		"Theme": {
-			"description": "What a toy is about. A closed list: if fewer than two themes fit honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). When and where a toy takes place is its `setting`, never a reason for a theme. `History` is only for toys about past events or how a past society ran: a toy merely set in the past doesn't qualify. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions and `Craft` for toys where you practise a skilled trade with its real tools. Title case, with an ampersand for \"and\".",
+			"description": "What a toy is about. A closed list: if no theme fits honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). When and where a toy takes place is its `setting`, never a reason for a theme. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions, `Scripts & Print` for how words get written down or set in type, `Tabletop Games` for toys about board, card or dice games, and `Technology` for toys where what a real machine can and can't do sets the rules. No theme's toys may all sit inside another theme, and no toy may be retagged just to avoid that: ask Jason. Title case, with an ampersand for \"and\".",
 			"enum": [
-				"History",
 				"Historiography",
 				"Mythology",
 				"Religion",
 				"Linguistics",
-				"Etymology",
-				"Writing",
+				"Scripts & Print",
 				"Colour",
 				"Theatre",
 				"Time",
 				"Literature",
 				"Music",
 				"Nature",
-				"Games",
-				"Translation",
+				"Tabletop Games",
 				"Maths",
 				"Classification",
 				"Psychology",
 				"Cryptography",
 				"Law",
 				"War",
-				"Craft"
+				"Technology"
 			]
 		}
 	}
