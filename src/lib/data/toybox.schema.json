@@ -109,7 +109,7 @@
 			"enum": ["puzzle", "word game", "deduction", "strategy", "mystery"]
 		},
 		"Theme": {
-			"description": "What a toy is about. A closed list: if fewer than two themes fit honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages: those were pruned).",
+			"description": "What a toy is about. A closed list: if fewer than two themes fit honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). When and where a toy takes place is its `setting`, never a reason for a theme. `history` is only for toys about past events or how a past society ran: a toy merely set in the past doesn't qualify. `law` is for toys played by a society's own legal rules, `war` for toys where a conflict drives the decisions and `craft` for toys where you practise a skilled trade with its real tools.",
 			"enum": [
 				"history",
 				"historiography",
@@ -129,7 +129,10 @@
 				"maths",
 				"classification",
 				"psychology",
-				"cryptography"
+				"cryptography",
+				"law",
+				"war",
+				"craft"
 			]
 		}
 	}

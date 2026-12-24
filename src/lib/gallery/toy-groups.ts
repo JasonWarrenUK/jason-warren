@@ -45,12 +45,15 @@ export const toyFilterParams: readonly string[] = Object.values(groupingParams);
  * theme belongs to exactly one subject, so a new theme needs a home here.
  */
 export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly string[] }> = [
-	{ label: 'History and myth', themes: ['history', 'historiography', 'mythology', 'religion'] },
+	{
+		label: 'History and myth',
+		themes: ['history', 'historiography', 'mythology', 'religion', 'law', 'war']
+	},
 	{
 		label: 'Words and writing',
 		themes: ['linguistics', 'etymology', 'writing', 'translation', 'literature']
 	},
-	{ label: 'Stage, sound and colour', themes: ['theatre', 'music', 'colour'] },
+	{ label: 'Stage, sound and craft', themes: ['theatre', 'music', 'colour', 'craft'] },
 	{
 		label: 'Numbers, games and sorting',
 		themes: ['maths', 'games', 'classification', 'cryptography']

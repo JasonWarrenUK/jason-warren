@@ -20,7 +20,7 @@
 			"date": "2026-12-09",
 			"summary": "Every source remembers wrongly. A song turns old rulers into giants, a court chronicle slips in a flattering forgery and a king list hands out impossible reigns; you put the valley's past back in order. Eighteen cases, a daily valley and finally your own old entry as a source.",
 			"genres": ["deduction"],
-			"themes": ["history", "mythology", "historiography"],
+			"themes": ["mythology", "historiography"],
 			"imageAlt": "Title screen of Memory of a Memory: the second Memory fading into the night sky above a valley road, under the line Every source remembers wrongly. Work out how., with Begin the casebook, Today's valley and Free valleys below.",
 			"banger": true,
 			"reworked": true
@@ -32,7 +32,7 @@
 			"date": "2026-12-09",
 			"summary": "Seven ships, one century and seven palaces begging for grain through drought, war and sea raiders. Egypt is the granary; if Pharaoh falls, nobody stops the Sea Peoples at the Delta. You score the scripts that survive, and a ruined city can be resettled once, minus its scribes.",
 			"genres": ["strategy"],
-			"themes": ["history", "writing"],
+			"themes": ["history", "writing", "war"],
 			"imageAlt": "Title screen of Seven Ships: the title over a dusk sea with a burning palace on the headland, the line You run a trading house with seven ships, and Begin the century, Begin in 1200 BC, Today's century, a Normal or Hard switch and the six scripts you must keep written.",
 			"reworked": true
 		},
@@ -43,7 +43,7 @@
 			"date": "2026-12-09",
 			"summary": "A Maya stela with the count between two dates worn away. Set the Long Count dials and watch the Tzolk'in gears and Haab' wheel grind round to where you landed, and how far off you are. Eight cases with real dates from Palenque, Copán and Toniná, then a fresh stone every day.",
 			"genres": ["puzzle"],
-			"themes": ["time", "history"],
+			"themes": ["time", "maths"],
 			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons.",
 			"stinker": true
 		},
@@ -120,7 +120,7 @@
 			"date": "2026-12-15T15:56:49Z",
 			"summary": "A post-punk band, ten parts and four tracks of tape. Bounce tracks together to make room, knowing every copy dulls the hi-hats and anything sharing a track can clash. Choose what gets to wear out, then press Play and hear exactly what you've done to them.",
 			"genres": ["strategy", "puzzle"],
-			"themes": ["music", "history"],
+			"themes": ["music", "craft"],
 			"imageAlt": "Title screen of Ten Into Four: the striped title beside a reel-to-reel tape machine with four VU meters, a red Recording sign overhead, a city window at dusk, and the menu Learn the desk, New session, Today's session, How to play, Record box and a Hard switch."
 		},
 		{
@@ -140,7 +140,7 @@
 			"date": "2026-12-15T16:50:25Z",
 			"summary": "Be the herald keeping the roll: no two houses may bear the same arms. Earls pay handsomely for plain shields, kin want to sit one step from their head and strangers must keep two away, until the simple arms run out. Born of a real 1385 row in which Chaucer gave evidence.",
 			"genres": ["puzzle", "strategy"],
-			"themes": ["history", "colour"],
+			"themes": ["colour", "law", "classification"],
 			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play.",
 			"banger": true
 		},
@@ -213,7 +213,7 @@
 			"date": "2026-12-21T16:54:46Z",
 			"summary": "Crack Linear B. Signs sit in a grid where columns share a consonant and rows share a vowel: pin a clay word to its place name, spend your few Work Notes on claims and watch the rest of the tablet read itself. It mostly says chariots, no wheels.",
 			"genres": ["deduction", "puzzle"],
-			"themes": ["writing", "linguistics", "history"],
+			"themes": ["writing", "linguistics"],
 			"imageAlt": "Title screen of A Frivolous Digression: the black title in a blue sky, a red-columned Minoan palace with horns on its roof, cypresses, a clay tablet of Linear B signs and tally strokes in front, and the menu Start at Knossos, New dig, Today's dig, The five digs and How to play.",
 			"banger": true
 		},
@@ -224,7 +224,7 @@
 			"date": "2026-12-21T19:54:04Z",
 			"summary": "Dad's dead and medieval Welsh law says you, the youngest, cut up the land while your brothers choose first. Slice the valley so the share nobody wants is the one you do. Then do it all again with your cousins, and your second cousins.",
 			"genres": ["strategy"],
-			"themes": ["history", "maths"],
+			"themes": ["history", "maths", "law"],
 			"imageAlt": "Title screen of Last Pick: huge navy block title on a yellow sky, purple mountains, a patchwork valley with a river and a smoking cottage, two brothers in red and blue and a small one in yellow holding a rope, and the menu Start here, New valley, Today's valley, Harder valley and How to play."
 		},
 		{
@@ -274,7 +274,7 @@
 			"date": "2026-12-22T04:46:44Z",
 			"summary": "Light The Seagull, Macbeth and other plays: hang the lanterns, pick the gels and set levels until every cue matches the director's notes. Front light spills onto your sky, gels stay in all show and the actors won't always stand where you lit them.",
 			"genres": ["puzzle"],
-			"themes": ["theatre", "colour"],
+			"themes": ["theatre", "colour", "craft"],
 			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme.",
 			"banger": true
 		},
@@ -285,7 +285,7 @@
 			"date": "2026-12-23T04:37:18Z",
 			"summary": "Break the day's Enigma key in the morning, then spend the afternoon steering convoys round the U-boats without looking as if you knew. Every lucky escape needs an alibi, usually a plane sent to be seen. Dodge too well and the Germans change the key.",
 			"genres": ["strategy", "deduction"],
-			"themes": ["history", "cryptography"],
+			"themes": ["history", "cryptography", "war"],
 			"imageAlt": "Title screen of Cover Story: the yellow stencilled title in a night sky, a pale moon to the right, a paper strip of cipher letters slung across the screen, black ships on the horizon, a small U-boat, and the menu New game, Lessons, How to play and Hut file.",
 			"banger": true
 		},
@@ -296,7 +296,7 @@
 			"date": "2026-12-24T04:43:59Z",
 			"summary": "Set type in a seventeenth-century Fleet Street printing house. Every line has to fill the measure exactly, so respell words until they fit; nobody's agreed on spelling yet. Ration the letters you're short of and check the Bible proofs, or you'll end up recommending adultery.",
 			"genres": ["puzzle", "word game"],
-			"themes": ["writing", "history"],
+			"themes": ["writing", "craft"],
 			"imageAlt": "Title screen of Out of Sorts: the cream title in worn old type, printed sheets hung on a line, a wooden hand press on the left, a candle on a type case by a moonlit window on the right, and the menu New day at the shop, Lessons, How to play and The Chapel Book.",
 			"banger": true
 		}
