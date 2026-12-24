@@ -40,9 +40,21 @@ describe('applyFacets', () => {
 		expect(countsOf(result, 'tags')).toEqual({ 'card game': 2, history: 1, rpg: 0 });
 	});
 
-	it("leaves a row's own counts alone when one of its chips is picked", () => {
+	it("narrows a row's own counts when one of its chips is picked", () => {
 		const result = run({ players: ['multiplayer'] });
-		expect(countsOf(result, 'players')).toEqual({ solo: 3, multiplayer: 2 });
+		expect(countsOf(result, 'players')).toEqual({ solo: 1, multiplayer: 2 });
+	});
+
+	it('counts exactly what picking each chip would show, zero for one that cannot be added', () => {
+		const start = { tags: ['history'] };
+		const { rows } = run(start);
+		for (const { param, counts } of rows) {
+			for (const { tag, count } of counts) {
+				const before = (start as Record<string, string[]>)[param] ?? [];
+				const next = run({ ...start, [param]: [...before, tag] });
+				expect(next.visible, `${param}: ${tag}`).toHaveLength(count);
+			}
+		}
 	});
 
 	it('keeps every chip in the row, zero or not, in whole-set order', () => {
@@ -50,19 +62,15 @@ describe('applyFacets', () => {
 		expect(tags).toEqual(['card game', 'history', 'rpg']);
 	});
 
-	it('matches any within a row and every row across rows', () => {
-		expect(run({ tags: ['rpg', 'card game'] }).visible.map((item) => item.slug)).toEqual([
-			'a',
-			'b',
-			'c',
-			'd'
-		]);
+	it('matches every selected value, within a row and across rows', () => {
+		expect(run({ tags: ['rpg', 'history'] }).visible.map((item) => item.slug)).toEqual(['a']);
+		expect(run({ tags: ['rpg', 'card game'] }).visible).toEqual([]);
 		expect(
 			run({ players: ['multiplayer'], tags: ['history'] }).visible.map((item) => item.slug)
 		).toEqual(['d']);
 	});
 
-	it('can still reach zero (a combination picked before the other row changed)', () => {
+	it('shows nothing for a link asking for a combination no item has', () => {
 		expect(run({ players: ['multiplayer'], tags: ['rpg'] }).visible).toEqual([]);
 	});
 

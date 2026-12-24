@@ -58,8 +58,9 @@ describe('groupForFilters', () => {
 			'',
 			'genres=puzzle,strategy',
 			'genres=puzzle&themes=maths',
-			'setting=medieval',
-			'banger=no%20sticker&setting=medieval',
+			'themes=history',
+			'when=no%20date&where=Wales',
+			'banger=no%20sticker&when=no%20date',
 			'by=genre'
 		])
 			expect(groupForFilters(new URLSearchParams(query)), query).toBeUndefined();

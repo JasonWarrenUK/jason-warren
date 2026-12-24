@@ -51,7 +51,7 @@ describe('normaliseEntry key order', () => {
 				stinker: true,
 				banger: true,
 				imageAlt: 'a',
-				setting: ['w'],
+				setting: { when: ['w'], where: ['v'] },
 				themes: ['x', 'y'],
 				genres: ['z'],
 				summary: 's',

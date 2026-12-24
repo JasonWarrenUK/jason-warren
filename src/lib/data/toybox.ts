@@ -13,10 +13,20 @@ import toyboxSchema from './toybox.schema.json';
  */
 export const TOY_GENRES: readonly string[] = toyboxSchema.$defs.Genre.enum;
 export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
-/** Oldest period first, then the settings with no period. */
-export const TOY_SETTINGS: readonly string[] = toyboxSchema.$defs.Setting.enum;
-/** The setting of an abstract toy, which has nothing to show on its card. */
-export const NO_SETTING = 'no setting';
+/** Year ranges, oldest first. */
+export const TOY_WHENS: readonly string[] = toyboxSchema.$defs.When.enum;
+export const TOY_WHERES: readonly string[] = toyboxSchema.$defs.Where.enum;
+/** The settings that mean "it doesn't say": filter values, left off the card. */
+export const NO_DATE = 'no date';
+export const NO_PLACE = 'no particular place';
+
+/** When and where a toy takes place, whatever it is about. */
+export interface ToySetting {
+	/** One to three of TOY_WHENS. */
+	when: string[];
+	/** One to three of TOY_WHERES. */
+	where: string[];
+}
 
 export interface Toy {
 	slug: string;
@@ -34,8 +44,7 @@ export interface Toy {
 	genres: string[];
 	/** What it is about: two or three of TOY_THEMES. */
 	themes: string[];
-	/** When or in what sort of world it takes place, whatever it is about: one to three of TOY_SETTINGS. */
-	setting: string[];
+	setting: ToySetting;
 	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
 	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
@@ -132,4 +141,13 @@ export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
 		.map((toy, index) => ({ toy, index }))
 		.sort((a, b) => stickerRank(a.toy) - stickerRank(b.toy) || newestFirst(a, b))
 		.map(({ toy }) => toy);
+}
+
+/**
+ * The setting as a card words it ("1200 to 1300, Wales"), leaving out
+ * whichever half the toy never says. Undefined when it says neither.
+ */
+export function describeSetting({ when, where }: ToySetting): string | undefined {
+	const said = [...when, ...where].filter((value) => value !== NO_DATE && value !== NO_PLACE);
+	return said.length > 0 ? said.join(', ') : undefined;
 }

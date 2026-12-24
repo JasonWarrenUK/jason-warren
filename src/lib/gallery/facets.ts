@@ -2,16 +2,15 @@
  * Faceted filtering for gallery room pages (games, toybox, experiments).
  * Framework-free so the rules can be unit-tested and hold on every page.
  *
- * Each facet is one filter row with its own URL param. Within a row an item
- * matches ANY selected value; across rows it must match every row that has a
- * selection.
+ * Each facet is one filter row with its own URL param. An item has to carry
+ * EVERY selected value, within a row as well as across rows (Jason, 24 Dec
+ * 2026: picking another chip always narrows the list).
  *
- * Counts answer "how many would I see if I added this chip?": a chip's count
- * is the items carrying that value which also pass every OTHER row's
- * selection. Its own row is left out, so picking one chip in a row never
- * shrinks its siblings (they are ORed, so adding one can only add items).
- * A chip that would add nothing has a count of 0 and is shown disabled
- * rather than hidden, so the row keeps its shape as you click.
+ * Counts answer "how many would I see if I added this chip?": the visible
+ * items that also carry its value. A chip that can't be combined with the
+ * selection has a count of 0 and is shown greyed out rather than hidden, so
+ * the row keeps its shape as you click. Clicking can therefore never reach an
+ * empty list; only a hand-made or outdated link can.
  *
  * Values in the URL that no item carries (a stale or mistyped link) are
  * dropped from the selection and reported as `unknown`, so the panel can
@@ -37,7 +36,8 @@ export interface FacetResult<T> {
 }
 
 function passes<T>(item: T, facet: Facet<T>, active: Set<string>): boolean {
-	return active.size === 0 || facet.values(item).some((value) => active.has(value));
+	const values = facet.values(item);
+	return [...active].every((value) => values.includes(value));
 }
 
 /**
@@ -64,13 +64,9 @@ export function applyFacets<T>(
 	);
 
 	const rows: FilterRowSpec[] = resolved.map(({ facet, everyValue, active, unknown }) => {
-		const others = resolved.filter((other) => other.facet !== facet);
-		const pool = items.filter((item) =>
-			others.every((other) => passes(item, other.facet, other.active))
-		);
 		const counts: TagCount[] = everyValue.map((tag) => ({
 			tag,
-			count: pool.filter((item) => facet.values(item).includes(tag)).length
+			count: visible.filter((item) => facet.values(item).includes(tag)).length
 		}));
 		return { param: facet.param, label: facet.label, counts, active, unknown };
 	});

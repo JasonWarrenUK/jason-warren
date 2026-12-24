@@ -79,7 +79,7 @@
 		text-decoration: none;
 	}
 
-	/* Narrower, so all four fit one row on a phone. */
+	/* Narrower, so all six take two rows on a phone. */
 	@media (max-width: 30rem) {
 		.group-by__choice {
 			padding-inline: var(--space-3);

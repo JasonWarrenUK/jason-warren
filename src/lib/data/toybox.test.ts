@@ -9,11 +9,14 @@ import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 import {
-	NO_SETTING,
+	NO_DATE,
+	NO_PLACE,
 	TOY_GENRES,
-	TOY_SETTINGS,
 	TOY_THEMES,
+	TOY_WHENS,
+	TOY_WHERES,
 	currentToySlug,
+	describeSetting,
 	getToysInDisplayOrder,
 	toyImagePath,
 	type Toy
@@ -28,8 +31,8 @@ const datePattern = new RegExp(toySchema.properties.date.pattern);
 const summaryMax = toySchema.properties.summary.maxLength;
 const genresRule = toySchema.properties.genres;
 const themesRule = toySchema.properties.themes;
-const settingRule = toySchema.properties.setting;
-const listFields = ['genres', 'themes', 'setting'];
+const settingRules = toySchema.properties.setting.properties;
+const structuredFields = ['genres', 'themes', 'setting'];
 const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
 
 const toys = toyboxManifest.toys as Record<string, unknown>[];
@@ -41,7 +44,7 @@ describe('toybox.json schema conformance', () => {
 
 	it('every toy has exactly the schema fields, with non-empty strings where text is required', () => {
 		for (const toy of toys) {
-			for (const field of requiredFields.filter((name) => !listFields.includes(name))) {
+			for (const field of requiredFields.filter((name) => !structuredFields.includes(name))) {
 				expect(typeof toy[field], `${String(toy.slug)}.${field}`).toBe('string');
 				expect((toy[field] as string).trim(), `${String(toy.slug)}.${field}`).not.toBe('');
 			}
@@ -146,27 +149,24 @@ describe('toybox.json schema conformance', () => {
 		}
 	});
 
-	it(`every toy has ${settingRule.minItems} to ${settingRule.maxItems} settings from the setting list`, () => {
+	it.each([
+		{ half: 'when', values: TOY_WHENS, unsaid: NO_DATE },
+		{ half: 'where', values: TOY_WHERES, unsaid: NO_PLACE }
+	] as const)('every toy has a setting with a valid `$half`', ({ half, values, unsaid }) => {
+		const rule = settingRules[half];
 		for (const toy of toys) {
-			const setting = toy.setting as string[];
-			expect(Array.isArray(setting), `${String(toy.slug)} needs a setting`).toBe(true);
-			expect(setting.length, String(toy.slug)).toBeGreaterThanOrEqual(settingRule.minItems);
-			expect(setting.length, String(toy.slug)).toBeLessThanOrEqual(settingRule.maxItems);
-			expect(new Set(setting).size, String(toy.slug)).toBe(setting.length);
-			for (const value of setting) expect(TOY_SETTINGS, String(toy.slug)).toContain(value);
+			const slug = String(toy.slug);
+			const setting = toy.setting as Record<string, string[]> | undefined;
+			expect(Object.keys(setting ?? {}).sort(), `${slug}.setting`).toEqual(['when', 'where']);
+			const given = setting![half];
+			expect(Array.isArray(given), `${slug}.setting.${half}`).toBe(true);
+			expect(given.length, slug).toBeGreaterThanOrEqual(rule.minItems);
+			expect(given.length, slug).toBeLessThanOrEqual(rule.maxItems);
+			expect(new Set(given).size, slug).toBe(given.length);
+			for (const value of given) expect(values, slug).toContain(value);
+			// "It doesn't say" cannot sit beside an answer.
+			if (given.includes(unsaid)) expect(given, slug).toEqual([unsaid]);
 		}
-	});
-
-	it('a toy with no setting claims no other', () => {
-		expect(TOY_SETTINGS).toContain(NO_SETTING);
-		for (const toy of toys) {
-			const setting = toy.setting as string[];
-			if (setting.includes(NO_SETTING)) expect(setting, String(toy.slug)).toEqual([NO_SETTING]);
-		}
-	});
-
-	it('keeps settings out of the genre and theme lists', () => {
-		for (const value of TOY_SETTINGS) expect([...TOY_GENRES, ...TOY_THEMES]).not.toContain(value);
 	});
 
 	it('keeps the genre and theme lists apart, lowercase and free of retired tags', () => {
@@ -196,6 +196,17 @@ describe('toybox.json schema conformance', () => {
 			(file) => !slugs.has(file.replace(/\.webp$/, ''))
 		);
 		expect(orphans).toEqual([]);
+	});
+});
+
+describe('describeSetting', () => {
+	it('gives when then where, leaving out whichever half the toy never says', () => {
+		expect(describeSetting({ when: ['1200 to 1300'], where: ['Wales'] })).toBe(
+			'1200 to 1300, Wales'
+		);
+		expect(describeSetting({ when: [NO_DATE], where: ['Wales'] })).toBe('Wales');
+		expect(describeSetting({ when: ['1200 to 1300'], where: [NO_PLACE] })).toBe('1200 to 1300');
+		expect(describeSetting({ when: [NO_DATE], where: [NO_PLACE] })).toBeUndefined();
 	});
 });
 

@@ -90,7 +90,7 @@
 				{#if active.size === 0}
 					All {total} {noun}
 				{:else}
-					{shown} of {total} {noun}, matching any selected tag
+					{shown} of {total} {noun}, matching every selected tag
 				{/if}
 			</p>
 			{#if active.size > 0 && onclear}

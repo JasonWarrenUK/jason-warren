@@ -2,8 +2,8 @@
  * Tag filtering for gallery listings (toybox, games). Framework-free so the
  * same rules hold on every gallery page and can be unit-tested directly.
  *
- * Semantics match the /projects tag filter: an item shows when it carries ANY
- * of the active tags, and an empty selection shows everything.
+ * The filter helpers here match ANY active tag, like the /projects filter. The
+ * gallery rooms don't use them: their panel matches every one (facets.ts).
  */
 
 export interface Tagged {

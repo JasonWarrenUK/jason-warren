@@ -5,18 +5,17 @@
 	 * visible.
 	 *
 	 * Each row is its own URL param (?genres=, ?players=, ?made=...), so a
-	 * filtered view can be linked. Within a row an item matches ANY selected
-	 * chip; across rows it must match every row that has a selection. The page
-	 * does the matching (it knows its items); this component only shows the
+	 * filtered view can be linked. An item has to match every selected chip, in
+	 * whichever row. The page does the matching (it knows its items); this component only shows the
 	 * rows and writes the URL.
 	 *
 	 * Rows come from applyFacets ($lib/gallery/facets), so each chip's count
-	 * already reflects the other rows' selections and a chip that would add
-	 * nothing is disabled. A link carrying values no item has (a stale or
+	 * already reflects the selection and a chip that can't be combined with it
+	 * is disabled. A link carrying values no item has (a stale or
 	 * mistyped URL) is tidied once: those values are dropped from the URL.
 	 *
-	 * Zero is still reachable (pick two rows, then change the first), so an
-	 * empty result gets a sentence and a way out, in the list's place.
+	 * Clicking never reaches zero, but a link can ask for a combination no item
+	 * has, so an empty result gets a sentence and a way out, in the list's place.
 	 */
 	import type { Snippet } from 'svelte';
 	import FilterDisclosure from '$lib/components/gallery/FilterDisclosure.svelte';
