@@ -12,11 +12,17 @@
  * the row keeps its shape as you click. Clicking can therefore never reach an
  * empty list; only a hand-made or outdated link can.
  *
- * Values in the URL that no item carries (a stale or mistyped link) are
+ * Values in the URL match whatever their case, so links from before a row's
+ * values were title-cased still work. Values that no item carries (a stale or mistyped link) are
  * dropped from the selection and reported as `unknown`, so the panel can
  * rewrite the URL and never count a selection it cannot show.
  */
-import { countField, type FilterRowSpec, type TagCount } from './tag-filter.js';
+import {
+	countField,
+	type FilterRowSection,
+	type FilterRowSpec,
+	type TagCount
+} from './tag-filter.js';
 
 export interface Facet<T> {
 	/** URL search param holding this row's selection, e.g. "genres". */
@@ -27,6 +33,8 @@ export interface Facet<T> {
 	values: (item: T) => string[];
 	/** Fixed chip order. Without it, most common first (over every item). */
 	order?: string[];
+	/** Headings to sort the chips under. Every value belongs to one. */
+	sections?: FilterRowSection[];
 }
 
 export interface FacetResult<T> {
@@ -52,10 +60,14 @@ export function applyFacets<T>(
 	const resolved = facets.map((facet) => {
 		const everyValue: string[] =
 			facet.order ?? countField(items, facet.values).map(({ tag }) => tag);
-		const known = new Set(everyValue);
-		const raw = selected(facet.param);
-		const active = new Set([...raw].filter((value) => known.has(value)));
-		const unknown = [...raw].filter((value) => !known.has(value));
+		const known = new Map(everyValue.map((value) => [value.toLowerCase(), value]));
+		const active = new Set<string>();
+		const unknown: string[] = [];
+		for (const value of selected(facet.param)) {
+			const match = known.get(value.toLowerCase());
+			if (match === undefined) unknown.push(value);
+			else active.add(match);
+		}
 		return { facet, everyValue, active, unknown };
 	});
 
@@ -68,7 +80,14 @@ export function applyFacets<T>(
 			tag,
 			count: visible.filter((item) => facet.values(item).includes(tag)).length
 		}));
-		return { param: facet.param, label: facet.label, counts, active, unknown };
+		return {
+			param: facet.param,
+			label: facet.label,
+			counts,
+			active,
+			unknown,
+			sections: facet.sections
+		};
 	});
 
 	return { rows, visible };

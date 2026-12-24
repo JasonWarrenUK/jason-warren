@@ -88,6 +88,12 @@ describe('applyFacets', () => {
 		expect(result.visible).toHaveLength(4);
 	});
 
+	it("matches URL values whatever their case, under the row's own spelling", () => {
+		const tags = run({ tags: ['RPG', 'History'] }).rows[1];
+		expect([...tags.active]).toEqual(['rpg', 'history']);
+		expect(tags.unknown).toEqual([]);
+	});
+
 	it('honours a fixed chip order', () => {
 		const ordered: Facet<Item>[] = [{ ...facets[0], order: ['multiplayer', 'solo'] }];
 		const result = applyFacets(items, ordered, () => new Set());

@@ -71,7 +71,12 @@
 				values: (toy: Toy) => toyValues(toy, 'subject'),
 				order: TOY_SUBJECTS.map(({ label }) => label)
 			},
-			{ param: 'themes', label: 'Theme', values: (toy: Toy) => toy.themes },
+			{
+				param: 'themes',
+				label: 'Theme',
+				values: (toy: Toy) => toy.themes,
+				sections: TOY_SUBJECTS.map(({ label, themes }) => ({ label, tags: themes }))
+			},
 			{ param: 'when', label: 'When', values: (toy: Toy) => toy.setting.when, order: TOY_WHENS },
 			{
 				param: 'where',
@@ -94,7 +99,7 @@
 	// reader's own filters, or everything.
 	const group = $derived(hydrated ? groupForFilters($page.url.searchParams) : undefined);
 	const isFiltered = $derived(filtered.rows.some((row) => row.active.size > 0));
-	const heading = $derived(group?.label ?? (isFiltered ? 'Filtered toys' : 'The whole box'));
+	const heading = $derived(group?.label ?? (isFiltered ? 'Filtered Toys' : 'The Whole Box'));
 </script>
 
 <Seo

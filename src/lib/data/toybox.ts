@@ -16,15 +16,15 @@ export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
 /** Year ranges, oldest first. */
 export const TOY_WHENS: readonly string[] = toyboxSchema.$defs.When.enum;
 export const TOY_WHERES: readonly string[] = toyboxSchema.$defs.Where.enum;
-/** The settings that mean "it doesn't say": filter values, left off the card. */
-export const NO_DATE = 'no date';
-export const NO_PLACE = 'no particular place';
+/** The settings that mean "none": filter values, left off the card. */
+export const NO_DATE = 'No Date';
+export const NO_PLACE = 'No Place';
 
-/** When and where a toy takes place, whatever it is about. */
+/** When and where a toy belongs, whatever it is about. */
 export interface ToySetting {
-	/** One to three of TOY_WHENS. */
+	/** One or more of TOY_WHENS, oldest first. */
 	when: string[];
-	/** One to three of TOY_WHERES. */
+	/** One or more of TOY_WHERES. */
 	where: string[];
 }
 
@@ -71,11 +71,11 @@ export function toyImagePath(slug: string): string {
 const toys: Toy[] = toyboxManifest.toys;
 
 /** The chip, sticker and filter value for a flagged toy. */
-export const BANGER_LABEL = 'certified banger';
-export const STINKER_LABEL = 'proper stinker';
-export const REWORKED_LABEL = "director's cut";
+export const BANGER_LABEL = 'Certified Banger';
+export const STINKER_LABEL = 'Proper Stinker';
+export const REWORKED_LABEL = "Director's Cut";
 /** The filter value for a toy wearing none of them. */
-export const UNSTICKERED_LABEL = 'no sticker';
+export const UNSTICKERED_LABEL = 'No Sticker';
 
 /**
  * Which of Jason's verdict stickers a toy wears, if any. The Director's Cut
@@ -89,7 +89,7 @@ export function toySticker(toy: Toy): 'banger' | 'stinker' | undefined {
 
 /**
  * Every sticker filter value a toy answers to: its verdict, its Director's
- * Cut, both, or "no sticker" when it wears neither.
+ * Cut, both, or "No Sticker" when it wears neither.
  */
 export function toyStickers(toy: Toy): string[] {
 	const stickers = [
@@ -143,11 +143,40 @@ export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
 		.map(({ toy }) => toy);
 }
 
+/** A year range's two ends, each with its era ("3300 to 1200 BCE" starts in "3300 BCE"). */
+function rangeEnds(range: string): { start?: string; end: string } {
+	if (range.startsWith('Before ')) return { end: range.slice('Before '.length) };
+	const [start, end] = range.split(' to ');
+	const era = / (BCE|CE)$/;
+	return { start: era.test(start) ? start : start + (era.exec(end)?.[0] ?? ''), end };
+}
+
+/** Runs of neighbouring ranges joined into one: 500 to 800 CE and 800 to 1050 CE make 500 to 1050 CE. */
+function joinRanges(ranges: string[]): string[] {
+	const runs: { start?: string; end: string }[] = [];
+	for (const range of ranges) {
+		const ends = rangeEnds(range);
+		const last = runs.at(-1);
+		// From 1050 the list drops the CE, so "1050 CE" and "1050" are the same year.
+		if (last && last.end.replace(/ CE$/, '') === ends.start?.replace(/ CE$/, ''))
+			last.end = ends.end;
+		else runs.push(ends);
+	}
+	return runs.map(({ start, end }) => {
+		if (start === undefined) return `Before ${end}`;
+		const [year, era] = start.split(' ');
+		return `${era && end.endsWith(` ${era}`) ? year : start} to ${end}`;
+	});
+}
+
 /**
- * The setting as a card words it ("1200 to 1300, Wales"), leaving out
- * whichever half the toy never says. Undefined when it says neither.
+ * The setting as a card words it ("1200 to 1350, Wales"), leaving out
+ * whichever half the toy has none of. Undefined when it has neither.
  */
 export function describeSetting({ when, where }: ToySetting): string | undefined {
-	const said = [...when, ...where].filter((value) => value !== NO_DATE && value !== NO_PLACE);
+	const said = [
+		...joinRanges(when.filter((value) => value !== NO_DATE)),
+		...where.filter((value) => value !== NO_PLACE)
+	];
 	return said.length > 0 ? said.join(', ') : undefined;
 }

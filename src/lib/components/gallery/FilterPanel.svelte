@@ -72,6 +72,7 @@
 					label={row.label}
 					tags={row.counts}
 					active={row.active}
+					sections={row.sections}
 					ontoggle={(tag) => toggle(row, tag)}
 					collapsible={false}
 				/>

@@ -9,18 +9,24 @@ import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 import {
+	BANGER_LABEL,
 	NO_DATE,
 	NO_PLACE,
+	REWORKED_LABEL,
+	STINKER_LABEL,
 	TOY_GENRES,
 	TOY_THEMES,
 	TOY_WHENS,
 	TOY_WHERES,
+	UNSTICKERED_LABEL,
 	currentToySlug,
 	describeSetting,
 	getToysInDisplayOrder,
 	toyImagePath,
 	type Toy
 } from './toybox.js';
+
+import { TOY_SUBJECTS } from '$lib/gallery/toy-groups.js';
 
 const toySchema = toyboxSchema.$defs.Toy;
 const requiredFields = toySchema.required;
@@ -161,20 +167,35 @@ describe('toybox.json schema conformance', () => {
 			const given = setting![half];
 			expect(Array.isArray(given), `${slug}.setting.${half}`).toBe(true);
 			expect(given.length, slug).toBeGreaterThanOrEqual(rule.minItems);
-			expect(given.length, slug).toBeLessThanOrEqual(rule.maxItems);
 			expect(new Set(given).size, slug).toBe(given.length);
 			for (const value of given) expect(values, slug).toContain(value);
-			// "It doesn't say" cannot sit beside an answer.
+			if (half === 'when') {
+				expect(given, `${slug} oldest first`).toEqual(
+					values.filter((value) => given.includes(value))
+				);
+			}
+			// "None" cannot sit beside an answer.
 			if (given.includes(unsaid)) expect(given, slug).toEqual([unsaid]);
 		}
 	});
 
-	it('keeps the genre and theme lists apart, lowercase and free of retired tags', () => {
-		const tagPattern = /^[a-z0-9]+([ -][a-z0-9]+)*$/;
-		for (const tag of [...TOY_GENRES, ...TOY_THEMES]) expect(tag).toMatch(tagPattern);
+	it('keeps the genre and theme lists apart and free of retired tags', () => {
 		expect(TOY_GENRES.filter((genre) => TOY_THEMES.includes(genre))).toEqual([]);
-		for (const retired of ['old english', 'bronze age', 'calendars', 'maya']) {
+		for (const retired of ['Old English', 'Bronze Age', 'Calendars', 'Maya']) {
 			expect([...TOY_GENRES, ...TOY_THEMES]).not.toContain(retired);
+		}
+	});
+
+	it('title-cases every tag and heading, with ampersands for "and"', () => {
+		const small = ['to', 'of', 'the', 'a', 'in'];
+		const headings = TOY_SUBJECTS.map(({ label }) => label);
+		const stickers = [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL];
+		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, TOY_WHERES, headings, stickers];
+		for (const tag of lists.flat()) {
+			expect(tag).not.toMatch(/\band\b/i);
+			tag.split(/[ -]/).forEach((word, index) => {
+				if (index === 0 || !small.includes(word)) expect(word, tag).toMatch(/^[A-Z0-9&]/);
+			});
 		}
 	});
 
@@ -201,12 +222,39 @@ describe('toybox.json schema conformance', () => {
 
 describe('describeSetting', () => {
 	it('gives when then where, leaving out whichever half the toy never says', () => {
-		expect(describeSetting({ when: ['1200 to 1300'], where: ['Wales'] })).toBe(
-			'1200 to 1300, Wales'
+		expect(describeSetting({ when: ['1200 to 1350'], where: ['Wales'] })).toBe(
+			'1200 to 1350, Wales'
 		);
 		expect(describeSetting({ when: [NO_DATE], where: ['Wales'] })).toBe('Wales');
-		expect(describeSetting({ when: ['1200 to 1300'], where: [NO_PLACE] })).toBe('1200 to 1300');
+		expect(describeSetting({ when: ['1200 to 1350'], where: [NO_PLACE] })).toBe('1200 to 1350');
 		expect(describeSetting({ when: [NO_DATE], where: [NO_PLACE] })).toBeUndefined();
+	});
+});
+
+describe('describeSetting year ranges', () => {
+	const when = (...ranges: string[]): string | undefined =>
+		describeSetting({ when: ranges, where: [NO_PLACE] });
+
+	it('joins neighbouring ranges and keeps separate ones apart', () => {
+		expect(when('500 to 800 CE', '800 to 1050 CE')).toBe('500 to 1050 CE');
+		expect(when('3300 to 1200 BCE', '1200 to 500 BCE')).toBe('3300 to 500 BCE');
+		expect(when('1200 to 500 BCE', '500 BCE to 500 CE', '500 to 800 CE')).toBe(
+			'1200 BCE to 800 CE'
+		);
+		expect(when('800 to 1050 CE', '1050 to 1200')).toBe('800 CE to 1200');
+		expect(when('1050 to 1200', '1914 to 1945')).toBe('1050 to 1200, 1914 to 1945');
+		expect(when('Before 3300 BCE', '3300 to 1200 BCE')).toBe('Before 1200 BCE');
+	});
+
+	it('leaves every single range as the list words it', () => {
+		for (const range of TOY_WHENS.filter((value) => value !== NO_DATE)) {
+			expect(when(range)).toBe(range);
+		}
+	});
+
+	it('meets end to end, so no year falls between two ranges', () => {
+		const ranges = TOY_WHENS.filter((value) => value !== NO_DATE);
+		expect(when(...ranges)).toBe('Before Now');
 	});
 });
 

@@ -32,6 +32,12 @@ export function filterByTags<T extends Tagged>(items: T[], active: Set<string>):
 	return items.filter((item) => item.tags.some((tag) => active.has(tag)));
 }
 
+/** A heading inside a filter row and the chips that belong under it. */
+export interface FilterRowSection {
+	label: string;
+	tags: readonly string[];
+}
+
 /** One row of a gallery page's filter panel (see FilterPanel.svelte). */
 export interface FilterRowSpec {
 	/** URL search param that holds this row's selection, e.g. "genres". */
@@ -44,6 +50,8 @@ export interface FilterRowSpec {
 	active: Set<string>;
 	/** Values in the URL that no item carries; the panel drops them. */
 	unknown: string[];
+	/** Headings to sort the chips under; without them the row is one run of chips. */
+	sections?: FilterRowSection[];
 }
 
 /** Counts for any string-list field, e.g. a toy's genres, via countTags. */

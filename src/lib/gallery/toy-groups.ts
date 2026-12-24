@@ -1,7 +1,8 @@
 /**
  * How the toybox sorts its toys into groups: by sticker, genre,
- * subject, or when or where it is set. /gallery/toybox shows one grouping at a time as picture tiles, and
- * each tile opens /gallery/toybox/all with the filter that selects its toys.
+ * subject, or when or where it is set. /gallery/toybox shows one grouping at a
+ * time as picture tiles, and each tile opens /gallery/toybox/all with the
+ * filter that selects its toys.
  *
  * A group is only ever one filter value, so a tile's count and the list
  * it opens cannot disagree. A toy sits in every group it answers to, which is
@@ -48,23 +49,24 @@ export const toyFilterParams: readonly string[] = [...Object.values(groupingPara
 /**
  * Broad subjects, each covering some of the closed theme list. There are too
  * many themes for a tile each and several have one toy. The tests insist every
- * theme belongs to exactly one subject, so a new theme needs a home here.
+ * theme belongs to exactly one subject, so a new theme needs a home here. The
+ * list page also uses them as headings over its theme chips.
  */
 export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly string[] }> = [
 	{
-		label: 'History and myth',
-		themes: ['history', 'historiography', 'mythology', 'religion', 'law', 'war']
+		label: 'History & Myth',
+		themes: ['History', 'Historiography', 'Mythology', 'Religion', 'Law', 'War']
 	},
 	{
-		label: 'Words and writing',
-		themes: ['linguistics', 'etymology', 'writing', 'translation', 'literature']
+		label: 'Words & Writing',
+		themes: ['Linguistics', 'Etymology', 'Writing', 'Translation', 'Literature']
 	},
-	{ label: 'Stage, sound and craft', themes: ['theatre', 'music', 'colour', 'craft'] },
+	{ label: 'Stage, Sound & Craft', themes: ['Theatre', 'Music', 'Colour', 'Craft'] },
 	{
-		label: 'Numbers, games and sorting',
-		themes: ['maths', 'games', 'classification', 'cryptography']
+		label: 'Numbers, Games & Sorting',
+		themes: ['Maths', 'Games', 'Classification', 'Cryptography']
 	},
-	{ label: 'Nature, time and minds', themes: ['nature', 'time', 'psychology'] }
+	{ label: 'Nature, Time & Minds', themes: ['Nature', 'Time', 'Psychology'] }
 ];
 
 interface GroupSpec {
@@ -95,7 +97,7 @@ const stickerGroups: GroupSpec[] = [
 	},
 	{
 		by: 'sticker',
-		label: 'No sticker',
+		label: 'No Sticker',
 		pitch: 'Perfectly fine.',
 		value: UNSTICKERED_LABEL
 	},
@@ -109,11 +111,7 @@ const stickerGroups: GroupSpec[] = [
 
 /** A group per value, labelled with the value itself. */
 function valueGroups(by: ToyGrouping, values: readonly string[]): GroupSpec[] {
-	return values.map((value) => ({
-		by,
-		label: value.charAt(0).toUpperCase() + value.slice(1),
-		value
-	}));
+	return values.map((value) => ({ by, label: value, value }));
 }
 
 const subjectGroups: GroupSpec[] = TOY_SUBJECTS.map(({ label, themes }) => ({
@@ -183,11 +181,12 @@ export function groupForFilters(
 ): Pick<ToyGroup, 'by' | 'label' | 'pitch'> | undefined {
 	const active = toyFilterParams.filter((param) => decodeTagSet(params.get(param)).size > 0);
 	if (active.length !== 1) return undefined;
-	const selected = decodeTagSet(params.get(active[0]));
+	const selected = [...decodeTagSet(params.get(active[0]))];
+	if (selected.length !== 1) return undefined;
 	return Object.values(specs)
 		.flat()
 		.find(
 			({ by, value }) =>
-				groupingParams[by] === active[0] && selected.size === 1 && selected.has(value)
+				groupingParams[by] === active[0] && value.toLowerCase() === selected[0].toLowerCase()
 		);
 }

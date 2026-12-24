@@ -1,6 +1,6 @@
 {
 	"$schema": "./toybox.schema.json",
-	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page does its own ordering (Certified Bangers first, then newest first). `date` is the first publish time in UTC as a full timestamp, read from the artifact's version id (pass it with `--artifact-version`); the oldest toys carry a bare date because their times were lost. A screenshot is optional: save its title screen (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays), two or three `themes` (what it is about) and a `setting` (`when` and `where` it takes place), each from the closed lists in toybox.schema.json; when nothing fits, propose a new value to Jason instead of stretching one. `banger` (the Certified Banger sticker) is Jason's call alone, so never set it when adding a toy. A renamed toy keeps its old slug in `formerSlugs` so old links still land on it. See toybox.schema.json for the field contract.",
+	"_note": "Nightly toybox artefacts, oldest first. To add one, run `bun run toybox:add --entry toy.json [--shot shot.png]`, which appends to the end of `toys` and runs the tests; the page does its own ordering (Certified Bangers first, then newest first). `date` is the first publish time in UTC as a full timestamp, read from the artifact's version id (pass it with `--artifact-version`); the oldest toys carry a bare date because their times were lost. A screenshot is optional: save its title screen (1280x800 WebP) as static/gallery/toybox/<slug>.webp and add `imageAlt`; the tests insist on both or neither. Every toy has one or two `genres` (how it plays), two or three `themes` (what it is about) and a `setting` (the `when` and `where` it belongs to), each from the closed lists in toybox.schema.json; when nothing fits, propose a new value to Jason instead of stretching one. `banger` (the Certified Banger sticker) is Jason's call alone, so never set it when adding a toy. A renamed toy keeps its old slug in `formerSlugs` so old links still land on it. See toybox.schema.json for the field contract.",
 	"toys": [
 		{
 			"slug": "whale-road",
@@ -8,11 +8,11 @@
 			"url": "https://claude.ai/artifact/GLLKy5axZk7MAcLfG52QKH",
 			"date": "2026-12-09",
 			"summary": "The lord wants a tale and you sing it in kennings, chiming each line with the half-line before it from a hand of word tiles. Boast first and a bold new line pays double; flop and the hearth dims. Thirty-six real kennings from Beowulf and its kin wait in the hoard.",
-			"genres": ["word game"],
-			"themes": ["literature", "linguistics"],
+			"genres": ["Word Game"],
+			"themes": ["Literature", "Linguistics"],
 			"setting": {
-				"when": ["800 to 1000"],
-				"where": ["made-up place"]
+				"when": ["800 to 1050 CE"],
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Whale-Road: the gold title over a moonlit sea with a whale's tail breaking the water and a lit mead-hall on the shore, above the menu Begin the evening, How the hall works, The song-book and The old hoard.",
 			"reworked": true
@@ -23,11 +23,11 @@
 			"url": "https://claude.ai/artifact/2TJCuPWcbSwPSGgd9jz4Vp",
 			"date": "2026-12-09",
 			"summary": "Every source remembers wrongly. A song turns old rulers into giants, a court chronicle slips in a flattering forgery and a king list hands out impossible reigns; you put the valley's past back in order. Eighteen cases, a daily valley and finally your own old entry as a source.",
-			"genres": ["deduction"],
-			"themes": ["mythology", "historiography"],
+			"genres": ["Deduction"],
+			"themes": ["Mythology", "Historiography"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["made-up place"]
+				"when": ["No Date"],
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Memory of a Memory: the second Memory fading into the night sky above a valley road, under the line Every source remembers wrongly. Work out how., with Begin the casebook, Today's valley and Free valleys below.",
 			"banger": true,
@@ -39,11 +39,11 @@
 			"url": "https://claude.ai/artifact/DAVXhAWeVNxNXJyR4HgHZM",
 			"date": "2026-12-09",
 			"summary": "Seven ships, one century and seven palaces begging for grain through drought, war and sea raiders. Egypt is the granary; if Pharaoh falls, nobody stops the Sea Peoples at the Delta. You score the scripts that survive, and a ruined city can be resettled once, minus its scribes.",
-			"genres": ["strategy"],
-			"themes": ["history", "writing", "war"],
+			"genres": ["Strategy"],
+			"themes": ["Writing", "War"],
 			"setting": {
-				"when": ["before 1000 BC"],
-				"where": ["Greece and the Aegean", "Turkey and the Levant", "Egypt and north Africa"]
+				"when": ["3300 to 1200 BCE", "1200 to 500 BCE"],
+				"where": ["Greece & the Aegean", "Turkey & the Levant", "Egypt & North Africa"]
 			},
 			"imageAlt": "Title screen of Seven Ships: the title over a dusk sea with a burning palace on the headland, the line You run a trading house with seven ships, and Begin the century, Begin in 1200 BC, Today's century, a Normal or Hard switch and the six scripts you must keep written.",
 			"reworked": true
@@ -54,11 +54,11 @@
 			"url": "https://claude.ai/artifact/Tw1CnspL7qhe6CeZCEBHdm",
 			"date": "2026-12-09",
 			"summary": "A Maya stela with the count between two dates worn away. Set the Long Count dials and watch the Tzolk'in gears and Haab' wheel grind round to where you landed, and how far off you are. Eight cases with real dates from Palenque, Copán and Toniná, then a fresh stone every day.",
-			"genres": ["puzzle"],
-			"themes": ["time", "maths"],
+			"genres": ["Puzzle"],
+			"themes": ["Time", "Maths"],
 			"setting": {
-				"when": ["500 to 800"],
-				"where": ["Mexico and Central America"]
+				"when": ["500 to 800 CE", "800 to 1050 CE"],
+				"where": ["Mexico & Central America"]
 			},
 			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons.",
 			"stinker": true
@@ -69,11 +69,11 @@
 			"url": "https://claude.ai/artifact/LgxAS266VWTQoWt52znP3K",
 			"date": "2026-12-09",
 			"summary": "Four invented languages, a few colour words each and a handful of questions to find where each word starts and stops before the speakers test you. Come back two generations later and predict what shifted. Built on World Color Survey data from 110 unwritten languages.",
-			"genres": ["deduction"],
-			"themes": ["linguistics", "colour"],
+			"genres": ["Deduction"],
+			"themes": ["Linguistics", "Colour"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["made-up place"]
+				"when": ["1970 to 1991"],
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Grue: the gradient title and Fieldwork in colour beside a tilted grid of colour chips with one language's word boundaries traced across it, and the menu Today's expedition, Random expedition, How to play and Logbook."
 		},
@@ -83,11 +83,11 @@
 			"url": "https://claude.ai/artifact/Azy8PR1VXnPDjbcyVTMAaB",
 			"date": "2026-12-10",
 			"summary": "The land is gone; the names kept it. Every village name describes the ground it was given, so paint the woods, marsh, hills and river back onto a blank county from the names alone, use the Danish bank to place the river, then survey the real landscape and see how close you came.",
-			"genres": ["puzzle"],
-			"themes": ["etymology", "linguistics"],
+			"genres": ["Puzzle"],
+			"themes": ["Etymology", "Linguistics"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["Midlands and north of England"]
+				"when": ["800 to 1050 CE"],
+				"where": ["Midlands & North of England"]
 			},
 			"imageAlt": "Title screen of The Lie of the Land: the title and The land is gone. The names kept it. over a painted countryside of woods, hills and a river past Hendon, Oakley, Ashford and Selby, above Survey today's county and Any county."
 		},
@@ -97,11 +97,11 @@
 			"url": "https://claude.ai/artifact/AqwbMbNRxBW6LGXECUqjED",
 			"date": "2026-12-10",
 			"summary": "One party, one poisoned glass and the same hour three times. Prowl a nine-room house after masked performers, check the tray of glasses before and after each of them is alone with it, then at the curtain call name who doctored the glass and whose bottle it came from.",
-			"genres": ["deduction", "mystery"],
-			"themes": ["theatre", "time"],
+			"genres": ["Deduction", "Mystery"],
+			"themes": ["Theatre", "Time"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["no particular place"]
+				"when": ["2007 to Now"],
+				"where": ["No Place"]
 			},
 			"imageAlt": "Title screen of Three Times Nightly: red velvet curtains and gold lettering over a spotlit stage where the ribboned glass stands alone on a plinth, under One party. One poisoned glass. The same hour, three times.",
 			"stinker": true
@@ -113,11 +113,17 @@
 			"url": "https://claude.ai/artifact/Ckni1v4syKbBhS5R6ZoyjS",
 			"date": "2026-12-11",
 			"summary": "Gods from twenty-nine cultures arrive at a different ancient city each time, all needing shrines. Neighbours who share a job merge into one god with several names, younger gods depose their elders and Tiamat waits to be slain. Real fusions such as Sulis Minerva fill the codex.",
-			"genres": ["puzzle"],
-			"themes": ["mythology", "religion"],
+			"genres": ["Puzzle"],
+			"themes": ["Mythology", "Religion"],
 			"setting": {
-				"when": ["before 1000 BC", "1000 BC to 1 BC", "AD 1 to 500"],
-				"where": ["Italy", "Turkey and the Levant", "Mesopotamia and Iran"]
+				"when": [
+					"3300 to 1200 BCE",
+					"1200 to 500 BCE",
+					"500 BCE to 500 CE",
+					"500 to 800 CE",
+					"800 to 1050 CE"
+				],
+				"where": ["Italy", "Turkey & the Levant", "Mesopotamia & Iran"]
 			},
 			"imageAlt": "Title screen of Ten Thousand Names: the gold title and Every god needs a shrine. Not every god keeps a name. above a temple against a sunset, the names of gods such as Nergal, Demeter and Minerva drifting round it, and Rite of the day, Campaign and Free rites below.",
 			"banger": true,
@@ -129,11 +135,11 @@
 			"url": "https://claude.ai/artifact/ANh9vkcemkx5wKawCuRAJn",
 			"date": "2026-12-11",
 			"summary": "Squeeze one people's sounds into too few runic letters, then hand the script on. The next peoples speak languages descended from the first, and every cheap merge you made returns as words they misread off their own tablets. Scandinavian carvers made the same bet around AD 800.",
-			"genres": ["strategy", "puzzle"],
-			"themes": ["writing", "linguistics", "translation"],
+			"genres": ["Strategy", "Puzzle"],
+			"themes": ["Writing", "Linguistics"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["made-up place"]
+				"when": ["500 to 800 CE", "800 to 1050 CE"],
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Borrowed Letters: the title and One alphabet, handed down. Every sound you merge, they inherit. above a runestone under a pale moon, with Play, New peoples and Today's peoples below."
 		},
@@ -144,11 +150,11 @@
 			"url": "https://claude.ai/artifact/H5MZ5Lm7h9ZTPZFz3CCeFW",
 			"date": "2026-12-12",
 			"summary": "Tell an Arthurian romance the medieval way, cutting between questing knights to leave the hall hanging. Listeners have their own stakes: one's brother took the Grail vow and hasn't written. Tell a hard thing straight and they may walk out; tell it gently and the clerks object.",
-			"genres": ["puzzle"],
-			"themes": ["literature", "mythology"],
+			"genres": ["Puzzle"],
+			"themes": ["Literature", "Mythology"],
 			"setting": {
-				"when": ["1200 to 1300"],
-				"where": ["made-up place"]
+				"when": ["1200 to 1350"],
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Meanwhile, Sir Gawain: the gold title over a woven thread, three mounted knights with coloured pennants riding towards a castle under a full moon, and the menu A new book, Today's book and How to play.",
 			"reworked": true
@@ -159,11 +165,11 @@
 			"url": "https://claude.ai/artifact/CHsupc3JykpEh19iBc2w37",
 			"date": "2026-12-15T15:56:49Z",
 			"summary": "A post-punk band, ten parts and four tracks of tape. Bounce tracks together to make room, knowing every copy dulls the hi-hats and anything sharing a track can clash. Choose what gets to wear out, then press Play and hear exactly what you've done to them.",
-			"genres": ["strategy", "puzzle"],
-			"themes": ["music", "craft"],
+			"genres": ["Strategy", "Puzzle"],
+			"themes": ["Music", "Craft"],
 			"setting": {
-				"when": ["1970 to 2000"],
-				"where": ["no particular place"]
+				"when": ["1970 to 1991"],
+				"where": ["No Place"]
 			},
 			"imageAlt": "Title screen of Ten Into Four: the striped title beside a reel-to-reel tape machine with four VU meters, a red Recording sign overhead, a city window at dusk, and the menu Learn the desk, New session, Today's session, How to play, Record box and a Hard switch."
 		},
@@ -173,11 +179,11 @@
 			"url": "https://claude.ai/artifact/8q79mjEjSS3retjkfsWXUB",
 			"date": "2026-12-15T15:57:38Z",
 			"summary": "Essex, 1086, and the King wants it all written down. Design the Domesday return one column at a time as each hundred's jurors swear: whatever your columns can't hold goes unrecorded, and royal riders keep arriving with new questions. Real hundreds, real lords, real Walthamstow.",
-			"genres": ["strategy"],
-			"themes": ["history", "historiography"],
+			"genres": ["Strategy"],
+			"themes": ["History", "Historiography"],
 			"setting": {
-				"when": ["1000 to 1200"],
-				"where": ["east of England"]
+				"when": ["1050 to 1200"],
+				"where": ["East of England"]
 			},
 			"imageAlt": "Title screen of Not One Ox: a painted Essex field with a ploughman, two oxen, a church, a watermill and a written return, the red and black title beneath, and the menu Begin the campaign, Today's circuit, A new circuit, Hard, Enter a code and How to play."
 		},
@@ -187,11 +193,11 @@
 			"url": "https://claude.ai/artifact/9Wh3uc8pSzZSTFyaJipcJ1",
 			"date": "2026-12-15T16:50:25Z",
 			"summary": "Be the herald keeping the roll: no two houses may bear the same arms. Earls pay handsomely for plain shields, kin want to sit one step from their head and strangers must keep two away, until the simple arms run out. Born of a real 1385 row in which Chaucer gave evidence.",
-			"genres": ["puzzle", "strategy"],
-			"themes": ["colour", "law", "classification"],
+			"genres": ["Puzzle", "Strategy"],
+			"themes": ["Colour", "Law", "Classification"],
 			"setting": {
-				"when": ["1300 to 1500"],
-				"where": ["no particular place"]
+				"when": ["1350 to 1500"],
+				"where": ["No Place"]
 			},
 			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play.",
 			"banger": true
@@ -202,11 +208,11 @@
 			"url": "https://claude.ai/artifact/X4ACqs2p8g3gcbHMGWbiqP",
 			"date": "2026-12-16T09:55:08Z",
 			"summary": "Inherit a knackered farm and make it useless to any farmer. Walk longhorns, pigs and beavers round the fields, let five years pass and watch mud turn to scrub and wood. Get nightingales, storks and kingfishers to stick around long enough to settle. Doing less is the whole skill.",
-			"genres": ["strategy", "puzzle"],
-			"themes": ["nature", "time"],
+			"genres": ["Strategy", "Puzzle"],
+			"themes": ["Nature", "Time"],
 			"setting": {
-				"when": ["2000 to now"],
-				"where": ["south-east England"]
+				"when": ["2007 to Now"],
+				"where": ["South-East England"]
 			},
 			"imageAlt": "Title screen of Gone to Seed: the dark green title on a sunburst sky, a dandelion clock shedding seeds, a river winding past an oak and a grazing longhorn, and the menu Start here, Today's land, New land, How to play, Field notes and a Hard switch."
 		},
@@ -216,11 +222,11 @@
 			"url": "https://claude.ai/artifact/5QGSCGkwxeF8mp52tv8Nus",
 			"date": "2026-12-17T19:00:10Z",
 			"summary": "Sail round the northern seas, where every hall plays hnefatafl by its own house rules and nobody thinks to mention them. Watch three moves, work out which rule changed, then take over someone's half-played game and win it before the locals notice.",
-			"genres": ["deduction", "strategy"],
-			"themes": ["games", "history"],
+			"genres": ["Deduction", "Strategy"],
+			"themes": ["Games", "History"],
 			"setting": {
-				"when": ["800 to 1000"],
-				"where": ["Nordic countries", "Scotland and Ireland"]
+				"when": ["800 to 1050 CE"],
+				"where": ["Nordic Countries", "Scotland & Ireland"]
 			},
 			"imageAlt": "Title screen of House Rules: the cream and gold pixel title on red woven cloth, a longship crossing a blue band of sea, two players facing each other across a hnefatafl board under a gold roof beam, and the menu First voyage, New voyage, Today's voyage, Hard voyage and How to play.",
 			"banger": true
@@ -231,11 +237,11 @@
 			"url": "https://claude.ai/artifact/PzXA5rncDBzZ1EfmmZkXKK",
 			"date": "2026-12-18T16:35:43Z",
 			"summary": "Run nine interpreting booths at a congress, each fed by the floor or by another booth. Keep he or she, mate or Excellency, one, two or many and saw or told alive through languages that drop them. Mandarin's tā won't help you; Arabic insists on a dual.",
-			"genres": ["strategy", "puzzle"],
-			"themes": ["linguistics", "translation"],
+			"genres": ["Strategy", "Puzzle"],
+			"themes": ["Linguistics", "Translation"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["no particular place"]
+				"when": ["1945 to 1970"],
+				"where": ["No Place"]
 			},
 			"imageAlt": "Title screen of Lost in Relay: the cream block title over a walnut conference hall, nine lit booths labelled EN to TR with a headphoned interpreter in each, rows of headsets below, and the menu First week, Today's congress, New congress, Hard congress, How to play and Booth notes."
 		},
@@ -245,11 +251,11 @@
 			"url": "https://claude.ai/artifact/J4TV5xZhv7WMi35xVL3HUS",
 			"date": "2026-12-19T14:22:56Z",
 			"summary": "Lay Roger Penrose's kites and darts one at a time into a floor that never repeats. Brass corners must meet brass, every point has to close as one of Conway's seven, from sun to king, and the darts run out first. The rare points score big; the foreman's score is there to beat.",
-			"genres": ["puzzle"],
-			"themes": ["maths", "games"],
+			"genres": ["Puzzle"],
+			"themes": ["Maths", "Games"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["no particular place"]
+				"when": ["1970 to 1991"],
+				"where": ["No Place"]
 			},
 			"imageAlt": "Title screen of Kites and Darts: a ragged patch of cream kites and slate-blue darts with gold-studded corners spreading across a dark floor, the cream and gold title to its right, and the menu New floor, Today's floor, First floors, Tight room, How to play and Point book."
 		},
@@ -259,11 +265,11 @@
 			"url": "https://claude.ai/artifact/XmYtPPuw9feRk3BBRqAHjF",
 			"date": "2026-12-20T04:42:39Z",
 			"summary": "Keep the tide tables for Piranesi's House, which the sea floods twice a day. Walk the halls in half-hour steps, bag what the strandline leaves, sketch the statues and get it all to the Catalogue before the flood. Misjudge it and the sea takes the bag and leaves you to dry out.",
-			"genres": ["strategy", "puzzle"],
-			"themes": ["literature", "nature", "time"],
+			"genres": ["Strategy", "Puzzle"],
+			"themes": ["Literature", "Time"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["made-up place"]
+				"when": ["2007 to Now"],
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Strandline: a dark serif title, a moonlit arched window, a row of sepia alcoves with statues and a cloaked figure holding a lantern, teal sea below, and the menu Campaign Wing 1, Today's tide, New tide, How to play, Wrack Book and Hard off."
 		},
@@ -273,11 +279,11 @@
 			"url": "https://claude.ai/artifact/QfVuuxXfHeaWEAgrbCtbYG",
 			"date": "2026-12-21T04:27:12Z",
 			"summary": "Conduct six bell-ringers, calling Plain, Bob or Single to steer a touch across 60 leads. Bag the musical rows like Queens and Tittums, never ring a lead twice and bring it back to rounds. Fail to come round and half your music goes in the bin.",
-			"genres": ["puzzle", "strategy"],
-			"themes": ["music", "maths"],
+			"genres": ["Puzzle", "Strategy"],
+			"themes": ["Music", "Maths"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["made-up place"]
+				"when": ["1650 to 1760"],
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Come Round: a cream church tower at sunset with six gold bells in the belfry and striped sallies hanging below, green hills, a cottage and two trees, the cream title to the right, and the menu Learn the ropes, New touch, Tonight's touch, How to play and Ringers' book.",
 			"stinker": true
@@ -288,11 +294,11 @@
 			"url": "https://claude.ai/artifact/4qtt5JPukFbXsZ1qGyToZG",
 			"date": "2026-12-21T16:54:46Z",
 			"summary": "Crack Linear B. Signs sit in a grid where columns share a consonant and rows share a vowel: pin a clay word to its place name, spend your few Work Notes on claims and watch the rest of the tablet read itself. It mostly says chariots, no wheels.",
-			"genres": ["deduction", "puzzle"],
-			"themes": ["writing", "linguistics"],
+			"genres": ["Deduction", "Puzzle"],
+			"themes": ["Writing", "Linguistics"],
 			"setting": {
 				"when": ["1945 to 1970"],
-				"where": ["Greece and the Aegean"]
+				"where": ["Greece & the Aegean"]
 			},
 			"imageAlt": "Title screen of A Frivolous Digression: the black title in a blue sky, a red-columned Minoan palace with horns on its roof, cypresses, a clay tablet of Linear B signs and tally strokes in front, and the menu Start at Knossos, New dig, Today's dig, The five digs and How to play.",
 			"banger": true
@@ -303,10 +309,10 @@
 			"url": "https://claude.ai/artifact/9TaCCKzpDEFuHkeuhMU9Pw",
 			"date": "2026-12-21T19:54:04Z",
 			"summary": "Dad's dead and medieval Welsh law says you, the youngest, cut up the land while your brothers choose first. Slice the valley so the share nobody wants is the one you do. Then do it all again with your cousins, and your second cousins.",
-			"genres": ["strategy"],
-			"themes": ["history", "maths", "law"],
+			"genres": ["Strategy"],
+			"themes": ["Maths", "Law"],
 			"setting": {
-				"when": ["1200 to 1300"],
+				"when": ["1200 to 1350"],
 				"where": ["Wales"]
 			},
 			"imageAlt": "Title screen of Last Pick: huge navy block title on a yellow sky, purple mountains, a patchwork valley with a river and a smoking cottage, two brothers in red and blue and a small one in yellow holding a rope, and the menu Start here, New valley, Today's valley, Harder valley and How to play."
@@ -317,11 +323,11 @@
 			"url": "https://claude.ai/artifact/W3qQ771LpqX84oDkvSFMjP",
 			"date": "2026-12-21T22:21:00Z",
 			"summary": "Every book has a subject and a place, and can only stand on one shelf, so half your readers will look in the wrong spot. Shelve each week's crate, put useful neighbours together and ration the catalogue cards. Dewey had it easy.",
-			"genres": ["puzzle", "strategy"],
-			"themes": ["classification", "literature"],
+			"genres": ["Puzzle", "Strategy"],
+			"themes": ["Classification", "Literature"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["no particular place"]
+				"when": ["1840 to 1914", "1914 to 1945"],
+				"where": ["No Place"]
 			},
 			"imageAlt": "Title screen of Distributed Relatives: the cream serif title over dim wooden shelves of red, green, blue and purple books, a pool of lamplight with drifting dust, the line Every book stands in one place, and the menu Begin, Today's library, New library, Harder library, Enter a code and How to play."
 		},
@@ -331,11 +337,11 @@
 			"url": "https://claude.ai/artifact/Ce9iLRjNvWLLWR1sGJLg3r",
 			"date": "2026-12-21T23:00:29Z",
 			"summary": "Teach a dog tricks with a clicker and a finite supply of cheese. Watch each try a moment at a time and click the best bit before she drops it. Hold out and she tries harder; hold out too long and she walks off, which is fair enough.",
-			"genres": ["strategy"],
-			"themes": ["psychology", "nature"],
+			"genres": ["Strategy"],
+			"themes": ["Psychology", "Nature"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["no particular place"]
+				"when": ["1970 to 1991"],
+				"where": ["No Place"]
 			},
 			"imageAlt": "Title screen of Mark the Moment: the navy and red title with a red clicker behind it, a brown dog in a play bow over scattered treats on a green rug, a sunset through the window, and the menu Lessons, Today's dog, New dog, Hard mode: off and How to play."
 		},
@@ -345,11 +351,11 @@
 			"url": "https://claude.ai/artifact/KfH9P9Fq7EWRQX84QurjZx",
 			"date": "2026-12-22T00:02:57Z",
 			"summary": "Run a heist on the dice rules from Blades in the Dark. Pick which of three scoundrels tries what, trade safety for a bigger payoff and decide who soaks up the consequences while the Alarm clock fills. Only the highest die counts, so naturally it's a two.",
-			"genres": ["strategy"],
-			"themes": ["games", "maths"],
+			"genres": ["Strategy"],
+			"themes": ["Games", "Maths"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["made-up place"]
+				"when": ["2007 to Now"],
+				"where": ["Fictional"]
 			},
 			"imageAlt": "Title screen of Desperate, Great: the cream and gold slab title in a starry night sky, a segmented clock for a moon, three scoundrels in silhouette by a glowing street lamp, a dark tower with one lit window, and the menu Start the lessons, New job, Today's job, Harder job and How to play."
 		},
@@ -359,11 +365,21 @@
 			"url": "https://claude.ai/artifact/QBXAYvjhVDajB1N2e7wDHu",
 			"date": "2026-12-22T03:51:41Z",
 			"summary": "Be the folklore of one English parish from about 550 to the 1880s. Tell people the barrow has a dragon in it and they'll leave it alone; promise them gold and they'll turn up with shovels. Get your monuments past the plough, the Church and the Victorians.",
-			"genres": ["strategy"],
-			"themes": ["mythology", "history"],
+			"genres": ["Strategy"],
+			"themes": ["Mythology", "History"],
 			"setting": {
-				"when": ["500 to 800", "1600 to 1700", "1800 to 1900"],
-				"where": ["south-west England"]
+				"when": [
+					"500 to 800 CE",
+					"800 to 1050 CE",
+					"1050 to 1200",
+					"1200 to 1350",
+					"1350 to 1500",
+					"1500 to 1650",
+					"1650 to 1760",
+					"1760 to 1840",
+					"1840 to 1914"
+				],
+				"where": ["South-West England"]
 			},
 			"imageAlt": "Title screen of Giants' Work: the cream blackletter title in a dusk sky, a faint giant holding two staves with the moon in its chest, a white chalk horse, a barrow, standing stones and a dark church on green hills, and menu Lessons, New parish, Today's parish, Gazetteer and How to play."
 		},
@@ -373,11 +389,11 @@
 			"url": "https://claude.ai/artifact/EC98HAV2GTeYGhEZpt7Wji",
 			"date": "2026-12-22T04:46:44Z",
 			"summary": "Light The Seagull, Macbeth and other plays: hang the lanterns, pick the gels and set levels until every cue matches the director's notes. Front light spills onto your sky, gels stay in all show and the actors won't always stand where you lit them.",
-			"genres": ["puzzle"],
-			"themes": ["theatre", "colour", "craft"],
+			"genres": ["Puzzle"],
+			"themes": ["Theatre", "Colour"],
 			"setting": {
-				"when": ["no date"],
-				"where": ["no particular place"]
+				"when": ["1914 to 1945"],
+				"where": ["No Place"]
 			},
 			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme.",
 			"banger": true
@@ -388,11 +404,11 @@
 			"url": "https://claude.ai/artifact/RJTHXDtS6KLWytbAQkXhoA",
 			"date": "2026-12-23T04:37:18Z",
 			"summary": "Break the day's Enigma key in the morning, then spend the afternoon steering convoys round the U-boats without looking as if you knew. Every lucky escape needs an alibi, usually a plane sent to be seen. Dodge too well and the Germans change the key.",
-			"genres": ["strategy", "deduction"],
-			"themes": ["history", "cryptography", "war"],
+			"genres": ["Strategy", "Deduction"],
+			"themes": ["Cryptography", "War"],
 			"setting": {
-				"when": ["1900 to 1945"],
-				"where": ["south-east England", "at sea"]
+				"when": ["1914 to 1945"],
+				"where": ["South-East England", "At Sea"]
 			},
 			"imageAlt": "Title screen of Cover Story: the yellow stencilled title in a night sky, a pale moon to the right, a paper strip of cipher letters slung across the screen, black ships on the horizon, a small U-boat, and the menu New game, Lessons, How to play and Hut file.",
 			"banger": true
@@ -403,10 +419,10 @@
 			"url": "https://claude.ai/artifact/GaBgVr4z3MqWved7VDTmZz",
 			"date": "2026-12-24T04:43:59Z",
 			"summary": "Set type in a seventeenth-century Fleet Street printing house. Every line has to fill the measure exactly, so respell words until they fit; nobody's agreed on spelling yet. Ration the letters you're short of and check the Bible proofs, or you'll end up recommending adultery.",
-			"genres": ["puzzle", "word game"],
-			"themes": ["writing", "craft"],
+			"genres": ["Puzzle", "Word Game"],
+			"themes": ["Writing", "Craft"],
 			"setting": {
-				"when": ["1600 to 1700"],
+				"when": ["1500 to 1650"],
 				"where": ["London"]
 			},
 			"imageAlt": "Title screen of Out of Sorts: the cream title in worn old type, printed sheets hung on a line, a wooden hand press on the left, a candle on a type case by a moonlit window on the right, and the menu New day at the shop, Lessons, How to play and The Chapel Book.",

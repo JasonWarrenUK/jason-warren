@@ -16,7 +16,7 @@
 	 */
 	import FilterDisclosure from '$lib/components/gallery/FilterDisclosure.svelte';
 	import FilterChip from '$lib/components/filter/FilterChip.svelte';
-	import type { TagCount } from '$lib/gallery/tag-filter.js';
+	import type { FilterRowSection, TagCount } from '$lib/gallery/tag-filter.js';
 
 	interface Props {
 		/** Every tag in use, with how many items carry it (see countTags). */
@@ -26,6 +26,8 @@
 		onclear?: () => void;
 		/** Visible name for the row, e.g. "Players". Omit for a lone filter. */
 		label?: string;
+		/** Headings to sort the chips under. A heading with no chips is left out. */
+		sections?: FilterRowSection[];
 		/** How many items the current selection shows, out of how many. */
 		shown?: number;
 		total?: number;
@@ -41,30 +43,56 @@
 		ontoggle,
 		onclear,
 		label,
+		sections,
 		shown,
 		total,
 		noun,
 		collapsible = true
 	}: Props = $props();
+
+	const id = $props.id();
+	const groups = $derived(
+		sections
+			?.map((section) => ({
+				label: section.label,
+				tags: tags.filter(({ tag }) => section.tags.includes(tag))
+			}))
+			.filter((section) => section.tags.length > 0)
+	);
 </script>
+
+{#snippet chips(list: TagCount[], labelledby?: string)}
+	<ul class="tag-filter__chips" aria-labelledby={labelledby}>
+		{#each list as { tag, count } (tag)}
+			<li>
+				<FilterChip
+					label="{tag} ({count})"
+					active={active.has(tag)}
+					disabled={count === 0}
+					onclick={() => ontoggle(tag)}
+				/>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
 
 {#snippet row()}
 	<div class="tag-filter__row">
 		{#if label}
 			<span class="tag-filter__label" aria-hidden="true">{label}</span>
 		{/if}
-		<ul class="tag-filter__chips">
-			{#each tags as { tag, count } (tag)}
-				<li>
-					<FilterChip
-						label="{tag} ({count})"
-						active={active.has(tag)}
-						disabled={count === 0}
-						onclick={() => ontoggle(tag)}
-					/>
-				</li>
-			{/each}
-		</ul>
+		{#if groups}
+			<div class="tag-filter__sections">
+				{#each groups as group, index (group.label)}
+					<div class="tag-filter__section">
+						<span class="tag-filter__section-label" id="{id}-{index}">{group.label}</span>
+						{@render chips(group.tags, `${id}-${index}`)}
+					</div>
+				{/each}
+			</div>
+		{:else}
+			{@render chips(tags)}
+		{/if}
 	</div>
 {/snippet}
 
@@ -127,6 +155,23 @@
 		width: 4.5rem;
 		font-size: var(--text-sm);
 		font-weight: 600;
+		color: var(--color-text-subtle);
+	}
+
+	.tag-filter__sections {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.tag-filter__section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.tag-filter__section-label {
+		font-size: var(--text-sm);
 		color: var(--color-text-subtle);
 	}
 

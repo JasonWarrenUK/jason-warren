@@ -53,6 +53,11 @@ describe.each(toyGroupings)('grouping by $by', ({ by }) => {
 });
 
 describe('groupForFilters', () => {
+	it('recognises lowercase links from before the values were title-cased', () => {
+		expect(groupForFilters(new URLSearchParams('genres=word+game'))?.label).toBe('Word Game');
+		expect(groupForFilters(new URLSearchParams('banger=certified+banger'))?.by).toBe('sticker');
+	});
+
 	it('is no group without filters, or once the reader changes them', () => {
 		for (const query of [
 			'',
