@@ -12,8 +12,10 @@
 	import { decodeTagSet } from '$lib/url-state.js';
 	import {
 		BANGER_LABEL,
+		NO_SETTING,
 		REWORKED_LABEL,
 		STINKER_LABEL,
+		TOY_SETTINGS,
 		UNSTICKERED_LABEL,
 		currentToySlug,
 		toyDay,
@@ -33,8 +35,9 @@
 
 	let { data }: Props = $props();
 
-	// Rows: how it plays (?genres=), what it is about (?themes=) and Jason's
-	// stickers (?banger=, the param it had before stinkers existed, so old
+	// Rows: how it plays (?genres=), what it is about (?themes=), when or
+	// where it takes place (?setting=, oldest period first) and Jason's stickers
+	// (?banger=, the param it had before stinkers existed, so old
 	// links still work). A toy can wear a verdict and a Director's Cut at once,
 	// so it can answer to two chips in the row. A sticker gets a chip only once
 	// some toy wears it. Any chip within a row, every row with a selection.
@@ -60,9 +63,13 @@
 			data.toys.some((toy) => toyStickers(toy).includes(label))
 		)
 	);
+	const settingOrder = $derived(
+		TOY_SETTINGS.filter((setting) => data.toys.some((toy) => toy.setting.includes(setting)))
+	);
 	const facets: Facet<Toy>[] = $derived([
 		{ param: 'genres', label: 'Genre', values: (toy) => toy.genres },
 		{ param: 'themes', label: 'Theme', values: (toy) => toy.themes },
+		{ param: 'setting', label: 'Setting', values: (toy) => toy.setting, order: settingOrder },
 		{ param: 'banger', label: 'Sticker', values: toyStickers, order: stickerOrder }
 	]);
 	const filtered = $derived(applyFacets(data.toys, facets, readParam));
@@ -125,6 +132,9 @@
 			>
 				{#snippet meta()}
 					<time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time>
+					{#if !toy.setting.includes(NO_SETTING)}
+						· Setting: {toy.setting.join(', ')}
+					{/if}
 				{/snippet}
 				{#snippet chips()}
 					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}

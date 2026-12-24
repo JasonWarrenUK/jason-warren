@@ -8,11 +8,15 @@ import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 
 /**
- * The closed genre and theme vocabularies. toybox.schema.json owns them; these
+ * The closed genre, theme and setting vocabularies. toybox.schema.json owns them; these
  * are read from it so the page, the tests and the nightly job share one list.
  */
 export const TOY_GENRES: readonly string[] = toyboxSchema.$defs.Genre.enum;
 export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
+/** Oldest period first, then the settings with no period. */
+export const TOY_SETTINGS: readonly string[] = toyboxSchema.$defs.Setting.enum;
+/** The setting of an abstract toy, which has nothing to show on its card. */
+export const NO_SETTING = 'no setting';
 
 export interface Toy {
 	slug: string;
@@ -30,6 +34,8 @@ export interface Toy {
 	genres: string[];
 	/** What it is about: two or three of TOY_THEMES. */
 	themes: string[];
+	/** When or in what sort of world it takes place, whatever it is about: one to three of TOY_SETTINGS. */
+	setting: string[];
 	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
 	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */

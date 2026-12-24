@@ -54,7 +54,14 @@ describe.each(toyGroupings)('grouping by $by', ({ by }) => {
 
 describe('groupForFilters', () => {
 	it('is no group without filters, or once the reader changes them', () => {
-		for (const query of ['', 'genres=puzzle,strategy', 'genres=puzzle&themes=maths', 'by=genre'])
+		for (const query of [
+			'',
+			'genres=puzzle,strategy',
+			'genres=puzzle&themes=maths',
+			'setting=medieval',
+			'banger=no%20sticker&setting=medieval',
+			'by=genre'
+		])
 			expect(groupForFilters(new URLSearchParams(query)), query).toBeUndefined();
 	});
 });

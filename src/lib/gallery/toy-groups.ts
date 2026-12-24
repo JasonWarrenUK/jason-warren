@@ -36,8 +36,8 @@ const groupingParams: Record<ToyGrouping, string> = {
 	subject: 'themes'
 };
 
-/** Every filter row on the list page. */
-export const toyFilterParams: readonly string[] = Object.values(groupingParams);
+/** Every filter row on the list page. Setting is a filter only, not a grouping. */
+export const toyFilterParams: readonly string[] = [...Object.values(groupingParams), 'setting'];
 
 /**
  * Broad subjects, each covering some of the closed theme list. There are too
