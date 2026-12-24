@@ -286,7 +286,8 @@
 			"summary": "Break the day's Enigma key in the morning, then spend the afternoon steering convoys round the U-boats without looking as if you knew. Every lucky escape needs an alibi, usually a plane sent to be seen. Dodge too well and the Germans change the key.",
 			"genres": ["strategy", "deduction"],
 			"themes": ["history", "cryptography"],
-			"imageAlt": "Title screen of Cover Story: the yellow stencilled title in a night sky, a pale moon to the right, a paper strip of cipher letters slung across the screen, black ships on the horizon, a small U-boat, and the menu New game, Lessons, How to play and Hut file."
+			"imageAlt": "Title screen of Cover Story: the yellow stencilled title in a night sky, a pale moon to the right, a paper strip of cipher letters slung across the screen, black ships on the horizon, a small U-boat, and the menu New game, Lessons, How to play and Hut file.",
+			"banger": true
 		},
 		{
 			"slug": "out-of-sorts",
@@ -296,7 +297,8 @@
 			"summary": "Set type in a seventeenth-century Fleet Street printing house. Every line has to fill the measure exactly, so respell words until they fit; nobody's agreed on spelling yet. Ration the letters you're short of and check the Bible proofs, or you'll end up recommending adultery.",
 			"genres": ["puzzle", "word game"],
 			"themes": ["writing", "history"],
-			"imageAlt": "Title screen of Out of Sorts: the cream title in worn old type, printed sheets hung on a line, a wooden hand press on the left, a candle on a type case by a moonlit window on the right, and the menu New day at the shop, Lessons, How to play and The Chapel Book."
+			"imageAlt": "Title screen of Out of Sorts: the cream title in worn old type, printed sheets hung on a line, a wooden hand press on the left, a candle on a type case by a moonlit window on the right, and the menu New day at the shop, Lessons, How to play and The Chapel Book.",
+			"banger": true
 		}
 	]
 }
