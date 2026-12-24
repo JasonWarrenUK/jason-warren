@@ -64,7 +64,7 @@ describe('groupForFilters', () => {
 			'genres=puzzle,strategy',
 			'genres=puzzle&themes=maths',
 			'themes=history',
-			'when=no%20date&where=Wales',
+			'when=no%20date&genres=puzzle',
 			'banger=no%20sticker&when=no%20date',
 			'by=genre'
 		])

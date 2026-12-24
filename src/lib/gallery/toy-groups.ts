@@ -1,6 +1,6 @@
 /**
  * How the toybox sorts its toys into groups: by sticker, genre,
- * subject, or when or where it is set. /gallery/toybox shows one grouping at a
+ * subject, or period. /gallery/toybox shows one grouping at a
  * time as picture tiles, and each tile opens /gallery/toybox/all with the
  * filter that selects its toys.
  *
@@ -14,14 +14,13 @@ import {
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
-	TOY_PLACES,
 	TOY_WHENS,
 	UNSTICKERED_LABEL,
 	toyStickers,
 	type Toy
 } from '$lib/data/toybox.js';
 
-export type ToyGrouping = 'sticker' | 'genre' | 'subject' | 'when' | 'where';
+export type ToyGrouping = 'sticker' | 'genre' | 'subject' | 'when';
 
 export const DEFAULT_GROUPING: ToyGrouping = 'sticker';
 
@@ -30,8 +29,7 @@ export const toyGroupings: ReadonlyArray<{ by: ToyGrouping; label: string }> = [
 	{ by: 'sticker', label: 'Sticker' },
 	{ by: 'genre', label: 'Genre' },
 	{ by: 'subject', label: 'Subject' },
-	{ by: 'when', label: 'When' },
-	{ by: 'where', label: 'Where' }
+	{ by: 'when', label: 'When' }
 ];
 
 /** The filter row (URL param) each grouping selects on. */
@@ -39,8 +37,7 @@ const groupingParams: Record<ToyGrouping, string> = {
 	sticker: 'banger',
 	genre: 'genres',
 	subject: 'subjects',
-	when: 'when',
-	where: 'where'
+	when: 'when'
 };
 
 /** Every filter row on the list page. Themes are a filter only, not a grouping. */
@@ -67,8 +64,6 @@ interface GroupSpec {
 	by: ToyGrouping;
 	label: string;
 	pitch?: string;
-	/** The heading this group's tile sits under, when its grouping has them. */
-	section?: string;
 	/** The filter value that selects this group. */
 	value: string;
 }
@@ -121,10 +116,7 @@ const specs: Record<ToyGrouping, GroupSpec[]> = {
 	sticker: stickerGroups,
 	genre: valueGroups('genre', TOY_GENRES),
 	subject: subjectGroups,
-	when: valueGroups('when', TOY_WHENS),
-	where: TOY_PLACES.flatMap(({ label, places }) =>
-		valueGroups('where', places).map((group) => ({ ...group, section: label }))
-	)
+	when: valueGroups('when', TOY_WHENS)
 };
 
 /** The values a toy carries for a grouping's filter row. */
@@ -139,8 +131,7 @@ export function toyValues(toy: Toy, by: ToyGrouping): string[] {
 				themes.some((theme) => toy.themes.includes(theme))
 			).map(({ label }) => label);
 		case 'when':
-		case 'where':
-			return toy.setting[by];
+			return toy.when;
 	}
 }
 
@@ -156,17 +147,6 @@ export function groupToys(toys: Toy[], by: ToyGrouping): ToyGroup[] {
 		}))
 		.filter((group) => group.toys.length > 0);
 	return by === 'genre' ? groups.sort((a, b) => b.toys.length - a.toys.length) : groups;
-}
-
-/** Groups split under their headings, in order. A grouping without headings is one unnamed run. */
-export function sectionGroups(
-	groups: ToyGroup[]
-): Array<{ label: string | undefined; groups: ToyGroup[] }> {
-	const labels = [...new Set(groups.map(({ section }) => section))];
-	return labels.map((label) => ({
-		label,
-		groups: groups.filter(({ section }) => section === label)
-	}));
 }
 
 /** The query string that filters the list page down to a group. */

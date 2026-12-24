@@ -8,28 +8,15 @@ import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 
 /**
- * The closed genre, theme and setting vocabularies. toybox.schema.json owns them; these
+ * The closed genre, theme and period vocabularies. toybox.schema.json owns them; these
  * are read from it so the page, the tests and the nightly job share one list.
  */
 export const TOY_GENRES: readonly string[] = toyboxSchema.$defs.Genre.enum;
 export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
 /** Year ranges, oldest first. */
 export const TOY_WHENS: readonly string[] = toyboxSchema.$defs.When.enum;
-/** Nations and English regions, under the headings the filter shows them by. */
-export const TOY_PLACES: ReadonlyArray<{ label: string; places: readonly string[] }> =
-	toyboxSchema.$defs.Where.anyOf.map(({ title, enum: places }) => ({ label: title, places }));
-export const TOY_WHERES: readonly string[] = TOY_PLACES.flatMap(({ places }) => places);
-/** The settings that mean "none": filter values, left off the card. */
+/** For a toy tied to no time at all: a filter value, left off the card. */
 export const NO_DATE = 'No Date';
-export const NO_PLACE = 'No Place';
-
-/** When and where a toy belongs, whatever it is about. */
-export interface ToySetting {
-	/** One or more of TOY_WHENS, oldest first. */
-	when: string[];
-	/** One or more of TOY_WHERES, most important first. */
-	where: string[];
-}
 
 export interface Toy {
 	slug: string;
@@ -47,7 +34,8 @@ export interface Toy {
 	genres: string[];
 	/** What it is about: one to three of TOY_THEMES. */
 	themes: string[];
-	setting: ToySetting;
+	/** When it belongs, whatever it is about: one or more of TOY_WHENS, oldest first. */
+	when: string[];
 	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
 	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
@@ -172,19 +160,8 @@ function joinRanges(ranges: string[]): string[] {
 	});
 }
 
-/** Past three places, a card names two and counts the rest. */
-function shortenPlaces(places: string[]): string[] {
-	return places.length > 3 ? [...places.slice(0, 2), `and ${places.length - 2} more`] : places;
-}
-
-/**
- * The setting as a card words it ("1200 to 1350, Wales"), leaving out
- * whichever half the toy has none of. Undefined when it has neither.
- */
-export function describeSetting({ when, where }: ToySetting): string | undefined {
-	const said = [
-		...joinRanges(when.filter((value) => value !== NO_DATE)),
-		...shortenPlaces(where.filter((value) => value !== NO_PLACE))
-	];
-	return said.length > 0 ? said.join(', ').replace(', and ', ' and ') : undefined;
+/** The toy's period as a card words it ("500 CE to 1914"), or undefined when it has none. */
+export function describeWhen(when: string[]): string | undefined {
+	const ranges = joinRanges(when.filter((value) => value !== NO_DATE));
+	return ranges.length > 0 ? ranges.join(', ') : undefined;
 }

@@ -11,17 +11,14 @@ import toyboxSchema from './toybox.schema.json';
 import {
 	BANGER_LABEL,
 	NO_DATE,
-	NO_PLACE,
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
-	TOY_PLACES,
 	TOY_THEMES,
 	TOY_WHENS,
-	TOY_WHERES,
 	UNSTICKERED_LABEL,
 	currentToySlug,
-	describeSetting,
+	describeWhen,
 	getToysInDisplayOrder,
 	toyImagePath,
 	type Toy
@@ -38,8 +35,8 @@ const datePattern = new RegExp(toySchema.properties.date.pattern);
 const summaryMax = toySchema.properties.summary.maxLength;
 const genresRule = toySchema.properties.genres;
 const themesRule = toySchema.properties.themes;
-const settingRules = toySchema.properties.setting.properties;
-const structuredFields = ['genres', 'themes', 'setting'];
+const whenRule = toySchema.properties.when;
+const structuredFields = ['genres', 'themes', 'when'];
 const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
 
 const toys = toyboxManifest.toys as Record<string, unknown>[];
@@ -156,27 +153,17 @@ describe('toybox.json schema conformance', () => {
 		}
 	});
 
-	it.each([
-		{ half: 'when', values: TOY_WHENS, unsaid: NO_DATE },
-		{ half: 'where', values: TOY_WHERES, unsaid: NO_PLACE }
-	] as const)('every toy has a setting with a valid `$half`', ({ half, values, unsaid }) => {
-		const rule = settingRules[half];
+	it('every toy has one or more periods from the list, oldest first', () => {
 		for (const toy of toys) {
 			const slug = String(toy.slug);
-			const setting = toy.setting as Record<string, string[]> | undefined;
-			expect(Object.keys(setting ?? {}).sort(), `${slug}.setting`).toEqual(['when', 'where']);
-			const given = setting![half];
-			expect(Array.isArray(given), `${slug}.setting.${half}`).toBe(true);
-			expect(given.length, slug).toBeGreaterThanOrEqual(rule.minItems);
-			expect(new Set(given).size, slug).toBe(given.length);
-			for (const value of given) expect(values, slug).toContain(value);
-			if (half === 'when') {
-				expect(given, `${slug} oldest first`).toEqual(
-					values.filter((value) => given.includes(value))
-				);
-			}
+			const when = toy.when as string[];
+			expect(Array.isArray(when), slug).toBe(true);
+			expect(when.length, slug).toBeGreaterThanOrEqual(whenRule.minItems);
+			for (const value of when) expect(TOY_WHENS, slug).toContain(value);
+			// In the list's order, which also rules out repeats.
+			expect(when, slug).toEqual(TOY_WHENS.filter((value) => when.includes(value)));
 			// "None" cannot sit beside an answer.
-			if (given.includes(unsaid)) expect(given, slug).toEqual([unsaid]);
+			if (when.includes(NO_DATE)) expect(when, slug).toEqual([NO_DATE]);
 		}
 	});
 
@@ -208,9 +195,9 @@ describe('toybox.json schema conformance', () => {
 
 	it('title-cases every tag and heading, with ampersands for "and"', () => {
 		const small = ['to', 'of', 'the', 'a', 'in'];
-		const headings = [...TOY_SUBJECTS, ...TOY_PLACES].map(({ label }) => label);
+		const headings = TOY_SUBJECTS.map(({ label }) => label);
 		const stickers = [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL];
-		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, TOY_WHERES, headings, stickers];
+		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, headings, stickers];
 		for (const tag of lists.flat()) {
 			expect(tag).not.toMatch(/\band\b/i);
 			tag.split(/[ -]/).forEach((word, index) => {
@@ -240,30 +227,12 @@ describe('toybox.json schema conformance', () => {
 	});
 });
 
-describe('describeSetting', () => {
-	it('gives when then where, leaving out whichever half the toy never says', () => {
-		expect(describeSetting({ when: ['1200 to 1350'], where: ['Wales'] })).toBe(
-			'1200 to 1350, Wales'
-		);
-		expect(describeSetting({ when: [NO_DATE], where: ['Wales'] })).toBe('Wales');
-		expect(describeSetting({ when: ['1200 to 1350'], where: [NO_PLACE] })).toBe('1200 to 1350');
-		expect(describeSetting({ when: [NO_DATE], where: [NO_PLACE] })).toBeUndefined();
-	});
+describe('describeWhen', () => {
+	const when = (...ranges: string[]): string | undefined => describeWhen(ranges);
 
-	it('names two places and counts the rest once there are more than three', () => {
-		const when = [NO_DATE];
-		expect(describeSetting({ when, where: ['Wales', 'France', 'Italy'] })).toBe(
-			'Wales, France, Italy'
-		);
-		expect(describeSetting({ when, where: ['Wales', 'France', 'Italy', 'Iraq'] })).toBe(
-			'Wales, France and 2 more'
-		);
+	it('says nothing for a toy with no date', () => {
+		expect(when(NO_DATE)).toBeUndefined();
 	});
-});
-
-describe('describeSetting year ranges', () => {
-	const when = (...ranges: string[]): string | undefined =>
-		describeSetting({ when: ranges, where: [NO_PLACE] });
 
 	it('joins neighbouring ranges and keeps separate ones apart', () => {
 		expect(when('500 to 800 CE', '800 to 1050 CE')).toBe('500 to 1050 CE');

@@ -10,7 +10,6 @@
 		DEFAULT_GROUPING,
 		groupToys,
 		parseGrouping,
-		sectionGroups,
 		toyFilterParams
 	} from '$lib/gallery/toy-groups.js';
 	import type { PageData } from './$types';
@@ -67,16 +66,11 @@
 
 	<!-- Keyed, so switching never leaves one group's pictures on another's tile. -->
 	{#key by}
-		{#each sectionGroups(groups) as section (section.label)}
-			<section class="section">
-				{#if section.label}<h2 class="section__label">{section.label}</h2>{/if}
-				<ul class="groups" class:groups--pairs={groups.length === 4} role="list">
-					{#each section.groups as group (group.label)}
-						<ToyGroupTile {group} level={section.label ? 3 : 2} />
-					{/each}
-				</ul>
-			</section>
-		{/each}
+		<ul class="groups" class:groups--pairs={groups.length === 4} role="list">
+			{#each groups as group (group.label)}
+				<ToyGroupTile {group} />
+			{/each}
+		</ul>
 	{/key}
 </div>
 
@@ -121,17 +115,6 @@
 	.link:focus-visible {
 		outline: 2px solid var(--color-primary-text);
 		outline-offset: 2px;
-	}
-
-	.section {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-6);
-	}
-
-	.section__label {
-		margin: 0;
-		font-size: var(--text-2xl);
 	}
 
 	.groups {

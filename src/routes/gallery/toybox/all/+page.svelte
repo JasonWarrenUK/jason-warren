@@ -14,12 +14,10 @@
 		BANGER_LABEL,
 		REWORKED_LABEL,
 		STINKER_LABEL,
-		TOY_PLACES,
 		TOY_WHENS,
-		TOY_WHERES,
 		UNSTICKERED_LABEL,
 		currentToySlug,
-		describeSetting,
+		describeWhen,
 		toyDay,
 		toyImagePath,
 		toySticker,
@@ -38,7 +36,7 @@
 	let { data }: Props = $props();
 
 	// Rows: how it plays (?genres=), broadly and exactly what it is about
-	// (?subjects=, ?themes=), when and where it is set (?when=, ?where=) and
+	// (?subjects=, ?themes=), the period it belongs to (?when=) and
 	// Jason's stickers (?banger=, the param it had before stinkers existed, so
 	// old links still work). A toy can wear a verdict and a Director's Cut at
 	// once, so it can answer to two chips in the row. In the rows with a fixed
@@ -78,14 +76,7 @@
 				values: (toy: Toy) => toy.themes,
 				sections: TOY_SUBJECTS.map(({ label, themes }) => ({ label, tags: themes }))
 			},
-			{ param: 'when', label: 'When', values: (toy: Toy) => toy.setting.when, order: TOY_WHENS },
-			{
-				param: 'where',
-				label: 'Where',
-				values: (toy: Toy) => toy.setting.where,
-				order: TOY_WHERES,
-				sections: TOY_PLACES.map(({ label, places }) => ({ label, tags: places }))
-			},
+			{ param: 'when', label: 'When', values: (toy: Toy) => toy.when, order: TOY_WHENS },
 			{
 				param: 'banger',
 				label: 'Sticker',
@@ -136,7 +127,7 @@
 	<ol class="toys">
 		{#each visibleToys as toy (toy.slug)}
 			{@const sticker = toySticker(toy)}
-			{@const setting = describeSetting(toy.setting)}
+			{@const when = describeWhen(toy.when)}
 			<GalleryCard
 				id={toy.slug}
 				title={toy.title}
@@ -155,7 +146,7 @@
 			>
 				{#snippet meta()}
 					<time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time>
-					{#if setting}<span class="toy__setting">Setting: {setting}</span>{/if}
+					{#if when}<span class="toy__when">When: {when}</span>{/if}
 				{/snippet}
 				{#snippet chips()}
 					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}
@@ -214,7 +205,7 @@
 		outline-offset: 2px;
 	}
 
-	.toy__setting {
+	.toy__when {
 		display: block;
 	}
 
