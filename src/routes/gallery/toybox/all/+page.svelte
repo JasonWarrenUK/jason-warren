@@ -8,14 +8,16 @@
 	import GroupBySwitch from '$lib/components/gallery/GroupBySwitch.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
-	import { groupForFilters } from '$lib/gallery/toy-groups.js';
+	import { TOY_SUBJECTS, groupForFilters, toyValues } from '$lib/gallery/toy-groups.js';
 	import { decodeTagSet } from '$lib/url-state.js';
 	import {
 		BANGER_LABEL,
 		REWORKED_LABEL,
 		STINKER_LABEL,
+		TOY_WHENS,
 		UNSTICKERED_LABEL,
 		currentToySlug,
+		describeWhen,
 		toyDay,
 		toyImagePath,
 		toySticker,
@@ -33,11 +35,13 @@
 
 	let { data }: Props = $props();
 
-	// Rows: how it plays (?genres=), what it is about (?themes=) and Jason's
-	// stickers (?banger=, the param it had before stinkers existed, so old
-	// links still work). A toy can wear a verdict and a Director's Cut at once,
-	// so it can answer to two chips in the row. A sticker gets a chip only once
-	// some toy wears it. Any chip within a row, every row with a selection.
+	// Rows: how it plays (?genres=), broadly and exactly what it is about
+	// (?subjects=, ?themes=), the period it belongs to (?when=) and
+	// Jason's stickers (?banger=, the param it had before stinkers existed, so
+	// old links still work). A toy can wear a verdict and a Director's Cut at
+	// once, so it can answer to two chips in the row. In the rows with a fixed
+	// order, a value gets a chip only once some toy carries it. A toy has to
+	// match every chip picked, in whichever row.
 	// Prerender has no query string, so the server always renders the full list.
 	// Filters apply only once hydrated. Hydration has to see exactly what the
 	// server rendered (everything), or Svelte reuses a server-rendered card
@@ -55,16 +59,32 @@
 	const readParam = (name: string): Set<string> =>
 		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
 	const stickerWords = { banger: 'Certified Banger', stinker: 'Proper Stinker' } as const;
-	const stickerOrder = $derived(
-		[BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL].filter((label) =>
-			data.toys.some((toy) => toyStickers(toy).includes(label))
-		)
+	const inUse = (order: readonly string[], values: (toy: Toy) => string[]): string[] =>
+		order.filter((value) => data.toys.some((toy) => values(toy).includes(value)));
+	const facets: Facet<Toy>[] = $derived(
+		[
+			{ param: 'genres', label: 'Genre', values: (toy: Toy) => toy.genres },
+			{
+				param: 'subjects',
+				label: 'Subject',
+				values: (toy: Toy) => toyValues(toy, 'subject'),
+				order: TOY_SUBJECTS.map(({ label }) => label)
+			},
+			{
+				param: 'themes',
+				label: 'Theme',
+				values: (toy: Toy) => toy.themes,
+				sections: TOY_SUBJECTS.map(({ label, themes }) => ({ label, tags: themes }))
+			},
+			{ param: 'when', label: 'When', values: (toy: Toy) => toy.when, order: TOY_WHENS },
+			{
+				param: 'banger',
+				label: 'Sticker',
+				values: toyStickers,
+				order: [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL]
+			}
+		].map(({ order, ...facet }) => ({ ...facet, order: order && inUse(order, facet.values) }))
 	);
-	const facets: Facet<Toy>[] = $derived([
-		{ param: 'genres', label: 'Genre', values: (toy) => toy.genres },
-		{ param: 'themes', label: 'Theme', values: (toy) => toy.themes },
-		{ param: 'banger', label: 'Sticker', values: toyStickers, order: stickerOrder }
-	]);
 	const filtered = $derived(applyFacets(data.toys, facets, readParam));
 	const visibleToys = $derived(filtered.visible);
 
@@ -72,7 +92,7 @@
 	// reader's own filters, or everything.
 	const group = $derived(hydrated ? groupForFilters($page.url.searchParams) : undefined);
 	const isFiltered = $derived(filtered.rows.some((row) => row.active.size > 0));
-	const heading = $derived(group?.label ?? (isFiltered ? 'Filtered toys' : 'The whole box'));
+	const heading = $derived(group?.label ?? (isFiltered ? 'Filtered Toys' : 'The Whole Box'));
 </script>
 
 <Seo
@@ -107,6 +127,7 @@
 	<ol class="toys">
 		{#each visibleToys as toy (toy.slug)}
 			{@const sticker = toySticker(toy)}
+			{@const when = describeWhen(toy.when)}
 			<GalleryCard
 				id={toy.slug}
 				title={toy.title}
@@ -125,6 +146,7 @@
 			>
 				{#snippet meta()}
 					<time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time>
+					{#if when}<span class="toy__when">When: {when}</span>{/if}
 				{/snippet}
 				{#snippet chips()}
 					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}
@@ -181,6 +203,10 @@
 	.link:focus-visible {
 		outline: 2px solid var(--color-primary-text);
 		outline-offset: 2px;
+	}
+
+	.toy__when {
+		display: block;
 	}
 
 	.toys {

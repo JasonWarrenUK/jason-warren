@@ -9,13 +9,22 @@ import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 import {
+	BANGER_LABEL,
+	NO_DATE,
+	REWORKED_LABEL,
+	STINKER_LABEL,
 	TOY_GENRES,
 	TOY_THEMES,
+	TOY_WHENS,
+	UNSTICKERED_LABEL,
 	currentToySlug,
+	describeWhen,
 	getToysInDisplayOrder,
 	toyImagePath,
 	type Toy
 } from './toybox.js';
+
+import { TOY_SUBJECTS } from '$lib/gallery/toy-groups.js';
 
 const toySchema = toyboxSchema.$defs.Toy;
 const requiredFields = toySchema.required;
@@ -26,6 +35,8 @@ const datePattern = new RegExp(toySchema.properties.date.pattern);
 const summaryMax = toySchema.properties.summary.maxLength;
 const genresRule = toySchema.properties.genres;
 const themesRule = toySchema.properties.themes;
+const whenRule = toySchema.properties.when;
+const structuredFields = ['genres', 'themes', 'when'];
 const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
 
 const toys = toyboxManifest.toys as Record<string, unknown>[];
@@ -37,7 +48,7 @@ describe('toybox.json schema conformance', () => {
 
 	it('every toy has exactly the schema fields, with non-empty strings where text is required', () => {
 		for (const toy of toys) {
-			for (const field of requiredFields.filter((name) => name !== 'genres' && name !== 'themes')) {
+			for (const field of requiredFields.filter((name) => !structuredFields.includes(name))) {
 				expect(typeof toy[field], `${String(toy.slug)}.${field}`).toBe('string');
 				expect((toy[field] as string).trim(), `${String(toy.slug)}.${field}`).not.toBe('');
 			}
@@ -142,12 +153,56 @@ describe('toybox.json schema conformance', () => {
 		}
 	});
 
-	it('keeps the genre and theme lists apart, lowercase and free of retired tags', () => {
-		const tagPattern = /^[a-z0-9]+([ -][a-z0-9]+)*$/;
-		for (const tag of [...TOY_GENRES, ...TOY_THEMES]) expect(tag).toMatch(tagPattern);
+	it('every toy has one or more periods from the list, oldest first', () => {
+		for (const toy of toys) {
+			const slug = String(toy.slug);
+			const when = toy.when as string[];
+			expect(Array.isArray(when), slug).toBe(true);
+			expect(when.length, slug).toBeGreaterThanOrEqual(whenRule.minItems);
+			for (const value of when) expect(TOY_WHENS, slug).toContain(value);
+			// In the list's order, which also rules out repeats.
+			expect(when, slug).toEqual(TOY_WHENS.filter((value) => when.includes(value)));
+			// "None" cannot sit beside an answer.
+			if (when.includes(NO_DATE)) expect(when, slug).toEqual([NO_DATE]);
+		}
+	});
+
+	it('keeps the genre and theme lists apart and free of retired tags', () => {
 		expect(TOY_GENRES.filter((genre) => TOY_THEMES.includes(genre))).toEqual([]);
-		for (const retired of ['old english', 'bronze age', 'calendars', 'maya']) {
+		for (const retired of ['Old English', 'Bronze Age', 'Calendars', 'Maya']) {
 			expect([...TOY_GENRES, ...TOY_THEMES]).not.toContain(retired);
+		}
+	});
+
+	it('has no theme whose toys all sit inside another theme', () => {
+		// Never retag a toy to get past this. A real overlap is Jason's to settle:
+		// he drops the theme, or allows it here because it will outgrow the other.
+		const allowed = ['Religion < Mythology'];
+		const slugsBy = new Map(
+			TOY_THEMES.map((theme) => [
+				theme,
+				toys.filter((toy) => (toy.themes as string[]).includes(theme)).map((toy) => toy.slug)
+			])
+		);
+		const subsets = TOY_THEMES.flatMap((inner) =>
+			TOY_THEMES.filter((outer) => {
+				const [few, many] = [slugsBy.get(inner)!, slugsBy.get(outer)!];
+				return few.length < many.length && few.every((slug) => many.includes(slug));
+			}).map((outer) => `${inner} < ${outer}`)
+		);
+		expect(subsets.filter((pair) => !allowed.includes(pair))).toEqual([]);
+	});
+
+	it('title-cases every tag and heading, with ampersands for "and"', () => {
+		const small = ['to', 'of', 'the', 'a', 'in'];
+		const headings = TOY_SUBJECTS.map(({ label }) => label);
+		const stickers = [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL];
+		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, headings, stickers];
+		for (const tag of lists.flat()) {
+			expect(tag).not.toMatch(/\band\b/i);
+			tag.split(/[ -]/).forEach((word, index) => {
+				if (index === 0 || !small.includes(word)) expect(word, tag).toMatch(/^[A-Z0-9&]/);
+			});
 		}
 	});
 
@@ -169,6 +224,36 @@ describe('toybox.json schema conformance', () => {
 			(file) => !slugs.has(file.replace(/\.webp$/, ''))
 		);
 		expect(orphans).toEqual([]);
+	});
+});
+
+describe('describeWhen', () => {
+	const when = (...ranges: string[]): string | undefined => describeWhen(ranges);
+
+	it('says nothing for a toy with no date', () => {
+		expect(when(NO_DATE)).toBeUndefined();
+	});
+
+	it('joins neighbouring ranges and keeps separate ones apart', () => {
+		expect(when('500 to 800 CE', '800 to 1050 CE')).toBe('500 to 1050 CE');
+		expect(when('3300 to 1200 BCE', '1200 to 500 BCE')).toBe('3300 to 500 BCE');
+		expect(when('1200 to 500 BCE', '500 BCE to 500 CE', '500 to 800 CE')).toBe(
+			'1200 BCE to 800 CE'
+		);
+		expect(when('800 to 1050 CE', '1050 to 1200')).toBe('800 CE to 1200');
+		expect(when('1050 to 1200', '1914 to 1945')).toBe('1050 to 1200, 1914 to 1945');
+		expect(when('Before 3300 BCE', '3300 to 1200 BCE')).toBe('Before 1200 BCE');
+	});
+
+	it('leaves every single range as the list words it', () => {
+		for (const range of TOY_WHENS.filter((value) => value !== NO_DATE)) {
+			expect(when(range)).toBe(range);
+		}
+	});
+
+	it('meets end to end, so no year falls between two ranges', () => {
+		const ranges = TOY_WHENS.filter((value) => value !== NO_DATE);
+		expect(when(...ranges)).toBe('Before Now');
 	});
 });
 

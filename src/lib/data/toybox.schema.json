@@ -22,7 +22,7 @@
 	"$defs": {
 		"Toy": {
 			"type": "object",
-			"required": ["slug", "title", "url", "date", "summary", "genres", "themes"],
+			"required": ["slug", "title", "url", "date", "summary", "genres", "themes", "when"],
 			"additionalProperties": false,
 			"properties": {
 				"slug": {
@@ -73,13 +73,22 @@
 				},
 				"themes": {
 					"type": "array",
-					"minItems": 2,
+					"minItems": 1,
 					"maxItems": 3,
 					"uniqueItems": true,
 					"items": {
 						"$ref": "#/$defs/Theme"
 					},
-					"description": "What it is about: two or three, from the Theme list."
+					"description": "What it is about: usually two or three, from the Theme list. One is fine when nothing else honestly fits; never add a second to fill the space."
+				},
+				"when": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"$ref": "#/$defs/When"
+					},
+					"description": "When the toy belongs, separate from what it is about: every range from the When list that the play covers, oldest first. A Frivolous Digression has Bronze Age tablets but is 1945 to 1970, because you are the one deciphering them. A toy with no time of its own takes the time of the real practice or source it is built on (Mark the Moment: clicker training, 1970 to 1991). Use `No Date` only when there is neither."
 				},
 				"imageAlt": {
 					"type": "string",
@@ -105,31 +114,55 @@
 			}
 		},
 		"Genre": {
-			"description": "How a toy plays. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code.",
-			"enum": ["puzzle", "word game", "deduction", "strategy", "mystery"]
+			"description": "How a toy plays. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code. Title case.",
+			"enum": ["Puzzle", "Word Game", "Deduction", "Strategy", "Mystery"]
+		},
+		"When": {
+			"description": "Year ranges, oldest first; a range includes its first year and stops before its last. They are labelled with years because period names such as medieval only fit some parts of the world, but each boundary is a real break: 3300 BCE is the start of writing, 1200 BCE the end of the eastern Mediterranean Bronze Age, 500 BCE to 500 CE the classical world, 1050 the end of the Viking Age, 1350 the Black Death, 1500 the first Atlantic voyages and the spread of print, 1650 the scientific revolution, 1760 the start of industrialisation, 1840 railways and telegraphs, 1914 and 1945 the world wars, 1970 the microchip, 1991 the end of the Cold War and the start of the web, 2007 the smartphone. `No Date` stands alone, for toys tied to no time at all.",
+			"enum": [
+				"Before 3300 BCE",
+				"3300 to 1200 BCE",
+				"1200 to 500 BCE",
+				"500 BCE to 500 CE",
+				"500 to 800 CE",
+				"800 to 1050 CE",
+				"1050 to 1200",
+				"1200 to 1350",
+				"1350 to 1500",
+				"1500 to 1650",
+				"1650 to 1760",
+				"1760 to 1840",
+				"1840 to 1914",
+				"1914 to 1945",
+				"1945 to 1970",
+				"1970 to 1991",
+				"1991 to 2007",
+				"2007 to Now",
+				"No Date"
+			]
 		},
 		"Theme": {
-			"description": "What a toy is about. A closed list: if fewer than two themes fit honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages: those were pruned).",
+			"description": "What a toy is about. A closed list: if no theme fits honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). The time a toy belongs to is its `when`, never a reason for a theme. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions, `Scripts & Print` for how words get written down or set in type, `Tabletop Games` for toys about board, card or dice games, and `Technology` for toys where what a real machine can and can't do sets the rules. No theme's toys may all sit inside another theme, and no toy may be retagged just to avoid that: ask Jason. Title case, with an ampersand for \"and\".",
 			"enum": [
-				"history",
-				"historiography",
-				"mythology",
-				"religion",
-				"linguistics",
-				"etymology",
-				"writing",
-				"colour",
-				"theatre",
-				"time",
-				"literature",
-				"music",
-				"nature",
-				"games",
-				"translation",
-				"maths",
-				"classification",
-				"psychology",
-				"cryptography"
+				"Historiography",
+				"Mythology",
+				"Religion",
+				"Linguistics",
+				"Scripts & Print",
+				"Colour",
+				"Theatre",
+				"Time",
+				"Literature",
+				"Music",
+				"Nature",
+				"Tabletop Games",
+				"Maths",
+				"Classification",
+				"Psychology",
+				"Cryptography",
+				"Law",
+				"War",
+				"Technology"
 			]
 		}
 	}

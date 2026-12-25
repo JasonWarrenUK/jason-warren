@@ -53,8 +53,21 @@ describe.each(toyGroupings)('grouping by $by', ({ by }) => {
 });
 
 describe('groupForFilters', () => {
+	it('recognises lowercase links from before the values were title-cased', () => {
+		expect(groupForFilters(new URLSearchParams('genres=word+game'))?.label).toBe('Word Game');
+		expect(groupForFilters(new URLSearchParams('banger=certified+banger'))?.by).toBe('sticker');
+	});
+
 	it('is no group without filters, or once the reader changes them', () => {
-		for (const query of ['', 'genres=puzzle,strategy', 'genres=puzzle&themes=maths', 'by=genre'])
+		for (const query of [
+			'',
+			'genres=puzzle,strategy',
+			'genres=puzzle&themes=maths',
+			'themes=history',
+			'when=no%20date&genres=puzzle',
+			'banger=no%20sticker&when=no%20date',
+			'by=genre'
+		])
 			expect(groupForFilters(new URLSearchParams(query)), query).toBeUndefined();
 	});
 });

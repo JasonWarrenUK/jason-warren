@@ -8,11 +8,15 @@ import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 
 /**
- * The closed genre and theme vocabularies. toybox.schema.json owns them; these
+ * The closed genre, theme and period vocabularies. toybox.schema.json owns them; these
  * are read from it so the page, the tests and the nightly job share one list.
  */
 export const TOY_GENRES: readonly string[] = toyboxSchema.$defs.Genre.enum;
 export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
+/** Year ranges, oldest first. */
+export const TOY_WHENS: readonly string[] = toyboxSchema.$defs.When.enum;
+/** For a toy tied to no time at all: a filter value, left off the card. */
+export const NO_DATE = 'No Date';
 
 export interface Toy {
 	slug: string;
@@ -28,8 +32,10 @@ export interface Toy {
 	summary: string;
 	/** How it plays: one or two of TOY_GENRES. */
 	genres: string[];
-	/** What it is about: two or three of TOY_THEMES. */
+	/** What it is about: one to three of TOY_THEMES. */
 	themes: string[];
+	/** When it belongs, whatever it is about: one or more of TOY_WHENS, oldest first. */
+	when: string[];
 	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
 	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
@@ -56,11 +62,11 @@ export function toyImagePath(slug: string): string {
 const toys: Toy[] = toyboxManifest.toys;
 
 /** The chip, sticker and filter value for a flagged toy. */
-export const BANGER_LABEL = 'certified banger';
-export const STINKER_LABEL = 'proper stinker';
-export const REWORKED_LABEL = "director's cut";
+export const BANGER_LABEL = 'Certified Banger';
+export const STINKER_LABEL = 'Proper Stinker';
+export const REWORKED_LABEL = "Director's Cut";
 /** The filter value for a toy wearing none of them. */
-export const UNSTICKERED_LABEL = 'no sticker';
+export const UNSTICKERED_LABEL = 'No Sticker';
 
 /**
  * Which of Jason's verdict stickers a toy wears, if any. The Director's Cut
@@ -74,7 +80,7 @@ export function toySticker(toy: Toy): 'banger' | 'stinker' | undefined {
 
 /**
  * Every sticker filter value a toy answers to: its verdict, its Director's
- * Cut, both, or "no sticker" when it wears neither.
+ * Cut, both, or "No Sticker" when it wears neither.
  */
 export function toyStickers(toy: Toy): string[] {
 	const stickers = [
@@ -126,4 +132,36 @@ export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
 		.map((toy, index) => ({ toy, index }))
 		.sort((a, b) => stickerRank(a.toy) - stickerRank(b.toy) || newestFirst(a, b))
 		.map(({ toy }) => toy);
+}
+
+/** A year range's two ends, each with its era ("3300 to 1200 BCE" starts in "3300 BCE"). */
+function rangeEnds(range: string): { start?: string; end: string } {
+	if (range.startsWith('Before ')) return { end: range.slice('Before '.length) };
+	const [start, end] = range.split(' to ');
+	const era = / (BCE|CE)$/;
+	return { start: era.test(start) ? start : start + (era.exec(end)?.[0] ?? ''), end };
+}
+
+/** Runs of neighbouring ranges joined into one: 500 to 800 CE and 800 to 1050 CE make 500 to 1050 CE. */
+function joinRanges(ranges: string[]): string[] {
+	const runs: { start?: string; end: string }[] = [];
+	for (const range of ranges) {
+		const ends = rangeEnds(range);
+		const last = runs.at(-1);
+		// From 1050 the list drops the CE, so "1050 CE" and "1050" are the same year.
+		if (last && last.end.replace(/ CE$/, '') === ends.start?.replace(/ CE$/, ''))
+			last.end = ends.end;
+		else runs.push(ends);
+	}
+	return runs.map(({ start, end }) => {
+		if (start === undefined) return `Before ${end}`;
+		const [year, era] = start.split(' ');
+		return `${era && end.endsWith(` ${era}`) ? year : start} to ${end}`;
+	});
+}
+
+/** The toy's period as a card words it ("500 CE to 1914"), or undefined when it has none. */
+export function describeWhen(when: string[]): string | undefined {
+	const ranges = joinRanges(when.filter((value) => value !== NO_DATE));
+	return ranges.length > 0 ? ranges.join(', ') : undefined;
 }
