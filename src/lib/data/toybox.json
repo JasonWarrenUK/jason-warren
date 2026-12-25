@@ -343,6 +343,17 @@
 			"when": ["1500 to 1650"],
 			"imageAlt": "Title screen of Out of Sorts: the cream title in worn old type, printed sheets hung on a line, a wooden hand press on the left, a candle on a type case by a moonlit window on the right, and the menu New day at the shop, Lessons, How to play and The Chapel Book.",
 			"banger": true
+		},
+		{
+			"slug": "ultramarine",
+			"title": "Ultramarine",
+			"url": "https://claude.ai/artifact/5VwQ8KaUR8rS6xWy51Udci",
+			"date": "2026-12-25T04:50:44Z",
+			"summary": "Run a painter's workshop in Florence, Venice, Delft, London or Paris. Patrons pay for how bright it looks on the day; your fame is whatever's left of it now. Save up for the good blue, keep red lake out of the window light and never trust verdigris.",
+			"genres": ["Strategy"],
+			"themes": ["Colour", "Time"],
+			"when": ["1350 to 1500", "1500 to 1650", "1650 to 1760", "1760 to 1840", "1840 to 1914"],
+			"imageAlt": "Title screen of Ultramarine: the pale blue title on a dark studio, a shaft of dusty window light crossing an easel with a gold panel of a woman in a blue mantle and red dress, three dishes of pigment on a bench, and the menu New career, Lessons, How to play and The Pigment Book."
 		}
 	]
 }
