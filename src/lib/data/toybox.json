@@ -287,6 +287,16 @@
 			"genres": ["strategy", "deduction"],
 			"themes": ["history", "cryptography"],
 			"imageAlt": "Title screen of Cover Story: the yellow stencilled title in a night sky, a pale moon to the right, a paper strip of cipher letters slung across the screen, black ships on the horizon, a small U-boat, and the menu New game, Lessons, How to play and Hut file."
+		},
+		{
+			"slug": "ultramarine",
+			"title": "Ultramarine",
+			"url": "https://claude.ai/artifact/5VwQ8KaUR8rS6xWy51Udci",
+			"date": "2026-12-25T04:50:44Z",
+			"summary": "Run a painter's workshop in Florence, Venice, Delft, London or Paris. Patrons pay for how bright it looks on the day; your fame is whatever's left of it now. Save up for the good blue, keep red lake out of the window light and never trust verdigris.",
+			"genres": ["strategy"],
+			"themes": ["colour", "time"],
+			"imageAlt": "Title screen of Ultramarine: the pale blue title on a dark studio, a shaft of dusty window light crossing an easel with a gold panel of a woman in a blue mantle and red dress, three dishes of pigment on a bench, and the menu New career, Lessons, How to play and The Pigment Book."
 		}
 	]
 }
