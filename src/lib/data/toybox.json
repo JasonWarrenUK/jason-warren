@@ -354,6 +354,17 @@
 			"themes": ["Colour", "Time"],
 			"when": ["1350 to 1500", "1500 to 1650", "1650 to 1760", "1760 to 1840", "1840 to 1914"],
 			"imageAlt": "Title screen of Ultramarine: the pale blue title on a dark studio, a shaft of dusty window light crossing an easel with a gold panel of a woman in a blue mantle and red dress, three dishes of pigment on a bench, and the menu New career, Lessons, How to play and The Pigment Book."
+		},
+		{
+			"slug": "retrograde",
+			"title": "Retrograde",
+			"url": "https://claude.ai/artifact/FvanwyCM75hFz6ohLswJQC",
+			"date": "2026-12-26T04:46:40Z",
+			"summary": "Fly real space missions one engine burn at a time, from Gemini 6A to Soyuz MS-17. To catch the ship in front you have to slow down, which is infuriating and true. Dock by hand, dodge debris and drop Mir in the Pacific, all on a stingy fuel budget.",
+			"genres": ["Puzzle"],
+			"themes": ["Technology"],
+			"when": ["1945 to 1970", "1970 to 1991", "1991 to 2007", "2007 to Now"],
+			"imageAlt": "Title screen of Retrograde: the glowing amber title and the line To catch up, slow down on a starry black sky, a white capsule on a dashed amber orbit chasing a second craft on a cyan one above a dark green horizon, and the menu New flight programme, Lessons and How to play."
 		}
 	]
 }
