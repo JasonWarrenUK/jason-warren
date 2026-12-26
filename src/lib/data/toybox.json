@@ -364,7 +364,8 @@
 			"genres": ["Puzzle"],
 			"themes": ["Technology"],
 			"when": ["1945 to 1970", "1970 to 1991", "1991 to 2007", "2007 to Now"],
-			"imageAlt": "Title screen of Retrograde: the glowing amber title and the line To catch up, slow down on a starry black sky, a white capsule on a dashed amber orbit chasing a second craft on a cyan one above a dark green horizon, and the menu New flight programme, Lessons and How to play."
+			"imageAlt": "Title screen of Retrograde: the glowing amber title and the line To catch up, slow down on a starry black sky, a white capsule on a dashed amber orbit chasing a second craft on a cyan one above a dark green horizon, and the menu New flight programme, Lessons and How to play.",
+			"stinker": true
 		}
 	]
 }
