@@ -10,13 +10,18 @@
  * toybox.schema.json); this script runs that suite after writing and puts both
  * files back if it fails, so a bad entry never reaches a commit.
  *
- * The entry file holds the fields of one Toy (see src/lib/data/toybox.ts). Two
+ * The entry file holds the fields of one Toy (see src/lib/data/toybox.ts). Three
  * conveniences: a title still wearing the artifact's "Toybox · " prefix is
- * trimmed, and a missing date is filled in. The date wanted is the toy's
+ * trimmed, and a missing date or prompt version is filled in. The date wanted is the toy's
  * first publish time, which claude.ai only exposes as the leading epoch
  * seconds of the artifact's version id; pass that id as --artifact-version
  * (get_artifact's `version`) straight after publishing and the date becomes
  * that moment. Without either, the date is now, to the second, in UTC.
+ *
+ * The version of the nightly job's prompt is filled in too: the newest one in
+ * toybox.json's `prompts` that was live at that date. Log a changed prompt
+ * there before adding the first toy built from it, or give `prompt` in the
+ * entry where the date misleads (a toy finished just after an edit).
  *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
@@ -33,6 +38,7 @@ import toyboxSchema from '../src/lib/data/toybox.schema.json';
 import {
 	TOY_IMAGE_HEIGHT,
 	TOY_IMAGE_WIDTH,
+	promptVersionAt,
 	toyImagePath,
 	type Toy
 } from '../src/lib/data/toybox.ts';
@@ -75,11 +81,12 @@ export function publishTimeFromVersion(version: string): string | null {
 	return match ? utcTimestamp(new Date(Number(match[1]) * 1000)) : null;
 }
 
-/** The entry as it should be stored: prefix trimmed, date defaulted. */
+/** The entry as it should be stored: prefix trimmed, date and prompt version defaulted. */
 export function normaliseEntry(raw: Record<string, unknown>, now: string): Toy {
 	const given: Record<string, unknown> = { ...raw };
 	if (typeof given.title === 'string') given.title = given.title.replace(titlePrefix, '').trim();
 	if (given.date === undefined) given.date = now;
+	if (given.prompt === undefined) given.prompt = promptVersionAt(String(given.date));
 	// Keys in the schema's order, so the diff reads like a hand edit and a
 	// change to the schema's fields needs no change here. Keys the schema does
 	// not know follow, and the schema test rejects them.
@@ -201,7 +208,9 @@ async function main(): Promise<void> {
 		fail('the toybox tests failed, so nothing was changed; fix the entry and run again');
 	}
 
-	console.log(`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}`);
+	console.log(
+		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}`
+	);
 }
 
 if (import.meta.main) await main();

@@ -11,6 +11,12 @@ describe('normaliseEntry', () => {
 		expect(normaliseEntry({}, '2026-12-12T03:41:07Z').date).toBe('2026-12-12T03:41:07Z');
 		expect(normaliseEntry({ date: '2026-12-11' }, '2026-12-12T03:41:07Z').date).toBe('2026-12-11');
 	});
+
+	it('fills in the prompt version live at the date and keeps a given one', () => {
+		expect(normaliseEntry({}, '2026-12-10T03:41:07Z').prompt).toBe(1);
+		expect(normaliseEntry({ date: '2026-12-22T03:51:41Z' }, '2026-12-27').prompt).toBe(6);
+		expect(normaliseEntry({ prompt: 5 }, '2026-12-22T03:51:41Z').prompt).toBe(5);
+	});
 });
 
 describe('publish times', () => {
@@ -68,6 +74,6 @@ describe('normaliseEntry key order', () => {
 
 	it('puts keys the schema does not know at the end, for the tests to reject', () => {
 		const entry = normaliseEntry({ tags: ['x'], slug: 'z' }, '2026-12-12');
-		expect(Object.keys(entry)).toEqual(['slug', 'date', 'tags']);
+		expect(Object.keys(entry)).toEqual(['slug', 'date', 'prompt', 'tags']);
 	});
 });
