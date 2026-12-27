@@ -21,6 +21,7 @@ import { join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
+	PROSE_KEYS,
 	extractFromJson,
 	extractFromScript,
 	extractFromSvelte,
@@ -107,7 +108,10 @@ export const SCOPES: RepoScope[] = [
 		],
 		skipContext:
 			/\.tags\.|\.relationships\.\[\]\.(?!note$)|\.collaboration\.team|^techRelationships\.\[\]\.(source|target)$/,
-		extraProseKeys: { 'src/lib/data/themes.ts': ['name'] },
+		extraProseKeys: {
+			'src/lib/data/themes.ts': ['name'],
+			'src/lib/data/toybox.json': ['changes']
+		},
 		attachRules: ruleJasonWarren,
 		areaFor: (file) => {
 			if (file.endsWith('+layout.svelte') || file.endsWith('+error.svelte')) return 'Site-wide';
@@ -206,15 +210,21 @@ export function extractRepo(scope: RepoScope): RuledEntry[] {
 			if (ALWAYS_EXCLUDE.some((pattern) => pattern.test(file))) continue;
 			if (scope.exclude.some((pattern) => pattern.test(file))) continue;
 			const source = readFileSync(path, 'utf8');
+			const extraKeys = new Set(scope.extraProseKeys?.[file] ?? []);
 			const extracted = file.endsWith('.svelte')
 				? extractFromSvelte(scope.repo, file, source)
 				: /\.(ts|js)$/.test(file)
 					? extractFromScript(scope.repo, file, source, {
 							fileName: file,
-							extraKeys: new Set(scope.extraProseKeys?.[file] ?? [])
+							extraKeys
 						})
 					: file.endsWith('.json') && !file.endsWith('.schema.json')
-						? extractFromJson(scope.repo, file, source)
+						? extractFromJson(
+								scope.repo,
+								file,
+								source,
+								(key) => PROSE_KEYS.has(key) || extraKeys.has(key)
+							)
 						: [];
 			const found = stableIds(extracted);
 			const area = scope.areaFor(file);

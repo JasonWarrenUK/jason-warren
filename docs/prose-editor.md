@@ -36,7 +36,7 @@ Rules that compare two fields (a blurb shorter than its tagline, a card mentioni
 | ------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `projects/*.ts`                                   | `src/lib/data/data.test.ts` | blurb shorter than tagline and description, not equal to tagline; description 25+ words, no `[Placeholder]`; no em-dash |
 | `experiments.json`                                | `experiments.test.ts`       | length limits from the schema, strapline differs from title with no full stop, valid prose links, named cards linked    |
-| `toybox.json`                                     | `toybox.test.ts`            | summary at most 280 characters, required fields non-empty                                                               |
+| `toybox.json`                                     | `toybox.test.ts`            | summary at most 280 characters, a prompt version's changes at most 240, required fields non-empty                       |
 | `games.ts`                                        | `games.test.ts`             | strapline at most 80 characters, pitch and alt text non-empty                                                           |
 | goblin-mode mod files, metadata and tutorial copy | goblin-mode content tests   | only `{placeholders}` the build fills; no retired mod names; stage files and expected output flagged as style only      |
 
