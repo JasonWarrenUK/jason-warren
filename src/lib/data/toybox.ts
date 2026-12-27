@@ -18,6 +18,16 @@ export const TOY_WHENS: readonly string[] = toyboxSchema.$defs.When.enum;
 /** For a toy tied to no time at all: a filter value, left off the card. */
 export const NO_DATE = 'No Date';
 
+/** One version of the nightly job's prompt, as a precis: the prompt itself is never published. */
+export interface ToyPrompt {
+	/** Counts up from 1 with no gaps. */
+	version: number;
+	/** When it went live, UTC, or a bare date (its first toy's day) where the time is lost. */
+	date: string;
+	/** What it changed, in a sentence or three. */
+	changes: string;
+}
+
 export interface Toy {
 	slug: string;
 	/** Slugs from before a rename; links to them are sent on to `slug`. */
@@ -29,6 +39,8 @@ export interface Toy {
 	 * (2026-12-12T03:41:07Z) where known, a bare date where only the day is.
 	 */
 	date: string;
+	/** The version of the nightly job's prompt it was first built from: one of TOY_PROMPTS. */
+	prompt: number;
 	summary: string;
 	/** How it plays: one or two of TOY_GENRES. */
 	genres: string[];
@@ -60,6 +72,31 @@ export function toyImagePath(slug: string): string {
 }
 
 const toys: Toy[] = toyboxManifest.toys;
+
+/** Every logged version of the nightly job's prompt, oldest first. */
+export const TOY_PROMPTS: readonly ToyPrompt[] = toyboxManifest.prompts;
+
+/** What a version of the prompt changed, or undefined for a version nobody logged. */
+export function promptChanges(version: number): string | undefined {
+	return TOY_PROMPTS.find((prompt) => prompt.version === version)?.changes;
+}
+
+/**
+ * Whether `later` is no earlier than `earlier`, at the precision both share:
+ * a bare date says nothing about the hour.
+ */
+export function isOnOrAfter(later: string, earlier: string): boolean {
+	const shared = Math.min(later.length, earlier.length);
+	return later.slice(0, shared) >= earlier.slice(0, shared);
+}
+
+/** The version of the prompt that was live when a toy was published, or undefined before the first. */
+export function promptVersionAt(
+	date: string,
+	prompts: readonly ToyPrompt[] = TOY_PROMPTS
+): number | undefined {
+	return prompts.findLast((prompt) => isOnOrAfter(date, prompt.date))?.version;
+}
 
 /** The chip, sticker and filter value for a flagged toy. */
 export const BANGER_LABEL = 'Certified Banger';

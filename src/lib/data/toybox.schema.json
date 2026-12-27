@@ -3,7 +3,7 @@
 	"title": "Nightly toybox artefacts",
 	"description": "Small browser toys built each night by a scheduled Claude job and published as claude.ai artifacts. Entries are appended oldest first; the /toybox page sorts them newest first.",
 	"type": "object",
-	"required": ["toys"],
+	"required": ["prompts", "toys"],
 	"additionalProperties": false,
 	"properties": {
 		"$schema": {
@@ -11,6 +11,13 @@
 		},
 		"_note": {
 			"type": "string"
+		},
+		"prompts": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"$ref": "#/$defs/Prompt"
+			}
 		},
 		"toys": {
 			"type": "array",
@@ -20,9 +27,33 @@
 		}
 	},
 	"$defs": {
+		"Prompt": {
+			"description": "One version of the nightly job's prompt, oldest first. Only versions that built a toy, or are live now, get a number; edits made minutes apart count as one.",
+			"type": "object",
+			"required": ["version", "date", "changes"],
+			"additionalProperties": false,
+			"properties": {
+				"version": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "Counts up from 1 with no gaps. Never renumber one: toys point at it."
+				},
+				"date": {
+					"type": "string",
+					"pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$",
+					"description": "When the version went live, in UTC: the scheduled task's updated_at. A bare date is the day of the first toy built from it, where the time it was saved is lost."
+				},
+				"changes": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 240,
+					"description": "What this version changed, in a sentence or three, shown in the opened card of every toy built from it. A precis, never the prompt's own text. No em-dashes."
+				}
+			}
+		},
 		"Toy": {
 			"type": "object",
-			"required": ["slug", "title", "url", "date", "summary", "genres", "themes", "when"],
+			"required": ["slug", "title", "url", "date", "prompt", "summary", "genres", "themes", "when"],
 			"additionalProperties": false,
 			"properties": {
 				"slug": {
@@ -54,6 +85,11 @@
 					"type": "string",
 					"pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$",
 					"description": "When the toy was first published, in UTC: a full timestamp (2026-12-12T03:41:07Z) where it is known, a bare date where only the day is. The page orders same-day toys by the time. Never earlier than the entry before it."
+				},
+				"prompt": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "The version of the nightly job's prompt this toy was first built from, matching one in `prompts`. Later reworking by hand doesn't change it. toybox:add fills it in from the date."
 				},
 				"summary": {
 					"type": "string",
@@ -142,7 +178,7 @@
 			]
 		},
 		"Theme": {
-			"description": "What a toy is about. A closed list: if no theme fits honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). The time a toy belongs to is its `when`, never a reason for a theme. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions, `Scripts & Print` for how words get written down or set in type, `Tabletop Games` for toys about board, card or dice games, and `Technology` for toys where what a real machine can and can't do sets the rules. No theme's toys may all sit inside another theme, and no toy may be retagged just to avoid that: ask Jason. Title case, with an ampersand for \"and\".",
+			"description": "What a toy is about. A closed list: if no theme fits honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). The time a toy belongs to is its `when`, never a reason for a theme. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions, `Scripts & Print` for how words get written down or set in type, `Tabletop Games` for toys about board, card or dice games, `Technology` for toys where what a real machine can and can't do sets the rules, `Economics` for toys where who buys, who works and who eats decides what survives, and `Anthropology` for how a people lives, moves and makes sense of the world. No theme's toys may all sit inside another theme, and no toy may be retagged just to avoid that: ask Jason. Title case, with an ampersand for \"and\".",
 			"enum": [
 				"Historiography",
 				"Mythology",
@@ -162,7 +198,9 @@
 				"Cryptography",
 				"Law",
 				"War",
-				"Technology"
+				"Technology",
+				"Economics",
+				"Anthropology"
 			]
 		}
 	}

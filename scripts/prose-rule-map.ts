@@ -66,6 +66,19 @@ export function ruleJasonWarren(root: string, entries: RuledEntry[]): void {
 				{ id: 'no-em-dash', level: F, test }
 			);
 		}
+		if (field === 'changes') {
+			add(
+				entry,
+				{ id: 'non-empty', level: F, test },
+				{
+					id: 'max-chars',
+					level: F,
+					n: toySchema.$defs.Prompt.properties.changes.maxLength,
+					test
+				},
+				{ id: 'no-em-dash', level: F, test }
+			);
+		}
 	}
 
 	// experiments.test.ts

@@ -14,12 +14,16 @@ import {
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_PROMPTS,
 	TOY_THEMES,
 	TOY_WHENS,
 	UNSTICKERED_LABEL,
 	currentToySlug,
 	describeWhen,
 	getToysInDisplayOrder,
+	isOnOrAfter,
+	promptChanges,
+	promptVersionAt,
 	toyImagePath,
 	type Toy
 } from './toybox.js';
@@ -36,7 +40,7 @@ const summaryMax = toySchema.properties.summary.maxLength;
 const genresRule = toySchema.properties.genres;
 const themesRule = toySchema.properties.themes;
 const whenRule = toySchema.properties.when;
-const structuredFields = ['genres', 'themes', 'when'];
+const structuredFields = ['prompt', 'genres', 'themes', 'when'];
 const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
 
 const toys = toyboxManifest.toys as Record<string, unknown>[];
@@ -115,12 +119,7 @@ describe('toybox.json schema conformance', () => {
 		}
 		for (let i = 1; i < dates.length; i++) {
 			const [before, after] = [dates[i - 1], dates[i]];
-			// Compare at the precision both share: a bare date says nothing about the hour.
-			const shared = Math.min(before.length, after.length);
-			expect(
-				after.slice(0, shared) >= before.slice(0, shared),
-				`${after} comes after ${before}`
-			).toBe(true);
+			expect(isOnOrAfter(after, before), `${after} comes after ${before}`).toBe(true);
 		}
 	});
 
@@ -224,6 +223,58 @@ describe('toybox.json schema conformance', () => {
 			(file) => !slugs.has(file.replace(/\.webp$/, ''))
 		);
 		expect(orphans).toEqual([]);
+	});
+});
+
+describe('prompt versions', () => {
+	const promptRule = toyboxSchema.$defs.Prompt;
+
+	it('count up from 1 with no gaps, in date order', () => {
+		expect(TOY_PROMPTS.map(({ version }) => version)).toEqual(TOY_PROMPTS.map((_, i) => i + 1));
+		TOY_PROMPTS.forEach(({ date }, i) => {
+			expect(date).toMatch(new RegExp(promptRule.properties.date.pattern));
+			if (i > 0) expect(isOnOrAfter(date, TOY_PROMPTS[i - 1].date), date).toBe(true);
+		});
+	});
+
+	it('carry a short precis and nothing else', () => {
+		for (const prompt of TOY_PROMPTS) {
+			expect(Object.keys(prompt).sort()).toEqual([...promptRule.required].sort());
+			expect(prompt.changes.trim(), `v${prompt.version}`).not.toBe('');
+			expect(prompt.changes.length, `v${prompt.version}`).toBeLessThanOrEqual(
+				promptRule.properties.changes.maxLength
+			);
+			expect(prompt.changes, `v${prompt.version}`).not.toContain('\u2014');
+		}
+	});
+
+	it('every toy names a logged version that was live by the time it was published', () => {
+		for (const toy of toyboxManifest.toys) {
+			const prompt = TOY_PROMPTS.find(({ version }) => version === toy.prompt);
+			expect(prompt, `${toy.slug} needs a logged prompt version`).toBeDefined();
+			expect(isOnOrAfter(toy.date, prompt!.date), `${toy.slug} predates v${toy.prompt}`).toBe(true);
+		}
+	});
+
+	it('never go backwards from one toy to the next', () => {
+		const versions = toyboxManifest.toys.map(({ prompt }) => prompt);
+		expect(versions).toEqual([...versions].sort((a, b) => a - b));
+	});
+
+	it('looks up what a version changed', () => {
+		expect(promptChanges(1)).toBe(TOY_PROMPTS[0].changes);
+		expect(promptChanges(0)).toBeUndefined();
+	});
+
+	it('finds the version live at a given moment', () => {
+		const log = [
+			{ version: 1, date: '2026-12-09', changes: 'a' },
+			{ version: 2, date: '2026-12-11T22:52:02Z', changes: 'b' }
+		];
+		expect(promptVersionAt('2026-12-08T12:00:00Z', log)).toBeUndefined();
+		expect(promptVersionAt('2026-12-09T00:00:01Z', log)).toBe(1);
+		expect(promptVersionAt('2026-12-11T22:52:01Z', log)).toBe(1);
+		expect(promptVersionAt('2026-12-11T22:52:02Z', log)).toBe(2);
 	});
 });
 
