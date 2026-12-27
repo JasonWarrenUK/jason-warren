@@ -18,6 +18,7 @@
 		UNSTICKERED_LABEL,
 		currentToySlug,
 		describeWhen,
+		promptChanges,
 		toyDay,
 		toyImagePath,
 		toySticker,
@@ -146,7 +147,8 @@
 			>
 				{#snippet meta()}
 					<time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time>
-					{#if when}<span class="toy__when">When: {when}</span>{/if}
+					{#if when}<span class="toy__fact">When: {when}</span>{/if}
+					<span class="toy__fact">Prompt: v{toy.prompt}</span>
 				{/snippet}
 				{#snippet chips()}
 					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}
@@ -154,6 +156,10 @@
 				{/snippet}
 				{#snippet detail()}
 					<p>{toy.summary}</p>
+					<div class="toy__prompt">
+						<h3 class="toy__prompt-label">Prompt v{toy.prompt}</h3>
+						<p>{promptChanges(toy.prompt)}</p>
+					</div>
 				{/snippet}
 			</GalleryCard>
 		{/each}
@@ -205,8 +211,31 @@
 		outline-offset: 2px;
 	}
 
-	.toy__when {
+	.toy__fact {
 		display: block;
+	}
+
+	/* Marked off the way the experiments' commentary is. */
+	.toy__prompt {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding-left: var(--space-4);
+		border-left: 2px solid var(--color-accent);
+	}
+
+	.toy__prompt-label {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--color-accent-text);
+	}
+
+	.toy__prompt p {
+		font-size: var(--text-sm);
+		line-height: 1.65;
 	}
 
 	.toys {
