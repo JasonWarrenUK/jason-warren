@@ -433,6 +433,28 @@
 			"when": ["1945 to 1970", "1970 to 1991", "1991 to 2007", "2007 to Now"],
 			"imageAlt": "Title screen of Retrograde: the glowing amber title and the line To catch up, slow down on a starry black sky, a white capsule on a dashed amber orbit chasing a second craft on a cyan one above a dark green horizon, and the menu New flight programme, Lessons and How to play.",
 			"stinker": true
+		},
+		{
+			"slug": "star-path",
+			"title": "Star Path",
+			"url": "https://claude.ai/artifact/BpZ65LGJdCLfsiWyK4ZWts",
+			"date": "2026-12-26T22:36:32Z",
+			"summary": "Sail a Polynesian voyaging canoe to Tahiti, Hawaiʻi, Aotearoa or Rapa Nui with no compass or chart. Pick a star to steer by each night, fight for every mile east and guess where you are. At dawn the noddies fly away from land, so follow them and you'll miss it.",
+			"genres": ["Strategy", "Puzzle"],
+			"themes": ["Nature"],
+			"when": ["1970 to 1991", "1991 to 2007"],
+			"imageAlt": "Title screen of Star Path: the glowing gold title and the line No compass. No chart. Only the sky. over a dark blue sea at night, a twin-hulled canoe with two sails in silhouette, a bright star at the start of a dotted arc, and the menu New voyage, Lessons, How to play and Star book."
+		},
+		{
+			"slug": "wheel-thrown",
+			"title": "Wheel-Thrown",
+			"url": "https://claude.ai/artifact/Ki2rcAEmJnKh5FpeVW4iRq",
+			"date": "2026-12-27T04:43:22Z",
+			"summary": "Stop a Roman town in Britain forgetting how to make things, AD 400 to 600. Every craft needs customers inside the walls, but somebody has to farm and somebody has to look out for Saxons. Lose the potter and nobody gets a decent pot until about 720.",
+			"genres": ["Strategy"],
+			"themes": ["Technology"],
+			"when": ["500 BCE to 500 CE", "500 to 800 CE"],
+			"imageAlt": "Title screen of Wheel-Thrown: the dark brown title and the line Keep a Roman town's crafts alive, AD 400–600 over tan hills with a ringed hillfort, a broken wall, a hatched stone arch and a smoking orange kiln on green fields, and the menu New game, Today's town, Lessons and How to play."
 		}
 	]
 }
