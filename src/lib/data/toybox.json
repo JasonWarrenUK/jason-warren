@@ -456,7 +456,8 @@
 			"genres": ["Strategy"],
 			"themes": ["Economics"],
 			"when": ["500 BCE to 500 CE", "500 to 800 CE"],
-			"imageAlt": "Title screen of Wheel-Thrown: the dark brown title and the line Keep a Roman town's crafts alive, AD 400–600 over tan hills with a ringed hillfort, a broken wall, a hatched stone arch and a smoking orange kiln on green fields, and the menu New game, Today's town, Lessons and How to play."
+			"imageAlt": "Title screen of Wheel-Thrown: the dark brown title and the line Keep a Roman town's crafts alive, AD 400–600 over tan hills with a ringed hillfort, a broken wall, a hatched stone arch and a smoking orange kiln on green fields, and the menu New game, Today's town, Lessons and How to play.",
+			"banger": true
 		}
 	]
 }
