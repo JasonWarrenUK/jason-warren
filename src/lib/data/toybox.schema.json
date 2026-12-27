@@ -178,7 +178,7 @@
 			]
 		},
 		"Theme": {
-			"description": "What a toy is about. A closed list: if no theme fits honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). The time a toy belongs to is its `when`, never a reason for a theme. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions, `Scripts & Print` for how words get written down or set in type, `Tabletop Games` for toys about board, card or dice games, `Technology` for toys where what a real machine can and can't do sets the rules, and `Economics` for toys where who buys, who works and who eats decides what survives. No theme's toys may all sit inside another theme, and no toy may be retagged just to avoid that: ask Jason. Title case, with an ampersand for \"and\".",
+			"description": "What a toy is about. A closed list: if no theme fits honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). The time a toy belongs to is its `when`, never a reason for a theme. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions, `Scripts & Print` for how words get written down or set in type, `Tabletop Games` for toys about board, card or dice games, `Technology` for toys where what a real machine can and can't do sets the rules, `Economics` for toys where who buys, who works and who eats decides what survives, and `Anthropology` for how a people lives, moves and makes sense of the world. No theme's toys may all sit inside another theme, and no toy may be retagged just to avoid that: ask Jason. Title case, with an ampersand for \"and\".",
 			"enum": [
 				"Historiography",
 				"Mythology",
@@ -199,7 +199,8 @@
 				"Law",
 				"War",
 				"Technology",
-				"Economics"
+				"Economics",
+				"Anthropology"
 			]
 		}
 	}

@@ -52,7 +52,7 @@ export const toyFilterParams: readonly string[] = [...Object.values(groupingPara
 export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly string[] }> = [
 	{
 		label: 'History & Myth',
-		themes: ['Historiography', 'Mythology', 'Religion', 'Law', 'War', 'Economics']
+		themes: ['Historiography', 'Mythology', 'Religion', 'Law', 'War', 'Economics', 'Anthropology']
 	},
 	{ label: 'Words & Writing', themes: ['Linguistics', 'Scripts & Print', 'Literature'] },
 	{ label: 'Stage, Sound & Technology', themes: ['Theatre', 'Music', 'Colour', 'Technology'] },

@@ -100,7 +100,7 @@
 			"prompt": 1,
 			"summary": "Four invented languages, a few colour words each and a handful of questions to find where each word starts and stops before the speakers test you. Come back two generations later and predict what shifted. Built on World Color Survey data from 110 unwritten languages.",
 			"genres": ["Deduction"],
-			"themes": ["Linguistics", "Colour"],
+			"themes": ["Linguistics", "Colour", "Anthropology"],
 			"when": ["1970 to 1991"],
 			"imageAlt": "Title screen of Grue: the gradient title and Fieldwork in colour beside a tilted grid of colour chips with one language's word boundaries traced across it, and the menu Today's expedition, Random expedition, How to play and Logbook."
 		},
@@ -356,7 +356,7 @@
 			"prompt": 6,
 			"summary": "Be the folklore of one English parish from about 550 to the 1880s. Tell people the barrow has a dragon in it and they'll leave it alone; promise them gold and they'll turn up with shovels. Get your monuments past the plough, the Church and the Victorians.",
 			"genres": ["Strategy"],
-			"themes": ["Mythology"],
+			"themes": ["Mythology", "Anthropology"],
 			"when": [
 				"500 to 800 CE",
 				"800 to 1050 CE",
@@ -442,7 +442,7 @@
 			"prompt": 7,
 			"summary": "Sail a Polynesian voyaging canoe to Tahiti, Hawaiʻi, Aotearoa or Rapa Nui with no compass or chart. Pick a star to steer by each night, fight for every mile east and guess where you are. At dawn the noddies fly away from land, so follow them and you'll miss it.",
 			"genres": ["Strategy", "Puzzle"],
-			"themes": ["Nature"],
+			"themes": ["Anthropology", "Nature"],
 			"when": ["1200 to 1350"],
 			"imageAlt": "Title screen of Star Path: the glowing gold title and the line No compass. No chart. Only the sky. over a dark blue sea at night, a twin-hulled canoe with two sails in silhouette, a bright star at the start of a dotted arc, and the menu New voyage, Lessons, How to play and Star book."
 		},
