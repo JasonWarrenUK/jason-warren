@@ -6,8 +6,9 @@
 	 *
 	 * A longer period gets a taller row. The height follows the square root of
 	 * its length: drawn to scale, the Bronze Age would be over a hundred times
-	 * the height of 1991 to 2007. The rows before the year 1 are tinted, with a
-	 * heavy rule between them and the first CE row.
+	 * the height of 1991 to 2007. Each is a card of its own, like the
+	 * list page's rows, hung on a line down the left. Those before the year 1
+	 * are tinted, with a labelled break before the first CE one.
 	 *
 	 * The pictures are decoration. They favour toys that belong to few periods,
 	 * so one that spans most of history doesn't illustrate every row.
@@ -49,16 +50,15 @@
 
 <ol class="timeline" role="list">
 	{#each rows as { group, era, turnsToCe, height, pictured } (group.value)}
+		{#if turnsToCe}
+			<li class="turn" aria-hidden="true"><span>BCE</span><span>CE</span></li>
+		{/if}
 		<li
-			class="period"
+			class="period sticker"
 			class:period--bce={era === 'BCE'}
 			class:period--undated={era === undefined}
-			class:period--turn={turnsToCe}
 			style:--period-height={height}
 		>
-			{#if turnsToCe}
-				<p class="period__turn" aria-hidden="true"><span>BCE</span><span>CE</span></p>
-			{/if}
 			<div class="period__text">
 				<h2 class="period__label">
 					<a href="{base}/gallery/toybox/all{groupQuery(group)}" class="period__link"
@@ -85,17 +85,15 @@
 
 <style>
 	.timeline {
+		--gutter: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
 		list-style: none;
 		margin: 0;
-		padding: 0;
-		overflow: hidden;
-		border: var(--gallery-card-border);
-		border-radius: var(--gallery-card-radius);
-		background-color: var(--color-surface-raised);
-		box-shadow: 5px 5px 0 var(--gallery-sticker);
+		padding: 0 0 0 var(--gutter);
 	}
 
-	/* The line down the left, one stretch per row. */
 	.period {
 		--era: var(--gallery-sticker-2);
 		position: relative;
@@ -104,36 +102,34 @@
 		justify-content: space-between;
 		gap: var(--space-3);
 		min-height: var(--period-height, 3.5rem);
-		padding: var(--space-2) var(--space-2) var(--space-2) 2.75rem;
+		padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+		background-color: var(--color-surface-raised);
 	}
 
 	.period--bce {
 		--era: var(--gallery-sticker-3);
-		background-color: color-mix(in oklab, var(--era) 18%, transparent);
+		background-color: color-mix(in oklab, var(--era) 18%, var(--color-surface-raised));
 	}
 
-	.period + .period {
-		border-top: 1px solid var(--color-border);
-	}
-
-	.period.period--turn {
-		margin-top: 0;
-		border-top: 3px solid var(--gallery-ink);
-	}
-
+	/* The line down the gutter, one stretch per card and over the gap below. */
 	.period::before {
 		content: '';
 		position: absolute;
-		inset: -1px auto 0 1rem;
+		inset: 0.75rem auto calc(-1 * var(--space-3) - 1.25rem) calc(-1 * var(--gutter) + 2px);
 		width: 0.375rem;
 		background-color: var(--era);
 	}
 
+	.period:last-child::before {
+		bottom: 0;
+	}
+
+	/* The dot on it, where the period starts. */
 	.period::after {
 		content: '';
 		position: absolute;
-		top: 0.7rem;
-		left: 0.6875rem;
+		top: 0.6rem;
+		left: calc(-1 * var(--gutter) - 3px);
 		width: 1rem;
 		aspect-ratio: 1;
 		border: 3px solid var(--gallery-ink);
@@ -148,38 +144,28 @@
 
 	.period--undated::after {
 		border-style: dotted;
-		background-color: transparent;
+		background-color: var(--color-surface);
 	}
 
-	/* A label either side of the rule. */
-	.period__turn {
-		position: absolute;
-		top: 0;
-		right: var(--space-2);
-		margin: 0;
+	/* The break at the year 1: a label either side of a heavy rule. */
+	.turn {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		margin-left: calc(-1 * var(--gutter));
 		font-family: var(--font-mono);
-		font-size: var(--text-xs);
+		font-size: var(--text-sm);
 		font-weight: 700;
-		line-height: 1.5;
-		color: var(--color-text);
+		line-height: 1.6;
 	}
 
-	.period__turn span {
+	.turn::before {
+		content: '';
 		position: absolute;
-		right: 0;
-	}
-
-	.period__turn span:first-child {
-		bottom: 3px;
-	}
-
-	.period__turn span:last-child {
-		top: 0;
-	}
-
-	/* Room for the CE label above the pictures. */
-	.period--turn .period__shots {
-		margin-top: 0.9rem;
+		inset: calc(50% - 1.5px) 0 auto;
+		height: 3px;
+		background-color: var(--gallery-ink);
 	}
 
 	.period__label {
