@@ -9,8 +9,10 @@
  * why the counts in one grouping can add up to more than the whole box.
  */
 import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
+import type { FilterRowSpec } from './tag-filter.js';
 import {
 	BANGER_LABEL,
+	NO_DATE,
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
@@ -26,10 +28,10 @@ export const DEFAULT_GROUPING: ToyGrouping = 'sticker';
 
 /** The switch's choices, in order. */
 export const toyGroupings: ReadonlyArray<{ by: ToyGrouping; label: string }> = [
-	{ by: 'sticker', label: 'Sticker' },
+	{ by: 'sticker', label: 'Stickers' },
 	{ by: 'genre', label: 'Genre' },
 	{ by: 'subject', label: 'Subject' },
-	{ by: 'when', label: 'When' }
+	{ by: 'when', label: 'Period' }
 ];
 
 /** The filter row (URL param) each grouping selects on. */
@@ -184,4 +186,52 @@ export function groupForFilters(
 			({ by, value }) =>
 				groupingParams[by] === active[0] && value.toLowerCase() === selected[0].toLowerCase()
 		);
+}
+
+/** More filters than this and the heading stops listing them. */
+const HEADING_MAX = 3;
+
+/**
+ * The list page's heading for the reader's own filters: "Maths", or "Puzzle +
+ * Maths". A subject goes unsaid once one of its themes is picked, since the
+ * theme already says it. Undefined with nothing picked, or too much to list.
+ */
+export function filterHeading(
+	rows: ReadonlyArray<Pick<FilterRowSpec, 'param' | 'active'>>
+): string | undefined {
+	const themes = rows.find(({ param }) => param === 'themes')?.active ?? new Set<string>();
+	const implied = new Set(
+		TOY_SUBJECTS.filter((subject) => subject.themes.some((theme) => themes.has(theme))).map(
+			({ label }) => label
+		)
+	);
+	const picked = rows.flatMap(({ param, active }) =>
+		[...active].filter((value) => param !== groupingParams.subject || !implied.has(value))
+	);
+	return picked.length > 0 && picked.length <= HEADING_MAX ? picked.join(' + ') : undefined;
+}
+
+/** A period laid out for the timeline. */
+export interface TimelinePeriod {
+	/** How many years it covers; undefined for an open start or no date at all. */
+	years?: number;
+	/** How much of it falls before the year 1, from 0 to 1. */
+	bceShare: number;
+}
+
+/**
+ * Reads a period label ("500 BCE to 500 CE") as a length and a BCE share.
+ * `thisYear` stands in for "Now".
+ */
+export function measurePeriod(range: string, thisYear: number): TimelinePeriod {
+	if (range === NO_DATE) return { bceShare: 0 };
+	if (range.startsWith('Before ')) return { bceShare: range.endsWith('BCE') ? 1 : 0 };
+	const [from, to] = range.split(' to ');
+	const endsBce = to.endsWith('BCE');
+	// A start with no era of its own shares the end's: "3300 to 1200 BCE".
+	const startsBce = from.endsWith('BCE') || (endsBce && !from.endsWith('CE'));
+	const start = parseInt(from, 10) * (startsBce ? -1 : 1);
+	const end = to === 'Now' ? thisYear : parseInt(to, 10) * (endsBce ? -1 : 1);
+	const years = end - start;
+	return { years, bceShare: Math.min(1, Math.max(0, -start / years)) };
 }

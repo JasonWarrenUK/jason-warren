@@ -127,4 +127,16 @@
 		font-size: var(--text-sm);
 		color: var(--color-text-subtle);
 	}
+
+	/* Two across on a phone (see the toybox page). */
+	@media (max-width: 46.49rem) {
+		.tile__text {
+			gap: var(--space-1);
+			padding: var(--space-3);
+		}
+
+		.tile__label {
+			font-size: var(--text-base);
+		}
+	}
 </style>

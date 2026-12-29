@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { TOY_THEMES, getToysInDisplayOrder } from '$lib/data/toybox.js';
+import { NO_DATE, TOY_THEMES, TOY_WHENS, getToysInDisplayOrder } from '$lib/data/toybox.js';
 import { applyFacets } from './facets.js';
 import { decodeTagSet } from '$lib/url-state.js';
 import {
 	DEFAULT_GROUPING,
 	TOY_SUBJECTS,
+	filterHeading,
 	groupForFilters,
 	groupQuery,
 	groupToys,
+	measurePeriod,
 	parseGrouping,
 	toyFilterParams,
 	toyGroupings,
@@ -69,6 +71,44 @@ describe('groupForFilters', () => {
 			'by=genre'
 		])
 			expect(groupForFilters(new URLSearchParams(query)), query).toBeUndefined();
+	});
+});
+
+describe('filterHeading', () => {
+	const rows = (picks: Record<string, string[]>) =>
+		Object.entries(picks).map(([param, values]) => ({ param, active: new Set(values) }));
+
+	it('names what is picked', () => {
+		expect(filterHeading(rows({ themes: ['Maths'] }))).toBe('Maths');
+		expect(filterHeading(rows({ genres: ['Puzzle'], themes: ['Maths'] }))).toBe('Puzzle + Maths');
+	});
+
+	it('leaves out a subject its own theme already implies, and no other', () => {
+		const sorting = 'Numbers, Games & Sorting';
+		expect(filterHeading(rows({ subjects: [sorting], themes: ['Maths'] }))).toBe('Maths');
+		expect(filterHeading(rows({ subjects: [sorting], themes: ['War'] }))).toBe(`${sorting} + War`);
+	});
+
+	it('says nothing for no filters or too many to list', () => {
+		expect(filterHeading(rows({ genres: [] }))).toBeUndefined();
+		expect(filterHeading(rows({ genres: ['a', 'b'], when: ['c', 'd'] }))).toBeUndefined();
+	});
+});
+
+describe('measurePeriod', () => {
+	it('reads eras, including one only the end states', () => {
+		expect(measurePeriod('3300 to 1200 BCE', 2026)).toEqual({ years: 2100, bceShare: 1 });
+		expect(measurePeriod('500 BCE to 500 CE', 2026)).toEqual({ years: 1000, bceShare: 0.5 });
+		expect(measurePeriod('800 to 1050 CE', 2026)).toEqual({ years: 250, bceShare: 0 });
+		expect(measurePeriod('2007 to Now', 2026)).toEqual({ years: 19, bceShare: 0 });
+	});
+
+	it('gives every closed period on the list a positive length', () => {
+		for (const range of TOY_WHENS) {
+			const { years } = measurePeriod(range, 2026);
+			if (range === NO_DATE || range.startsWith('Before ')) expect(years, range).toBeUndefined();
+			else expect(years, range).toBeGreaterThan(0);
+		}
 	});
 });
 
