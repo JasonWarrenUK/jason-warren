@@ -164,6 +164,12 @@ async function main(): Promise<void> {
 		);
 	}
 
+	if (!entry.strapline) {
+		fail(
+			'the entry needs a strapline: what you do in the toy, at most 60 characters, no full stop (see toybox.schema.json)'
+		);
+	}
+
 	if (values.shot && entry.imageAlt === undefined) fail('a screenshot needs imageAlt');
 	if (!values.shot && entry.imageAlt !== undefined) fail('imageAlt needs a screenshot (--shot)');
 

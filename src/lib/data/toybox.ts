@@ -41,6 +41,8 @@ export interface Toy {
 	date: string;
 	/** The version of the nightly job's prompt it was first built from: one of TOY_PROMPTS. */
 	prompt: number;
+	/** What you do in it, in at most 60 characters: the closed card's only prose. */
+	strapline: string;
 	summary: string;
 	/** How it plays: one or two of TOY_GENRES. */
 	genres: string[];
@@ -168,6 +170,22 @@ export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
 	return list
 		.map((toy, index) => ({ toy, index }))
 		.sort((a, b) => stickerRank(a.toy) - stickerRank(b.toy) || newestFirst(a, b))
+		.map(({ toy }) => toy);
+}
+
+/** How the list page can be ordered: Jason's verdicts first, or purely by date. */
+export type ToyOrder = 'best' | 'newest';
+
+/** A `?sort=` value as an order; anything but "newest" is the default. */
+export function parseToyOrder(raw: string | null): ToyOrder {
+	return raw === 'newest' ? 'newest' : 'best';
+}
+
+/** Every toy newest first, whatever sticker it wears. */
+export function getToysNewestFirst(list: Toy[] = toys): Toy[] {
+	return list
+		.map((toy, index) => ({ toy, index }))
+		.sort(newestFirst)
 		.map(({ toy }) => toy);
 }
 

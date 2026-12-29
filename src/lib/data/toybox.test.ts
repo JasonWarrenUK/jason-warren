@@ -21,6 +21,7 @@ import {
 	currentToySlug,
 	describeWhen,
 	getToysInDisplayOrder,
+	getToysNewestFirst,
 	isOnOrAfter,
 	promptChanges,
 	promptVersionAt,
@@ -37,6 +38,7 @@ const slugPattern = new RegExp(toySchema.properties.slug.pattern);
 const urlPattern = new RegExp(toySchema.properties.url.pattern);
 const datePattern = new RegExp(toySchema.properties.date.pattern);
 const summaryMax = toySchema.properties.summary.maxLength;
+const straplineMax = toySchema.properties.strapline.maxLength;
 const genresRule = toySchema.properties.genres;
 const themesRule = toySchema.properties.themes;
 const whenRule = toySchema.properties.when;
@@ -130,6 +132,17 @@ describe('toybox.json schema conformance', () => {
 			expect(summary, String(toy.slug)).not.toContain('\u2014');
 		}
 	});
+
+	it(`straplines are fragments of at most ${straplineMax} characters`, () => {
+		for (const toy of toys) {
+			const strapline = toy.strapline as string;
+			expect(strapline.length, String(toy.slug)).toBeLessThanOrEqual(straplineMax);
+			expect(strapline, String(toy.slug)).not.toMatch(/\.$/);
+			expect(strapline, String(toy.slug)).not.toContain('\u2014');
+			expect(strapline.toLowerCase()).not.toBe((toy.title as string).toLowerCase());
+		}
+	});
+
 	it(`every toy has ${genresRule.minItems} to ${genresRule.maxItems} genres from the genre list`, () => {
 		for (const toy of toys) {
 			const genres = toy.genres as string[];
@@ -373,6 +386,15 @@ describe('getToysInDisplayOrder', () => {
 			'new-stinker',
 			'old-stinker'
 		]);
+	});
+
+	it('can ignore the stickers and go purely by date', () => {
+		const ordered = getToysNewestFirst([
+			toy('old', '2026-12-08', 'banger'),
+			toy('mid', '2026-12-09'),
+			toy('new', '2026-12-10', 'stinker')
+		]);
+		expect(ordered.map((t) => t.slug)).toEqual(['new', 'mid', 'old']);
 	});
 
 	it('orders same-day toys by time when both have one, whatever the file order', () => {

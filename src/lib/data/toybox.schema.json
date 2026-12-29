@@ -53,7 +53,18 @@
 		},
 		"Toy": {
 			"type": "object",
-			"required": ["slug", "title", "url", "date", "prompt", "summary", "genres", "themes", "when"],
+			"required": [
+				"slug",
+				"title",
+				"url",
+				"date",
+				"prompt",
+				"strapline",
+				"summary",
+				"genres",
+				"themes",
+				"when"
+			],
 			"additionalProperties": false,
 			"properties": {
 				"slug": {
@@ -90,6 +101,13 @@
 					"type": "integer",
 					"minimum": 1,
 					"description": "The version of the nightly job's prompt this toy was first built from, matching one in `prompts`. Later reworking by hand doesn't change it. toybox:add fills it in from the date."
+				},
+				"strapline": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 60,
+					"pattern": "[^.]$",
+					"description": "What you do in the toy, as a very short instruction: the only prose on the closed card, so it has to make sense to somebody who has never heard of the subject. No pun standing in for the description, no closing full stop, no em-dash; don't repeat the title."
 				},
 				"summary": {
 					"type": "string",
