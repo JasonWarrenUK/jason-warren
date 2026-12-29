@@ -90,7 +90,8 @@
 			"themes": ["Time", "Maths"],
 			"when": ["500 to 800 CE", "800 to 1050 CE"],
 			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons.",
-			"stinker": true
+			"stinker": true,
+			"reworked": true
 		},
 		{
 			"slug": "grue",
@@ -102,7 +103,8 @@
 			"genres": ["Deduction"],
 			"themes": ["Linguistics", "Colour", "Anthropology"],
 			"when": ["1970 to 1991"],
-			"imageAlt": "Title screen of Grue: the gradient title and Fieldwork in colour beside a tilted grid of colour chips with one language's word boundaries traced across it, and the menu Today's expedition, Random expedition, How to play and Logbook."
+			"imageAlt": "Title screen of Grue: the gradient title and Fieldwork in colour beside a tilted grid of colour chips with one language's word boundaries traced across it, and the menu Today's expedition, Random expedition, How to play and Logbook.",
+			"reworked": true
 		},
 		{
 			"slug": "the-lie-of-the-land",
@@ -114,7 +116,8 @@
 			"genres": ["Puzzle"],
 			"themes": ["Linguistics"],
 			"when": ["800 to 1050 CE"],
-			"imageAlt": "Title screen of The Lie of the Land: the title and The land is gone. The names kept it. over a painted countryside of woods, hills and a river past Hendon, Oakley, Ashford and Selby, above Survey today's county and Any county."
+			"imageAlt": "Title screen of The Lie of the Land: the title and The land is gone. The names kept it. over a painted countryside of woods, hills and a river past Hendon, Oakley, Ashford and Selby, above Survey today's county and Any county.",
+			"reworked": true
 		},
 		{
 			"slug": "three-times-nightly",
@@ -127,7 +130,8 @@
 			"themes": ["Theatre", "Time"],
 			"when": ["2007 to Now"],
 			"imageAlt": "Title screen of Three Times Nightly: red velvet curtains and gold lettering over a spotlit stage where the ribboned glass stands alone on a plinth, under One party. One poisoned glass. The same hour, three times.",
-			"stinker": true
+			"stinker": true,
+			"reworked": true
 		},
 		{
 			"slug": "ten-thousand-names",
@@ -394,7 +398,8 @@
 			"themes": ["Cryptography", "War", "Technology"],
 			"when": ["1914 to 1945"],
 			"imageAlt": "Title screen of Cover Story: the yellow stencilled title in a night sky, a pale moon to the right, a paper strip of cipher letters slung across the screen, black ships on the horizon, a small U-boat, and the menu New game, Lessons, How to play and Hut file.",
-			"banger": true
+			"banger": true,
+			"reworked": true
 		},
 		{
 			"slug": "out-of-sorts",
@@ -407,7 +412,8 @@
 			"themes": ["Scripts & Print", "Technology"],
 			"when": ["1500 to 1650"],
 			"imageAlt": "Title screen of Out of Sorts: the cream title in worn old type, printed sheets hung on a line, a wooden hand press on the left, a candle on a type case by a moonlit window on the right, and the menu New day at the shop, Lessons, How to play and The Chapel Book.",
-			"banger": true
+			"banger": true,
+			"reworked": true
 		},
 		{
 			"slug": "ultramarine",
