@@ -85,25 +85,25 @@ const stickerGroups: GroupSpec[] = [
 	{
 		by: 'sticker',
 		label: 'Certified Bangers',
-		pitch: 'The ones I’d actually make you play.',
+		pitch: 'Good enough to play even without caring about the underlying experiment',
 		value: BANGER_LABEL
 	},
 	{
 		by: 'sticker',
 		label: 'Director’s Cut',
-		pitch: 'The ones I couldn’t leave alone.',
+		pitch: 'Large amounts of human-led iteration after the initial result',
 		value: REWORKED_LABEL
 	},
 	{
 		by: 'sticker',
 		label: 'No Sticker',
-		pitch: 'Perfectly fine.',
+		pitch: 'Presented without comment, opinion or judgement',
 		value: UNSTICKERED_LABEL
 	},
 	{
 		by: 'sticker',
 		label: 'Proper Stinkers',
-		pitch: 'Kept for science.',
+		pitch: 'Unsuccessful as toys, but often pivotal for refining the toybox prompt',
 		value: STINKER_LABEL
 	}
 ];
