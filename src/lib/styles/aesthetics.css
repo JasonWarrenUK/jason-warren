@@ -94,11 +94,10 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	width: fit-content;
 	padding-inline: 0.15em;
 	margin-inline-start: -0.15em;
-	background-image: linear-gradient(
-		transparent 55%,
-		var(--gallery-highlight) 55% 88%,
-		transparent 88%
-	);
+	/* A solid band, placed: a gradient with transparent stops came out black in
+	   an iPhone's full-page screenshots (Jason, 29 Dec 2026). */
+	background: linear-gradient(var(--gallery-highlight), var(--gallery-highlight)) 0 82% / 100% 33%
+		no-repeat;
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
 }
