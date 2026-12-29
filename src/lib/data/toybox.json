@@ -423,7 +423,7 @@
 			"prompt": 6,
 			"summary": "Run a painter's workshop in Florence, Venice, Delft, London or Paris. Patrons pay for how bright it looks on the day; your fame is whatever's left of it now. Save up for the good blue, keep red lake out of the window light and never trust verdigris.",
 			"genres": ["Strategy"],
-			"themes": ["Colour", "Time"],
+			"themes": ["Art", "Colour", "Time"],
 			"when": ["1350 to 1500", "1500 to 1650", "1650 to 1760", "1760 to 1840", "1840 to 1914"],
 			"imageAlt": "Title screen of Ultramarine: the pale blue title on a dark studio, a shaft of dusty window light crossing an easel with a gold panel of a woman in a blue mantle and red dress, three dishes of pigment on a bench, and the menu New career, Lessons, How to play and The Pigment Book."
 		},
@@ -521,7 +521,7 @@
 			"prompt": 7,
 			"summary": "Carve Roman emperors out of the emperors before them. Marble's dear and they keep getting murdered, so fit each new face inside the last man's head; you can only ever cut stone off. Bury the ones the soldiers are after, and if a nose won't fit, there's always plaster.",
 			"genres": ["Puzzle", "Strategy"],
-			"themes": ["Historiography"],
+			"themes": ["Art", "Historiography"],
 			"when": ["500 BCE to 500 CE"],
 			"imageAlt": "Title screen of Any Resemblance: the white title and the line Every new emperor used to be somebody else. on a blue sky, a giant brown curly-haired stone head with a lined white face cut into its front, a carver in yellow on wooden scaffolding, and the menu New game, Lessons and How to play."
 		}
