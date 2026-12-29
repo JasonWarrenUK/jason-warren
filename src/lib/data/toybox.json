@@ -506,6 +506,18 @@
 			"themes": ["Technology"],
 			"when": ["1840 to 1914", "1914 to 1945"],
 			"imageAlt": "Title screen of Two Miles Down: the cream title on an orange sunset, a black paddle steamer with five funnels trailing an orange cable past a whale and along a bumpy brown sea bed, and the menu Lesson 1, New company, Today's company, Lessons, The Cable Book and How to play."
+		},
+		{
+			"slug": "any-resemblance",
+			"title": "Any Resemblance",
+			"url": "https://claude.ai/artifact/SeJkHv7BCZCWcWCHRxrT6B",
+			"date": "2026-12-29T04:37:57Z",
+			"prompt": 7,
+			"summary": "Carve Roman emperors out of the emperors before them. Marble's dear and they keep getting murdered, so fit each new face inside the last man's head; you can only ever cut stone off. Bury the ones the soldiers are after, and if a nose won't fit, there's always plaster.",
+			"genres": ["Puzzle", "Strategy"],
+			"themes": ["Historiography"],
+			"when": ["500 BCE to 500 CE"],
+			"imageAlt": "Title screen of Any Resemblance: the white title and the line Every new emperor used to be somebody else. on a blue sky, a giant brown curly-haired stone head with a lined white face cut into its front, a carver in yellow on wooden scaffolding, and the menu New game, Lessons and How to play."
 		}
 	]
 }
