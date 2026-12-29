@@ -16,6 +16,7 @@ import {
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_THEMES,
 	TOY_WHENS,
 	UNSTICKERED_LABEL,
 	toyStickers,
@@ -120,6 +121,27 @@ const subjectGroups: GroupSpec[] = TOY_SUBJECTS.map(({ label, themes }) => ({
 	value: label
 }));
 
+/** One subject's topic: a theme, and how many of the subject's toys carry it. */
+export interface ToyTopic {
+	label: string;
+	count: number;
+	query: string;
+}
+
+/** A subject group's themes that have toys, fullest first; empty for any other group. */
+export function groupTopics(group: Pick<ToyGroup, 'by' | 'label' | 'toys'>): ToyTopic[] {
+	if (group.by !== 'subject') return [];
+	const themes = TOY_SUBJECTS.find(({ label }) => label === group.label)?.themes ?? [];
+	return themes
+		.map((theme) => ({
+			label: theme,
+			count: group.toys.filter((toy) => toy.themes.includes(theme)).length,
+			query: `?${new URLSearchParams({ themes: encodeTagSet(new Set([theme])) ?? '' })}`
+		}))
+		.filter(({ count }) => count > 0)
+		.sort((a, b) => b.count - a.count);
+}
+
 const specs: Record<ToyGrouping, GroupSpec[]> = {
 	sticker: stickerGroups,
 	genre: valueGroups('genre', TOY_GENRES),
@@ -171,7 +193,8 @@ export function parseGrouping(raw: string | null): ToyGrouping {
 
 /**
  * The group a filtered URL shows, when its filters are exactly one group's.
- * Anything added or taken away is the reader's own filter, not a group.
+ * Anything added or taken away is the reader's own filter, not a group. A lone
+ * theme counts as part of the subject grouping, whose tiles link to it.
  */
 export function groupForFilters(
 	params: URLSearchParams
@@ -180,6 +203,8 @@ export function groupForFilters(
 	if (active.length !== 1) return undefined;
 	const selected = [...decodeTagSet(params.get(active[0]))];
 	if (selected.length !== 1) return undefined;
+	const theme = TOY_THEMES.find((name) => name.toLowerCase() === selected[0].toLowerCase());
+	if (active[0] === 'themes') return theme ? { by: 'subject', label: theme } : undefined;
 	return Object.values(specs)
 		.flat()
 		.find(

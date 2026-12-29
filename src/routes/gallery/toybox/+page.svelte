@@ -148,6 +148,8 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 		gap: var(--space-8);
+		/* An opened subject takes a whole row; later tiles fill what it left. */
+		grid-auto-flow: dense;
 	}
 
 	.why {

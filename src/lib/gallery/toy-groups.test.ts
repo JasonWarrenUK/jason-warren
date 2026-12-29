@@ -8,6 +8,7 @@ import {
 	filterHeading,
 	groupForFilters,
 	groupQuery,
+	groupTopics,
 	groupToys,
 	measurePeriod,
 	parseGrouping,
@@ -60,6 +61,13 @@ describe('groupForFilters', () => {
 		expect(groupForFilters(new URLSearchParams('banger=certified+banger'))?.by).toBe('sticker');
 	});
 
+	it('files a lone theme under subjects', () => {
+		expect(groupForFilters(new URLSearchParams('themes=maths'))).toEqual({
+			by: 'subject',
+			label: 'Maths'
+		});
+	});
+
 	it('is no group without filters, or once the reader changes them', () => {
 		for (const query of [
 			'',
@@ -71,6 +79,28 @@ describe('groupForFilters', () => {
 			'by=genre'
 		])
 			expect(groupForFilters(new URLSearchParams(query)), query).toBeUndefined();
+	});
+});
+
+describe('groupTopics', () => {
+	it('lists every theme a subject’s toys carry, each opening what it counts', () => {
+		for (const group of groupToys(toys, 'subject')) {
+			const topics = groupTopics(group);
+			expect(topics.length, group.label).toBeGreaterThan(0);
+			for (const { label, count, query } of topics) {
+				expect(new URLSearchParams(query).get('themes')).not.toBe('');
+				const picked = decodeTagSet(new URLSearchParams(query).get('themes'));
+				expect([...picked], label).toEqual([label]);
+				expect(
+					toys.filter((toy) => toy.themes.includes(label)),
+					label
+				).toHaveLength(count);
+			}
+		}
+	});
+
+	it('gives the other groupings none', () => {
+		for (const group of groupToys(toys, 'genre')) expect(groupTopics(group)).toEqual([]);
 	});
 });
 
