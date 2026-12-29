@@ -94,14 +94,8 @@
 	/* Two by two: four rooms never leave one alone on a row. */
 	.rooms {
 		display: grid;
-		grid-template-columns: 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--space-8);
-	}
-
-	@media (min-width: 44rem) {
-		.rooms {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
 	}
 
 	/* Every room reads its look from --livery-* (see $lib/livery). Only
@@ -197,6 +191,50 @@
 	.room[data-livery='explainers'] .room__pitch {
 		font-size: var(--text-lg);
 		line-height: 1.55;
+	}
+
+	/* Still two by two on a phone, with everything a size down to suit. */
+	@media (max-width: 46.49rem) {
+		.page {
+			gap: var(--space-6);
+			padding-top: var(--space-8);
+		}
+
+		.rooms {
+			gap: var(--space-5) var(--space-4);
+		}
+
+		.room__text,
+		.room[data-livery='explainers'] .room__text {
+			gap: var(--space-2);
+			padding: var(--space-3);
+		}
+
+		.room__label {
+			font-size: var(--text-lg);
+		}
+
+		.room[data-livery='explainers'] .room__label {
+			padding-bottom: var(--space-2);
+			font-size: var(--text-xl);
+		}
+
+		.room__pitch,
+		.room[data-livery='explainers'] .room__pitch {
+			font-size: var(--text-sm);
+			line-height: 1.4;
+		}
+
+		.room__count {
+			font-size: var(--text-xs);
+		}
+	}
+
+	/* "Experiments" has to fit on one line on the narrowest phones. */
+	@media (max-width: 23rem) {
+		.room__label {
+			font-size: var(--text-base);
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
