@@ -14,11 +14,15 @@
 	 * is disabled. A link carrying values no item has (a stale or
 	 * mistyped URL) is tidied once: those values are dropped from the URL.
 	 *
+	 * With `sheet`, a phone gets the rows in a pop-up sheet instead of in the
+	 * page (see FilterSheet); wider screens keep the disclosure.
+	 *
 	 * Clicking never reaches zero, but a link can ask for a combination no item
 	 * has, so an empty result gets a sentence and a way out, in the list's place.
 	 */
 	import type { Snippet } from 'svelte';
 	import FilterDisclosure from '$lib/components/gallery/FilterDisclosure.svelte';
+	import FilterSheet from '$lib/components/gallery/FilterSheet.svelte';
 	import TagFilter from '$lib/components/gallery/TagFilter.svelte';
 	import { encodeTagSet } from '$lib/url-state.js';
 	import { writeParam, writeParams } from '$lib/url-write.js';
@@ -32,11 +36,13 @@
 		noun: string;
 		/** Whether an active filter opens the rows (see FilterDisclosure). */
 		openWhenActive?: boolean;
+		/** Give phones the rows as a pop-up sheet. */
+		sheet?: boolean;
 		/** Extra controls beside the status line (the experiments sort). */
 		aside?: Snippet;
 	}
 
-	let { rows, shown, total, noun, openWhenActive = true, aside }: Props = $props();
+	let { rows, shown, total, noun, openWhenActive = true, sheet = false, aside }: Props = $props();
 
 	const activeCount = $derived(rows.reduce((sum, row) => sum + row.active.size, 0));
 
@@ -64,27 +70,34 @@
 	}
 </script>
 
-<div class="filter-panel">
-	<FilterDisclosure label="Filter" {activeCount} {openWhenActive}>
-		<div class="filter-panel__rows">
-			{#each rows as row (row.param)}
-				<TagFilter
-					label={row.label}
-					tags={row.counts}
-					active={row.active}
-					sections={row.sections}
-					ontoggle={(tag) => toggle(row, tag)}
-					collapsible={false}
-				/>
-			{/each}
-		</div>
-	</FilterDisclosure>
+<div class="filter-panel" class:filter-panel--sheet={sheet}>
+	<div class="filter-panel__inline">
+		<FilterDisclosure label="Filter" {activeCount} {openWhenActive}>
+			<div class="filter-panel__rows">
+				{#each rows as row (row.param)}
+					<TagFilter
+						label={row.label}
+						tags={row.counts}
+						active={row.active}
+						sections={row.sections}
+						ontoggle={(tag) => toggle(row, tag)}
+						collapsible={false}
+					/>
+				{/each}
+			</div>
+		</FilterDisclosure>
+	</div>
 	<div class="filter-panel__status">
+		{#if sheet}
+			<div class="filter-panel__sheet">
+				<FilterSheet {rows} {activeCount} {shown} {noun} ontoggle={toggle} onclear={clearAll} />
+			</div>
+		{/if}
 		<p aria-live="polite">
 			{#if activeCount > 0}
-				{shown} of {total} {noun}
+				{shown} of {total} <span class="filter-panel__noun">{noun}</span>
 			{:else}
-				All {total} {noun}
+				All {total} <span class="filter-panel__noun">{noun}</span>
 			{/if}
 		</p>
 		{#if activeCount > 0}
@@ -147,6 +160,34 @@
 
 	.filter-panel__clear:hover {
 		color: var(--color-primary);
+	}
+
+	.filter-panel__sheet {
+		display: none;
+	}
+
+	@media (max-width: 46.49rem) {
+		.filter-panel--sheet .filter-panel__inline {
+			display: none;
+		}
+
+		.filter-panel--sheet .filter-panel__sheet {
+			display: block;
+		}
+
+		.filter-panel--sheet .filter-panel__status {
+			align-items: center;
+		}
+
+		/* The order switch has to fit on the same line. */
+		.filter-panel--sheet .filter-panel__noun {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+
+		.filter-panel--sheet .filter-panel__clear {
+			min-height: 2.75rem;
+		}
 	}
 
 	.filter-panel__empty {

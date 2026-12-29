@@ -52,6 +52,8 @@ export interface FilterRowSpec {
 	unknown: string[];
 	/** Headings to sort the chips under; without them the row is one run of chips. */
 	sections?: FilterRowSection[];
+	/** The param of the broader row its sections belong under (see Facet.within). */
+	within?: string;
 }
 
 /** Counts for any string-list field, e.g. a toy's genres, via countTags. */
