@@ -35,6 +35,12 @@
 	 * Because the card can move down a row as it opens, it is scrolled back
 	 * into view.
 	 *
+	 * With `row`, a closed card on a phone is a compact row: the picture cropped
+	 * hard against the left edge, the words, then the main link (Jason, 29 Dec
+	 * 2026, once the toybox reached 37 cards and 26 screens). Its stickers
+	 * become small labels among the words. Opened, it turns back into the full
+	 * card, picture and stickers included.
+	 *
 	 * Arriving at #id (a "Same world as" link, a shared URL) opens the card.
 	 *
 	 * A corner sticker (the toybox's "Certified Banger", Jason, 12 Dec 2026)
@@ -96,6 +102,8 @@
 		cornerStickerTone?: 'praise' | 'scorn';
 		/** Words on a strip of tape across the face's top-left corner, e.g. "Director's Cut". */
 		tape?: string;
+		/** On a phone, show the closed card as a compact row. */
+		row?: boolean;
 		/** Everything the open card adds. */
 		detail: Snippet;
 	}
@@ -113,6 +121,7 @@
 		cornerSticker,
 		cornerStickerTone = 'praise',
 		tape,
+		row = false,
 		detail
 	}: Props = $props();
 
@@ -169,7 +178,13 @@
 	});
 </script>
 
-<li class="gcard sticker" class:gcard--open={open} {id} bind:this={card}>
+<li
+	class="gcard sticker"
+	class:gcard--open={open}
+	class:gcard--row={row && !open}
+	{id}
+	bind:this={card}
+>
 	<div class="gcard__face">
 		{#if image}
 			<img
@@ -557,6 +572,135 @@
 			border-top: 0;
 			border-left: 1px dashed var(--color-border);
 			padding-top: var(--space-5);
+		}
+	}
+
+	/* The compact row. One column of cards starts below 46.5rem; from there up the
+	   grid has room for two and the full cards come back. The extra classes
+	   outrank the sticker shop's own card rules in aesthetics.css. */
+	@media (max-width: 46.49rem) {
+		.gcard.gcard--row.sticker.sticker {
+			--row-shot: 6rem;
+			border-radius: var(--radius-md);
+			box-shadow: 4px 4px 0 var(--sticker-pop, var(--color-border-strong));
+			transform: none;
+		}
+
+		.gcard--row .gcard__face {
+			min-height: 6.25rem;
+			padding-left: var(--row-shot);
+		}
+
+		.gcard--row.sticker .gcard__shot.sticker__shot.sticker__shot {
+			position: absolute;
+			inset: 0 auto 0 0;
+			width: var(--row-shot);
+			height: 100%;
+			aspect-ratio: auto;
+			object-position: center;
+			border-bottom: 0;
+			border-right: 2px solid var(--color-border-strong);
+		}
+
+		.gcard--row .gcard__body {
+			flex: 1;
+			flex-flow: row wrap;
+			align-content: center;
+			align-items: center;
+			gap: var(--space-1);
+			padding: var(--space-2) 4.375rem var(--space-2) 0.625rem;
+		}
+
+		.gcard--row .gcard__title,
+		.gcard--row .gcard__strapline {
+			flex: 0 0 100%;
+		}
+
+		.gcard--row .gcard__title {
+			font-size: var(--text-base);
+		}
+
+		.gcard--row .gcard__strapline {
+			line-height: 1.3;
+		}
+
+		/* Read after the title, shown after the strapline. */
+		.gcard--row :is(.gcard__corner, .gcard__tape) {
+			order: 1;
+		}
+
+		.gcard--row.sticker .gcard__corner.gcard__corner.gcard__corner,
+		.gcard--row.sticker .gcard__tape.gcard__tape.gcard__tape {
+			position: static;
+			display: block;
+			width: auto;
+			aspect-ratio: auto;
+			padding: 1px 0.375rem;
+			white-space: nowrap;
+			transform: none;
+			clip-path: none;
+			filter: none;
+			border: 1.5px solid var(--color-border-strong);
+			border-radius: var(--radius-full);
+			box-shadow: none;
+			font-size: 0.6875rem;
+			line-height: 1.4;
+			letter-spacing: 0;
+			text-transform: none;
+		}
+
+		.gcard--row.sticker .gcard__tape.gcard__tape.gcard__tape {
+			border-radius: 2px;
+		}
+
+		.gcard--row .gcard__corner::before,
+		.gcard--row .gcard__corner::after {
+			content: none;
+		}
+
+		.gcard--row .gcard__fumes {
+			display: none;
+		}
+
+		/* Each chip flows on from the sticker labels rather than starting a line. */
+		.gcard--row .gcard__chips {
+			display: contents;
+		}
+
+		.gcard--row .gcard__chips :global(.tag-chip) {
+			order: 1;
+		}
+
+		/* Play sits centred at the right, the expand hint tucked under it. */
+		.gcard--row .gcard__foot {
+			position: absolute;
+			inset: 0 0.375rem 0 auto;
+			flex-flow: column;
+			justify-content: center;
+			gap: var(--space-1);
+			padding: 0;
+			pointer-events: none;
+		}
+
+		.gcard--row .gcard__action {
+			pointer-events: auto;
+		}
+
+		.gcard--row .gcard__action :global(.card-actions__main) {
+			min-height: 2.75rem;
+			padding-inline: var(--space-3);
+		}
+
+		.gcard--row .gcard__hint {
+			margin: 0;
+			font-size: 0.6875rem;
+			letter-spacing: 0;
+		}
+	}
+
+	@media (max-width: 22rem) {
+		.gcard.gcard--row.sticker.sticker {
+			--row-shot: 4.5rem;
 		}
 	}
 

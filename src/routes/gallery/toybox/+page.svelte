@@ -5,13 +5,16 @@
 	import { page } from '$app/stores';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import GroupBySwitch from '$lib/components/gallery/GroupBySwitch.svelte';
+	import ToyFeature from '$lib/components/gallery/ToyFeature.svelte';
 	import ToyGroupTile from '$lib/components/gallery/ToyGroupTile.svelte';
+	import ToyTimeline from '$lib/components/gallery/ToyTimeline.svelte';
 	import {
 		DEFAULT_GROUPING,
 		groupToys,
 		parseGrouping,
 		toyFilterParams
 	} from '$lib/gallery/toy-groups.js';
+	import { getToysNewestFirst } from '$lib/data/toybox.js';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -39,6 +42,9 @@
 	const by = $derived(
 		hydrated ? parseGrouping($page.url.searchParams.get('by')) : DEFAULT_GROUPING
 	);
+	const newest = $derived(getToysNewestFirst(data.toys)[0]);
+	// On a phone the second paragraph waits behind this; wider, it always shows.
+	let whyOpen = $state(false);
 	const groups = $derived(groupToys(data.toys, by));
 </script>
 
@@ -54,19 +60,37 @@
 		<p class="page__intro">
 			I wrote a scheduled Claude job that builds a small browser toy overnight and publishes it as
 			an artifact.
+			<button
+				type="button"
+				class="why"
+				aria-expanded={whyOpen}
+				aria-controls="toybox-why"
+				onclick={() => (whyOpen = !whyOpen)}>Why?</button
+			>
 		</p>
-		<p class="page__intro">
+		<p class="page__intro" class:page__intro--folded={!whyOpen} id="toybox-why">
 			This is mostly just an ongoing experiment for me to see how far I can encode my taste within a
 			model, and to what extent I can push an unattended run towards a holistic interpretation of
 			intent.
 		</p>
 	</header>
 
-	<GroupBySwitch current={by} />
+	<div class="newest"><ToyFeature toy={newest} /></div>
+
+	<GroupBySwitch current={by} total={data.toys.length} />
 
 	<!-- Keyed, so switching never leaves one group's pictures on another's tile. -->
 	{#key by}
-		<ul class="groups" class:groups--pairs={groups.length === 4} role="list">
+		<!-- Periods are a timeline on a phone and tiles anywhere wider. -->
+		{#if by === 'when'}
+			<div class="timeline"><ToyTimeline {groups} /></div>
+		{/if}
+		<ul
+			class="groups"
+			class:groups--wide={by === 'when'}
+			class:groups--pairs={groups.length === 4}
+			role="list"
+		>
 			{#each groups as group (group.label)}
 				<ToyGroupTile {group} />
 			{/each}
@@ -124,6 +148,75 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 		gap: var(--space-8);
+		/* An opened subject takes a whole row; later tiles fill what it left. */
+		grid-auto-flow: dense;
+	}
+
+	.why {
+		display: none;
+		padding: 0 var(--space-1);
+		font: inherit;
+		font-weight: 600;
+		color: var(--color-primary-text);
+		background: none;
+		border: 0;
+		text-decoration: underline double var(--gallery-sticker) 3px;
+		text-underline-offset: 4px;
+		cursor: pointer;
+	}
+
+	.why:focus-visible {
+		outline: 2px solid var(--color-primary-text);
+		outline-offset: 2px;
+	}
+
+	.timeline,
+	.newest {
+		display: none;
+	}
+
+	@media (max-width: 46.49rem) {
+		.page {
+			gap: var(--space-5);
+			padding-top: var(--space-8);
+		}
+
+		.page__header {
+			padding-bottom: 0;
+			border-bottom: 0;
+		}
+
+		.page__intro {
+			font-size: var(--text-base);
+			line-height: 1.5;
+		}
+
+		.page__intro--folded {
+			display: none;
+		}
+
+		.why {
+			display: inline;
+		}
+
+		.timeline,
+		.newest {
+			display: block;
+		}
+
+		.groups {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--space-5) var(--space-4);
+		}
+
+		/* An odd one out takes the whole row rather than half of it. */
+		.groups > :global(:last-child:nth-child(odd)) {
+			grid-column: 1 / -1;
+		}
+
+		.groups--wide {
+			display: none;
+		}
 	}
 
 	/* Two by two: four tiles never leave one alone on a row. */

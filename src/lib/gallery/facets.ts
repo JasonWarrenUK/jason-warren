@@ -35,6 +35,12 @@ export interface Facet<T> {
 	order?: string[];
 	/** Headings to sort the chips under. Every value belongs to one. */
 	sections?: FilterRowSection[];
+	/**
+	 * The param of a broader row whose values are this row's section headings.
+	 * The phone sheet then tucks each section under its heading's chip rather
+	 * than laying every chip out at once.
+	 */
+	within?: string;
 }
 
 export interface FacetResult<T> {
@@ -86,7 +92,8 @@ export function applyFacets<T>(
 			counts,
 			active,
 			unknown,
-			sections: facet.sections
+			sections: facet.sections,
+			within: facet.within
 		};
 	});
 

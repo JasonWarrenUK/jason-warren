@@ -56,6 +56,8 @@
 	const filtered = $derived(applyFacets(data.experiments, facets, readParam));
 	const visibleExperiments = $derived(orderExperiments(filtered.visible, order));
 
+	const yearOf = ({ month }: Experiment): string => month.slice(0, 4);
+
 	function setOrder(next: ExperimentOrder): void {
 		writeParam('sort', next === 'oldest' ? null : next);
 	}
@@ -118,6 +120,7 @@
 		shown={visibleExperiments.length}
 		total={data.experiments.length}
 		noun="experiments"
+		sheet
 	>
 		{#snippet aside()}
 			<div class="order" role="group" aria-label="Order">
@@ -138,11 +141,18 @@
 	</FilterPanel>
 
 	<ol class="experiments" reversed={order === 'newest'}>
-		{#each visibleExperiments as experiment (experiment.slug)}
+		{#each visibleExperiments as experiment, index (experiment.slug)}
+			{@const year = yearOf(experiment)}
+			<!-- A phone's list is a timeline: each year is marked on the line down its
+			     left. Wider, the cards are a grid and carry their own dates. -->
+			{#if index === 0 || yearOf(visibleExperiments[index - 1]) !== year}
+				<li class="year" role="presentation"><p class="year__label">{year}</p></li>
+			{/if}
 			<GalleryCard
 				id={experiment.slug}
 				title={experiment.title}
 				strapline={experiment.strapline}
+				row
 				action={actionsFor(experiment)[0]}
 				collaborators={experiment.collaborators}
 				image={experiment.imageAlt
@@ -300,5 +310,61 @@
 	.order__option:focus-visible {
 		outline: 2px solid var(--color-primary-text);
 		outline-offset: -2px;
+	}
+	.year {
+		display: none;
+	}
+
+	@media (max-width: 46.49rem) {
+		.page {
+			gap: var(--space-8);
+			padding-top: var(--space-8);
+		}
+
+		/* The line, as on the toybox's periods. */
+		.experiments {
+			--line: 0.375rem;
+			--gutter: 1.5rem;
+			position: relative;
+			gap: var(--space-3);
+			padding-left: var(--gutter);
+		}
+
+		.experiments::before {
+			content: '';
+			position: absolute;
+			inset: 0.75rem auto 0 0.3125rem;
+			width: var(--line);
+			background-color: var(--gallery-sticker-2);
+		}
+
+		.year {
+			display: block;
+			position: relative;
+		}
+
+		.year:not(:first-child) {
+			margin-top: var(--space-3);
+		}
+
+		.year__label {
+			margin: 0;
+			font-size: var(--text-xl);
+			font-weight: 700;
+			line-height: 1.3;
+			color: var(--color-text);
+		}
+
+		.year::before {
+			content: '';
+			position: absolute;
+			top: 0.35rem;
+			left: calc(-1 * var(--gutter));
+			width: 1rem;
+			aspect-ratio: 1;
+			border: 3px solid var(--gallery-ink);
+			border-radius: 50%;
+			background-color: var(--gallery-sun);
+		}
 	}
 </style>

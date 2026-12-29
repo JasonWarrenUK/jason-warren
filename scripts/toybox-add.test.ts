@@ -61,6 +61,7 @@ describe('normaliseEntry key order', () => {
 				themes: ['x', 'y'],
 				genres: ['z'],
 				summary: 's',
+				strapline: 'l',
 				url: 'u',
 				title: 't',
 				formerSlugs: ['y'],

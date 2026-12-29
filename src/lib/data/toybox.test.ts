@@ -21,8 +21,12 @@ import {
 	currentToySlug,
 	describeWhen,
 	getToysInDisplayOrder,
+	getToysNewestFirst,
 	isOnOrAfter,
 	promptChanges,
+	promptLabel,
+	promptTextLoader,
+	promptToys,
 	promptVersionAt,
 	toyImagePath,
 	type Toy
@@ -37,6 +41,7 @@ const slugPattern = new RegExp(toySchema.properties.slug.pattern);
 const urlPattern = new RegExp(toySchema.properties.url.pattern);
 const datePattern = new RegExp(toySchema.properties.date.pattern);
 const summaryMax = toySchema.properties.summary.maxLength;
+const straplineMax = toySchema.properties.strapline.maxLength;
 const genresRule = toySchema.properties.genres;
 const themesRule = toySchema.properties.themes;
 const whenRule = toySchema.properties.when;
@@ -130,6 +135,17 @@ describe('toybox.json schema conformance', () => {
 			expect(summary, String(toy.slug)).not.toContain('\u2014');
 		}
 	});
+
+	it(`straplines are fragments of at most ${straplineMax} characters`, () => {
+		for (const toy of toys) {
+			const strapline = toy.strapline as string;
+			expect(strapline.length, String(toy.slug)).toBeLessThanOrEqual(straplineMax);
+			expect(strapline, String(toy.slug)).not.toMatch(/\.$/);
+			expect(strapline, String(toy.slug)).not.toContain('\u2014');
+			expect(strapline.toLowerCase()).not.toBe((toy.title as string).toLowerCase());
+		}
+	});
+
 	it(`every toy has ${genresRule.minItems} to ${genresRule.maxItems} genres from the genre list`, () => {
 		for (const toy of toys) {
 			const genres = toy.genres as string[];
@@ -239,7 +255,12 @@ describe('prompt versions', () => {
 
 	it('carry a short precis and nothing else', () => {
 		for (const prompt of TOY_PROMPTS) {
-			expect(Object.keys(prompt).sort()).toEqual([...promptRule.required].sort());
+			expect(Object.keys(promptRule.properties)).toEqual(
+				expect.arrayContaining(Object.keys(prompt))
+			);
+			if (prompt.title !== undefined) {
+				expect(prompt.title.length).toBeLessThanOrEqual(promptRule.properties.title.maxLength);
+			}
 			expect(prompt.changes.trim(), `v${prompt.version}`).not.toBe('');
 			expect(prompt.changes.length, `v${prompt.version}`).toBeLessThanOrEqual(
 				promptRule.properties.changes.maxLength
@@ -259,6 +280,29 @@ describe('prompt versions', () => {
 	it('never go backwards from one toy to the next', () => {
 		const versions = toyboxManifest.toys.map(({ prompt }) => prompt);
 		expect(versions).toEqual([...versions].sort((a, b) => a - b));
+	});
+
+	it('names a version by number until it has a title', () => {
+		expect(promptLabel({ version: 6, title: 'Still Fun' })).toBe('v6: Still Fun');
+		expect(promptLabel({ version: 8 })).toBe('v8');
+	});
+
+	it('names the toys either side of a version', () => {
+		const titles = (version: number): (string | undefined)[] => {
+			const { inResponseTo, first } = promptToys(version);
+			return [inResponseTo?.title, first?.title];
+		};
+		expect(titles(1)).toEqual([undefined, toyboxManifest.toys[0].title]);
+		expect(titles(7)[0]).toBe('Retrograde');
+		expect(titles(0)).toEqual([undefined, undefined]);
+	});
+
+	it('keeps the full text of every version so far, and none for an unknown one', async () => {
+		for (const { version } of TOY_PROMPTS.slice(0, 7)) {
+			const text = await promptTextLoader(version)?.();
+			expect(text?.length, `v${version}`).toBeGreaterThan(1000);
+		}
+		expect(promptTextLoader(0)).toBeUndefined();
 	});
 
 	it('looks up what a version changed', () => {
@@ -288,9 +332,10 @@ describe('describeWhen', () => {
 	it('joins neighbouring ranges and keeps separate ones apart', () => {
 		expect(when('500 to 800 CE', '800 to 1050 CE')).toBe('500 to 1050 CE');
 		expect(when('3300 to 1200 BCE', '1200 to 500 BCE')).toBe('3300 to 500 BCE');
-		expect(when('1200 to 500 BCE', '500 BCE to 500 CE', '500 to 800 CE')).toBe(
+		expect(when('1200 to 500 BCE', '500 to 1 BCE', '1 to 500 CE', '500 to 800 CE')).toBe(
 			'1200 BCE to 800 CE'
 		);
+		expect(when('500 to 1 BCE', '1 to 500 CE')).toBe('500 BCE to 500 CE');
 		expect(when('800 to 1050 CE', '1050 to 1200')).toBe('800 CE to 1200');
 		expect(when('1050 to 1200', '1914 to 1945')).toBe('1050 to 1200, 1914 to 1945');
 		expect(when('Before 3300 BCE', '3300 to 1200 BCE')).toBe('Before 1200 BCE');
@@ -373,6 +418,15 @@ describe('getToysInDisplayOrder', () => {
 			'new-stinker',
 			'old-stinker'
 		]);
+	});
+
+	it('can ignore the stickers and go purely by date', () => {
+		const ordered = getToysNewestFirst([
+			toy('old', '2026-12-08', 'banger'),
+			toy('mid', '2026-12-09'),
+			toy('new', '2026-12-10', 'stinker')
+		]);
+		expect(ordered.map((t) => t.slug)).toEqual(['new', 'mid', 'old']);
 	});
 
 	it('orders same-day toys by time when both have one, whatever the file order', () => {

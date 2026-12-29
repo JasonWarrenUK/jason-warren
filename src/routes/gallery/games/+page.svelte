@@ -87,7 +87,7 @@
 		<p class="page__intro">All free, mostly unfinished, all completely commercially DOA.</p>
 	</header>
 
-	<FilterPanel rows={filtered.rows} shown={shownCount} total={allGames.length} noun="games" />
+	<FilterPanel rows={filtered.rows} shown={shownCount} total={allGames.length} noun="games" sheet />
 
 	{#each visibleGroups as { section, games, latest } (section.id)}
 		<section class="group" aria-labelledby="{section.id}-heading">
@@ -108,6 +108,7 @@
 						action={actionsFor(game)[0]}
 						collaborators={game.collaborators}
 						level={3}
+						row
 						image={{
 							src: `${base}${game.imageSrc}`,
 							alt: game.imageAlt,
@@ -254,5 +255,16 @@
 	.link:focus-visible {
 		outline: 2px solid var(--color-primary-text);
 		outline-offset: 2px;
+	}
+	/* Compact rows on a phone (GalleryCard's `row`), so they sit closer. */
+	@media (max-width: 46.49rem) {
+		.page {
+			gap: var(--space-8);
+			padding-top: var(--space-8);
+		}
+
+		.games {
+			gap: var(--space-3);
+		}
 	}
 </style>

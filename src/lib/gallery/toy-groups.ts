@@ -9,27 +9,33 @@
  * why the counts in one grouping can add up to more than the whole box.
  */
 import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
+import type { FilterRowSpec } from './tag-filter.js';
 import {
 	BANGER_LABEL,
+	NO_DATE,
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_PROMPTS,
+	TOY_THEMES,
 	TOY_WHENS,
 	UNSTICKERED_LABEL,
 	toyStickers,
+	promptLabel,
 	type Toy
 } from '$lib/data/toybox.js';
 
-export type ToyGrouping = 'sticker' | 'genre' | 'subject' | 'when';
+export type ToyGrouping = 'sticker' | 'genre' | 'subject' | 'when' | 'prompt';
 
 export const DEFAULT_GROUPING: ToyGrouping = 'sticker';
 
 /** The switch's choices, in order. */
 export const toyGroupings: ReadonlyArray<{ by: ToyGrouping; label: string }> = [
-	{ by: 'sticker', label: 'Sticker' },
+	{ by: 'sticker', label: 'Stickers' },
 	{ by: 'genre', label: 'Genre' },
 	{ by: 'subject', label: 'Subject' },
-	{ by: 'when', label: 'When' }
+	{ by: 'when', label: 'Period' },
+	{ by: 'prompt', label: 'Prompt' }
 ];
 
 /** The filter row (URL param) each grouping selects on. */
@@ -37,7 +43,8 @@ const groupingParams: Record<ToyGrouping, string> = {
 	sticker: 'banger',
 	genre: 'genres',
 	subject: 'subjects',
-	when: 'when'
+	when: 'when',
+	prompt: 'prompt'
 };
 
 /** Every filter row on the list page. Themes are a filter only, not a grouping. */
@@ -83,25 +90,25 @@ const stickerGroups: GroupSpec[] = [
 	{
 		by: 'sticker',
 		label: 'Certified Bangers',
-		pitch: 'The ones I’d actually make you play.',
+		pitch: 'Good enough to play even without caring about the underlying experiment',
 		value: BANGER_LABEL
 	},
 	{
 		by: 'sticker',
 		label: 'Director’s Cut',
-		pitch: 'The ones I couldn’t leave alone.',
+		pitch: 'Large amounts of human-led iteration after the initial result',
 		value: REWORKED_LABEL
 	},
 	{
 		by: 'sticker',
 		label: 'No Sticker',
-		pitch: 'Perfectly fine.',
+		pitch: 'Presented without comment, opinion or judgement',
 		value: UNSTICKERED_LABEL
 	},
 	{
 		by: 'sticker',
 		label: 'Proper Stinkers',
-		pitch: 'Kept for science.',
+		pitch: 'Unsuccessful as toys, but often pivotal for refining the toybox prompt',
 		value: STINKER_LABEL
 	}
 ];
@@ -118,11 +125,38 @@ const subjectGroups: GroupSpec[] = TOY_SUBJECTS.map(({ label, themes }) => ({
 	value: label
 }));
 
+/** One subject's topic: a theme, and how many of the subject's toys carry it. */
+export interface ToyTopic {
+	label: string;
+	count: number;
+	query: string;
+}
+
+/** A subject group's themes that have toys, fullest first; empty for any other group. */
+export function groupTopics(group: Pick<ToyGroup, 'by' | 'label' | 'toys'>): ToyTopic[] {
+	if (group.by !== 'subject') return [];
+	const themes = TOY_SUBJECTS.find(({ label }) => label === group.label)?.themes ?? [];
+	return themes
+		.map((theme) => ({
+			label: theme,
+			count: group.toys.filter((toy) => toy.themes.includes(theme)).length,
+			query: `?${new URLSearchParams({ themes: encodeTagSet(new Set([theme])) ?? '' })}`
+		}))
+		.filter(({ count }) => count > 0)
+		.sort((a, b) => b.count - a.count);
+}
+
 const specs: Record<ToyGrouping, GroupSpec[]> = {
 	sticker: stickerGroups,
 	genre: valueGroups('genre', TOY_GENRES),
 	subject: subjectGroups,
-	when: valueGroups('when', TOY_WHENS)
+	when: valueGroups('when', TOY_WHENS),
+	prompt: TOY_PROMPTS.map((prompt) => ({
+		by: 'prompt',
+		label: promptLabel(prompt),
+		pitch: prompt.changes,
+		value: `v${prompt.version}`
+	}))
 };
 
 /** The values a toy carries for a grouping's filter row. */
@@ -138,12 +172,14 @@ export function toyValues(toy: Toy, by: ToyGrouping): string[] {
 			).map(({ label }) => label);
 		case 'when':
 			return toy.when;
+		case 'prompt':
+			return [`v${toy.prompt}`];
 	}
 }
 
 /**
  * One grouping's groups, leaving out any with no toys. Genres run fullest
- * first; the rest keep their list's order (oldest first for when).
+ * first; the rest keep their list's order (oldest first for when and prompt).
  */
 export function groupToys(toys: Toy[], by: ToyGrouping): ToyGroup[] {
 	const groups = specs[by]
@@ -169,7 +205,8 @@ export function parseGrouping(raw: string | null): ToyGrouping {
 
 /**
  * The group a filtered URL shows, when its filters are exactly one group's.
- * Anything added or taken away is the reader's own filter, not a group.
+ * Anything added or taken away is the reader's own filter, not a group. A lone
+ * theme counts as part of the subject grouping, whose tiles link to it.
  */
 export function groupForFilters(
 	params: URLSearchParams
@@ -178,10 +215,56 @@ export function groupForFilters(
 	if (active.length !== 1) return undefined;
 	const selected = [...decodeTagSet(params.get(active[0]))];
 	if (selected.length !== 1) return undefined;
+	const theme = TOY_THEMES.find((name) => name.toLowerCase() === selected[0].toLowerCase());
+	if (active[0] === 'themes') return theme ? { by: 'subject', label: theme } : undefined;
 	return Object.values(specs)
 		.flat()
 		.find(
 			({ by, value }) =>
 				groupingParams[by] === active[0] && value.toLowerCase() === selected[0].toLowerCase()
 		);
+}
+
+/** More filters than this and the heading stops listing them. */
+const HEADING_MAX = 3;
+
+/**
+ * The list page's heading for the reader's own filters: "Maths", or "Design +
+ * Maths". A subject goes unsaid once one of its themes is picked, since the
+ * theme already says it. Undefined with nothing picked, or too much to list.
+ */
+export function filterHeading(
+	rows: ReadonlyArray<Pick<FilterRowSpec, 'param' | 'active'>>
+): string | undefined {
+	const themes = rows.find(({ param }) => param === 'themes')?.active ?? new Set<string>();
+	const implied = new Set(
+		TOY_SUBJECTS.filter((subject) => subject.themes.some((theme) => themes.has(theme))).map(
+			({ label }) => label
+		)
+	);
+	const picked = rows.flatMap(({ param, active }) =>
+		[...active].filter((value) => param !== groupingParams.subject || !implied.has(value))
+	);
+	return picked.length > 0 && picked.length <= HEADING_MAX ? picked.join(' + ') : undefined;
+}
+
+/** A period laid out for the timeline. */
+export interface TimelinePeriod {
+	/** How many years it covers; undefined for an open start or no date at all. */
+	years?: number;
+	era?: 'BCE' | 'CE';
+}
+
+/**
+ * Reads a period label ("500 to 1 BCE") as a length and an era. No range on
+ * the list straddles the two. `thisYear` stands in for "Now".
+ */
+export function measurePeriod(range: string, thisYear: number): TimelinePeriod {
+	if (range === NO_DATE) return {};
+	const era = range.endsWith('BCE') ? 'BCE' : 'CE';
+	if (range.startsWith('Before ')) return { era };
+	const [start, end] = range
+		.split(' to ')
+		.map((year) => (year === 'Now' ? thisYear : parseInt(year, 10)));
+	return { years: Math.abs(end - start), era };
 }

@@ -59,6 +59,14 @@ export function ruleJasonWarren(root: string, entries: RuledEntry[]): void {
 		const test = 'toybox.test.ts';
 		if (toyRequired.includes(field) || field === 'imageAlt')
 			add(entry, { id: 'non-empty', level: F, test });
+		if (field === 'strapline') {
+			add(
+				entry,
+				{ id: 'max-chars', level: F, n: toyProps.strapline.maxLength, test },
+				{ id: 'no-final-stop', level: F, test },
+				{ id: 'no-em-dash', level: F, test }
+			);
+		}
 		if (field === 'summary') {
 			add(
 				entry,

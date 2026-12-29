@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { TOY_THEMES, getToysInDisplayOrder } from '$lib/data/toybox.js';
+import { NO_DATE, TOY_THEMES, TOY_WHENS, getToysInDisplayOrder } from '$lib/data/toybox.js';
 import { applyFacets } from './facets.js';
 import { decodeTagSet } from '$lib/url-state.js';
 import {
 	DEFAULT_GROUPING,
 	TOY_SUBJECTS,
+	filterHeading,
 	groupForFilters,
 	groupQuery,
+	groupTopics,
 	groupToys,
+	measurePeriod,
 	parseGrouping,
 	toyFilterParams,
 	toyGroupings,
@@ -58,17 +61,91 @@ describe('groupForFilters', () => {
 		expect(groupForFilters(new URLSearchParams('banger=certified+banger'))?.by).toBe('sticker');
 	});
 
+	it('files a lone theme under subjects', () => {
+		expect(groupForFilters(new URLSearchParams('themes=maths'))).toEqual({
+			by: 'subject',
+			label: 'Maths'
+		});
+	});
+
 	it('is no group without filters, or once the reader changes them', () => {
 		for (const query of [
 			'',
-			'genres=puzzle,strategy',
-			'genres=puzzle&themes=maths',
+			'genres=placement,design',
+			'genres=placement&themes=maths',
 			'themes=history',
-			'when=no%20date&genres=puzzle',
+			'when=no%20date&genres=placement',
 			'banger=no%20sticker&when=no%20date',
 			'by=genre'
 		])
 			expect(groupForFilters(new URLSearchParams(query)), query).toBeUndefined();
+	});
+});
+
+describe('groupTopics', () => {
+	it('lists every theme a subject’s toys carry, each opening what it counts', () => {
+		for (const group of groupToys(toys, 'subject')) {
+			const topics = groupTopics(group);
+			expect(topics.length, group.label).toBeGreaterThan(0);
+			for (const { label, count, query } of topics) {
+				expect(new URLSearchParams(query).get('themes')).not.toBe('');
+				const picked = decodeTagSet(new URLSearchParams(query).get('themes'));
+				expect([...picked], label).toEqual([label]);
+				expect(
+					toys.filter((toy) => toy.themes.includes(label)),
+					label
+				).toHaveLength(count);
+			}
+		}
+	});
+
+	it('gives the other groupings none', () => {
+		for (const group of groupToys(toys, 'genre')) expect(groupTopics(group)).toEqual([]);
+	});
+});
+
+describe('filterHeading', () => {
+	const rows = (picks: Record<string, string[]>) =>
+		Object.entries(picks).map(([param, values]) => ({ param, active: new Set(values) }));
+
+	it('names what is picked', () => {
+		expect(filterHeading(rows({ themes: ['Maths'] }))).toBe('Maths');
+		expect(filterHeading(rows({ genres: ['Placement'], themes: ['Maths'] }))).toBe(
+			'Placement + Maths'
+		);
+	});
+
+	it('leaves out a subject its own theme already implies, and no other', () => {
+		const sorting = 'Numbers, Games & Sorting';
+		expect(filterHeading(rows({ subjects: [sorting], themes: ['Maths'] }))).toBe('Maths');
+		expect(filterHeading(rows({ subjects: [sorting], themes: ['War'] }))).toBe(`${sorting} + War`);
+	});
+
+	it('says nothing for no filters or too many to list', () => {
+		expect(filterHeading(rows({ genres: [] }))).toBeUndefined();
+		expect(filterHeading(rows({ genres: ['a', 'b'], when: ['c', 'd'] }))).toBeUndefined();
+	});
+});
+
+describe('measurePeriod', () => {
+	it('reads the length and the era', () => {
+		expect(measurePeriod('3300 to 1200 BCE', 2026)).toEqual({ years: 2100, era: 'BCE' });
+		expect(measurePeriod('1 to 500 CE', 2026)).toEqual({ years: 499, era: 'CE' });
+		expect(measurePeriod('2007 to Now', 2026)).toEqual({ years: 19, era: 'CE' });
+		expect(measurePeriod('Before 3300 BCE', 2026)).toEqual({ era: 'BCE' });
+		expect(measurePeriod(NO_DATE, 2026)).toEqual({});
+	});
+
+	it('has no period on the list that straddles BCE and CE', () => {
+		for (const range of TOY_WHENS) expect(range).not.toMatch(/BCE to .*(CE|\d)$/);
+	});
+
+	it('gives every closed period on the list a positive length', () => {
+		for (const range of TOY_WHENS) {
+			const { years } = measurePeriod(range, 2026);
+			if (range === NO_DATE || range.startsWith('Before ')) expect(years, range).toBeUndefined();
+			else expect(years, range).toBeGreaterThan(0);
+		}
 	});
 });
 

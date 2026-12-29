@@ -8,8 +8,14 @@
 	import GroupBySwitch from '$lib/components/gallery/GroupBySwitch.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
-	import { TOY_SUBJECTS, groupForFilters, toyValues } from '$lib/gallery/toy-groups.js';
+	import {
+		TOY_SUBJECTS,
+		filterHeading,
+		groupForFilters,
+		toyValues
+	} from '$lib/gallery/toy-groups.js';
 	import { decodeTagSet } from '$lib/url-state.js';
+	import { writeParam } from '$lib/url-write.js';
 	import {
 		BANGER_LABEL,
 		REWORKED_LABEL,
@@ -18,14 +24,19 @@
 		UNSTICKERED_LABEL,
 		currentToySlug,
 		describeWhen,
+		getToysNewestFirst,
+		parseToyOrder,
+		TOY_PROMPTS,
 		promptChanges,
+		promptLabel,
 		toyDay,
 		toyImagePath,
 		toySticker,
 		toyStickers,
 		TOY_IMAGE_WIDTH,
 		TOY_IMAGE_HEIGHT,
-		type Toy
+		type Toy,
+		type ToyOrder
 	} from '$lib/data/toybox.js';
 	import { formatDayMonthYear } from '$lib/format-date.js';
 	import type { PageData } from './$types';
@@ -37,7 +48,8 @@
 	let { data }: Props = $props();
 
 	// Rows: how it plays (?genres=), broadly and exactly what it is about
-	// (?subjects=, ?themes=), the period it belongs to (?when=) and
+	// (?subjects=, ?themes=), the period it belongs to (?when=), the version
+	// of the nightly prompt that built it (?prompt=) and
 	// Jason's stickers (?banger=, the param it had before stinkers existed, so
 	// old links still work). A toy can wear a verdict and a Director's Cut at
 	// once, so it can answer to two chips in the row. In the rows with a fixed
@@ -64,6 +76,12 @@
 		order.filter((value) => data.toys.some((toy) => values(toy).includes(value)));
 	const facets: Facet<Toy>[] = $derived(
 		[
+			{
+				param: 'banger',
+				label: 'Sticker',
+				values: toyStickers,
+				order: [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL]
+			},
 			{ param: 'genres', label: 'Genre', values: (toy: Toy) => toy.genres },
 			{
 				param: 'subjects',
@@ -75,25 +93,37 @@
 				param: 'themes',
 				label: 'Theme',
 				values: (toy: Toy) => toy.themes,
+				within: 'subjects',
 				sections: TOY_SUBJECTS.map(({ label, themes }) => ({ label, tags: themes }))
 			},
-			{ param: 'when', label: 'When', values: (toy: Toy) => toy.when, order: TOY_WHENS },
+			{ param: 'when', label: 'Period', values: (toy: Toy) => toy.when, order: TOY_WHENS },
 			{
-				param: 'banger',
-				label: 'Sticker',
-				values: toyStickers,
-				order: [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL]
+				param: 'prompt',
+				label: 'Prompt',
+				values: (toy: Toy) => toyValues(toy, 'prompt'),
+				order: TOY_PROMPTS.map(({ version }) => `v${version}`)
 			}
 		].map(({ order, ...facet }) => ({ ...facet, order: order && inUse(order, facet.values) }))
 	);
 	const filtered = $derived(applyFacets(data.toys, facets, readParam));
-	const visibleToys = $derived(filtered.visible);
+
+	// ?sort=newest, or the default: bangers first, stinkers last.
+	const order: ToyOrder = $derived(
+		hydrated ? parseToyOrder($page.url.searchParams.get('sort')) : 'best'
+	);
+	const visibleToys = $derived(
+		order === 'newest'
+			? getToysNewestFirst().filter(({ slug }) => filtered.visible.some((toy) => toy.slug === slug))
+			: filtered.visible
+	);
 
 	// The heading says what is on the page: one of the toybox's groups, the
 	// reader's own filters, or everything.
 	const group = $derived(hydrated ? groupForFilters($page.url.searchParams) : undefined);
 	const isFiltered = $derived(filtered.rows.some((row) => row.active.size > 0));
-	const heading = $derived(group?.label ?? (isFiltered ? 'Filtered Toys' : 'The Whole Box'));
+	const heading = $derived(
+		group?.label ?? filterHeading(filtered.rows) ?? (isFiltered ? 'Filtered Toys' : 'The Whole Box')
+	);
 </script>
 
 <Seo
@@ -113,7 +143,7 @@
 		{/if}
 	</header>
 
-	<GroupBySwitch current={group?.by ?? 'nothing'} />
+	<GroupBySwitch current={group?.by ?? 'all'} total={data.toys.length} />
 
 	<!-- A group's heading already says why the list is short, so its rows stay
 	     folded: on a phone they fill a screen before the first toy. -->
@@ -123,7 +153,25 @@
 		total={data.toys.length}
 		noun="toys"
 		openWhenActive={!group}
-	/>
+		sheet
+	>
+		{#snippet aside()}
+			<div class="order" role="group" aria-label="Order">
+				<button
+					type="button"
+					class="order__option"
+					aria-pressed={order === 'best'}
+					onclick={() => writeParam('sort', null)}>Best</button
+				>
+				<button
+					type="button"
+					class="order__option"
+					aria-pressed={order === 'newest'}
+					onclick={() => writeParam('sort', 'newest')}>Newest</button
+				>
+			</div>
+		{/snippet}
+	</FilterPanel>
 
 	<ol class="toys">
 		{#each visibleToys as toy (toy.slug)}
@@ -132,6 +180,8 @@
 			<GalleryCard
 				id={toy.slug}
 				title={toy.title}
+				strapline={toy.strapline}
+				row
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
 				cornerSticker={sticker && stickerWords[sticker]}
 				cornerStickerTone={sticker === 'stinker' ? 'scorn' : 'praise'}
@@ -145,19 +195,25 @@
 						}
 					: undefined}
 			>
-				{#snippet meta()}
-					<time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time>
-					{#if when}<span class="toy__fact">When: {when}</span>{/if}
-					<span class="toy__fact">Prompt: v{toy.prompt}</span>
-				{/snippet}
 				{#snippet chips()}
 					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}
-					{#each toy.themes as theme (theme)}<TagChip label={theme} />{/each}
+					<!-- Left off a phone's compact row, which has no room for them. -->
+					<span class="toy__themes"
+						>{#each toy.themes as theme (theme)}<TagChip label={theme} />{/each}</span
+					>
 				{/snippet}
 				{#snippet detail()}
 					<p>{toy.summary}</p>
+					<p class="toy__facts">
+						Built <time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time
+						>{#if when}<br />Period: {when}{/if}
+					</p>
 					<div class="toy__prompt">
-						<h3 class="toy__prompt-label">Prompt v{toy.prompt}</h3>
+						<h3 class="toy__prompt-label">
+							Prompt {promptLabel(
+								TOY_PROMPTS.find(({ version }) => version === toy.prompt) ?? { version: toy.prompt }
+							)}
+						</h3>
 						<p>{promptChanges(toy.prompt)}</p>
 					</div>
 				{/snippet}
@@ -211,8 +267,43 @@
 		outline-offset: 2px;
 	}
 
-	.toy__fact {
-		display: block;
+	.toy__facts {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+	}
+
+	.toy__themes {
+		display: contents;
+	}
+
+	/* Two-way order switch: the pressed option reads as the current one. */
+	.order {
+		display: inline-flex;
+		border: 2px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+	}
+
+	.order__option {
+		min-height: 2rem;
+		padding: 0 var(--space-3);
+		font: inherit;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		border: 0;
+		background: none;
+		color: var(--color-text-subtle);
+		cursor: pointer;
+	}
+
+	.order__option[aria-pressed='true'] {
+		background-color: var(--color-primary);
+		color: var(--color-surface-raised);
+	}
+
+	.order__option:focus-visible {
+		outline: 2px solid var(--color-accent-text);
+		outline-offset: -4px;
 	}
 
 	/* Marked off the way the experiments' commentary is. */
@@ -250,5 +341,35 @@
 		   cards after it fill the cells it left, so no hole opens up. */
 		grid-auto-flow: dense;
 		container: gallery-grid / inline-size;
+	}
+
+	/* Phones: less air above the first toy, and closer rows. */
+	@media (max-width: 46.49rem) {
+		.page {
+			gap: var(--space-5);
+			padding-top: var(--space-8);
+		}
+
+		.page__header {
+			padding-bottom: 0;
+			border-bottom: 0;
+		}
+
+		.page__intro {
+			line-height: 1.5;
+		}
+
+		.toys {
+			gap: var(--space-3);
+		}
+
+		.toys :global(.gcard--row .toy__themes) {
+			display: none;
+		}
+
+		.order__option {
+			min-height: 2.5rem;
+			padding-inline: 0.625rem;
+		}
 	}
 </style>
