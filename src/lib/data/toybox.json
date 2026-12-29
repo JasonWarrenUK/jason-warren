@@ -458,6 +458,54 @@
 			"when": ["500 BCE to 500 CE", "500 to 800 CE"],
 			"imageAlt": "Title screen of Wheel-Thrown: the dark brown title and the line Keep a Roman town's crafts alive, AD 400–600 over tan hills with a ringed hillfort, a broken wall, a hatched stone arch and a smoking orange kiln on green fields, and the menu New game, Today's town, Lessons and How to play.",
 			"banger": true
+		},
+		{
+			"slug": "hell-and-the-flies",
+			"title": "Hell and the Flies",
+			"url": "https://claude.ai/artifact/DmLcNfPMYHNjvj5fE1tBEE",
+			"date": "2026-12-27T13:33:34Z",
+			"prompt": 7,
+			"summary": "Run backstage at a Victorian theatre. Send your crew up to the flies or down to hell, which is what they called the cellar, and weigh out sandbags so the palace drops in on cue and the Demon King shoots up through the floor. Get the sums wrong and the scenery lands by itself.",
+			"genres": ["Strategy", "Puzzle"],
+			"themes": ["Theatre", "Technology"],
+			"when": ["1840 to 1914"],
+			"imageAlt": "Title screen of Hell and the Flies: the gold title over a dim stage in a red and gold frame, ropes hanging above, a crowned figure in red rising through the stage floor with both arms up, the dark cellar below, and the menu New night, Lessons, Effects Book and How to play."
+		},
+		{
+			"slug": "heartwood",
+			"title": "Heartwood",
+			"url": "https://claude.ai/artifact/3xZqcUeCFtdjv566pDjvYx",
+			"date": "2026-12-27T17:37:26Z",
+			"prompt": 7,
+			"summary": "Owners write in asking how old their barn, church or longship really is. Drill a few cores, line the tree rings up with the master chronology and tell them when the oak was felled. Watch for second-hand beams and later repairs, because one old plank doesn't make an old barn.",
+			"genres": ["Deduction", "Puzzle"],
+			"themes": ["Time"],
+			"when": ["1970 to 1991"],
+			"imageAlt": "Title screen of Heartwood: the cream title and the line Every beam remembers the year it was felled. on a purple and orange dusk, a huge sawn log showing its rings and a line drilled to the centre, a timber barn frame by a low sun, and the menu New season, Lessons, How to play and The Ring Book."
+		},
+		{
+			"slug": "fewmets",
+			"title": "Fewmets",
+			"url": "https://claude.ai/artifact/TibqKrjWvkSVoDisN81WKz",
+			"date": "2026-12-27T18:06:56Z",
+			"prompt": 7,
+			"summary": "Be King Arthur's huntsman, a job that starts with inspecting droppings. Pick the stag worth chasing, work out which way it'll run and hide hounds along the route. Later there's the Questing Beast, which you can't see but can hear, because its belly barks like sixty dogs.",
+			"genres": ["Deduction", "Strategy"],
+			"themes": ["Nature", "Mythology"],
+			"when": ["1350 to 1500"],
+			"imageAlt": "Title screen of Fewmets: the cream blackletter title on a patterned blue sky, a big brown stag standing in front of a pale sun, two spotted hounds and a rider in red blowing a horn on a white horse among dark green trees, and the menu New season, Lessons, How to play and The Book."
+		},
+		{
+			"slug": "two-miles-down",
+			"title": "Two Miles Down",
+			"url": "https://claude.ai/artifact/1bVxfaTuVZ5NJ2tidYJnB7",
+			"date": "2026-12-28T04:42:11Z",
+			"prompt": 7,
+			"summary": "Run a telegraph company from 1866 to 1936, laying cable over sea beds nobody's measured. Too little slack and it hangs off a rock until it saws itself in half; too much and a whale gets tangled in it. Nobody pays for messages that can't reach Britain.",
+			"genres": ["Strategy", "Puzzle"],
+			"themes": ["Technology"],
+			"when": ["1840 to 1914", "1914 to 1945"],
+			"imageAlt": "Title screen of Two Miles Down: the cream title on an orange sunset, a black paddle steamer with five funnels trailing an orange cable past a whale and along a bumpy brown sea bed, and the menu Lesson 1, New company, Today's company, Lessons, The Cable Book and How to play."
 		}
 	]
 }
