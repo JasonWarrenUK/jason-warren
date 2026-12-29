@@ -215,23 +215,19 @@ export function filterHeading(
 export interface TimelinePeriod {
 	/** How many years it covers; undefined for an open start or no date at all. */
 	years?: number;
-	/** How much of it falls before the year 1, from 0 to 1. */
-	bceShare: number;
+	era?: 'BCE' | 'CE';
 }
 
 /**
- * Reads a period label ("500 BCE to 500 CE") as a length and a BCE share.
- * `thisYear` stands in for "Now".
+ * Reads a period label ("500 to 1 BCE") as a length and an era. No range on
+ * the list straddles the two. `thisYear` stands in for "Now".
  */
 export function measurePeriod(range: string, thisYear: number): TimelinePeriod {
-	if (range === NO_DATE) return { bceShare: 0 };
-	if (range.startsWith('Before ')) return { bceShare: range.endsWith('BCE') ? 1 : 0 };
-	const [from, to] = range.split(' to ');
-	const endsBce = to.endsWith('BCE');
-	// A start with no era of its own shares the end's: "3300 to 1200 BCE".
-	const startsBce = from.endsWith('BCE') || (endsBce && !from.endsWith('CE'));
-	const start = parseInt(from, 10) * (startsBce ? -1 : 1);
-	const end = to === 'Now' ? thisYear : parseInt(to, 10) * (endsBce ? -1 : 1);
-	const years = end - start;
-	return { years, bceShare: Math.min(1, Math.max(0, -start / years)) };
+	if (range === NO_DATE) return {};
+	const era = range.endsWith('BCE') ? 'BCE' : 'CE';
+	if (range.startsWith('Before ')) return { era };
+	const [start, end] = range
+		.split(' to ')
+		.map((year) => (year === 'Now' ? thisYear : parseInt(year, 10)));
+	return { years: Math.abs(end - start), era };
 }

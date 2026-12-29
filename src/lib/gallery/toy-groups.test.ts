@@ -96,11 +96,16 @@ describe('filterHeading', () => {
 });
 
 describe('measurePeriod', () => {
-	it('reads eras, including one only the end states', () => {
-		expect(measurePeriod('3300 to 1200 BCE', 2026)).toEqual({ years: 2100, bceShare: 1 });
-		expect(measurePeriod('500 BCE to 500 CE', 2026)).toEqual({ years: 1000, bceShare: 0.5 });
-		expect(measurePeriod('800 to 1050 CE', 2026)).toEqual({ years: 250, bceShare: 0 });
-		expect(measurePeriod('2007 to Now', 2026)).toEqual({ years: 19, bceShare: 0 });
+	it('reads the length and the era', () => {
+		expect(measurePeriod('3300 to 1200 BCE', 2026)).toEqual({ years: 2100, era: 'BCE' });
+		expect(measurePeriod('1 to 500 CE', 2026)).toEqual({ years: 499, era: 'CE' });
+		expect(measurePeriod('2007 to Now', 2026)).toEqual({ years: 19, era: 'CE' });
+		expect(measurePeriod('Before 3300 BCE', 2026)).toEqual({ era: 'BCE' });
+		expect(measurePeriod(NO_DATE, 2026)).toEqual({});
+	});
+
+	it('has no period on the list that straddles BCE and CE', () => {
+		for (const range of TOY_WHENS) expect(range).not.toMatch(/BCE to .*(CE|\d)$/);
 	});
 
 	it('gives every closed period on the list a positive length', () => {

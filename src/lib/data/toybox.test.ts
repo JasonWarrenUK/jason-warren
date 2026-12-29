@@ -301,9 +301,10 @@ describe('describeWhen', () => {
 	it('joins neighbouring ranges and keeps separate ones apart', () => {
 		expect(when('500 to 800 CE', '800 to 1050 CE')).toBe('500 to 1050 CE');
 		expect(when('3300 to 1200 BCE', '1200 to 500 BCE')).toBe('3300 to 500 BCE');
-		expect(when('1200 to 500 BCE', '500 BCE to 500 CE', '500 to 800 CE')).toBe(
+		expect(when('1200 to 500 BCE', '500 to 1 BCE', '1 to 500 CE', '500 to 800 CE')).toBe(
 			'1200 BCE to 800 CE'
 		);
+		expect(when('500 to 1 BCE', '1 to 500 CE')).toBe('500 BCE to 500 CE');
 		expect(when('800 to 1050 CE', '1050 to 1200')).toBe('800 CE to 1200');
 		expect(when('1050 to 1200', '1914 to 1945')).toBe('1050 to 1200, 1914 to 1945');
 		expect(when('Before 3300 BCE', '3300 to 1200 BCE')).toBe('Before 1200 BCE');

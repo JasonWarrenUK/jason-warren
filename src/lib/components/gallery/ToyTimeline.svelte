@@ -6,8 +6,8 @@
 	 *
 	 * A longer period gets a taller row. The height follows the square root of
 	 * its length: drawn to scale, the Bronze Age would be over a hundred times
-	 * the height of 1991 to 2007. The part of the line before the year 1 is
-	 * tinted, with a rule across the row where BCE turns to CE.
+	 * the height of 1991 to 2007. The rows before the year 1 are tinted, with a
+	 * heavy rule between them and the first CE row.
 	 *
 	 * The pictures are decoration. They favour toys that belong to few periods,
 	 * so one that spans most of history doesn't illustrate every row.
@@ -26,12 +26,16 @@
 	const thisYear = new Date().getFullYear();
 
 	const rows = $derived(
-		groups.map((group) => {
-			const { years, bceShare } = measurePeriod(group.value, thisYear);
+		groups.map((group, index) => {
+			const { years, era } = measurePeriod(group.value, thisYear);
+			const previous = groups[index - 1];
 			return {
 				group,
-				bceShare,
-				dated: years !== undefined || group.value.startsWith('Before '),
+				era,
+				turnsToCe:
+					era === 'CE' &&
+					previous !== undefined &&
+					measurePeriod(previous.value, thisYear).era === 'BCE',
 				height:
 					years === undefined ? undefined : `${(2.75 + Math.sqrt(years) * 0.19).toFixed(2)}rem`,
 				pictured: group.toys
@@ -44,14 +48,15 @@
 </script>
 
 <ol class="timeline" role="list">
-	{#each rows as { group, bceShare, dated, height, pictured } (group.value)}
+	{#each rows as { group, era, turnsToCe, height, pictured } (group.value)}
 		<li
 			class="period"
-			class:period--undated={!dated}
+			class:period--bce={era === 'BCE'}
+			class:period--undated={era === undefined}
+			class:period--turn={turnsToCe}
 			style:--period-height={height}
-			style:--period-bce="{bceShare * 100}%"
 		>
-			{#if bceShare > 0 && bceShare < 1}
+			{#if turnsToCe}
 				<p class="period__turn" aria-hidden="true"><span>BCE</span><span>CE</span></p>
 			{/if}
 			<div class="period__text">
@@ -90,11 +95,9 @@
 		box-shadow: 5px 5px 0 var(--gallery-sticker);
 	}
 
-	/* The line down the left, one stretch per row, and the tint behind it. Both
-	   change over at --period-bce. */
+	/* The line down the left, one stretch per row. */
 	.period {
-		--bce: var(--gallery-sticker-3);
-		--ce: var(--gallery-sticker-2);
+		--era: var(--gallery-sticker-2);
 		position: relative;
 		display: flex;
 		align-items: flex-start;
@@ -102,14 +105,20 @@
 		gap: var(--space-3);
 		min-height: var(--period-height, 3.5rem);
 		padding: var(--space-2) var(--space-2) var(--space-2) 2.75rem;
-		background: linear-gradient(
-			color-mix(in oklab, var(--bce) 18%, transparent) var(--period-bce),
-			transparent var(--period-bce)
-		);
+	}
+
+	.period--bce {
+		--era: var(--gallery-sticker-3);
+		background-color: color-mix(in oklab, var(--era) 18%, transparent);
 	}
 
 	.period + .period {
 		border-top: 1px solid var(--color-border);
+	}
+
+	.period.period--turn {
+		margin-top: 0;
+		border-top: 3px solid var(--gallery-ink);
 	}
 
 	.period::before {
@@ -117,7 +126,7 @@
 		position: absolute;
 		inset: -1px auto 0 1rem;
 		width: 0.375rem;
-		background: linear-gradient(var(--bce) var(--period-bce), var(--ce) var(--period-bce));
+		background-color: var(--era);
 	}
 
 	.period::after {
@@ -142,23 +151,22 @@
 		background-color: transparent;
 	}
 
+	/* A label either side of the rule. */
 	.period__turn {
 		position: absolute;
-		top: var(--period-bce);
-		left: 0;
-		right: 0;
+		top: 0;
+		right: var(--space-2);
 		margin: 0;
-		border-top: 3px solid var(--gallery-ink);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 700;
+		line-height: 1.5;
+		color: var(--color-text);
 	}
 
 	.period__turn span {
 		position: absolute;
-		right: var(--space-3);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		font-weight: 700;
-		line-height: 1.6;
-		color: var(--color-text);
+		right: 0;
 	}
 
 	.period__turn span:first-child {
@@ -167,6 +175,11 @@
 
 	.period__turn span:last-child {
 		top: 0;
+	}
+
+	/* Room for the CE label above the pictures. */
+	.period--turn .period__shots {
+		margin-top: 0.9rem;
 	}
 
 	.period__label {

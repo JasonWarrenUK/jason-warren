@@ -197,15 +197,23 @@ function rangeEnds(range: string): { start?: string; end: string } {
 	return { start: era.test(start) ? start : start + (era.exec(end)?.[0] ?? ''), end };
 }
 
+/**
+ * Whether one range's end is the next one's start. From 1050 the list drops
+ * the CE, so "1050 CE" and "1050" are one year; and there is no year 0, so
+ * 1 BCE runs straight into 1 CE.
+ */
+function sameYear(end: string, start: string): boolean {
+	if (end === '1 BCE' && start === '1 CE') return true;
+	return end.replace(/ CE$/, '') === start.replace(/ CE$/, '');
+}
+
 /** Runs of neighbouring ranges joined into one: 500 to 800 CE and 800 to 1050 CE make 500 to 1050 CE. */
 function joinRanges(ranges: string[]): string[] {
 	const runs: { start?: string; end: string }[] = [];
 	for (const range of ranges) {
 		const ends = rangeEnds(range);
 		const last = runs.at(-1);
-		// From 1050 the list drops the CE, so "1050 CE" and "1050" are the same year.
-		if (last && last.end.replace(/ CE$/, '') === ends.start?.replace(/ CE$/, ''))
-			last.end = ends.end;
+		if (last && ends.start !== undefined && sameYear(last.end, ends.start)) last.end = ends.end;
 		else runs.push(ends);
 	}
 	return runs.map(({ start, end }) => {
