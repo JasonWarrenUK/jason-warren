@@ -229,7 +229,7 @@ export function groupForFilters(
 const HEADING_MAX = 3;
 
 /**
- * The list page's heading for the reader's own filters: "Maths", or "Puzzle +
+ * The list page's heading for the reader's own filters: "Maths", or "Design +
  * Maths". A subject goes unsaid once one of its themes is picked, since the
  * theme already says it. Undefined with nothing picked, or too much to list.
  */

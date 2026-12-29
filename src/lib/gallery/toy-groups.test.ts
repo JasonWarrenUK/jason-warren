@@ -71,10 +71,10 @@ describe('groupForFilters', () => {
 	it('is no group without filters, or once the reader changes them', () => {
 		for (const query of [
 			'',
-			'genres=puzzle,strategy',
-			'genres=puzzle&themes=maths',
+			'genres=placement,design',
+			'genres=placement&themes=maths',
 			'themes=history',
-			'when=no%20date&genres=puzzle',
+			'when=no%20date&genres=placement',
 			'banger=no%20sticker&when=no%20date',
 			'by=genre'
 		])
@@ -110,7 +110,9 @@ describe('filterHeading', () => {
 
 	it('names what is picked', () => {
 		expect(filterHeading(rows({ themes: ['Maths'] }))).toBe('Maths');
-		expect(filterHeading(rows({ genres: ['Puzzle'], themes: ['Maths'] }))).toBe('Puzzle + Maths');
+		expect(filterHeading(rows({ genres: ['Placement'], themes: ['Maths'] }))).toBe(
+			'Placement + Maths'
+		);
 	});
 
 	it('leaves out a subject its own theme already implies, and no other', () => {

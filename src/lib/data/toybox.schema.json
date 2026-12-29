@@ -174,8 +174,17 @@
 			}
 		},
 		"Genre": {
-			"description": "How a toy plays. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code. Title case.",
-			"enum": ["Puzzle", "Word Game", "Deduction", "Strategy", "Mystery"]
+			"description": "How a toy plays, named for what the player does. Deduction: work out the truth from evidence. Placement: fit things into limited room. Navigation: pick a route. Management: keep something going. Design: make something other people have to live with. Push Your Luck: stop now or risk it for more. Storytelling: tell a tale to an audience. Word Game: play with the words themselves. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code. Title case.",
+			"enum": [
+				"Deduction",
+				"Placement",
+				"Navigation",
+				"Management",
+				"Design",
+				"Push Your Luck",
+				"Storytelling",
+				"Word Game"
+			]
 		},
 		"When": {
 			"description": "Year ranges, oldest first; a range includes its first year and stops before its last. They are labelled with years because period names such as medieval only fit some parts of the world, but each boundary is a real break: 3300 BCE is the start of writing, 1200 BCE the end of the eastern Mediterranean Bronze Age, 500 BCE to 500 CE the classical world (split at the year 1 by the calendar alone, so no range straddles BCE and CE), 1050 the end of the Viking Age, 1350 the Black Death, 1500 the first Atlantic voyages and the spread of print, 1650 the scientific revolution, 1760 the start of industrialisation, 1840 railways and telegraphs, 1914 and 1945 the world wars, 1970 the microchip, 1991 the end of the Cold War and the start of the web, 2007 the smartphone. `No Date` stands alone, for toys tied to no time at all.",
