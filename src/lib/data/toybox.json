@@ -90,7 +90,8 @@
 			"themes": ["Time", "Maths"],
 			"when": ["500 to 800 CE", "800 to 1050 CE"],
 			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons.",
-			"stinker": true
+			"stinker": true,
+			"reworked": true
 		},
 		{
 			"slug": "grue",
@@ -102,7 +103,8 @@
 			"genres": ["Deduction"],
 			"themes": ["Linguistics", "Colour", "Anthropology"],
 			"when": ["1970 to 1991"],
-			"imageAlt": "Title screen of Grue: the gradient title and Fieldwork in colour beside a tilted grid of colour chips with one language's word boundaries traced across it, and the menu Today's expedition, Random expedition, How to play and Logbook."
+			"imageAlt": "Title screen of Grue: the gradient title and Fieldwork in colour beside a tilted grid of colour chips with one language's word boundaries traced across it, and the menu Today's expedition, Random expedition, How to play and Logbook.",
+			"reworked": true
 		},
 		{
 			"slug": "the-lie-of-the-land",
@@ -114,7 +116,8 @@
 			"genres": ["Puzzle"],
 			"themes": ["Linguistics"],
 			"when": ["800 to 1050 CE"],
-			"imageAlt": "Title screen of The Lie of the Land: the title and The land is gone. The names kept it. over a painted countryside of woods, hills and a river past Hendon, Oakley, Ashford and Selby, above Survey today's county and Any county."
+			"imageAlt": "Title screen of The Lie of the Land: the title and The land is gone. The names kept it. over a painted countryside of woods, hills and a river past Hendon, Oakley, Ashford and Selby, above Survey today's county and Any county.",
+			"reworked": true
 		},
 		{
 			"slug": "three-times-nightly",
@@ -127,7 +130,8 @@
 			"themes": ["Theatre", "Time"],
 			"when": ["2007 to Now"],
 			"imageAlt": "Title screen of Three Times Nightly: red velvet curtains and gold lettering over a spotlit stage where the ribboned glass stands alone on a plinth, under One party. One poisoned glass. The same hour, three times.",
-			"stinker": true
+			"stinker": true,
+			"reworked": true
 		},
 		{
 			"slug": "ten-thousand-names",
@@ -394,7 +398,8 @@
 			"themes": ["Cryptography", "War", "Technology"],
 			"when": ["1914 to 1945"],
 			"imageAlt": "Title screen of Cover Story: the yellow stencilled title in a night sky, a pale moon to the right, a paper strip of cipher letters slung across the screen, black ships on the horizon, a small U-boat, and the menu New game, Lessons, How to play and Hut file.",
-			"banger": true
+			"banger": true,
+			"reworked": true
 		},
 		{
 			"slug": "out-of-sorts",
@@ -407,7 +412,8 @@
 			"themes": ["Scripts & Print", "Technology"],
 			"when": ["1500 to 1650"],
 			"imageAlt": "Title screen of Out of Sorts: the cream title in worn old type, printed sheets hung on a line, a wooden hand press on the left, a candle on a type case by a moonlit window on the right, and the menu New day at the shop, Lessons, How to play and The Chapel Book.",
-			"banger": true
+			"banger": true,
+			"reworked": true
 		},
 		{
 			"slug": "ultramarine",
@@ -417,7 +423,7 @@
 			"prompt": 6,
 			"summary": "Run a painter's workshop in Florence, Venice, Delft, London or Paris. Patrons pay for how bright it looks on the day; your fame is whatever's left of it now. Save up for the good blue, keep red lake out of the window light and never trust verdigris.",
 			"genres": ["Strategy"],
-			"themes": ["Colour", "Time"],
+			"themes": ["Art", "Colour", "Time"],
 			"when": ["1350 to 1500", "1500 to 1650", "1650 to 1760", "1760 to 1840", "1840 to 1914"],
 			"imageAlt": "Title screen of Ultramarine: the pale blue title on a dark studio, a shaft of dusty window light crossing an easel with a gold panel of a woman in a blue mantle and red dress, three dishes of pigment on a bench, and the menu New career, Lessons, How to play and The Pigment Book."
 		},
@@ -506,6 +512,18 @@
 			"themes": ["Technology"],
 			"when": ["1840 to 1914", "1914 to 1945"],
 			"imageAlt": "Title screen of Two Miles Down: the cream title on an orange sunset, a black paddle steamer with five funnels trailing an orange cable past a whale and along a bumpy brown sea bed, and the menu Lesson 1, New company, Today's company, Lessons, The Cable Book and How to play."
+		},
+		{
+			"slug": "any-resemblance",
+			"title": "Any Resemblance",
+			"url": "https://claude.ai/artifact/SeJkHv7BCZCWcWCHRxrT6B",
+			"date": "2026-12-29T04:37:57Z",
+			"prompt": 7,
+			"summary": "Carve Roman emperors out of the emperors before them. Marble's dear and they keep getting murdered, so fit each new face inside the last man's head; you can only ever cut stone off. Bury the ones the soldiers are after, and if a nose won't fit, there's always plaster.",
+			"genres": ["Puzzle", "Strategy"],
+			"themes": ["Art", "Historiography"],
+			"when": ["500 BCE to 500 CE"],
+			"imageAlt": "Title screen of Any Resemblance: the white title and the line Every new emperor used to be somebody else. on a blue sky, a giant brown curly-haired stone head with a lined white face cut into its front, a carver in yellow on wooden scaffolding, and the menu New game, Lessons and How to play."
 		}
 	]
 }
