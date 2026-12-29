@@ -43,11 +43,17 @@
 					"pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$",
 					"description": "When the version went live, in UTC: the scheduled task's updated_at. A bare date is the day of the first toy built from it, where the time it was saved is lost."
 				},
+				"title": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 40,
+					"description": "The version's name on its card, in title case. Jason approves these, so leave it out for a new version until he has: the card then says just v8."
+				},
 				"changes": {
 					"type": "string",
 					"minLength": 1,
 					"maxLength": 240,
-					"description": "What this version changed, in a sentence or three, shown in the opened card of every toy built from it. A precis, never the prompt's own text. No em-dashes."
+					"description": "What this version changed, in a sentence or three, shown on the version's card and in the opened card of every toy built from it. No closing full stop. A precis, never the prompt's own text: that lives in toybox-prompts/vN.md, and a version with no file there has no `Read prompt` button. No em-dashes."
 				}
 			}
 		},

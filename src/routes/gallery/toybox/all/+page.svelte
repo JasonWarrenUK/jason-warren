@@ -26,7 +26,9 @@
 		describeWhen,
 		getToysNewestFirst,
 		parseToyOrder,
+		TOY_PROMPTS,
 		promptChanges,
+		promptLabel,
 		toyDay,
 		toyImagePath,
 		toySticker,
@@ -46,7 +48,8 @@
 	let { data }: Props = $props();
 
 	// Rows: how it plays (?genres=), broadly and exactly what it is about
-	// (?subjects=, ?themes=), the period it belongs to (?when=) and
+	// (?subjects=, ?themes=), the period it belongs to (?when=), the version
+	// of the nightly prompt that built it (?prompt=) and
 	// Jason's stickers (?banger=, the param it had before stinkers existed, so
 	// old links still work). A toy can wear a verdict and a Director's Cut at
 	// once, so it can answer to two chips in the row. In the rows with a fixed
@@ -93,7 +96,13 @@
 				within: 'subjects',
 				sections: TOY_SUBJECTS.map(({ label, themes }) => ({ label, tags: themes }))
 			},
-			{ param: 'when', label: 'Period', values: (toy: Toy) => toy.when, order: TOY_WHENS }
+			{ param: 'when', label: 'Period', values: (toy: Toy) => toy.when, order: TOY_WHENS },
+			{
+				param: 'prompt',
+				label: 'Prompt',
+				values: (toy: Toy) => toyValues(toy, 'prompt'),
+				order: TOY_PROMPTS.map(({ version }) => `v${version}`)
+			}
 		].map(({ order, ...facet }) => ({ ...facet, order: order && inUse(order, facet.values) }))
 	);
 	const filtered = $derived(applyFacets(data.toys, facets, readParam));
@@ -200,7 +209,11 @@
 						>{#if when}<br />Period: {when}{/if}
 					</p>
 					<div class="toy__prompt">
-						<h3 class="toy__prompt-label">Prompt v{toy.prompt}</h3>
+						<h3 class="toy__prompt-label">
+							Prompt {promptLabel(
+								TOY_PROMPTS.find(({ version }) => version === toy.prompt) ?? { version: toy.prompt }
+							)}
+						</h3>
 						<p>{promptChanges(toy.prompt)}</p>
 					</div>
 				{/snippet}

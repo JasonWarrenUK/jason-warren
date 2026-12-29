@@ -24,6 +24,9 @@ import {
 	getToysNewestFirst,
 	isOnOrAfter,
 	promptChanges,
+	promptLabel,
+	promptTextLoader,
+	promptToys,
 	promptVersionAt,
 	toyImagePath,
 	type Toy
@@ -252,7 +255,12 @@ describe('prompt versions', () => {
 
 	it('carry a short precis and nothing else', () => {
 		for (const prompt of TOY_PROMPTS) {
-			expect(Object.keys(prompt).sort()).toEqual([...promptRule.required].sort());
+			expect(Object.keys(promptRule.properties)).toEqual(
+				expect.arrayContaining(Object.keys(prompt))
+			);
+			if (prompt.title !== undefined) {
+				expect(prompt.title.length).toBeLessThanOrEqual(promptRule.properties.title.maxLength);
+			}
 			expect(prompt.changes.trim(), `v${prompt.version}`).not.toBe('');
 			expect(prompt.changes.length, `v${prompt.version}`).toBeLessThanOrEqual(
 				promptRule.properties.changes.maxLength
@@ -272,6 +280,29 @@ describe('prompt versions', () => {
 	it('never go backwards from one toy to the next', () => {
 		const versions = toyboxManifest.toys.map(({ prompt }) => prompt);
 		expect(versions).toEqual([...versions].sort((a, b) => a - b));
+	});
+
+	it('names a version by number until it has a title', () => {
+		expect(promptLabel({ version: 6, title: 'Still Fun' })).toBe('v6: Still Fun');
+		expect(promptLabel({ version: 8 })).toBe('v8');
+	});
+
+	it('names the toys either side of a version', () => {
+		const titles = (version: number): (string | undefined)[] => {
+			const { inResponseTo, first } = promptToys(version);
+			return [inResponseTo?.title, first?.title];
+		};
+		expect(titles(1)).toEqual([undefined, toyboxManifest.toys[0].title]);
+		expect(titles(7)[0]).toBe('Retrograde');
+		expect(titles(0)).toEqual([undefined, undefined]);
+	});
+
+	it('keeps the full text of every version so far, and none for an unknown one', async () => {
+		for (const { version } of TOY_PROMPTS.slice(0, 7)) {
+			const text = await promptTextLoader(version)?.();
+			expect(text?.length, `v${version}`).toBeGreaterThan(1000);
+		}
+		expect(promptTextLoader(0)).toBeUndefined();
 	});
 
 	it('looks up what a version changed', () => {

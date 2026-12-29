@@ -88,6 +88,22 @@
 		}
 	}
 
+	/* Six choices don't fit across the narrowest phones: two rows of three. */
+	@media (max-width: 23rem) {
+		.views {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+		}
+
+		.views__item:nth-child(4) {
+			border-left: 0;
+		}
+
+		.views__item:nth-child(n + 4) {
+			border-top: 2px solid var(--color-border-strong);
+		}
+	}
+
 	@media (hover: hover) {
 		.views__choice:hover {
 			background-color: var(--color-primary-bg);

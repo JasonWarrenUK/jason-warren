@@ -16,7 +16,14 @@
 	 * The pictures are decoration (alt=""): the link's name is its words.
 	 */
 	import { base } from '$app/paths';
-	import { TOY_IMAGE_HEIGHT, TOY_IMAGE_WIDTH, toyImagePath } from '$lib/data/toybox.js';
+	import {
+		TOY_IMAGE_HEIGHT,
+		TOY_IMAGE_WIDTH,
+		promptTextLoader,
+		promptToys,
+		toyImagePath
+	} from '$lib/data/toybox.js';
+	import PromptDialog from './PromptDialog.svelte';
 	import { groupQuery, groupTopics, type ToyGroup } from '$lib/gallery/toy-groups.js';
 
 	interface Props {
@@ -34,6 +41,14 @@
 		tile?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
 	}
 
+	// A prompt version whose text was kept offers it, above the tile's own link.
+	const promptVersion = $derived(group.by === 'prompt' ? Number(group.value.slice(1)) : undefined);
+	const promptText = $derived(
+		promptVersion === undefined ? undefined : promptTextLoader(promptVersion)
+	);
+	const { inResponseTo, first } = $derived(
+		promptVersion === undefined ? {} : promptToys(promptVersion)
+	);
 	const topics = $derived(groupTopics(group));
 	const listHref = $derived(`${base}/gallery/toybox/all${groupQuery(group)}`);
 	const pictured = $derived(group.toys.filter((toy) => toy.imageAlt));
@@ -94,6 +109,23 @@
 				<a href={listHref} class="tile__link">{group.label}</a>
 			</h2>
 			{@render about()}
+			{#if first}
+				<dl class="tile__toys">
+					{#if inResponseTo}
+						<div>
+							<dt>In response to</dt>
+							<dd>{inResponseTo.title}</dd>
+						</div>
+					{/if}
+					<div>
+						<dt>First toy</dt>
+						<dd>{first.title}</dd>
+					</div>
+				</dl>
+			{/if}
+			{#if promptText}
+				<PromptDialog title={group.label} load={promptText} />
+			{/if}
 		</div>
 	{/if}
 </li>
@@ -176,6 +208,29 @@
 		font-family: var(--font-mono);
 		font-size: var(--text-sm);
 		color: var(--color-text-subtle);
+	}
+
+	.tile__toys {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin: var(--space-2) 0 0;
+		padding-top: var(--space-2);
+		font-size: var(--text-sm);
+		line-height: 1.3;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.tile__toys dt {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-subtle);
+	}
+
+	.tile__toys dd {
+		margin: 0;
+		font-weight: 600;
+		color: var(--color-text);
 	}
 
 	.tile__details {

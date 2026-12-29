@@ -5,37 +5,44 @@
 		{
 			"version": 1,
 			"date": "2026-12-09",
-			"changes": "The original: pick one of Jason's interests, build one small game around it for a phone, check the facts and make sure it can be finished."
+			"title": "Initial Experiment",
+			"changes": "Pick one of my interests, build a game around it, check the facts"
 		},
 		{
 			"version": 2,
 			"date": "2026-12-11T22:52:02Z",
-			"changes": "Rewritten from Jason's complaints about the first eight toys. Every game has to be winnable, with no dead ends, and bots play 50 deals of it to prove it. No riddles. A short introduction shows one worked move."
+			"title": "No Dead Ends",
+			"changes": "Rewritten from my complaints about the first eight. Bots play 50 deals to prove it can be won"
 		},
 		{
 			"version": 3,
 			"date": "2026-12-15",
-			"changes": "Asks for a finished video game: title screen, saved games, a daily game, ranks and a proper ending. A second Claude that has never seen the game plays it before it's published."
+			"title": "Polished Toys",
+			"changes": "Title screen, saved games, ranks and an ending, then a second Claude plays it cold"
 		},
 		{
 			"version": 4,
 			"date": "2026-12-16",
-			"changes": "Adds a briefing before the first game: what you're trying to do, what a turn is, how you're scored and how to choose well."
+			"title": "Explain Yourself",
+			"changes": "A plain-English briefing before the first move"
 		},
 		{
 			"version": 5,
 			"date": "2026-12-21T15:10:37Z",
-			"changes": "The subject's real rule has to be the rule you play by, with something to weigh up every turn. The briefing goes, and the first game teaches on the board in the subject's own words."
+			"title": "Diegesis & Tutorialisation",
+			"changes": "The toy’s rules must be derived from the real subject. The initial briefing is replaced by in-game teaching"
 		},
 		{
 			"version": 6,
 			"date": "2026-12-22T02:34:11Z",
-			"changes": "Six ideas a night, and a second Claude throws out the weak ones. Games need new kinds of problem as they go, something left to find by the tenth game and a reason to care how it ends."
+			"title": "Replayability",
+			"changes": "Six ideas a night, and a second Claude bins the weak ones"
 		},
 		{
 			"version": 7,
 			"date": "2026-12-26T19:31:23Z",
-			"changes": "Written after Retrograde. A newcomer has to be able to predict what each tap will do, the controls arrive one at a time and another Claude reviews the game as a complete beginner."
+			"title": "Improved Onboarding",
+			"changes": "Written after Retrograde. Controls arrive one at a time and a Claude playing a complete novice reviews it"
 		}
 	],
 	"toys": [

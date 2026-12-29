@@ -16,14 +16,16 @@ import {
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_PROMPTS,
 	TOY_THEMES,
 	TOY_WHENS,
 	UNSTICKERED_LABEL,
 	toyStickers,
+	promptLabel,
 	type Toy
 } from '$lib/data/toybox.js';
 
-export type ToyGrouping = 'sticker' | 'genre' | 'subject' | 'when';
+export type ToyGrouping = 'sticker' | 'genre' | 'subject' | 'when' | 'prompt';
 
 export const DEFAULT_GROUPING: ToyGrouping = 'sticker';
 
@@ -32,7 +34,8 @@ export const toyGroupings: ReadonlyArray<{ by: ToyGrouping; label: string }> = [
 	{ by: 'sticker', label: 'Stickers' },
 	{ by: 'genre', label: 'Genre' },
 	{ by: 'subject', label: 'Subject' },
-	{ by: 'when', label: 'Period' }
+	{ by: 'when', label: 'Period' },
+	{ by: 'prompt', label: 'Prompt' }
 ];
 
 /** The filter row (URL param) each grouping selects on. */
@@ -40,7 +43,8 @@ const groupingParams: Record<ToyGrouping, string> = {
 	sticker: 'banger',
 	genre: 'genres',
 	subject: 'subjects',
-	when: 'when'
+	when: 'when',
+	prompt: 'prompt'
 };
 
 /** Every filter row on the list page. Themes are a filter only, not a grouping. */
@@ -146,7 +150,13 @@ const specs: Record<ToyGrouping, GroupSpec[]> = {
 	sticker: stickerGroups,
 	genre: valueGroups('genre', TOY_GENRES),
 	subject: subjectGroups,
-	when: valueGroups('when', TOY_WHENS)
+	when: valueGroups('when', TOY_WHENS),
+	prompt: TOY_PROMPTS.map((prompt) => ({
+		by: 'prompt',
+		label: promptLabel(prompt),
+		pitch: prompt.changes,
+		value: `v${prompt.version}`
+	}))
 };
 
 /** The values a toy carries for a grouping's filter row. */
@@ -162,12 +172,14 @@ export function toyValues(toy: Toy, by: ToyGrouping): string[] {
 			).map(({ label }) => label);
 		case 'when':
 			return toy.when;
+		case 'prompt':
+			return [`v${toy.prompt}`];
 	}
 }
 
 /**
  * One grouping's groups, leaving out any with no toys. Genres run fullest
- * first; the rest keep their list's order (oldest first for when).
+ * first; the rest keep their list's order (oldest first for when and prompt).
  */
 export function groupToys(toys: Toy[], by: ToyGrouping): ToyGroup[] {
 	const groups = specs[by]

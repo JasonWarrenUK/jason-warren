@@ -18,12 +18,14 @@ export const TOY_WHENS: readonly string[] = toyboxSchema.$defs.When.enum;
 /** For a toy tied to no time at all: a filter value, left off the card. */
 export const NO_DATE = 'No Date';
 
-/** One version of the nightly job's prompt, as a precis: the prompt itself is never published. */
+/** One version of the nightly job's prompt, as a precis. Its text is in toybox-prompts/. */
 export interface ToyPrompt {
 	/** Counts up from 1 with no gaps. */
 	version: number;
 	/** When it went live, UTC, or a bare date (its first toy's day) where the time is lost. */
 	date: string;
+	/** Its name, once Jason has approved one. */
+	title?: string;
 	/** What it changed, in a sentence or three. */
 	changes: string;
 }
@@ -77,6 +79,38 @@ const toys: Toy[] = toyboxManifest.toys;
 
 /** Every logged version of the nightly job's prompt, oldest first. */
 export const TOY_PROMPTS: readonly ToyPrompt[] = toyboxManifest.prompts;
+
+/** A version's name: "v6: Replayability", or "v6" before it has a title. */
+export function promptLabel({ version, title }: Pick<ToyPrompt, 'version' | 'title'>): string {
+	return title ? `v${version}: ${title}` : `v${version}`;
+}
+
+/** The toys either side of a version going live, both absent for a version nobody logged. */
+export interface PromptToys {
+	/** The previous version's last toy: the one this version was written in response to. */
+	inResponseTo?: Toy;
+	/** The first toy built from it. */
+	first?: Toy;
+}
+
+/** The toys either side of a version. `all` is oldest first, as in toybox.json. */
+export function promptToys(version: number, all: readonly Toy[] = toys): PromptToys {
+	return {
+		inResponseTo: all.findLast((toy) => toy.prompt === version - 1),
+		first: all.find((toy) => toy.prompt === version)
+	};
+}
+
+// Lazy, so a prompt's text is only downloaded when somebody asks to read it.
+const promptTexts = import.meta.glob<string>('./toybox-prompts/v*.md', {
+	query: '?raw',
+	import: 'default'
+});
+
+/** Fetches a version's full text, or undefined where none was kept. */
+export function promptTextLoader(version: number): (() => Promise<string>) | undefined {
+	return promptTexts[`./toybox-prompts/v${version}.md`];
+}
 
 /** What a version of the prompt changed, or undefined for a version nobody logged. */
 export function promptChanges(version: number): string | undefined {
