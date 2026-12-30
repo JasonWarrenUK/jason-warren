@@ -86,6 +86,8 @@
 		/** Heading level for the title, to fit the page's outline. */
 		level?: 2 | 3;
 		image?: CardImage;
+		/** Drawn in the picture's place when there is no `image`. */
+		cover?: Snippet;
 		/** Small line above the title, usually a date. */
 		meta?: Snippet;
 		/** A very short line under the title, visible while closed. */
@@ -113,6 +115,7 @@
 		title,
 		level = 2,
 		image,
+		cover,
 		meta,
 		strapline,
 		chips,
@@ -169,10 +172,15 @@
 	const headingTag = $derived(`h${level}`);
 
 	onMount(() => {
-		const openIfTargeted = (): void => {
-			if (decodeURIComponent(window.location.hash.slice(1)) === id) open = true;
+		const openIfTargeted = async (): Promise<void> => {
+			if (decodeURIComponent(window.location.hash.slice(1)) !== id) return;
+			open = true;
+			await tick();
+			// Opening moves the card to a row of its own, after the browser has
+			// already scrolled to where it used to be.
+			requestAnimationFrame(() => card?.scrollIntoView({ block: 'start', behavior: 'instant' }));
 		};
-		openIfTargeted();
+		void openIfTargeted();
 		window.addEventListener('hashchange', openIfTargeted);
 		return () => window.removeEventListener('hashchange', openIfTargeted);
 	});
@@ -196,6 +204,8 @@
 				loading="lazy"
 				decoding="async"
 			/>
+		{:else if cover}
+			<div class="gcard__shot gcard__shot--drawn sticker__shot">{@render cover()}</div>
 		{/if}
 		<div class="gcard__body">
 			{#if meta}
@@ -411,6 +421,12 @@
 		background-color: var(--color-surface-sunken);
 	}
 
+	/* The drawing fits the frame; it never sets the frame's height. */
+	.gcard__shot--drawn {
+		position: relative;
+		overflow: hidden;
+	}
+
 	.gcard__body {
 		display: flex;
 		flex-direction: column;
@@ -575,6 +591,39 @@
 		}
 	}
 
+	/* A grid marked data-wide-orphan (Games) lays a card left alone on its last
+	   row out across the whole row. 63rem fits three columns, 41.5rem two.
+	   Not while a card is open: that one already rearranges the rows. */
+	@container gallery-grid (min-width: 41.5rem) and (max-width: 62.99rem) {
+		:global([data-wide-orphan]:not(:has(.gcard--open))) > .gcard:last-child:nth-child(odd) {
+			grid-column: 1 / -1;
+			--gallery-card-tilt: 0.4deg;
+		}
+
+		:global([data-wide-orphan]:not(:has(.gcard--open)))
+			> .gcard:last-child:nth-child(odd)
+			.gcard__face {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			align-items: center;
+		}
+	}
+
+	@container gallery-grid (min-width: 63rem) {
+		:global([data-wide-orphan]:not(:has(.gcard--open))) > .gcard:last-child:nth-child(3n + 1) {
+			grid-column: 1 / -1;
+			--gallery-card-tilt: 0.4deg;
+		}
+
+		:global([data-wide-orphan]:not(:has(.gcard--open)))
+			> .gcard:last-child:nth-child(3n + 1)
+			.gcard__face {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			align-items: center;
+		}
+	}
+
 	/* The compact row. One column of cards starts below 46.5rem; from there up the
 	   grid has room for two and the full cards come back. The extra classes
 	   outrank the sticker shop's own card rules in aesthetics.css. */
@@ -608,7 +657,7 @@
 			align-content: center;
 			align-items: center;
 			gap: var(--space-1);
-			padding: var(--space-2) 4.375rem var(--space-2) 0.625rem;
+			padding: var(--space-2) 5.25rem var(--space-2) 0.625rem;
 		}
 
 		.gcard--row .gcard__title,
@@ -622,6 +671,12 @@
 
 		.gcard--row .gcard__strapline {
 			line-height: 1.3;
+		}
+
+		/* Kept inside the words' column, clear of the button. */
+		.gcard--row .gcard__fix ins {
+			right: 0;
+			transform: none;
 		}
 
 		/* Read after the title, shown after the strapline. */
@@ -687,8 +742,20 @@
 		}
 
 		.gcard--row .gcard__action :global(.card-actions__main) {
+			justify-content: center;
+			min-width: 4.375rem;
 			min-height: 2.75rem;
-			padding-inline: var(--space-3);
+			padding-inline: var(--space-2);
+			font-size: var(--text-sm);
+		}
+
+		/* "See it on GitHub" is wider than the words beside it. */
+		.gcard--row .gcard__action :global(.card-actions__full:has(+ .card-actions__short)) {
+			display: none;
+		}
+
+		.gcard--row .gcard__action :global(.card-actions__short) {
+			display: inline;
 		}
 
 		.gcard--row .gcard__hint {

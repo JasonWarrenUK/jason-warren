@@ -6,6 +6,7 @@
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
 	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
+	import ExperimentCover from '$lib/components/gallery/ExperimentCover.svelte';
 	import CardActions from '$lib/components/gallery/CardActions.svelte';
 	import LinkedProse from '$lib/components/gallery/LinkedProse.svelte';
 	import type { CardAction } from '$lib/gallery/card-action.js';
@@ -71,6 +72,7 @@
 			{
 				href: experiment.link.url,
 				label: experimentLinkLabel(experiment.link.kind),
+				shortLabel: experiment.link.kind === 'source' ? 'GitHub' : undefined,
 				subject: experiment.title,
 				external: true
 			}
@@ -164,6 +166,7 @@
 						}
 					: undefined}
 			>
+				{#snippet cover()}<ExperimentCover slug={experiment.slug} />{/snippet}
 				{#snippet meta()}
 					<time datetime={experiment.month}>{formatMonthYear(`${experiment.month}-01`)}</time>
 				{/snippet}
