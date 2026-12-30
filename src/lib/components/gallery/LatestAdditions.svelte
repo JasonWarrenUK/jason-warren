@@ -1,15 +1,17 @@
 <script lang="ts">
 	/**
-	 * The newest things in the gallery, opening /gallery. Each card is one link
-	 * to the thing itself, dressed as where it goes (see $lib/livery). What
-	 * counts as an addition is decided in $lib/data/gallery-additions.
+	 * What's new in the gallery, opening /gallery: one panel with a line per
+	 * addition, so it reads as a notice rather than as more rooms, and stays
+	 * short enough that the rooms still start on a phone's first screen
+	 * (Jason, 30 Dec 2026). Its lines are list items, not
+	 * cards, so they keep the gallery's look wherever they lead.
+	 * $lib/data/gallery-additions decides what counts as an addition.
 	 */
 	import { base } from '$app/paths';
 	import ExperimentCover from '$lib/components/gallery/ExperimentCover.svelte';
 	import { ADDITION_LABELS, type Addition } from '$lib/data/gallery-additions.js';
-	import { formatDayMonthYear } from '$lib/format-date.js';
+	import { formatDayMonth } from '$lib/format-date.js';
 	import { straplineText } from '$lib/gallery/strapline.js';
-	import { liveryFor } from '$lib/livery.js';
 
 	let { additions }: { additions: Addition[] } = $props();
 </script>
@@ -18,16 +20,14 @@
 	<h2 class="latest__heading" id="latest-additions">Latest additions</h2>
 	<ul class="latest__list" role="list">
 		{#each additions as addition (addition.path)}
-			{@const livery = liveryFor(addition.path)}
 			{@const day = addition.date.slice(0, 10)}
-			<li>
+			<li class="latest__item">
 				<a
 					href="{base}{addition.path}"
 					class="addition"
-					data-livery={livery}
-					rel={livery === 'explainers' ? 'external' : undefined}
+					rel={addition.kind === 'explainer' ? 'external' : undefined}
 				>
-					<div class="addition__picture">
+					<span class="addition__picture">
 						{#if addition.image}
 							<img
 								class="addition__shot"
@@ -40,13 +40,15 @@
 						{:else if addition.coverSlug}
 							<ExperimentCover slug={addition.coverSlug} />
 						{/if}
-					</div>
-					<div class="addition__text">
-						<p class="addition__kind">{ADDITION_LABELS[addition.kind]}</p>
-						<h3 class="addition__title">{addition.title}</h3>
-						<p class="addition__line">{straplineText(addition.line)}</p>
-						<time class="addition__date" datetime={day}>{formatDayMonthYear(day)}</time>
-					</div>
+					</span>
+					<span class="addition__text">
+						<span class="addition__title">{addition.title}</span>
+						<span class="addition__line">{straplineText(addition.line)}</span>
+						<span class="addition__meta">
+							<span class="addition__kind">{ADDITION_LABELS[addition.kind]}</span>
+							<time datetime={day}>{formatDayMonth(day)}</time>
+						</span>
+					</span>
 				</a>
 			</li>
 		{/each}
@@ -55,60 +57,65 @@
 
 <style>
 	.latest {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-5);
+		overflow: hidden;
+		background-color: var(--gallery-paper);
+		border: var(--gallery-card-border);
+		border-radius: var(--gallery-card-radius);
+		box-shadow: var(--gallery-card-shadow);
 	}
 
 	.latest__heading {
 		margin: 0;
-		font-size: var(--text-2xl);
+		padding: var(--space-2) var(--space-5);
+		font-size: var(--text-lg);
+		line-height: 1.3;
+		color: var(--gallery-on-sun);
+		background-color: var(--gallery-sun);
+		border-bottom: var(--gallery-card-border);
 	}
 
+	/* Three across: the toys on one line, everything else on the next. */
 	.latest__list {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--space-8);
+	}
+
+	.latest__item:nth-child(n + 4) {
+		border-top: 1px solid var(--gallery-rule);
 	}
 
 	.addition {
 		display: flex;
-		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-3);
 		height: 100%;
-		overflow: hidden;
-		background-color: var(--livery-paper);
-		color: var(--livery-ink);
-		font-family: var(--livery-font-body);
-		border: var(--livery-card-border);
-		border-radius: var(--livery-card-radius);
-		box-shadow: var(--livery-card-shadow);
+		padding: var(--space-4) var(--space-5);
+		color: var(--gallery-ink);
 		text-decoration: none;
-		transition:
-			border-color var(--dur-micro) var(--ease-standard),
-			transform var(--dur-micro) var(--ease-standard);
 	}
 
-	.addition:hover {
-		border-color: var(--livery-accent);
-		transform: translateY(-2px);
+	.addition:hover .addition__title {
+		text-decoration: underline;
+		text-decoration-color: var(--gallery-sticker);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
 	}
 
+	/* Inside the edge, since the panel clips anything outside it. */
 	.addition:focus-visible {
-		outline: 2px solid var(--color-primary-text);
-		outline-offset: 2px;
-	}
-
-	/* The explainers site's own card has a marked left edge. */
-	.addition[data-livery='explainers'] {
-		border-left: 3px solid var(--livery-accent);
+		outline: 3px solid var(--color-primary-text);
+		outline-offset: -5px;
+		border-radius: var(--radius-md);
 	}
 
 	.addition__picture {
 		position: relative;
 		flex: none;
-		overflow: hidden;
+		width: 6rem;
 		aspect-ratio: 16 / 10;
-		border-bottom: var(--livery-card-border);
+		overflow: hidden;
+		border: 2px solid var(--gallery-ink);
+		border-radius: var(--radius-md);
 	}
 
 	.addition__shot {
@@ -116,86 +123,86 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		object-position: top left;
 	}
 
 	.addition__text {
 		display: flex;
 		flex-direction: column;
 		flex: 1;
-		gap: var(--space-2);
+		gap: var(--space-1);
 		min-width: 0;
-		padding: var(--space-5);
-	}
-
-	.addition__kind {
-		margin: 0;
-		font-size: var(--text-sm);
-		font-weight: 700;
-		color: var(--livery-accent);
 	}
 
 	.addition__title {
-		margin: 0;
-		font-family: var(--livery-font-display);
-		font-size: var(--text-xl);
 		font-weight: 700;
-		line-height: 1.2;
-		color: var(--livery-ink);
+		line-height: 1.25;
 	}
 
 	.addition__line {
-		margin: 0;
-		font-size: var(--text-base);
-		line-height: 1.45;
-		color: var(--livery-ink-soft);
-	}
-
-	.addition__date {
-		margin-top: auto;
-		padding-top: var(--space-2);
 		font-size: var(--text-sm);
-		color: var(--livery-ink-soft);
+		line-height: 1.35;
+		color: var(--gallery-ink-soft);
 	}
 
-	/* Two across on a phone, like the rooms below. */
-	@media (max-width: 46.49rem) {
-		.latest {
-			gap: var(--space-3);
-		}
+	.addition__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-2);
+		font-size: var(--text-xs);
+		line-height: 1.35;
+		color: var(--gallery-ink-soft);
+	}
 
-		.latest__heading {
-			font-size: var(--text-xl);
-		}
+	.addition__kind {
+		font-weight: 700;
+		color: var(--gallery-accent);
+	}
 
+	@media (max-width: 63.99rem) {
 		.latest__list {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: var(--space-5) var(--space-4);
 		}
 
-		.addition__text {
-			gap: var(--space-1);
-			padding: var(--space-3);
+		.latest__item:nth-child(n + 3) {
+			border-top: 1px solid var(--gallery-rule);
 		}
+	}
 
-		.addition__kind,
-		.addition__date {
-			font-size: var(--text-xs);
-		}
-
-		.addition__title {
+	/* One short line each on a phone: the title and what it is, no description. */
+	@media (max-width: 46.49rem) {
+		.latest__heading {
+			padding: var(--space-1) var(--space-4);
 			font-size: var(--text-base);
 		}
 
-		.addition__line {
-			font-size: var(--text-sm);
-			line-height: 1.35;
+		.latest__list {
+			grid-template-columns: minmax(0, 1fr);
 		}
-	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.addition:hover {
-			transform: none;
+		.latest__item:nth-child(n + 2) {
+			border-top: 1px solid var(--gallery-rule);
+		}
+
+		.addition {
+			align-items: center;
+			padding: var(--space-1) var(--space-4);
+			min-height: 2.75rem;
+		}
+
+		.addition__picture {
+			width: 3.5rem;
+		}
+
+		.addition__text {
+			gap: 0;
+		}
+
+		.addition__title {
+			font-size: var(--text-sm);
+		}
+
+		.addition__line {
+			display: none;
 		}
 	}
 </style>

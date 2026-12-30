@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatMonthYear, formatDayMonthYear } from './format-date.js';
+import { formatDayMonth, formatDayMonthYear, formatMonthYear } from './format-date.js';
 
 describe('formatMonthYear', () => {
 	it('formats a mid-year date', () => {
@@ -30,5 +30,16 @@ describe('formatDayMonthYear', () => {
 		expect(() => formatDayMonthYear('2026-12-32')).toThrow(/invalid ISO date/);
 		expect(() => formatDayMonthYear('2026-13-01')).toThrow(/invalid ISO date/);
 		expect(() => formatDayMonthYear('9 December 2026')).toThrow(/invalid ISO date/);
+	});
+});
+
+describe('formatDayMonth', () => {
+	it('gives the day and a three-letter month', () => {
+		expect(formatDayMonth('2026-12-09')).toBe('9 Dec');
+		expect(formatDayMonth('2027-05-31')).toBe('31 May');
+	});
+
+	it('throws on malformed input', () => {
+		expect(() => formatDayMonth('2026-13-01')).toThrow(/invalid ISO date/);
 	});
 });
