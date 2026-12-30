@@ -4,15 +4,19 @@
 	 * only: no click behaviour, so it renders as a span and stays out of the
 	 * tab order. The filter chips on /projects are FilterChip, which is a
 	 * button.
+	 *
+	 * A `strong` chip is the odd one out of a row that mixes two kinds: on a
+	 * toy it marks the genre (what you do) off from the themes (what it's about).
 	 */
 	interface Props {
 		label: string;
+		strong?: boolean;
 	}
 
-	let { label }: Props = $props();
+	let { label, strong = false }: Props = $props();
 </script>
 
-<span class="tag-chip">{label}</span>
+<span class="tag-chip" class:tag-chip--strong={strong}>{label}</span>
 
 <style>
 	.tag-chip {
@@ -27,5 +31,12 @@
 		color: var(--color-text-subtle);
 		background-color: var(--color-surface-sunken);
 		white-space: nowrap;
+	}
+
+	.tag-chip--strong {
+		font-weight: 700;
+		color: var(--color-surface-raised);
+		background-color: var(--color-text-subtle);
+		border-color: transparent;
 	}
 </style>

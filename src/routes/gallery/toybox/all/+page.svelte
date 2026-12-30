@@ -18,6 +18,7 @@
 	import { writeParam } from '$lib/url-write.js';
 	import {
 		BANGER_LABEL,
+		NO_DATE,
 		REWORKED_LABEL,
 		STINKER_LABEL,
 		TOY_WHENS,
@@ -96,7 +97,7 @@
 				within: 'subjects',
 				sections: TOY_SUBJECTS.map(({ label, themes }) => ({ label, tags: themes }))
 			},
-			{ param: 'when', label: 'Period', values: (toy: Toy) => toy.when, order: TOY_WHENS },
+			{ param: 'when', label: 'Set In', values: (toy: Toy) => toy.when, order: TOY_WHENS },
 			{
 				param: 'prompt',
 				label: 'Prompt',
@@ -138,7 +139,13 @@
 			<a href="{base}/gallery/toybox{group ? `?by=${group.by}` : ''}" class="link">Toybox</a>
 		</p>
 		<h1>{heading}</h1>
-		{#if group?.pitch}
+		{#if group?.by === 'when'}
+			<p class="page__intro">
+				{group.label === NO_DATE
+					? 'The action could be happening at any time.'
+					: 'The action happens in these years, however old its subject is.'}
+			</p>
+		{:else if group?.pitch}
 			<p class="page__intro">{group.pitch}</p>
 		{/if}
 	</header>
@@ -196,7 +203,7 @@
 					: undefined}
 			>
 				{#snippet chips()}
-					{#each toy.genres as genre (genre)}<TagChip label={genre} />{/each}
+					{#each toy.genres as genre (genre)}<TagChip label={genre} strong />{/each}
 					<!-- Left off a phone's compact row, which has no room for them. -->
 					<span class="toy__themes"
 						>{#each toy.themes as theme (theme)}<TagChip label={theme} />{/each}</span
@@ -206,7 +213,7 @@
 					<p>{toy.summary}</p>
 					<p class="toy__facts">
 						Built <time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time
-						>{#if when}<br />Period: {when}{/if}
+						>{#if when}<br />Set in {when}{/if}
 					</p>
 					<div class="toy__prompt">
 						<h3 class="toy__prompt-label">
