@@ -223,7 +223,7 @@ export function getToysNewestFirst(list: Toy[] = toys): Toy[] {
 		.map(({ toy }) => toy);
 }
 
-/** A year range's two ends, each with its era ("3300 to 1200 BCE" starts in "3300 BCE"). */
+/** A year range's two ends, each with its era ("3300 to 1250 BCE" starts in "3300 BCE"). */
 function rangeEnds(range: string): { start?: string; end: string } {
 	if (range.startsWith('Before ')) return { end: range.slice('Before '.length) };
 	const [start, end] = range.split(' to ');
@@ -241,7 +241,7 @@ function sameYear(end: string, start: string): boolean {
 	return end.replace(/ CE$/, '') === start.replace(/ CE$/, '');
 }
 
-/** Runs of neighbouring ranges joined into one: 500 to 800 CE and 800 to 1050 CE make 500 to 1050 CE. */
+/** Runs of neighbouring ranges joined into one: 600 to 800 CE and 800 to 1050 CE make 600 to 1050 CE. */
 function joinRanges(ranges: string[]): string[] {
 	const runs: { start?: string; end: string }[] = [];
 	for (const range of ranges) {
