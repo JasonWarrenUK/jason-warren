@@ -572,6 +572,19 @@
 			"themes": ["Art", "Historiography"],
 			"when": ["1 to 400 CE"],
 			"imageAlt": "Title screen of Any Resemblance: the white title and the line Every new emperor used to be somebody else. on a blue sky, a giant brown curly-haired stone head with a lined white face cut into its front, a carver in yellow on wooden scaffolding, and the menu New game, Lessons and How to play."
+		},
+		{
+			"slug": "the-unpaid-help",
+			"title": "The Unpaid Help",
+			"url": "https://claude.ai/artifact/3JDP6cgDGxRK8PZpmLgUqf",
+			"date": "2026-12-30T04:32:10Z",
+			"prompt": 7,
+			"strapline": "Run a lodging house where goblins do the chores",
+			"summary": "Run a London lodging house for twelve nights. Every lodger's trunk has a house spirit in it. A brownie does the chores if it finds porridge and quits if it finds clothes; a boggart just wrecks the place. One of them is an enormous foot that comes through the ceiling to be washed.",
+			"genres": ["Management"],
+			"themes": ["Mythology"],
+			"when": ["1840 to 1914"],
+			"imageAlt": "Title screen of The Unpaid Help: the cream title beside a dark red house at night, spirits looking out of its lit windows, a red-hatted gnome in the open door of number 14, a black cat, a trunk with three creatures climbing out, and the menu Lessons, New winter, House Book and How to play."
 		}
 	]
 }

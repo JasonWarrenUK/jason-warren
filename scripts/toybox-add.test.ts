@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import toyboxSchema from '../src/lib/data/toybox.schema.json';
 import { normaliseEntry, pngSize, publishTimeFromVersion, utcTimestamp } from './toybox-add.ts';
@@ -76,5 +78,16 @@ describe('normaliseEntry key order', () => {
 	it('puts keys the schema does not know at the end, for the tests to reject', () => {
 		const entry = normaliseEntry({ tags: ['x'], slug: 'z' }, '2026-12-12');
 		expect(Object.keys(entry)).toEqual(['slug', 'date', 'prompt', 'tags']);
+	});
+});
+
+describe('the command', () => {
+	// Vitest runs this file under Vite, so only a real Bun process shows whether
+	// the script's imports load outside it.
+	it('starts under Bun and asks for an entry', () => {
+		const script = fileURLToPath(new URL('./toybox-add.ts', import.meta.url));
+		const { status, stderr } = spawnSync('bun', [script], { encoding: 'utf8' });
+		expect(stderr).toContain('toybox:add: usage:');
+		expect(status).toBe(1);
 	});
 });
