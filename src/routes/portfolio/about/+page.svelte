@@ -14,8 +14,8 @@
 		'@type': 'Person',
 		name: AUTHOR,
 		url: `${SITE_URL}/portfolio/about`,
-		jobTitle: 'Full-stack developer',
-		worksFor: { '@type': 'Organization', name: 'Founders and Coders' },
+		jobTitle: 'Developer',
+		worksFor: { '@type': 'Organization', name: 'Tandem Creative Dev' },
 		sameAs: [GITHUB_PROFILE_URL, BLUESKY_URL]
 	});
 </script>
