@@ -1,5 +1,5 @@
 /**
- * What's new in the gallery, for the three cards that open /gallery.
+ * What's new in the gallery, for the cards that open /gallery.
  *
  * Toys add themselves: they are dated in toybox.json. Everything else is
  * logged by hand in `loggedAdditions`, because nothing else in the data says
@@ -185,12 +185,11 @@ export function resolveLogged(entry: LoggedAddition): Addition {
 	}
 }
 
-export const LATEST_COUNT = 3;
-/**
- * A toy lands most nights, so without a limit all three cards would be toys
- * within days of anything else going up.
- */
-export const LATEST_TOYS_AT_MOST = 1;
+/** How many of each the section shows, in the order it shows them (Jason, 30 Dec 2026). */
+export const LATEST_TOYS = 3;
+export const LATEST_EXPLAINERS = 1;
+/** Everything else: experiments, games, game updates and gallery upgrades. */
+export const LATEST_OTHERS = 2;
 
 /** Newest day first; within a day by time where both have one, else as listed. */
 function newestFirst(a: Addition, b: Addition): number {
@@ -199,15 +198,15 @@ function newestFirst(a: Addition, b: Addition): number {
 	return a.date.length > 10 && b.date.length > 10 ? b.date.localeCompare(a.date) : 0;
 }
 
-/** The newest additions to the gallery, newest first. */
+/** The newest toys, then the newest explainer, then the newest of the rest. */
 export function getLatestAdditions(
 	logged: LoggedAddition[] = loggedAdditions,
 	toys: Toy[] = getToysNewestFirst()
 ): Addition[] {
+	const additions = logged.map(resolveLogged).sort(newestFirst);
 	return [
-		...logged.map(resolveLogged),
-		...getToysNewestFirst(toys).slice(0, LATEST_TOYS_AT_MOST).map(resolveToy)
-	]
-		.sort(newestFirst)
-		.slice(0, LATEST_COUNT);
+		...getToysNewestFirst(toys).slice(0, LATEST_TOYS).map(resolveToy),
+		...additions.filter(({ kind }) => kind === 'explainer').slice(0, LATEST_EXPLAINERS),
+		...additions.filter(({ kind }) => kind !== 'explainer').slice(0, LATEST_OTHERS)
+	];
 }

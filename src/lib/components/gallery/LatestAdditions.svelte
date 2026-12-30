@@ -158,7 +158,7 @@
 		color: var(--livery-ink-soft);
 	}
 
-	/* Rows on a phone, so all three and the first rooms sit near the top. */
+	/* Two across on a phone, like the rooms below. */
 	@media (max-width: 46.49rem) {
 		.latest {
 			gap: var(--space-3);
@@ -169,26 +169,8 @@
 		}
 
 		.latest__list {
-			grid-template-columns: minmax(0, 1fr);
-			gap: var(--space-4);
-		}
-
-		.addition {
-			flex-direction: row;
-		}
-
-		.addition__picture {
-			width: 36%;
-			aspect-ratio: auto;
-			border-right: var(--livery-card-border);
-			border-bottom: 0;
-		}
-
-		/* Out of flow, so the words set the row's height and the picture fills it. */
-		.addition__shot {
-			position: absolute;
-			inset: 0;
-			object-position: top;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--space-5) var(--space-4);
 		}
 
 		.addition__text {
@@ -201,12 +183,8 @@
 			font-size: var(--text-xs);
 		}
 
-		.addition__date {
-			padding-top: 0;
-		}
-
 		.addition__title {
-			font-size: var(--text-lg);
+			font-size: var(--text-base);
 		}
 
 		.addition__line {

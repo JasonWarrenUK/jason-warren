@@ -3,7 +3,9 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
 	getLatestAdditions,
-	LATEST_COUNT,
+	LATEST_EXPLAINERS,
+	LATEST_OTHERS,
+	LATEST_TOYS,
 	loggedAdditions,
 	resolveLogged,
 	type LoggedAddition
@@ -51,22 +53,41 @@ describe('the additions log', () => {
 	});
 });
 
+const explainer = (date: string, title: string): LoggedAddition => ({
+	kind: 'explainer',
+	date,
+	id: title,
+	title,
+	strapline: 'Something explained',
+	image: '/gallery/rooms/explainers.webp'
+});
+
 describe('getLatestAdditions', () => {
-	it('fills every place from the real data, newest first', () => {
-		const days = getLatestAdditions().map(({ date }) => date.slice(0, 10));
-		expect(days).toHaveLength(LATEST_COUNT);
-		expect([...days].sort().reverse()).toEqual(days);
+	it('fills every place from the real data: toys, an explainer, then the rest', () => {
+		const kinds = getLatestAdditions().map(({ kind }) => kind);
+		expect(kinds).toHaveLength(LATEST_TOYS + LATEST_EXPLAINERS + LATEST_OTHERS);
+		expect(kinds.slice(0, LATEST_TOYS).every((kind) => kind === 'toy')).toBe(true);
+		expect(kinds[LATEST_TOYS]).toBe('explainer');
+		expect(kinds.slice(LATEST_TOYS + 1).some((k) => k === 'toy' || k === 'explainer')).toBe(false);
 	});
 
-	it('gives toys one place at most, and it is the newest toy', () => {
-		const old = ['2020-01-03', '2020-01-02', '2020-01-01'].map((date) => upgrade(date, date));
-		const latest = getLatestAdditions(old, toys);
-		expect(latest.map(({ title }) => title)).toEqual([toys[0].title, '2020-01-03', '2020-01-02']);
-	});
-
-	it('leaves toys out when three newer things have landed', () => {
-		const newer = ['2999-01-03', '2999-01-02', '2999-01-01'].map((date) => upgrade(date, date));
-		expect(getLatestAdditions(newer, toys).some(({ kind }) => kind === 'toy')).toBe(false);
+	it('takes the newest of each, whatever order they were logged in', () => {
+		const latest = getLatestAdditions(
+			[
+				upgrade('2020-01-01', 'oldest upgrade'),
+				explainer('2020-01-01', 'old explainer'),
+				upgrade('2020-01-03', 'newest upgrade'),
+				explainer('2020-01-02', 'new explainer'),
+				upgrade('2020-01-02', 'middle upgrade')
+			],
+			toys
+		);
+		expect(latest.map(({ title }) => title)).toEqual([
+			...toys.slice(0, LATEST_TOYS).map(({ title }) => title),
+			'new explainer',
+			'newest upgrade',
+			'middle upgrade'
+		]);
 	});
 
 	it('orders one day by time', () => {
