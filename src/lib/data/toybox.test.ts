@@ -25,12 +25,12 @@ import {
 	isOnOrAfter,
 	promptChanges,
 	promptLabel,
-	promptTextLoader,
 	promptToys,
 	promptVersionAt,
 	toyImagePath,
 	type Toy
 } from './toybox.js';
+import { promptTextLoader } from './toybox-prompt-texts.js';
 
 import { TOY_SUBJECTS } from '$lib/gallery/toy-groups.js';
 

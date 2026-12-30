@@ -19,11 +19,11 @@
 	import {
 		TOY_IMAGE_HEIGHT,
 		TOY_IMAGE_WIDTH,
-		promptTextLoader,
 		promptToys,
 		toyImagePath,
 		type Toy
 	} from '$lib/data/toybox.js';
+	import { promptTextLoader } from '$lib/data/toybox-prompt-texts.js';
 	import PromptDialog from './PromptDialog.svelte';
 	import { groupQuery, groupTopics, type ToyGroup } from '$lib/gallery/toy-groups.js';
 
