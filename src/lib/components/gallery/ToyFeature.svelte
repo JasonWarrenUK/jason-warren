@@ -1,7 +1,8 @@
 <script lang="ts">
 	/**
-	 * The newest toy, given the top of the toybox's front page on a phone, so
-	 * there is something to play on the first screen (Jason, 29 Dec 2026).
+	 * The newest toy, given the top of the toybox's front page, so there is
+	 * something to play on the first screen (Jason, 29 Dec 2026 for phones, 30 Dec
+	 * for everywhere). With room, the picture sits beside the words.
 	 *
 	 * Play goes straight to the toy. Anywhere else on the card goes to the
 	 * toy's own card in the full list, opened, for the longer description.
@@ -151,5 +152,53 @@
 
 	.feature__play :global(.card-actions__main) {
 		min-height: 2.75rem;
+	}
+
+	@media (min-width: 46.5rem) {
+		.feature {
+			gap: var(--space-4);
+		}
+
+		.feature__heading {
+			font-size: var(--text-xl);
+		}
+
+		/* Across the full width the usual tilt lifts a corner into the heading. */
+		.feature__card {
+			--gallery-card-tilt: 0.3deg;
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		}
+
+		.feature__shot.sticker__shot {
+			height: 100%;
+			aspect-ratio: 16 / 10;
+			border-right: var(--gallery-card-border);
+			border-bottom: 0;
+		}
+
+		.feature__body {
+			flex-direction: column;
+			align-items: flex-start;
+			justify-content: center;
+			gap: var(--space-5);
+			padding: var(--space-6) var(--space-8);
+		}
+
+		.feature__text {
+			flex: none;
+		}
+
+		.feature__title {
+			font-size: var(--text-3xl);
+		}
+
+		.feature__line {
+			font-size: var(--text-lg);
+		}
+
+		.feature__genres {
+			font-size: var(--text-sm);
+		}
 	}
 </style>

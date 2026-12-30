@@ -12,6 +12,7 @@ import {
 	groupToys,
 	measurePeriod,
 	parseGrouping,
+	tileCovers,
 	toyFilterParams,
 	toyGroupings,
 	toyValues
@@ -129,8 +130,8 @@ describe('filterHeading', () => {
 
 describe('measurePeriod', () => {
 	it('reads the length and the era', () => {
-		expect(measurePeriod('3300 to 1200 BCE', 2026)).toEqual({ years: 2100, era: 'BCE' });
-		expect(measurePeriod('1 to 500 CE', 2026)).toEqual({ years: 499, era: 'CE' });
+		expect(measurePeriod('3300 to 1250 BCE', 2026)).toEqual({ years: 2050, era: 'BCE' });
+		expect(measurePeriod('1 to 400 CE', 2026)).toEqual({ years: 399, era: 'CE' });
 		expect(measurePeriod('2007 to Now', 2026)).toEqual({ years: 19, era: 'CE' });
 		expect(measurePeriod('Before 3300 BCE', 2026)).toEqual({ era: 'BCE' });
 		expect(measurePeriod(NO_DATE, 2026)).toEqual({});
@@ -154,5 +155,31 @@ describe('parseGrouping', () => {
 		expect(parseGrouping('subject')).toBe('subject');
 		expect(parseGrouping(null)).toBe(DEFAULT_GROUPING);
 		expect(parseGrouping('flavour')).toBe(DEFAULT_GROUPING);
+	});
+});
+
+describe.each(toyGroupings)('tileCovers for $by', ({ by }) => {
+	const groups = groupToys(toys, by);
+	const covers = tileCovers(groups);
+
+	it('pictures only toys from the group, as one picture or four', () => {
+		for (const group of groups) {
+			const shown = covers.get(group) ?? [];
+			expect([0, 1, 4], group.label).toContain(shown.length);
+			for (const toy of shown) expect(group.toys).toContain(toy);
+		}
+	});
+
+	it('gives every pictured tile at least one picture no earlier tile used', () => {
+		const used = new Set<string>();
+		for (const group of groups) {
+			const shown = covers.get(group) ?? [];
+			if (shown.length > 0)
+				expect(
+					shown.some((toy) => !used.has(toy.slug)),
+					group.label
+				).toBe(true);
+			for (const toy of shown) used.add(toy.slug);
+		}
 	});
 });

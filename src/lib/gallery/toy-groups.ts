@@ -191,6 +191,30 @@ export function groupToys(toys: Toy[], by: ToyGrouping): ToyGroup[] {
 	return by === 'genre' ? groups.sort((a, b) => b.toys.length - a.toys.length) : groups;
 }
 
+/** What a tile shows: the toys to picture, or none when earlier tiles have pictured them all. */
+export type TileCovers = Toy[];
+
+/**
+ * The pictures for each tile, so that neighbours don't repeat one. Tiles pick
+ * in order, taking toys nobody has pictured yet. A collage is always four,
+ * topped up with repeats; a smaller group gets one picture. A tile with
+ * nothing new to show gets none and names its toys instead.
+ */
+export function tileCovers(groups: ToyGroup[]): Map<ToyGroup, TileCovers> {
+	const used = new Set<string>();
+	return new Map(
+		groups.map((group) => {
+			const pictured = group.toys.filter((toy) => toy.imageAlt);
+			const fresh = pictured.filter((toy) => !used.has(toy.slug));
+			if (fresh.length === 0) return [group, []];
+			const repeats = pictured.filter((toy) => used.has(toy.slug));
+			const covers = pictured.length >= 4 ? [...fresh, ...repeats].slice(0, 4) : fresh.slice(0, 1);
+			for (const toy of covers) used.add(toy.slug);
+			return [group, covers];
+		})
+	);
+}
+
 /** The query string that filters the list page down to a group. */
 export function groupQuery(group: Pick<ToyGroup, 'by' | 'value'>): string {
 	const query = new URLSearchParams();

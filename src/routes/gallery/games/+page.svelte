@@ -56,9 +56,20 @@
 	);
 	const shownCount = $derived(visibleGroups.reduce((sum, group) => sum + group.games.length, 0));
 
+	const shortLabels: Partial<Record<Game['action'], string>> = {
+		'See it on GitHub': 'GitHub',
+		'Read the notes': 'Notes'
+	};
+
 	function actionsFor(game: Game): CardAction[] {
 		const actions: CardAction[] = [
-			{ href: game.url, label: game.action, subject: game.name, external: true }
+			{
+				href: game.url,
+				label: game.action,
+				shortLabel: shortLabels[game.action],
+				subject: game.name,
+				external: true
+			}
 		];
 		if (game.url !== game.repoUrl) {
 			actions.push({ href: game.repoUrl, label: 'GitHub', subject: game.name, external: true });
@@ -99,7 +110,7 @@
 				<p class="group__intro">{section.intro}</p>
 			</header>
 
-			<ul class="games" role="list">
+			<ul class="games" role="list" data-wide-orphan>
 				{#each games as game (game.id)}
 					<GalleryCard
 						id={game.id}

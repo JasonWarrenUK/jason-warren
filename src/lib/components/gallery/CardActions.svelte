@@ -22,7 +22,10 @@
 			class={index === 0 ? 'card-actions__main' : 'card-actions__more'}
 			target={action.external ? '_blank' : undefined}
 			rel={action.external ? 'noopener noreferrer' : undefined}
-			aria-label={accessibleName(action)}>{action.label}</a
+			aria-label={accessibleName(action)}
+			>{#if action.shortLabel}<span class="card-actions__full">{action.label}</span><span
+					class="card-actions__short">{action.shortLabel}</span
+				>{:else}{action.label}{/if}</a
 		>
 	{/each}
 </div>
@@ -52,6 +55,11 @@
 
 	.card-actions__main:hover {
 		opacity: 0.88;
+	}
+
+	/* Only a compact row asks for the short one (see GalleryCard). */
+	.card-actions__short {
+		display: none;
 	}
 
 	.card-actions__more {

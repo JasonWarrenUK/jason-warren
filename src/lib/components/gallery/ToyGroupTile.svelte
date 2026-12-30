@@ -21,16 +21,19 @@
 		TOY_IMAGE_WIDTH,
 		promptTextLoader,
 		promptToys,
-		toyImagePath
+		toyImagePath,
+		type Toy
 	} from '$lib/data/toybox.js';
 	import PromptDialog from './PromptDialog.svelte';
 	import { groupQuery, groupTopics, type ToyGroup } from '$lib/gallery/toy-groups.js';
 
 	interface Props {
 		group: ToyGroup;
+		/** The toys to picture (see tileCovers). None left: the tile names its toys. */
+		covers?: Toy[];
 	}
 
-	let { group }: Props = $props();
+	let { group, covers = [] }: Props = $props();
 
 	let tile: HTMLLIElement | undefined = $state();
 
@@ -51,13 +54,18 @@
 	);
 	const topics = $derived(groupTopics(group));
 	const listHref = $derived(`${base}/gallery/toybox/all${groupQuery(group)}`);
-	const pictured = $derived(group.toys.filter((toy) => toy.imageAlt));
-	const shots = $derived(pictured.slice(0, pictured.length >= 3 ? 4 : 1));
 </script>
 
 {#snippet shotStrip()}
-	<div class="tile__shots sticker__shot" class:tile__shots--collage={shots.length > 1}>
-		{#each shots as toy (toy.slug)}
+	<div
+		class="tile__shots sticker__shot"
+		class:tile__shots--collage={covers.length > 1}
+		class:tile__shots--named={covers.length === 0}
+	>
+		{#if covers.length === 0}
+			<p class="tile__names">{group.toys.map(({ title }) => title).join(', ')}</p>
+		{/if}
+		{#each covers as toy (toy.slug)}
 			<img
 				src="{base}{toyImagePath(toy.slug)}"
 				alt=""
@@ -149,6 +157,24 @@
 	.tile__shots--collage {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		grid-template-rows: repeat(2, minmax(0, 1fr));
+	}
+
+	/* Every toy here is already pictured on an earlier tile. */
+	.tile__shots--named {
+		place-items: center;
+		padding: var(--space-4);
+		background-color: var(--gallery-sun);
+	}
+
+	.tile__names {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: var(--text-2xl);
+		font-weight: 800;
+		line-height: 1.1;
+		text-align: center;
+		text-wrap: balance;
+		color: var(--gallery-on-sun);
 	}
 
 	.tile__shots img {

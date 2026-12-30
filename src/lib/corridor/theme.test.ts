@@ -19,6 +19,7 @@ function fakePage(stored: Record<string, string> = {}, metaOff = false) {
 		return {
 			getAttribute: (name: string) => own.get(name) ?? null,
 			setAttribute: (name: string, value: string) => void own.set(name, value),
+			removeAttribute: (name: string) => void own.delete(name),
 			closest: function () {
 				return this;
 			},
@@ -32,16 +33,25 @@ function fakePage(stored: Record<string, string> = {}, metaOff = false) {
 		setItem: (key: string, value: string) => void store.set(key, value),
 		removeItem: (key: string) => void store.delete(key)
 	};
+	const look = { fixed: metaOff };
+	const observers: (() => void)[] = [];
 	const document = {
+		head: {},
 		documentElement: html,
-		querySelector: () => (metaOff ? {} : null),
+		querySelector: () => (look.fixed ? {} : null),
 		querySelectorAll: () => buttons,
 		addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn),
 		defaultView: {
+			MutationObserver: class {
+				constructor(callback: () => void) {
+					observers.push(callback);
+				}
+				observe(): void {}
+			},
 			addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn)
 		}
 	};
-	return { html, buttons, listeners, store, localStorage, document };
+	return { html, buttons, listeners, store, localStorage, document, look, observers };
 }
 
 function runPrepaint(page: ReturnType<typeof fakePage>): void {
@@ -144,6 +154,21 @@ describe('wireThemeControl', () => {
 		page.listeners.click({ target: page.buttons[0] });
 		expect(page.html.getAttribute('data-theme')).toBeNull();
 		expect(page.store.get(THEME_KEY)).toBe('dark');
+	});
+
+	it('follows the page when a client-side navigation swaps it', () => {
+		const page = wired({}, true);
+		page.look.fixed = false;
+		page.observers.forEach((notify) => notify());
+		expect(page.buttons.some((b) => b.getAttribute('aria-disabled') === 'true')).toBe(false);
+		expect(page.buttons[0].getAttribute('aria-label')).not.toContain('keeps its own look');
+
+		page.listeners.click({ target: page.buttons[2] });
+		expect(page.html.getAttribute('data-theme')).toBe('dark');
+
+		page.look.fixed = true;
+		page.observers.forEach((notify) => notify());
+		expect(page.buttons.every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
 	});
 
 	it('follows a choice made in another tab', () => {

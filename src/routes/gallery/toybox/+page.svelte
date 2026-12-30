@@ -12,6 +12,7 @@
 		DEFAULT_GROUPING,
 		groupToys,
 		parseGrouping,
+		tileCovers,
 		toyFilterParams
 	} from '$lib/gallery/toy-groups.js';
 	import { getToysNewestFirst } from '$lib/data/toybox.js';
@@ -46,6 +47,7 @@
 	// On a phone the second paragraph waits behind this; wider, it always shows.
 	let whyOpen = $state(false);
 	const groups = $derived(groupToys(data.toys, by));
+	const covers = $derived(tileCovers(groups));
 </script>
 
 <Seo
@@ -58,8 +60,8 @@
 		<p class="page__eyebrow"><a href="{base}/gallery" class="link">Gallery</a></p>
 		<h1>Toybox</h1>
 		<p class="page__intro">
-			I wrote a scheduled Claude job that builds a small browser toy overnight and publishes it as
-			an artifact.
+			I wrote a scheduled Claude job that builds a small browser toy overnight and publishes it
+			online.
 			<button
 				type="button"
 				class="why"
@@ -81,6 +83,12 @@
 
 	<!-- Keyed, so switching never leaves one group's pictures on another's tile. -->
 	{#key by}
+		{#if by === 'when'}
+			<p class="by-note">
+				Sorted by when the action happens. The 1950s codebreaker who cracks Linear B is under 1945
+				to 1970, however old the tablets are.
+			</p>
+		{/if}
 		<!-- Periods are a timeline on a phone and tiles anywhere wider. -->
 		{#if by === 'when'}
 			<div class="timeline"><ToyTimeline {groups} /></div>
@@ -92,7 +100,7 @@
 			role="list"
 		>
 			{#each groups as group (group.label)}
-				<ToyGroupTile {group} />
+				<ToyGroupTile {group} covers={covers.get(group)} />
 			{/each}
 		</ul>
 	{/key}
@@ -170,8 +178,15 @@
 		outline-offset: 2px;
 	}
 
-	.timeline,
-	.newest {
+	.by-note {
+		margin: 0;
+		max-width: var(--measure-lead);
+		font-size: var(--text-base);
+		line-height: 1.5;
+		color: var(--color-text-subtle);
+	}
+
+	.timeline {
 		display: none;
 	}
 
@@ -199,8 +214,7 @@
 			display: inline;
 		}
 
-		.timeline,
-		.newest {
+		.timeline {
 			display: block;
 		}
 

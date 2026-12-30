@@ -148,7 +148,7 @@
 					"items": {
 						"$ref": "#/$defs/When"
 					},
-					"description": "When the toy belongs, separate from what it is about: every range from the When list that the play covers, oldest first. A Frivolous Digression has Bronze Age tablets but is 1945 to 1970, because you are the one deciphering them. A toy with no time of its own takes the time of the real practice or source it is built on (Mark the Moment: clicker training, 1970 to 1991). Use `No Date` only when there is neither."
+					"description": "When the action happens, separate from what it is about: every range from the When list that the play covers, oldest first. A Frivolous Digression has Bronze Age tablets but is 1945 to 1970, because you are the one deciphering them. A toy with no time of its own takes the time of the real practice or source it is built on (Mark the Moment: clicker training, 1970 to 1991). Use `No Date` only when there is neither."
 				},
 				"imageAlt": {
 					"type": "string",
@@ -187,14 +187,16 @@
 			]
 		},
 		"When": {
-			"description": "Year ranges, oldest first; a range includes its first year and stops before its last. They are labelled with years because period names such as medieval only fit some parts of the world, but each boundary is a real break: 3300 BCE is the start of writing, 1200 BCE the end of the eastern Mediterranean Bronze Age, 500 BCE to 500 CE the classical world (split at the year 1 by the calendar alone, so no range straddles BCE and CE), 1050 the end of the Viking Age, 1350 the Black Death, 1500 the first Atlantic voyages and the spread of print, 1650 the scientific revolution, 1760 the start of industrialisation, 1840 railways and telegraphs, 1914 and 1945 the world wars, 1970 the microchip, 1991 the end of the Cold War and the start of the web, 2007 the smartphone. `No Date` stands alone, for toys tied to no time at all.",
+			"description": "Year ranges, oldest first; a range includes its first year and stops before its last. They are labelled with years because period names such as medieval only fit some parts of the world, but each boundary is a real break: 3300 BCE is the start of writing, 1250 to 1150 BCE the collapse that ended the eastern Mediterranean Bronze Age, 500 BCE to 400 CE the classical world (split at the year 1 by the calendar alone, so no range straddles BCE and CE), 400 to 600 CE the end of Roman rule in the west and the migrations that followed (a turning point that takes decades gets a range of its own, so a toy set during one isn't filed under the centuries either side), 1050 the end of the Viking Age, 1350 the Black Death, 1500 the first Atlantic voyages and the spread of print, 1650 the scientific revolution, 1760 the start of industrialisation, 1840 railways and telegraphs, 1914 and 1945 the world wars, 1970 the microchip, 1991 the end of the Cold War and the start of the web, 2007 the smartphone. `No Date` stands alone, for toys tied to no time at all.",
 			"enum": [
 				"Before 3300 BCE",
-				"3300 to 1200 BCE",
-				"1200 to 500 BCE",
+				"3300 to 1250 BCE",
+				"1250 to 1150 BCE",
+				"1150 to 500 BCE",
 				"500 to 1 BCE",
-				"1 to 500 CE",
-				"500 to 800 CE",
+				"1 to 400 CE",
+				"400 to 600 CE",
+				"600 to 800 CE",
 				"800 to 1050 CE",
 				"1050 to 1200",
 				"1200 to 1350",

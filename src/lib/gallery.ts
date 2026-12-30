@@ -38,7 +38,7 @@ const rooms: GalleryRoom[] = [
 	{
 		path: '/gallery/explainers/',
 		label: 'Explainers',
-		pitch: 'Interactive essays: poke the ideas and watch them push back.',
+		pitch: 'Long interactive essays about dead languages, bad data and diamonds.',
 		served: 'proxied',
 		image: '/gallery/rooms/explainers.webp'
 	},
