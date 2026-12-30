@@ -71,6 +71,14 @@ export type LoggedAddition =
 /** Newest first. */
 export const loggedAdditions: LoggedAddition[] = [
 	{
+		kind: 'explainer',
+		date: '2026-12-30',
+		id: 'same-spot-different-world',
+		title: 'Same Spot, Different World',
+		strapline: 'How four places changed between 1485 and 1838',
+		image: '/gallery/latest/same-spot-different-world.webp'
+	},
+	{
 		kind: 'upgrade',
 		date: '2026-12-29',
 		title: 'Toys by period',
