@@ -1,10 +1,16 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 	import { page } from '$app/stores';
+	import '@fontsource-variable/bricolage-grotesque/opsz.css';
+	import { galleryRooms } from '$lib/gallery.js';
 
 	const status = $derived($page.status);
 	const message = $derived($page.error?.message ?? 'Something went wrong.');
 	const isNotFound = $derived(status === 404);
+	// An unmatched address never reaches the gallery's own layout, so its look
+	// and its rooms are put on from here. The pathname is absolute; `base` is
+	// relative on the server, so it can't be used to match it.
+	const inGallery = $derived($page.url.pathname.startsWith('/gallery'));
 </script>
 
 <svelte:head>
@@ -12,22 +18,35 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<div class="error">
+<div class={['error', inGallery && 'gallery']} data-aesthetic={inGallery ? 'gallery' : undefined}>
 	<p class="error__status">{status}</p>
 	<h1 class="error__title">
 		{isNotFound ? 'There is nothing at this address.' : 'That did not go to plan.'}
 	</h1>
 	<p class="error__message">
 		{#if isNotFound}
-			The page you were after has moved or never existed. The work is all still here, though.
+			{inGallery
+				? 'The page you were after has moved or never existed. These rooms all exist, though.'
+				: 'The page you were after has moved or never existed. The work is all still here, though.'}
 		{:else}
 			{message}
 		{/if}
 	</p>
 	<div class="error__links">
-		<a href="{base}/" class="error__link error__link--primary">Home</a>
-		<a href="{base}/portfolio/projects" class="error__link">All projects</a>
-		<a href="{base}/portfolio/map" class="error__link">Project map</a>
+		{#if inGallery}
+			<a href="{base}/gallery" class="error__link error__link--primary">Gallery</a>
+			{#each galleryRooms as room (room.path)}
+				<a
+					href="{base}{room.path}"
+					class="error__link"
+					rel={room.served === 'proxied' ? 'external' : undefined}>{room.label}</a
+				>
+			{/each}
+		{:else}
+			<a href="{base}/" class="error__link error__link--primary">Home</a>
+			<a href="{base}/portfolio/projects" class="error__link">All projects</a>
+			<a href="{base}/portfolio/map" class="error__link">Project map</a>
+		{/if}
 	</div>
 </div>
 
