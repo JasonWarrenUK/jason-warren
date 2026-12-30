@@ -2,8 +2,7 @@
 	/**
 	 * What's new in the gallery, opening /gallery: one panel with a line per
 	 * addition, so it reads as a notice rather than as more rooms, and stays
-	 * short enough that the rooms still start on a phone's first screen
-	 * (Jason, 30 Dec 2026). Its lines are list items, not
+	 * short on a phone, straplines included (Jason, 30 Dec 2026). Its lines are list items, not
 	 * cards, so they keep the gallery's look wherever they lead.
 	 * $lib/data/gallery-additions decides what counts as an addition.
 	 */
@@ -43,11 +42,9 @@
 					</span>
 					<span class="addition__text">
 						<span class="addition__title">{addition.title}</span>
+						<span class="addition__kind">{ADDITION_LABELS[addition.kind]}</span>
 						<span class="addition__line">{straplineText(addition.line)}</span>
-						<span class="addition__meta">
-							<span class="addition__kind">{ADDITION_LABELS[addition.kind]}</span>
-							<time datetime={day}>{formatDayMonth(day)}</time>
-						</span>
+						<time class="addition__date" datetime={day}>{formatDayMonth(day)}</time>
 					</span>
 				</a>
 			</li>
@@ -125,37 +122,46 @@
 		object-fit: cover;
 	}
 
+	/* Title, then description, then kind and date side by side. */
 	.addition__text {
-		display: flex;
-		flex-direction: column;
+		display: grid;
+		grid-template:
+			'title title' auto
+			'line line' auto
+			'kind date' auto / auto 1fr;
+		gap: var(--space-1) var(--space-2);
 		flex: 1;
-		gap: var(--space-1);
 		min-width: 0;
 	}
 
 	.addition__title {
+		grid-area: title;
 		font-weight: 700;
 		line-height: 1.25;
 	}
 
 	.addition__line {
+		grid-area: line;
 		font-size: var(--text-sm);
 		line-height: 1.35;
 		color: var(--gallery-ink-soft);
 	}
 
-	.addition__meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--space-2);
+	.addition__kind,
+	.addition__date {
 		font-size: var(--text-xs);
 		line-height: 1.35;
-		color: var(--gallery-ink-soft);
 	}
 
 	.addition__kind {
+		grid-area: kind;
 		font-weight: 700;
 		color: var(--gallery-accent);
+	}
+
+	.addition__date {
+		grid-area: date;
+		color: var(--gallery-ink-soft);
 	}
 
 	@media (max-width: 63.99rem) {
@@ -168,7 +174,7 @@
 		}
 	}
 
-	/* One short line each on a phone: the title and what it is, no description. */
+	/* One list on a phone, everything a size down to keep it short. */
 	@media (max-width: 46.49rem) {
 		.latest__heading {
 			padding: var(--space-1) var(--space-4);
@@ -184,25 +190,41 @@
 		}
 
 		.addition {
-			align-items: center;
-			padding: var(--space-1) var(--space-4);
-			min-height: 2.75rem;
+			padding: var(--space-2) var(--space-4);
 		}
 
 		.addition__picture {
 			width: 3.5rem;
 		}
 
+		/* The date moves up beside the title and the kind runs into the
+		   description, which saves a line on every row. */
 		.addition__text {
-			gap: 0;
+			display: block;
+			position: relative;
+			font-size: var(--text-xs);
+			line-height: 1.35;
 		}
 
 		.addition__title {
+			display: block;
+			padding-right: 3rem;
 			font-size: var(--text-sm);
 		}
 
+		.addition__date {
+			position: absolute;
+			top: 0.1rem;
+			right: 0;
+		}
+
+		.addition__kind {
+			margin-right: var(--space-1);
+		}
+
 		.addition__line {
-			display: none;
+			font-size: var(--text-xs);
+			line-height: 1.35;
 		}
 	}
 </style>
