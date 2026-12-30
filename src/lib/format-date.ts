@@ -49,3 +49,9 @@ export function formatDayMonthYear(iso: string): string {
 	}
 	return `${day} ${formatMonthYear(iso)}`;
 }
+
+/** "2026-12-09" → "9 Dec". For recent dates, where the year goes without saying. */
+export function formatDayMonth(iso: string): string {
+	const [day, month] = formatDayMonthYear(iso).split(' ');
+	return `${day} ${month.slice(0, 3)}`;
+}

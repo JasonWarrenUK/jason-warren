@@ -96,7 +96,7 @@ export const SCOPES: RepoScope[] = [
 		exclude: [
 			// Drift's engine-written data, and the data plumbing around it. Authored
 			// overlays (projects/*.ts, themes.ts, tech-relationships.ts) stay in.
-			/^src\/lib\/data\/(?!experiments\.json$|toybox\.json$|games\.ts$|themes\.ts$|tech-relationships\.ts$|projects\/)/,
+			/^src\/lib\/data\/(?!experiments\.json$|toybox\.json$|games\.ts$|gallery-additions\.ts$|themes\.ts$|tech-relationships\.ts$|projects\/)/,
 			// Plumbing with no reader-facing words.
 			/^src\/lib\/server\//,
 			/^src\/routes\/.*\+server\.ts$/,
@@ -125,7 +125,8 @@ export const SCOPES: RepoScope[] = [
 				'src/lib/data/experiments.json': '/gallery/experiments',
 				'src/lib/data/toybox.json': '/gallery/toybox/all',
 				'src/lib/gallery/toy-groups.ts': '/gallery/toybox',
-				'src/lib/data/games.ts': '/gallery/games'
+				'src/lib/data/games.ts': '/gallery/games',
+				'src/lib/data/gallery-additions.ts': '/gallery'
 			};
 			if (data[file]) return data[file];
 			if (file.startsWith('src/lib/components/')) return 'Shared components';
