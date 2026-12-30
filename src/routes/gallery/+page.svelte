@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 	import Seo from '$lib/components/seo/Seo.svelte';
+	import LatestAdditions from '$lib/components/gallery/LatestAdditions.svelte';
 	import { galleryRooms } from '$lib/gallery.js';
 	import { liveryFor } from '$lib/livery.js';
 	// The Explainers room's livery faces: the explainers site's own display
@@ -26,6 +27,8 @@
 			> for more serious work.
 		</p>
 	</header>
+
+	<LatestAdditions additions={data.latest} />
 
 	<ul class="rooms" role="list">
 		{#each galleryRooms as room (room.path)}

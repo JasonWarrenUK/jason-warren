@@ -1,6 +1,7 @@
 import type { PageLoad } from './$types';
 import { browser } from '$app/environment';
 import { EXPLAINERS_ORIGIN } from '$lib/config.js';
+import { getLatestAdditions } from '$lib/data/gallery-additions.js';
 import { getGames } from '$lib/data/games.js';
 import { getToysInDisplayOrder } from '$lib/data/toybox.js';
 import { getExperimentsOldestFirst } from '$lib/data/experiments.js';
@@ -43,5 +44,5 @@ export const load: PageLoad = async ({ fetch }) => {
 	};
 	const explainers = await explainersCount(fetch);
 	if (explainers) counts['/gallery/explainers/'] = explainers;
-	return { counts };
+	return { counts, latest: getLatestAdditions() };
 };
