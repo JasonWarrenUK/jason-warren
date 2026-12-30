@@ -55,7 +55,10 @@ export function wireThemeControl(doc: Document, key: string): void {
 	if (html.hasAttribute('data-corridor-wired')) return;
 	html.setAttribute('data-corridor-wired', '');
 
-	const fixedLook = doc.querySelector('meta[name="corridor-theme"][content="off"]') !== null;
+	// Asked each time: a client-side navigation can swap the page under the bar.
+	const fixedLook = (): boolean =>
+		doc.querySelector('meta[name="corridor-theme"][content="off"]') !== null;
+	const why = 'this page keeps its own look';
 
 	const saved = (): string | null => {
 		try {
@@ -67,29 +70,34 @@ export function wireThemeControl(doc: Document, key: string): void {
 
 	const current = (): string => {
 		// A fixed-look page never carries data-theme, so read the saved choice.
-		const theme = fixedLook ? saved() : html.getAttribute('data-theme');
+		const theme = fixedLook() ? saved() : html.getAttribute('data-theme');
 		return theme === 'light' || theme === 'dark' ? theme : 'system';
 	};
 
 	const sync = (): void => {
 		const choice = current();
+		const fixed = fixedLook();
 		doc.querySelectorAll('[data-corridor-theme]').forEach((button) => {
 			button.setAttribute(
 				'aria-pressed',
 				String(button.getAttribute('data-corridor-theme') === choice)
 			);
-			if (fixedLook && button.getAttribute('aria-disabled') !== 'true') {
-				const why = 'this page keeps its own look';
-				const label = button.getAttribute('aria-label') || '';
+			const disabled = button.getAttribute('aria-disabled') === 'true';
+			const label = (button.getAttribute('aria-label') || '').replace(' (' + why + ')', '');
+			if (fixed && !disabled) {
 				button.setAttribute('aria-disabled', 'true');
 				button.setAttribute('aria-label', label + ' (' + why + ')');
 				button.setAttribute('title', label + ': ' + why);
+			} else if (!fixed && disabled) {
+				button.removeAttribute('aria-disabled');
+				button.setAttribute('aria-label', label);
+				button.setAttribute('title', label);
 			}
 		});
 	};
 
 	const apply = (choice: string | null): void => {
-		if (fixedLook) return sync();
+		if (fixedLook()) return sync();
 		if (choice === 'light' || choice === 'dark') html.setAttribute('data-theme', choice);
 		else html.removeAttribute('data-theme');
 		sync();
@@ -98,7 +106,7 @@ export function wireThemeControl(doc: Document, key: string): void {
 	doc.addEventListener('click', (event) => {
 		const target = event.target as Element | null;
 		const button = target && target.closest ? target.closest('[data-corridor-theme]') : null;
-		if (!button || fixedLook) return;
+		if (!button || fixedLook()) return;
 		const choice = button.getAttribute('data-corridor-theme');
 		apply(choice);
 		try {
@@ -115,6 +123,12 @@ export function wireThemeControl(doc: Document, key: string): void {
 		view.addEventListener('storage', (event) => {
 			if (event.key === key) apply(event.newValue);
 		});
+		// The page beneath the bar changed without a reload: read it again.
+		if (view.MutationObserver) {
+			const observer = new view.MutationObserver(sync);
+			observer.observe(doc.head, { childList: true });
+			observer.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+		}
 	}
 
 	sync();
