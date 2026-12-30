@@ -174,7 +174,7 @@
 			}
 		},
 		"Genre": {
-			"description": "How a toy plays, named for what the player does. Deduction: work out the truth from evidence. Placement: fit things into limited room. Navigation: pick a route. Management: keep something going. Design: make something other people have to live with. Push Your Luck: stop now or risk it for more. Storytelling: tell a tale to an audience. Word Game: play with the words themselves. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code. Title case.",
+			"description": "How a toy plays, named for what the player does. Deduction: work out the truth from evidence. Placement: decide what goes where, when it can't all go where you'd like. Navigation: pick a route. Management: keep something going. Design: make something other people have to live with. Push Your Luck: stop now or risk it for more. Storytelling: tell a tale to an audience. Word Game: play with the words themselves. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code. Title case.",
 			"enum": [
 				"Deduction",
 				"Placement",
