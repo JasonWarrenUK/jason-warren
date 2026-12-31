@@ -593,7 +593,7 @@
 			"date": "2026-12-31T04:47:55Z",
 			"prompt": 7,
 			"strapline": "Keep a Gothic cathedral standing for centuries",
-			"summary": "Look after one Gothic cathedral for centuries. Prop the stone ceiling before it shoves the walls over, swap wall for stained glass until the roof objects, and pile up the tower while bits flake off the piers. If it lands on the choir, the clergy will pay for one rebuild.",
+			"summary": "Look after one Gothic cathedral for centuries. Prop the stone ceiling before it shoves the walls over, swap wall for stained glass until the roof objects, and pile up the tower while bits flake off the piers. If it lands on the choir, you get one rebuild.",
 			"genres": ["Placement"],
 			"themes": ["Technology"],
 			"when": ["1050 to 1200", "1200 to 1350", "1350 to 1500"],
