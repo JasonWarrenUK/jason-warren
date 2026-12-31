@@ -597,7 +597,8 @@
 			"genres": ["Placement"],
 			"themes": ["Technology"],
 			"when": ["1050 to 1200", "1200 to 1350", "1350 to 1500"],
-			"imageAlt": "Title screen of An Arch Never Sleeps: the gold and white blackletter title on a pale blue sky, a cream stone cathedral with blue, purple and gold windows, flying buttresses and a tall central spire under a yellow sun, and the menu New game, Lessons, Lodge Book and How to play."
+			"imageAlt": "Title screen of An Arch Never Sleeps: the gold and white blackletter title on a pale blue sky, a cream stone cathedral with blue, purple and gold windows, flying buttresses and a tall central spire under a yellow sun, and the menu New game, Lessons, Lodge Book and How to play.",
+			"banger": true
 		}
 	]
 }
