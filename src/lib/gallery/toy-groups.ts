@@ -77,7 +77,7 @@ export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly strin
 	},
 	{
 		label: 'Words & Writing',
-		themes: ['Linguistics', 'Scripts & Print', 'Literature', 'Communication']
+		themes: ['Linguistics', 'Scripts & Print', 'Literature', 'Poetry', 'Prose Fiction', 'Signals']
 	},
 	{
 		label: 'Stage, Sound & Technology',
