@@ -5,6 +5,9 @@
 	 * theme or period. Under it, what each build could read about the toys
 	 * before it, and whether that stopped it repeating itself.
 	 *
+	 * Everything folds, and starts folded: the whole panel, each half, and the
+	 * working inside the second half.
+	 *
 	 * The slider is the chart's keyboard and touch control: a column is too thin
 	 * for a fingertip once there are forty of them.
 	 */
@@ -33,7 +36,9 @@
 
 	let view = $state<EvolutionView>('genre');
 	let picked = $state<number | undefined>();
-	let width = $state(720);
+	/** Zero while the chart is folded away. */
+	let measured = $state(0);
+	const width = $derived(measured || 720);
 
 	const current = $derived(picked ?? toys.length - 1);
 	const toy = $derived(toys[current]);
@@ -103,174 +108,225 @@
 	}
 </script>
 
-<section class="evolution" aria-labelledby="evolution-title">
-	<h2 id="evolution-title">{toys.length} Toys, {bands.length} Prompts</h2>
+{#snippet chevron()}
+	<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7" /></svg>
+{/snippet}
 
-	<div class="views" role="group" aria-label="Sort the chart by">
-		{#each evolutionViews as { id, label } (id)}
-			<button type="button" aria-pressed={view === id} onclick={() => (view = id)}>{label}</button>
-		{/each}
-	</div>
+<details class="evolution">
+	<summary>
+		{@render chevron()}
+		<h2>How the Toys Evolve</h2>
+		<p>
+			Every toy so far, lined up by the version of the prompt that built it. Claude does the
+			building and I keep rewriting the prompt.
+		</p>
+	</summary>
 
-	<p class="caption" aria-live="polite">{captionFor(toys, view)}</p>
-
-	<div class="chart" bind:clientWidth={width}>
-		<!-- svelte-ignore a11y_no_static_element_interactions -- the slider below does this by keyboard -->
-		<svg {width} {height} aria-hidden="true" onpointerdown={pickFrom} onpointermove={pickFrom}>
-			{#each bands as each, index (each.version)}
-				<rect
-					x={left + each.start * column}
-					y="0"
-					width={each.count * column}
-					{height}
-					class="band"
-					class:band--odd={index % 2 === 0}
-				/>
-				<text
-					x={left + (each.start + each.count / 2) * column}
-					y="19"
-					class="version"
-					class:version--on={each.version === toy.prompt}>v{each.version}</text
-				>
-			{/each}
-			<rect
-				x={left + current * column}
-				y={TOP - 4}
-				width={column}
-				height={height - TOP + 4}
-				class="here"
-			/>
-			{#each rows as { label, heading, at, top, mid } (label)}
-				{#if heading}
-					<text x={narrow ? left : 0} y={top - 7} class="heading">{heading}</text>
-				{/if}
-				<line x1={left} x2={width - RIGHT} y1={mid} y2={mid} class="rail" />
-				{#if at.length > 1}
-					<line x1={centre(at[0])} x2={centre(at[at.length - 1])} y1={mid} y2={mid} class="span" />
-				{/if}
-				<text
-					x={narrow ? left : left - 12}
-					y={narrow ? top + 12 : mid + 4.5}
-					class="label"
-					class:label--right={!narrow}
-					class:label--on={at.includes(current)}>{label}</text
-				>
-				{#each at as index (index)}
-					<ToyMark
-						toy={toys[index]}
-						x={centre(index)}
-						y={mid}
-						size={index === current ? 1.35 : 1}
-					/>
-				{/each}
-			{/each}
-		</svg>
-		<input
-			type="range"
-			min="0"
-			max={toys.length - 1}
-			value={current}
-			style:margin-left="{left}px"
-			style:width="{width - left - RIGHT}px"
-			aria-label="Toy"
-			aria-valuetext="Toy {current + 1}, {toy.title}, v{toy.prompt}"
-			oninput={(event) => (picked = event.currentTarget.valueAsNumber)}
-		/>
-	</div>
-
-	<ul class="key" role="list">
-		{#each [{ label: 'Banger', as: { banger: true as const } }, { label: 'One-Shot', as: { banger: true as const, oneShot: true as const } }, { label: 'Stinker', as: { stinker: true as const } }, { label: 'No Sticker', as: {} }, { label: 'Director’s Cut', as: { reworked: true as const } }] as entry (entry.label)}
-			<li>
-				<svg width="22" height="22" aria-hidden="true"><ToyMark toy={entry.as} x={11} y={11} /></svg
-				>
-				{entry.label}
-			</li>
-		{/each}
-	</ul>
-
-	<article class="toy">
-		<button type="button" aria-label="Toy before" disabled={current === 0} onclick={() => step(-1)}>
-			<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7" /></svg>
-		</button>
-		<div class="toy__body">
-			{#if toy.imageAlt}
-				{#key toy.slug}<img src={imageFor(toy)} alt="" width="128" height="80" />{/key}
-			{/if}
-			<div>
-				<h3><a href="{base}/gallery/toybox/all#{toy.slug}">{toy.title}</a></h3>
-				<p>{toy.genres.join(', ')} · {toy.themes.join(', ')}</p>
-				<p><b>v{toy.prompt}{band?.title ? `: ${band.title}` : ''}.</b> {band?.changes}.</p>
-				{#if before && known}
-					<p>
-						{before.title}
-						{beforeWas[known.lastToy]}{known.repeatedGenre ? ', and this repeated its genre.' : '.'}
-					</p>
-				{/if}
-			</div>
-		</div>
-		<button
-			type="button"
-			aria-label="Toy after"
-			disabled={current === toys.length - 1}
-			onclick={() => step(1)}
+	<details class="fold">
+		<summary
+			>{@render chevron()}
+			<h3>{toys.length} Toys, {bands.length} Prompts</h3></summary
 		>
-			<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7" /></svg>
-		</button>
-	</article>
-
-	<h2>It Repeats Itself When the List Is Behind</h2>
-	<p class="caption">
-		From v2 on, a toy has to open with a different genre from the last one. The job never looks at
-		this page. It fetches the list of toys behind it from GitHub, genres and all, then asks Claude
-		for any artifact I haven’t added yet. Those only come with a title and a blurb.
-	</p>
-
-	<div class="senses">
-		<h3>What Each Prompt Is Told to Read</h3>
-		<ul role="list">
-			{#each senses as { label, from } (label)}
-				<li>
-					<span class="senses__bar" style:margin-left="{(startOf(from) / toys.length) * 100}%"
-					></span>
-					<span class="senses__label" style:margin-left="{(startOf(from) / toys.length) * 100}%"
-						>{label}, from v{from}</span
+		<div class="fold__body">
+			<div class="views" role="group" aria-label="Sort the chart by">
+				{#each evolutionViews as { id, label } (id)}
+					<button type="button" aria-pressed={view === id} onclick={() => (view = id)}
+						>{label}</button
 					>
-				</li>
-			{/each}
-		</ul>
-	</div>
-
-	<div class="split">
-		{#each sides as { id, label } (id)}
-			<div class="side">
-				<h3>{label}</h3>
-				<p class="side__count">
-					<b>{repeats(split[id])}</b> of {split[id].length} repeated its genre
-				</p>
-				<ul role="list" aria-hidden="true">
-					{#each split[id] as each (each.slug)}
-						<li class:repeat={awarenessOf(each)?.repeatedGenre} title={each.title}></li>
-					{/each}
-				</ul>
+				{/each}
 			</div>
-		{/each}
-	</div>
-	<p class="small">
-		Counted by the genre names each toy went up with. I’ve renamed them since, and by today’s names
-		it’s {repeatsToday(split.listed)}, {repeatsToday(split.artifact)} and {repeatsToday(
-			split.unseen
-		)}. Start times are a guess: 90 minutes before each toy was published. Themes are murkier. 3 of
-		these {split.listed.length + split.artifact.length + split.unseen.length} toys share one with the
-		toy before, and shuffling them at random averages 5.
-	</p>
-</section>
+
+			<p class="caption" aria-live="polite">{captionFor(toys, view)}</p>
+
+			<div class="chart" bind:clientWidth={measured}>
+				<!-- svelte-ignore a11y_no_static_element_interactions -- the slider below does this by keyboard -->
+				<svg {width} {height} aria-hidden="true" onpointerdown={pickFrom} onpointermove={pickFrom}>
+					{#each bands as each, index (each.version)}
+						<rect
+							x={left + each.start * column}
+							y="0"
+							width={each.count * column}
+							{height}
+							class="band"
+							class:band--odd={index % 2 === 0}
+						/>
+						<text
+							x={left + (each.start + each.count / 2) * column}
+							y="19"
+							class="version"
+							class:version--on={each.version === toy.prompt}>v{each.version}</text
+						>
+					{/each}
+					<rect
+						x={left + current * column}
+						y={TOP - 4}
+						width={column}
+						height={height - TOP + 4}
+						class="here"
+					/>
+					{#each rows as { label, heading, at, top, mid } (label)}
+						{#if heading}
+							<text x={narrow ? left : 0} y={top - 7} class="heading">{heading}</text>
+						{/if}
+						<line x1={left} x2={width - RIGHT} y1={mid} y2={mid} class="rail" />
+						{#if at.length > 1}
+							<line
+								x1={centre(at[0])}
+								x2={centre(at[at.length - 1])}
+								y1={mid}
+								y2={mid}
+								class="span"
+							/>
+						{/if}
+						<text
+							x={narrow ? left : left - 12}
+							y={narrow ? top + 12 : mid + 4.5}
+							class="label"
+							class:label--right={!narrow}
+							class:label--on={at.includes(current)}>{label}</text
+						>
+						{#each at as index (index)}
+							<ToyMark
+								toy={toys[index]}
+								x={centre(index)}
+								y={mid}
+								size={index === current ? 1.35 : 1}
+							/>
+						{/each}
+					{/each}
+				</svg>
+				<input
+					type="range"
+					min="0"
+					max={toys.length - 1}
+					value={current}
+					style:margin-left="{left}px"
+					style:width="{width - left - RIGHT}px"
+					aria-label="Toy"
+					aria-valuetext="Toy {current + 1}, {toy.title}, v{toy.prompt}"
+					oninput={(event) => (picked = event.currentTarget.valueAsNumber)}
+				/>
+			</div>
+
+			<ul class="key" role="list">
+				{#each [{ label: 'Banger', as: { banger: true as const } }, { label: 'One-Shot', as: { banger: true as const, oneShot: true as const } }, { label: 'Stinker', as: { stinker: true as const } }, { label: 'No Sticker', as: {} }, { label: 'Director’s Cut', as: { reworked: true as const } }] as entry (entry.label)}
+					<li>
+						<svg width="22" height="22" aria-hidden="true"
+							><ToyMark toy={entry.as} x={11} y={11} /></svg
+						>
+						{entry.label}
+					</li>
+				{/each}
+			</ul>
+
+			<article class="toy">
+				<button
+					type="button"
+					aria-label="Toy before"
+					disabled={current === 0}
+					onclick={() => step(-1)}
+				>
+					<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7" /></svg>
+				</button>
+				<div class="toy__body">
+					{#if toy.imageAlt}
+						{#key toy.slug}<img src={imageFor(toy)} alt="" width="128" height="80" />{/key}
+					{/if}
+					<div>
+						<h4><a href="{base}/gallery/toybox/all#{toy.slug}">{toy.title}</a></h4>
+						<p>{toy.genres.join(', ')} · {toy.themes.join(', ')}</p>
+						<p><b>v{toy.prompt}{band?.title ? `: ${band.title}` : ''}.</b> {band?.changes}.</p>
+						{#if before && known}
+							<p>
+								{before.title}
+								{beforeWas[known.lastToy]}{known.repeatedGenre
+									? ', and this repeated its genre.'
+									: '.'}
+							</p>
+						{/if}
+					</div>
+				</div>
+				<button
+					type="button"
+					aria-label="Toy after"
+					disabled={current === toys.length - 1}
+					onclick={() => step(1)}
+				>
+					<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7" /></svg>
+				</button>
+			</article>
+		</div>
+	</details>
+
+	<details class="fold">
+		<summary
+			>{@render chevron()}
+			<h3>It Repeats Itself When the List Is Behind</h3></summary
+		>
+		<div class="fold__body">
+			<p class="caption">
+				From v2 on, a toy has to open with a different genre from the last one. The job never looks
+				at this page. It fetches the list of toys behind it from GitHub, genres and all, then asks
+				Claude for any artifact I haven’t added yet. Those only come with a title and a blurb.
+			</p>
+
+			<div class="split">
+				{#each sides as { id, label } (id)}
+					<div class="side">
+						<h4>{label}</h4>
+						<p class="side__count">
+							<b>{repeats(split[id])}</b> of {split[id].length} repeated its genre
+						</p>
+						<ul role="list" aria-hidden="true">
+							{#each split[id] as each (each.slug)}
+								<li class:repeat={awarenessOf(each)?.repeatedGenre} title={each.title}></li>
+							{/each}
+						</ul>
+					</div>
+				{/each}
+			</div>
+			<details class="fold fold--small">
+				<summary
+					>{@render chevron()}
+					<h4>What Each Prompt Is Told to Read</h4></summary
+				>
+				<div class="fold__body senses">
+					<ul role="list">
+						{#each senses as { label, from } (label)}
+							<li>
+								<span class="senses__bar" style:margin-left="{(startOf(from) / toys.length) * 100}%"
+								></span>
+								<span
+									class="senses__label"
+									style:margin-left="{(startOf(from) / toys.length) * 100}%"
+									>{label}, from v{from}</span
+								>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			</details>
+
+			<details class="fold fold--small">
+				<summary
+					>{@render chevron()}
+					<h4>How I Counted</h4></summary
+				>
+				<p class="fold__body small">
+					Counted by the genre names each toy went up with. I’ve renamed them since, and by today’s
+					names it’s {repeatsToday(split.listed)}, {repeatsToday(split.artifact)} and {repeatsToday(
+						split.unseen
+					)}. Start times are a guess: 90 minutes before each toy was published. Themes are murkier.
+					3 of these {split.listed.length + split.artifact.length + split.unseen.length} toys share one
+					with the toy before, and shuffling them at random averages 5.
+				</p>
+			</details>
+		</div>
+	</details>
+</details>
 
 <style>
 	.evolution {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-4);
-		padding: var(--space-6);
 		border: var(--gallery-card-border);
 		border-radius: var(--gallery-card-radius);
 		background-color: var(--color-surface-raised);
@@ -280,6 +336,7 @@
 
 	h2,
 	h3,
+	h4,
 	p,
 	ul {
 		margin: 0;
@@ -295,16 +352,102 @@
 		line-height: 1.1;
 	}
 
-	h2:not(:first-child) {
-		margin-top: var(--space-6);
-		padding-top: var(--space-6);
-		border-top: 3px solid var(--gallery-ink);
+	h3 {
+		font-size: var(--text-xl);
+		line-height: 1.2;
 	}
 
-	h3 {
+	h4 {
 		font-size: var(--text-base);
 		font-weight: 700;
 		line-height: 1.3;
+	}
+
+	/* The chevron has a column of its own, so a wrapped heading stays clear of it. */
+	summary {
+		display: grid;
+		grid-template-columns: 1.25rem minmax(0, 1fr);
+		align-items: center;
+		gap: var(--space-2) var(--space-3);
+		min-height: 2.75rem;
+		padding: var(--space-4) var(--space-6);
+		border-radius: var(--radius-md);
+		list-style: none;
+		cursor: pointer;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary:focus-visible {
+		outline: 3px solid currentColor;
+		outline-offset: -5px;
+	}
+
+	@media (hover: hover) {
+		summary:hover :is(h2, h3, h4) {
+			text-decoration: underline;
+			text-decoration-thickness: 2px;
+			text-underline-offset: 0.2em;
+		}
+	}
+
+	summary p {
+		grid-column: 2;
+		max-width: var(--measure-lead);
+		line-height: 1.45;
+	}
+
+	.evolution > summary {
+		padding-block: var(--space-5);
+	}
+
+	.chevron {
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 3;
+		transition: transform var(--dur-micro) var(--ease-standard);
+	}
+
+	details[open] > summary > .chevron {
+		transform: rotate(90deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.chevron {
+			transition: none;
+		}
+	}
+
+	.fold {
+		border-top: 3px solid var(--gallery-ink);
+	}
+
+	.fold__body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		padding: 0 var(--space-6) var(--space-6);
+	}
+
+	.fold--small {
+		border-top: 2px solid var(--gallery-ink);
+	}
+
+	.fold--small + .fold--small {
+		margin-top: calc(-1 * var(--space-4));
+	}
+
+	.fold--small > summary {
+		padding: var(--space-2) 0;
+	}
+
+	.fold--small > .fold__body {
+		display: block;
+		padding: 0 0 var(--space-4);
 	}
 
 	.caption {
@@ -503,7 +646,7 @@
 		gap: var(--space-1);
 	}
 
-	.toy h3 a {
+	.toy h4 a {
 		color: inherit;
 		text-decoration: underline double var(--gallery-sticker) 3px;
 		text-underline-offset: 4px;
@@ -571,8 +714,12 @@
 	}
 
 	@media (max-width: 46.49rem) {
-		.evolution {
-			padding: var(--space-4) var(--space-3);
+		summary {
+			padding-inline: var(--space-3);
+		}
+
+		.fold__body {
+			padding-inline: var(--space-3);
 		}
 
 		.views {
