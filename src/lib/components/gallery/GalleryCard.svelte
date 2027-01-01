@@ -72,6 +72,7 @@
 	 * so it sits on the opposite corner and can share a card with a sticker.
 	 * Its tilt and reach are hashed from the id like the sticker's.
 	 */
+	import '@fontsource/permanent-marker/latin-400.css';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { slideDuration } from '$lib/gallery/motion.js';
@@ -115,6 +116,8 @@
 		cornerSticker?: string;
 		/** Which way the sticker's verdict goes: praise (the default), a shrug or scorn. */
 		cornerStickerTone?: 'praise' | 'shrug' | 'scorn';
+		quality?: 'banger' | 'respectable' | 'slop' | 'squib' | 'stinker';
+		wear?: 'wrapped' | 'handled' | 'tattered';
 		/** A better grade of the same verdict: its words on the sticker's band, and the pair's name on a compact row. */
 		cornerStickerGrade?: StickerGrade;
 		/** Words on a strip of tape across the face's top-left corner, e.g. "Director's Cut". */
@@ -138,6 +141,8 @@
 		collaborators = [],
 		cornerSticker,
 		cornerStickerTone = 'praise',
+		quality,
+		wear,
 		cornerStickerGrade,
 		tape,
 		row = false,
@@ -212,11 +217,28 @@
 <li
 	class="gcard sticker"
 	class:gcard--open={open}
+	data-wear={wear}
 	class:gcard--row={row && !open}
 	{id}
 	bind:this={card}
 >
+	<svg class="gcard__filters" aria-hidden="true" width="0" height="0"
+		><filter id="tatter" x="-5%" y="-5%" width="110%" height="110%"
+			><feTurbulence
+				type="fractalNoise"
+				baseFrequency="0.045"
+				numOctaves="3"
+				seed="7"
+			/><feDisplacementMap
+				in="SourceGraphic"
+				scale="11"
+				xChannelSelector="R"
+				yChannelSelector="G"
+			/></filter
+		></svg
+	>
 	<div class="gcard__face">
+		{#if wear && wear !== 'wrapped'}<span class="gcard__dent" aria-hidden="true"></span>{/if}
 		{#if image}
 			<img
 				class="gcard__shot sticker__shot"
@@ -243,7 +265,34 @@
 					onclick={toggle}>{title}</button
 				>
 			</svelte:element>
-			{#if cornerSticker}
+			{#if quality}
+				<p class="gcard__corner q" data-q={quality} style={stickerStyle(id)}>
+					<svg viewBox="0 0 100 100" aria-hidden="true" class="q__shape">
+						{#if quality === 'banger'}<polygon points={burstPoints} />
+						{:else if quality === 'respectable'}<circle cx="50" cy="50" r="46" /><circle
+								cx="50"
+								cy="50"
+								r="42"
+								class="q__ring"
+							/>
+						{:else if quality === 'squib'}<path
+								d="M50 5C76 5 95 22 95 46c0 13-4 20-7 26-2 5 0 12-5 12s-4-8-8-8-3 20-9 20-5-14-10-14-5 6-9 6-3-6-8-7C18 77 5 66 5 46 5 22 24 5 50 5Z"
+							/>
+						{:else if quality === 'stinker'}<path
+								d="M51 5c17-2 30 6 38 19 9 14 7 28 3 43-5 18-19 28-38 29-18 1-33-5-42-20C3 61 3 46 9 31 16 14 32 6 51 5Z"
+							/>{/if}
+					</svg>
+					{#if quality === 'stinker'}<svg
+							class="gcard__fumes"
+							viewBox="0 0 36 24"
+							aria-hidden="true"
+							><path
+								d="M6 22c-3-3 3-5 0-8s3-5 0-8M18 22c-3-3 3-5 0-8s3-5 0-8s3-4 1-6M30 22c-3-3 3-5 0-8s3-5 0-8"
+							/></svg
+						>{/if}
+					{cornerSticker}
+				</p>
+			{:else if cornerSticker}
 				<p
 					class="gcard__corner corner-sticker"
 					data-tone={cornerStickerTone}
@@ -301,6 +350,8 @@
 			</div>
 		</div>
 	</div>
+
+	{#if wear}<span class="gcard__wear" aria-hidden="true"></span>{/if}
 
 	{#if open}
 		<div class="gcard__detail" id={detailId} transition:slide={{ duration: slideDuration() }}>
@@ -504,6 +555,295 @@
 
 	/* 16:10 in-play captures; the ratio and width/height attributes reserve
 	   the box so the grid does not jump as they load. */
+	.gcard__filters {
+		position: absolute;
+	}
+	.gcard__corner.q.q.q {
+		width: 6.1rem;
+		align-content: center;
+		gap: 0.1rem;
+		isolation: isolate;
+		color: var(--q-ink);
+		background: none;
+		border: 0;
+		box-shadow: none;
+		filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.45));
+	}
+	.q.q::before,
+	.q.q::after {
+		content: none;
+	}
+	.q__shape {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		fill: var(--q);
+		stroke: var(--gallery-ink);
+		stroke-width: 3;
+		stroke-linejoin: round;
+	}
+	.q__ring {
+		fill: none;
+		stroke: var(--q-ink);
+		stroke-width: 1.5;
+		stroke-dasharray: 3 3;
+	}
+	.q[data-q='banger'] {
+		--q: var(--color-blue-4);
+		--q-ink: var(--color-blue-1);
+	}
+	.q.q.q[data-q='banger'] {
+		width: 6.7rem;
+	}
+	.q[data-q='respectable'] {
+		--q: color-mix(in oklab, var(--color-green-2) 45%, var(--color-green-3));
+		--q-ink: var(--color-green-6);
+		font-size: 0.6875rem;
+		letter-spacing: -0.01em;
+	}
+	.q.q.q[data-q='respectable'] {
+		width: 6.6rem;
+	}
+	.q[data-q='slop'] {
+		--q: var(--gallery-sun);
+		--q-ink: var(--gallery-on-sun);
+	}
+	.gcard__corner.q.q.q[data-q='slop'] {
+		width: 6.2rem;
+		aspect-ratio: auto;
+		padding: 0.45rem 0.5rem;
+		font-size: var(--text-sm);
+		letter-spacing: 0.01em;
+		text-transform: none;
+		background: var(--gallery-sun);
+		border: 3px solid var(--gallery-ink);
+		border-radius: 0.3rem;
+	}
+	.q[data-q='slop'] .q__shape {
+		display: none;
+	}
+	.q[data-q='squib'] {
+		--q: color-mix(in oklab, var(--color-orange-3) 62%, var(--color-yellow-2));
+		--q-ink: var(--color-orange-6);
+		padding-bottom: 1rem;
+	}
+	.q[data-q='stinker'] {
+		--q: var(--color-red-4);
+		--q-ink: var(--color-red-1);
+	}
+
+	/* ---- wear ---- */
+	.gcard__wear {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		border-radius: inherit;
+	}
+	/* Shrink wrap: film stretched over the card, heat-sealed past its edges. */
+	[data-wear='wrapped'].gcard.gcard {
+		overflow: visible;
+	}
+	[data-wear='wrapped'] .gcard__face {
+		border-radius: calc(var(--gallery-card-radius) - 3px);
+	}
+	[data-wear='wrapped'] > .gcard__wear {
+		inset: -9px;
+		border-radius: 0.5rem;
+		border: 1px solid rgb(255 255 255 / 0.75);
+		box-shadow:
+			0 0 0 1px rgb(60 70 110 / 0.35),
+			inset 0 0 10px rgb(255 255 255 / 0.55);
+		background:
+			linear-gradient(
+				116deg,
+				transparent 12%,
+				rgb(255 255 255 / 0.5) 12.3%,
+				rgb(255 255 255 / 0.12) 19%,
+				transparent 19.3%,
+				transparent 22%,
+				rgb(255 255 255 / 0.4) 22.2%,
+				rgb(255 255 255 / 0.2) 24%,
+				transparent 24.2%,
+				transparent 74%,
+				rgb(255 255 255 / 0.32) 74.2%,
+				rgb(255 255 255 / 0.05) 84%,
+				transparent 84.2%
+			),
+			repeating-linear-gradient(90deg, rgb(120 130 170 / 0.5) 0 2px, rgb(255 255 255 / 0.6) 2px 5px)
+				top / 100% 8px no-repeat,
+			repeating-linear-gradient(90deg, rgb(120 130 170 / 0.5) 0 2px, rgb(255 255 255 / 0.6) 2px 5px)
+				bottom / 100% 8px no-repeat;
+	}
+	/* Damage to the paper sits under the words; damage to the picture, over it. */
+	[data-wear='handled'] > .gcard__wear,
+	[data-wear='tattered'] > .gcard__wear {
+		z-index: -1;
+	}
+	.gcard__dent {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 1;
+		aspect-ratio: 16 / 10;
+		pointer-events: none;
+	}
+
+	.gcard__corner.q.q.q,
+	.gcard__tape {
+		z-index: 2;
+	}
+	[data-wear='handled'] .gcard__dent {
+		background:
+			linear-gradient(
+				38deg,
+				transparent 15.4%,
+				rgb(0 0 0 / 0.35) 15.7%,
+				rgb(255 255 255 / 0.85) 16.1%,
+				transparent 16.7%
+			),
+			radial-gradient(ellipse 2.4rem 0.35rem at 34% 0, rgb(255 255 255 / 0.9), transparent),
+			radial-gradient(ellipse 0.35rem 1.6rem at 0 46%, rgb(255 255 255 / 0.9), transparent);
+	}
+	[data-wear='tattered'] .gcard__dent {
+		background:
+			linear-gradient(
+				164deg,
+				transparent 62.4%,
+				rgb(0 0 0 / 0.4) 62.7%,
+				rgb(255 255 255 / 0.85) 63.2%,
+				transparent 64%
+			),
+			linear-gradient(
+				66deg,
+				transparent 47.4%,
+				rgb(0 0 0 / 0.4) 47.7%,
+				rgb(255 255 255 / 0.8) 48.1%,
+				transparent 48.8%
+			),
+			radial-gradient(circle at 50.5% 60%, rgb(255 255 255 / 0.75) 0 0.14rem, transparent 0.4rem),
+			radial-gradient(ellipse 0.4rem 2rem at 0 70%, rgb(255 255 255 / 0.85), transparent),
+			radial-gradient(ellipse 2.5rem 0.4rem at 60% 0, rgb(255 255 255 / 0.85), transparent);
+	}
+	/* Handled: a folded-over corner, one crease and rubbed edges. */
+	[data-wear='handled'] > .gcard__wear {
+		background:
+			linear-gradient(
+				24deg,
+				transparent 21.6%,
+				var(--crease-dark) 21.8%,
+				var(--crease-light) 22.1%,
+				transparent 22.5%
+			),
+			radial-gradient(ellipse 1.6rem 0.3rem at 32% 0, var(--scuff), transparent),
+			radial-gradient(ellipse 0.3rem 2rem at 100% 62%, var(--scuff), transparent),
+			radial-gradient(ellipse 0.3rem 1.4rem at 0 40%, var(--scuff), transparent);
+	}
+	[data-wear='handled'] > .gcard__wear::after {
+		content: '';
+		position: absolute;
+		right: -3px;
+		bottom: -3px;
+		width: 2rem;
+		height: 2rem;
+		background: linear-gradient(
+			135deg,
+			var(--gallery-ink) 0 3px,
+			var(--dog-ear) 3px 50%,
+			var(--gallery-ink) 50% calc(50% + 3px),
+			var(--sticker-pop) calc(50% + 3px)
+		);
+	}
+	.gcard {
+		position: relative;
+		isolation: isolate;
+		--crease-dark: light-dark(rgb(40 30 60 / 0.3), rgb(0 0 0 / 0.55));
+		--crease-light: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.3));
+		--scuff: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.5));
+		--dog-ear: light-dark(#e9e2cf, #4a5185);
+	}
+	@media (max-width: 46.49rem) {
+		.gcard--row .gcard__dent {
+			inset: 0 auto 0 0;
+			width: var(--row-shot);
+			aspect-ratio: auto;
+		}
+		.gcard--row[data-wear='wrapped'] > .gcard__wear {
+			inset: -6px;
+		}
+	} /* Tattered: torn edges, a missing corner, creases and a tea ring. */
+	[data-wear='tattered'].gcard.gcard.gcard {
+		overflow: visible;
+		background: none;
+		border-color: transparent;
+		box-shadow: none;
+		filter: drop-shadow(7px 7px 0 var(--sticker-pop));
+		isolation: isolate;
+	}
+	[data-wear='tattered']::before,
+	[data-wear='tattered']::after {
+		content: '';
+		position: absolute;
+		inset: -3px;
+		border-radius: 0.9rem 1.5rem 0.4rem 1.2rem;
+		filter: url(#tatter);
+		pointer-events: none;
+	}
+	[data-wear='tattered']::before {
+		z-index: -1;
+		background: var(--gallery-paper);
+	}
+	[data-wear='tattered']::after {
+		z-index: 3;
+		border: 4px solid var(--gallery-ink);
+	}
+	[data-wear='tattered'] .gcard__face {
+		border-radius: 0.9rem 1.5rem 0 0;
+		overflow: hidden;
+	}
+	[data-wear='tattered'] > .gcard__wear {
+		background:
+			radial-gradient(
+				circle at 74% 84%,
+				transparent 2.55rem,
+				var(--tea) 2.65rem 2.8rem,
+				var(--tea-faint) 2.85rem 2.95rem,
+				transparent 3rem
+			),
+			linear-gradient(
+				164deg,
+				transparent 37.6%,
+				var(--crease-dark) 37.8%,
+				var(--crease-light) 38.2%,
+				transparent 38.7%
+			),
+			linear-gradient(
+				71deg,
+				transparent 57.7%,
+				var(--crease-dark) 57.9%,
+				var(--crease-light) 58.3%,
+				transparent 58.8%
+			),
+			linear-gradient(
+				24deg,
+				transparent 14.6%,
+				var(--crease-dark) 14.8%,
+				var(--crease-light) 15.1%,
+				transparent 15.5%
+			);
+		--tea: light-dark(rgb(140 84 20 / 0.36), rgb(222 170 100 / 0.3));
+		--tea-faint: light-dark(rgb(140 84 20 / 0.16), rgb(222 170 100 / 0.14));
+	}
+	.gcard__tape.gcard__tape.gcard__tape {
+		font-family: 'Permanent Marker', cursive;
+		font-size: 1rem;
+		font-weight: 400;
+		letter-spacing: 0.01em;
+		text-transform: none;
+	}
+
 	.gcard__shot {
 		display: block;
 		width: 100%;
@@ -803,6 +1143,13 @@
 			background: var(--row-sticker-bg, var(--color-accent-text));
 		}
 
+		.gcard--row.sticker .gcard__corner.q.q.q.q {
+			width: auto;
+			background: var(--q);
+		}
+		.gcard--row .q__shape {
+			display: none;
+		}
 		.gcard--row.sticker .gcard__tape.gcard__tape.gcard__tape {
 			border-radius: 2px;
 		}

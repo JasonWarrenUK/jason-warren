@@ -80,6 +80,27 @@
 		stinker: STINKER_LABEL
 	} as const;
 	const stickerTones = { banger: 'praise', fine: 'shrug', stinker: 'scorn' } as const;
+	type Q = 'banger' | 'respectable' | 'slop' | 'squib' | 'stinker';
+	type W = 'wrapped' | 'handled' | 'tattered';
+	const words = {
+		banger: 'Certified Banger',
+		respectable: 'Respectable',
+		slop: 'Not Bad For Slop',
+		squib: 'Damp Squib',
+		stinker: 'Proper Stinker'
+	};
+	const demos: Record<string, [Q, W]> = {
+		'an-arch-never-sleeps': ['banger', 'wrapped'],
+		'wheel-thrown': ['banger', 'handled'],
+		'cover-story': ['banger', 'tattered'],
+		'gone-to-seed': ['respectable', 'wrapped'],
+		strandline: ['slop', 'handled'],
+		'the-lie-of-the-land': ['respectable', 'tattered'],
+		'desperate-great': ['squib', 'wrapped'],
+		retrograde: ['stinker', 'handled'],
+		'distance-number': ['stinker', 'tattered']
+	};
+	const demo = (toy: Toy): [Q, W] => demos[toy.slug] ?? ['slop', 'handled'];
 	const inUse = (order: readonly string[], values: (toy: Toy) => string[]): string[] =>
 		order.filter((value) => data.toys.some((toy) => values(toy).includes(value)));
 	const facets: Facet<Toy>[] = $derived(
@@ -197,10 +218,10 @@
 				strapline={toy.strapline}
 				row
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
-				cornerSticker={stickerWords[sticker]}
-				cornerStickerTone={stickerTones[sticker]}
-				cornerStickerGrade={toy.oneShot ? { band: 'One Shot', short: ONE_SHOT_LABEL } : undefined}
-				tape={toy.reworked ? "Director's Cut" : undefined}
+				quality={demo(toy)[0]}
+				wear={demo(toy)[1]}
+				cornerSticker={words[demo(toy)[0]]}
+				tape={demo(toy)[1] === 'tattered' ? "Director's Cut" : undefined}
 				image={toy.imageAlt
 					? {
 							src: `${base}${toyImagePath(toy.slug)}`,
