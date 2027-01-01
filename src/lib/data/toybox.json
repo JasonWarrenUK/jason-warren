@@ -599,6 +599,19 @@
 			"when": ["1050 to 1200", "1200 to 1350", "1350 to 1500"],
 			"imageAlt": "Title screen of An Arch Never Sleeps: the gold and white blackletter title on a pale blue sky, a cream stone cathedral with blue, purple and gold windows, flying buttresses and a tall central spire under a yellow sun, and the menu New game, Lessons, Lodge Book and How to play.",
 			"banger": true
+		},
+		{
+			"slug": "light-fingered",
+			"title": "Light-Fingered",
+			"url": "https://claude.ai/artifact/VQD9hAmfeSGHK7qbarCAkP",
+			"date": "2027-01-01T04:44:35Z",
+			"prompt": 7,
+			"strapline": "Steal a dead saint and outrun the people you robbed",
+			"summary": "Pinch a dead saint and carry the casket home before the people you robbed catch up. Saints get heavier when they dislike your route, and St Wihtburh can't stand a market town. Show one off and you'll win pilgrims, but everyone hears where you are.",
+			"genres": ["Navigation", "Cat & Mouse"],
+			"themes": ["Religion"],
+			"when": ["1 to 400 CE", "600 to 800 CE", "800 to 1050 CE", "1050 to 1200"],
+			"imageAlt": "Title screen of Light-Fingered: the red stitched title on cream cloth with embroidered borders, a man in a red tunic holding a glowing gold casket over his head, four men with spears and torches behind him by a church, and the menu New theft, Lessons, Treasury and How to play."
 		}
 	]
 }
