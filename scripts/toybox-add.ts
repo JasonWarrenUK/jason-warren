@@ -23,6 +23,10 @@
  * there before adding the first toy built from it, or give `prompt` in the
  * entry where the date misleads (a toy finished just after an edit).
  *
+ * What the build could look up about the toy before it, and what it repeated, go
+ * in toybox-awareness.json (see toybox-awareness.ts). That reads main's history,
+ * so the clone needs a couple of weeks of origin/main.
+ *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
  * Chromium, so no image library is needed. Set CHROMIUM_PATH to use a
@@ -42,6 +46,7 @@ import {
 	toyImagePath,
 	type Toy
 } from '../src/lib/data/toybox.ts';
+import { awarenessPath, updateAwareness } from './toybox-awareness.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const manifestPath = `${root}src/lib/data/toybox.json`;
@@ -177,6 +182,7 @@ async function main(): Promise<void> {
 	if (!values.shot && entry.imageAlt !== undefined) fail('imageAlt needs a screenshot (--shot)');
 
 	const manifestBefore = readFileSync(manifestPath, 'utf8');
+	const awarenessBefore = readFileSync(awarenessPath, 'utf8');
 	const manifest = JSON.parse(manifestBefore) as Manifest;
 	if (manifest.toys.some((toy) => toy.slug === entry.slug)) fail(`${entry.slug} is already in`);
 
@@ -202,6 +208,7 @@ async function main(): Promise<void> {
 
 	const restore = (): void => {
 		writeFileSync(manifestPath, manifestBefore);
+		writeFileSync(awarenessPath, awarenessBefore);
 		if (webp) rmSync(imagePath, { force: true });
 	};
 
@@ -215,6 +222,15 @@ async function main(): Promise<void> {
 	if (!run(['bunx', 'vitest', 'run', 'src/lib/data/toybox.test.ts'])) {
 		restore();
 		fail('the toybox tests failed, so nothing was changed; fix the entry and run again');
+	}
+
+	try {
+		updateAwareness();
+	} catch (error) {
+		restore();
+		fail(
+			`could not record what this build could look up (${error instanceof Error ? error.message : error}); fetch origin/main with its history and run again`
+		);
 	}
 
 	console.log(

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '$lib/data/toybox.json';
 import { TOY_WHENS, type Toy } from '$lib/data/toybox.js';
-import awareness from '$lib/data/toybox-awareness.json';
 import {
 	MOST_LINES,
 	PERIOD_SPANS,
@@ -10,7 +9,6 @@ import {
 	openingLines,
 	scaleTop,
 	TEACHING_WORDS,
-	awarenessSplit,
 	evolutionViews,
 	lanesFor,
 	versionBands
@@ -36,13 +34,6 @@ describe('the evolution chart', () => {
 	it.each(evolutionViews)('gives every toy a row in the $label view', ({ id }) => {
 		const placed = new Set(lanesFor(toysOldestFirst, id).flatMap(({ at }) => at));
 		expect(placed.size).toBe(toysOldestFirst.length);
-	});
-
-	it('only judges awareness from the first prompt that had genres to look up', () => {
-		const { could, couldNot } = awarenessSplit(toysOldestFirst);
-		const judged = [...could, ...couldNot];
-		expect(judged.length).toBe(Object.keys(awareness.toys).length);
-		expect(judged.every((toy) => toy.prompt >= 2)).toBe(true);
 	});
 
 	it('files every toy in a row under exactly one version', () => {

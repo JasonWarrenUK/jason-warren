@@ -1,20 +1,18 @@
 <script lang="ts">
 	/**
 	 * How the toys have changed as Jason rewrote the prompt (1 Jan 2027): the
-	 * chart, what each rewrite did and didn't fix, and how often a build repeats
-	 * the one before. Everything folds, and every fold starts shut (Jason).
+	 * chart, what each rewrite did and didn't fix, what no prompt asked for, and how
+	 * often a build repeats the one before. Everything folds, and every fold starts shut (Jason).
 	 */
 	import { base } from '$app/paths';
 	import ToyEvolutionChart from './ToyEvolutionChart.svelte';
 	import ToyEvolutionPrompt from './ToyEvolutionPrompt.svelte';
 	import { toyImagePath, type Toy } from '$lib/data/toybox.js';
-	import {
-		awarenessOf,
-		awarenessSplit,
-		findingsFor,
-		repeatOf,
-		versionBands
-	} from '$lib/gallery/toy-evolution.js';
+	import { awarenessOf, TRAITS } from '$lib/gallery/toy-awareness.js';
+	import { findingsFor, isWorthIt, versionBands } from '$lib/gallery/toy-evolution.js';
+	import type { Finding, FindingBar, FindingGroup } from '$lib/gallery/toy-findings.js';
+	import { habitsFor } from '$lib/gallery/toy-habits.js';
+	import { awarenessSplit, memoryFindings, repeatsByTrait } from '$lib/gallery/toy-repeats.js';
 
 	interface Props {
 		/** Every toy, oldest first. */
@@ -27,20 +25,50 @@
 
 	const split = $derived(awarenessSplit(toys));
 	const judged = $derived([...split.could, ...split.couldNot]);
-	const sides = $derived([
-		{ label: 'When It Could Look Up the Last Genre', toys: split.could },
-		{ label: 'When It Couldn’t', toys: split.couldNot }
-	]);
-	const repeats = (list: Toy[]): number => list.filter((toy) => repeatOf(toys, toy)).length;
-	const repeatsThen = (list: Toy[]): number =>
-		list.filter((toy) => awarenessOf(toy)?.repeatedGenreThen).length;
-	const everyRepeat = $derived(
-		toys.filter((toy) => awarenessOf(toy)).flatMap((toy) => repeatOf(toys, toy) ?? [])
-	);
+	const genreThen = (list: Toy[]): number =>
+		list.filter((toy) => awarenessOf(toy)?.repeatedThen.genre).length;
 </script>
 
 {#snippet chevron()}
 	<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7" /></svg>
+{/snippet}
+
+{#snippet barList(bars: FindingBar[])}
+	<dl>
+		{#each bars as { label, fill, says } (label)}
+			<dt>{label}</dt>
+			<dd>
+				<span class="bar" aria-hidden="true"><span style:width="{fill * 100}%"></span></span>
+				{says}
+			</dd>
+		{/each}
+	</dl>
+{/snippet}
+
+{#snippet findingList(findings: Finding[])}
+	<div class="findings">
+		{#each findings as finding (finding.title)}
+			<section>
+				<h5>{finding.title}</h5>
+				<p>{finding.text}</p>
+				{#if finding.bars.length > 0}
+					{@render barList(finding.bars)}
+				{/if}
+			</section>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet groupList(groups: FindingGroup[])}
+	{#each groups as { title, findings } (title)}
+		<details class="fold fold--small">
+			<summary>
+				{@render chevron()}
+				<h4>{title}</h4>
+			</summary>
+			{@render findingList(findings)}
+		</details>
+	{/each}
 {/snippet}
 
 <details class="evolution">
@@ -84,35 +112,21 @@
 			<h3>What Stuck & What Didn’t</h3>
 		</summary>
 		<div class="fold__body">
-			{#each findingsFor(toys) as { title, findings } (title)}
-				<details class="fold fold--small">
-					<summary
-						>{@render chevron()}
-						<h4>{title}</h4></summary
-					>
-					<div class="findings">
-						{#each findings as finding (finding.title)}
-							<section>
-								<h5>{finding.title}</h5>
-								<p>{finding.text}</p>
-								{#if finding.bars.length > 0}
-									<dl>
-										{#each finding.bars as { label, fill, says } (label)}
-											<dt>{label}</dt>
-											<dd>
-												<span class="bar" aria-hidden="true"
-													><span style:width="{fill * 100}%"></span></span
-												>
-												{says}
-											</dd>
-										{/each}
-									</dl>
-								{/if}
-							</section>
-						{/each}
-					</div>
-				</details>
-			{/each}
+			{@render groupList(findingsFor(toys))}
+		</div>
+	</details>
+
+	<details class="fold">
+		<summary>
+			{@render chevron()}
+			<h3>What I Never Asked For</h3>
+		</summary>
+		<div class="fold__body">
+			<p class="lead">
+				None of this is in any of the prompts. Claude keeps doing it anyway. Claude also did the
+				counting, so it’s marking its own homework.
+			</p>
+			{@render groupList(habitsFor(toys))}
 		</div>
 	</details>
 
@@ -123,49 +137,53 @@
 		</summary>
 		<div class="fold__body">
 			<p class="lead">
-				When Claude can’t see what it made last, it’s likelier to make the same thing again. Every
-				toy is built by a fresh Claude that has to look up what came before. Since v2 it’s been told
-				to pick a different genre from the last toy, but the genres are in a file that only updates
-				when I approve the new toy. If I’m slow, it isn’t in there yet.
+				Every toy is built by a fresh Claude that knows what I like and has to look up what’s
+				already been made. The list only updates when I approve a toy, so if I’m slow, the last one
+				isn’t in there yet.
 			</p>
-			<div class="split">
-				{#each sides as side (side.label)}
-					<div class="side">
-						<h4>{side.label}</h4>
-						<p class="side__count">
-							<b>{repeats(side.toys)}</b> of {side.toys.length} repeated it
-						</p>
-						<ul role="list" aria-hidden="true">
-							{#each side.toys as toy (toy.slug)}
-								<li class:repeat={repeatOf(toys, toy)} title={toy.title}></li>
-							{/each}
-						</ul>
+			{#each TRAITS.map( (trait) => repeatsByTrait(toys, trait) ) as { trait, title, text, bars, repeats } (trait)}
+				<details class="fold fold--small">
+					<summary>
+						{@render chevron()}
+						<h4>{title}</h4>
+					</summary>
+					<div class="findings">
+						<section>
+							<h5>Repeated the Last Toy’s {title}</h5>
+							<p>{text}</p>
+							{@render barList(bars)}
+						</section>
+						<section>
+							<h5>The Repeats</h5>
+							<ul role="list">
+								{#each repeats as { toy, before, labels } (toy.slug)}
+									<li><b>{labels.join(', ')}:</b> {before.title}, then {toy.title}</li>
+								{/each}
+							</ul>
+						</section>
 					</div>
-				{/each}
-			</div>
-
+				</details>
+			{/each}
 			<details class="fold fold--small">
-				<summary
-					>{@render chevron()}
-					<h4>The Repeats</h4></summary
-				>
-				<ul class="repeats" role="list">
-					{#each everyRepeat as { toy, before, genre } (toy.slug)}
-						<li><b>{genre}:</b> {before.title}, then {toy.title}</li>
-					{/each}
-				</ul>
+				<summary>
+					{@render chevron()}
+					<h4>What It Makes From Memory</h4>
+				</summary>
+				{@render findingList(memoryFindings(toys, isWorthIt))}
 			</details>
 			<details class="fold fold--small">
-				<summary
-					>{@render chevron()}
-					<h4>How Far to Trust This</h4></summary
-				>
+				<summary>
+					{@render chevron()}
+					<h4>How Far to Trust This</h4>
+				</summary>
 				<p class="small">
-					Not very. It’s {judged.length} toys. I don’t know when each build started, so I’ve guessed 90
-					minutes before it came out. I also renamed the genres in late December, and by the names Claude
-					was reading at the time it’s {repeatsThen(split.could)} of {split.could.length} against {repeatsThen(
-						split.couldNot
-					)} of {split.couldNot.length}.
+					Not very. It’s {judged.length} toys, and most of the ones that couldn’t see the last toy were
+					made on days when I was building several, which might be the real difference. I don’t know when
+					each build started, so I’ve guessed 90 minutes before it came out. I also renamed the genres
+					and themes in late December. By the genre names Claude was reading at the time, it’s {genreThen(
+						split.could
+					)} of {split.could.length} with the list and {genreThen(split.couldNot)} of {split
+						.couldNot.length} without.
 				</p>
 			</details>
 		</div>
@@ -353,40 +371,9 @@
 		background-color: var(--gallery-sticker);
 	}
 
-	.split {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--space-6);
-	}
-
-	.side__count b {
-		font-size: var(--text-4xl);
-		font-weight: 800;
-		line-height: 1.1;
-	}
-
-	.side ul {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(1.5rem, 1fr));
-		gap: var(--space-1);
-		margin-top: var(--space-2);
-	}
-
-	.side li {
-		aspect-ratio: 1;
-		max-width: 2.25rem;
-		border: 2px solid var(--gallery-ink);
-		border-radius: 0.375rem;
-	}
-
-	.side li.repeat {
-		background-color: var(--gallery-sticker);
-	}
-
-	.repeats {
+	.findings ul {
 		display: grid;
 		gap: var(--space-1);
-		padding-bottom: var(--space-4);
 		font-size: var(--text-sm);
 	}
 
@@ -404,8 +391,7 @@
 			font-size: var(--text-base);
 		}
 
-		.findings,
-		.split {
+		.findings {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}

@@ -1,133 +1,389 @@
 {
-	"_note": "For each toy from prompt v2 on: what the build job could find of the toy before it when it started (taken as 90 minutes before publishing). listed: in toybox.json on main, genres and all, which the job fetches from GitHub. artifact: out on claude.ai only, so a title and description. unseen: neither. repeatedGenreThen: its first genre, as labelled when each was added, matched that toy's; the genres have been renamed since. Recovered from git history and publish times on 1 Jan 2027.",
+	"_note": "For each toy from prompt v2 on. Written by `bun run toybox:add` for a new toy; `bun run toybox:awareness` refreshes `repeats` after a toy is retagged. lastToy: what the build job could find of the toy before it when it started (taken as 90 minutes before publishing). listed: in toybox.json on main, genres and all, which the job fetches from GitHub. artifact: out on claude.ai only, so a title and description. unseen: neither. repeats: what it shares with that toy, by today's labels. repeatedThen: the same for genre (first against first) and theme by the labels when each was added; they have been renamed since. Toys 9 to 40 were recovered from git history and publish times on 1 Jan 2027.",
 	"toys": {
 		"borrowed-letters": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": ["600 to 800 CE", "800 to 1050 CE"]
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"meanwhile-sir-gawain": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"ten-into-four": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"not-one-ox": {
 			"lastToy": "unseen",
-			"repeatedGenreThen": true
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": true,
+				"theme": true
+			}
 		},
 		"azure-a-bend-or": {
 			"lastToy": "unseen",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": ["Design"],
+				"theme": ["Classification"],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": true
+			}
 		},
 		"gone-to-seed": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"house-rules": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"lost-in-relay": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"kites-and-darts": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": ["Placement"],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"strandline": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"come-round": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": ["Navigation"],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"a-frivolous-digression": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"last-pick": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": true
+			}
 		},
 		"distributed-relatives": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"mark-the-moment": {
 			"lastToy": "unseen",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"desperate-great": {
 			"lastToy": "unseen",
-			"repeatedGenreThen": true
+			"repeats": {
+				"genre": ["Push Your Luck"],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": true,
+				"theme": false
+			}
 		},
 		"giants-work": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": true
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": true,
+				"theme": false
+			}
 		},
 		"bastard-amber": {
 			"lastToy": "unseen",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"cover-story": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": ["Technology"],
+				"period": ["1914 to 1945"]
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"out-of-sorts": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": ["Technology"],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": true
+			}
 		},
 		"ultramarine": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": ["1500 to 1650"]
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"retrograde": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"star-path": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": ["Navigation"],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"wheel-thrown": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": true
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": true,
+				"theme": false
+			}
 		},
 		"hell-and-the-flies": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": true
+			"repeats": {
+				"genre": ["Management"],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": true,
+				"theme": false
+			}
 		},
 		"heartwood": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"fewmets": {
 			"lastToy": "unseen",
-			"repeatedGenreThen": true
+			"repeats": {
+				"genre": ["Deduction"],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": true,
+				"theme": false
+			}
 		},
 		"two-miles-down": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"any-resemblance": {
 			"lastToy": "artifact",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": ["Placement"],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"the-unpaid-help": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"an-arch-never-sleeps": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		},
 		"light-fingered": {
 			"lastToy": "listed",
-			"repeatedGenreThen": false
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": ["1050 to 1200"]
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		}
 	}
 }

@@ -2,13 +2,13 @@
  * The numbers behind the toybox's evolution chart: every toy in the order it
  * was built, laid out against the prompt version that built it. Everything
  * here counts from toybox.json, so a new toy moves the chart and its captions
- * by itself. Only the "could it read the last toy's labels" facts come from
- * elsewhere (toybox-awareness.json), since they are about the past state of
- * the list.
+ * by itself. What no prompt asked for is in toy-habits.ts, and what a build
+ * could look up about the last toy is in toy-repeats.ts.
  */
-import awareness from '$lib/data/toybox-awareness.json';
 import { FINE_LABEL, NO_DATE, TOY_PROMPTS, toySticker, type Toy } from '$lib/data/toybox.js';
+import { inWords, type FindingBar, type FindingGroup, type Share } from './toy-findings.js';
 import { TOY_SUBJECTS, groupToys } from './toy-groups.js';
+import { isBookish } from './toy-habits.js';
 
 export type EvolutionView = 'sticker' | 'genre' | 'theme' | 'when';
 
@@ -220,11 +220,6 @@ export function scaleTop(shares: readonly number[]): number {
 }
 
 /** How many of a run of versions' toys pass a test. */
-export interface Share {
-	count: number;
-	of: number;
-}
-
 function share(
 	toys: readonly Toy[],
 	[from, to]: readonly [number, number],
@@ -242,18 +237,9 @@ const isReworked = (toy: Toy): boolean => toy.reworked === true;
  * It caught Jason's interest: a banger, or a Director's Cut, which means the
  * first try needed work and was interesting enough to get it (Jason, 1 Jan 2027).
  */
-const isWorthIt = (toy: Toy): boolean => isBanger(toy) || isReworked(toy);
+export const isWorthIt = (toy: Toy): boolean => isBanger(toy) || isReworked(toy);
 const isDeduction = (toy: Toy): boolean => toy.genres.includes('Deduction');
 const isViking = (toy: Toy): boolean => toy.when.includes('800 to 1050 CE');
-const isBce = (toy: Toy): boolean => toy.when.some((range) => range.endsWith('BCE'));
-const bookish = TOY_SUBJECTS.filter(({ label }) =>
-	['History & Myth', 'Words & Writing'].includes(label)
-).flatMap(({ themes }) => themes);
-const isBookish = (toy: Toy): boolean => toy.themes.some((theme) => bookish.includes(theme));
-
-/** "all 8" or "3 of 32". */
-const inWords = ({ count, of }: Share): string =>
-	count === of ? `all ${of}` : `${count === 0 ? 'none' : count} of ${of}`;
 
 /** The one thing each view shows, counted afresh each time. */
 export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
@@ -310,24 +296,6 @@ export const TEACHING_WORDS: ReadonlyArray<{ version: number; words: number }> =
 	{ version: 6, words: 215 },
 	{ version: 7, words: 320 }
 ];
-
-export interface FindingBar {
-	label: string;
-	/** Nought to one. */
-	fill: number;
-	says: string;
-}
-
-export interface Finding {
-	title: string;
-	text: string;
-	bars: FindingBar[];
-}
-
-export interface FindingGroup {
-	title: string;
-	findings: Finding[];
-}
 
 /** What each rewrite was after, against what the toys did. */
 export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
@@ -423,68 +391,6 @@ export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
 					bars: []
 				}
 			]
-		},
-		{
-			title: 'What I Never Asked For',
-			findings: [
-				{
-					title: 'Fewer Books',
-					text: 'v1 and v2 said I like things “historically or linguistically grounded”. v3 dropped the line, and these are the toys about history or words.',
-					bars: [bar('v1 & v2', [1, 2], isBookish), bar('Since v3', [3, LATEST], isBookish)]
-				},
-				{
-					title: 'Goodbye, Bronze Age',
-					text: 'No prompt has ever told it when to set a toy. It went off everything before the year 1 by itself.',
-					bars: [bar('v1', [1, 1], isBce), bar('Since', [2, LATEST], isBce)]
-				}
-			]
 		}
 	];
-}
-
-/**
- * What a build could find of the toy before it: its entry in toybox.json, genres
- * and all; only the artifact, so a title and a blurb; or nothing.
- */
-export type LastToy = 'listed' | 'artifact' | 'unseen';
-
-export interface Awareness {
-	lastToy: LastToy;
-	/** Its first genre matched that toy's by the names in use at the time, since changed. */
-	repeatedGenreThen: boolean;
-}
-
-const awarenessBySlug: Record<string, Awareness | undefined> = awareness.toys as Record<
-	string,
-	Awareness
->;
-
-export function awarenessOf(toy: Toy): Awareness | undefined {
-	return awarenessBySlug[toy.slug];
-}
-
-/** One toy that took a genre from the toy before it, by today's names. */
-export interface Repeat {
-	toy: Toy;
-	before: Toy;
-	genre: string;
-}
-
-export function repeatOf(toys: readonly Toy[], toy: Toy): Repeat | undefined {
-	const before = toys[toys.indexOf(toy) - 1];
-	const genre = before && toy.genres.find((each) => before.genres.includes(each));
-	return genre ? { toy, before, genre } : undefined;
-}
-
-/** Toys from v2 on, by whether the last toy's genre was there to look up, repeats first. */
-export function awarenessSplit(toys: readonly Toy[]): { could: Toy[]; couldNot: Toy[] } {
-	const judged = toys.filter((toy) => awarenessOf(toy));
-	const repeatsFirst = (list: Toy[]): Toy[] => [
-		...list.filter((toy) => repeatOf(toys, toy)),
-		...list.filter((toy) => !repeatOf(toys, toy))
-	];
-	return {
-		could: repeatsFirst(judged.filter((toy) => awarenessOf(toy)?.lastToy === 'listed')),
-		couldNot: repeatsFirst(judged.filter((toy) => awarenessOf(toy)?.lastToy !== 'listed'))
-	};
 }
