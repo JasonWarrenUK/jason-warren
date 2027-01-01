@@ -196,7 +196,7 @@
 				},
 				"iterations": {
 					"enum": ["One Shot", "Minor Tweaks", "Moderate Meddling", "Director's Cut"],
-					"description": "How much work it took to reach the state `quality` describes, least first: how worn its card looks, and a filter. One Shot: no tweaks from Jason (shrink-wrapped). Minor Tweaks: one round of them (the wrap torn open, the card still good). Moderate Meddling: a bit of prompting back and forth (creased). Director's Cut: significant human involvement (tattered, and taped). Never changes the sort order. Only Jason judges: toybox:add gives every new toy One Shot, which is true until somebody meddles with it."
+					"description": "How much work it took to reach the state `quality` describes, least first: how worn its card looks, and a filter. One Shot: very little tweaking from Jason, if any (shrink-wrapped). Minor Tweaks: a few rounds of minor polishing (the wrap torn open, the card still good). Moderate Meddling: a bit of prompting back and forth (creased). Director's Cut: significant human involvement (tattered, and taped). Never changes the sort order. Only Jason judges: toybox:add gives every new toy One Shot, which is true until somebody meddles with it."
 				}
 			}
 		},
