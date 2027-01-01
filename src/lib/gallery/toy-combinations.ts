@@ -76,7 +76,7 @@ export function combinationCaption(all: readonly Toy[], slice?: Slice): string {
 		inWords({ count: slice.toys.filter(test).length, of: slice.toys.length });
 	const whole = (test: (toy: Toy) => boolean): string =>
 		`${all.filter(test).length} of ${all.length}`;
-	return `Respectable or better: ${count(isGood)}, against ${whole(isGood)} overall. More than one round of tweaks: ${count(isWorked)}, against ${whole(isWorked)} overall.`;
+	return `Respectable or better: ${count(isGood)}, against ${whole(isGood)} overall. Moderate Meddling or more: ${count(isWorked)}, against ${whole(isWorked)} overall.`;
 }
 
 const LATEST = Infinity;
@@ -114,14 +114,14 @@ export function combinationFindings(toys: Toy[]): FindingGroup[] {
 			title: 'Quality & Iterations',
 			findings: [
 				{
-					title: 'I Never Gave Up on the First Go',
-					text: 'Every Damp Squib and Proper Stinker got at least two goes at redemption. The four empty squares are for the ones I gave up on straight away, and there aren’t any.',
+					title: 'I Never Gave Up Without a Fight',
+					text: 'Every Damp Squib and Proper Stinker got some proper meddling before I gave up on it. The four empty squares are for bad toys I only polished or left alone, and there aren’t any.',
 					bars: [],
 					rows: marks('iterations', [['Squibs & stinkers', toys.filter(isBad)]])
 				},
 				{
 					title: 'Meddling Mostly Doesn’t Help',
-					text: 'The ones I barely touched are better than the ones I kept poking. I poke the bad ones more, so the poking might be innocent. Here’s how many ended up Respectable or better.',
+					text: 'The ones I left alone or just polished are better than the ones I kept poking. I poke the bad ones more, so the poking might be innocent. Here’s how many ended up Respectable or better.',
 					bars: perLevel(isGood)
 				},
 				{
@@ -137,7 +137,7 @@ export function combinationFindings(toys: Toy[]): FindingGroup[] {
 			findings: [
 				{
 					title: 'v6 Sweated for It',
-					text: 'v6 and v7 are both good at making bangers. All of v6’s took real work. None of v7’s did.',
+					text: 'v6 and v7 are both good at making bangers. All of v6’s took proper meddling. None of v7’s did.',
 					bars: [],
 					rows: marks('iterations', [
 						['v6’s bangers', madeBy(6, 6).filter(isBanger)],
@@ -191,7 +191,7 @@ export function combinationFindings(toys: Toy[]): FindingGroup[] {
 				},
 				{
 					title: 'Words Take Work',
-					text: 'Nearly everything about language, writing or books needed more than one round of tweaks. I might just be fussier about words.',
+					text: 'Nearly everything about language, writing or books needed proper meddling. I might just be fussier about words.',
 					bars: [],
 					rows: spread('theme', 'iterations')
 				},

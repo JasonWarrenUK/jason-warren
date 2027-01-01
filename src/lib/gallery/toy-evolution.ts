@@ -245,7 +245,7 @@ export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 			const first = share(toys, [1, 1], isWorked);
 			const middle = share(toys, [2, 6], isWorked);
 			const late = share(toys, [7, LATEST], isWorked);
-			return `More than one round of tweaks went into ${inWords(first)} of v1’s toys and ${inWords(middle)} from v2 to v6. Since v7 it’s ${inWords(late)}.`;
+			return `I had to meddle properly with ${inWords(first)} of v1’s toys and ${inWords(middle)} from v2 to v6. Since v7 it’s ${inWords(late)}.`;
 		}
 		case 'genre': {
 			const early = share(toys, [1, 1], isDeduction);
@@ -269,11 +269,11 @@ export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 export const VERDICTS: Readonly<Record<number, string | undefined>> = {
 	1: 'Every one of them needed fixing. Three fizzled anyway.',
 	2: 'Bots could win Borrowed Letters. I called it “very opaque”.',
-	3: 'Azure, a Bend Or and Ten Into Four only needed a tweak.',
+	3: 'Azure, a Bend Or and Ten Into Four only needed a polish.',
 	4: 'The briefing lasted five days.',
 	5: 'Started Respectable, went steadily downhill and finished on a Proper Stinker.',
 	6: 'Three bangers in a row. Two toys later, Retrograde, which was “impenetrable”.',
-	7: 'Six of them needed nothing from me.'
+	7: 'Six of them needed next to nothing from me.'
 };
 
 /** Words each version spends on teaching a new player, counted from its text. */

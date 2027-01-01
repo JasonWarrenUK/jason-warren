@@ -117,8 +117,8 @@ export const QUALITY_PITCHES = Object.fromEntries(
 
 /** What each level of work means, in the words the cards and tiles share. */
 export const ITERATION_PITCHES: Readonly<Record<ToyIterations, string>> = {
-	'One Shot': 'No tweaks from me',
-	'Minor Tweaks': 'One round of tweaks after the initial result',
+	'One Shot': 'Very little tweaking from me, if any',
+	'Minor Tweaks': 'A few rounds of minor polishing',
 	'Moderate Meddling': 'A bit of prompting back and forth after the initial result',
 	"Director's Cut": 'Large amounts of human-led iteration after the initial result'
 };

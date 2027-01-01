@@ -36,7 +36,7 @@ export const isGood = ({ quality }: Judgement): boolean =>
 export const isBad = ({ quality }: Judgement): boolean =>
 	TOY_QUALITIES.indexOf(quality) >= TOY_QUALITIES.indexOf('Damp Squib');
 export const isBanger = ({ quality }: Judgement): boolean => quality === 'Certified Banger';
-/** It took Jason more than one round of tweaks. */
+/** It took more than minor polishing: Moderate Meddling or a Director's Cut. */
 export const isWorked = ({ iterations }: Judgement): boolean =>
 	TOY_ITERATIONS.indexOf(iterations) >= TOY_ITERATIONS.indexOf('Moderate Meddling');
 
