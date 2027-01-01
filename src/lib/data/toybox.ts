@@ -134,32 +134,33 @@ export const BANGER_LABEL = 'Certified Banger';
 export const ONE_SHOT_LABEL = 'One-Shot Banger';
 export const STINKER_LABEL = 'Proper Stinker';
 export const REWORKED_LABEL = "Director's Cut";
-/** The filter value for a toy wearing none of them. */
-export const UNSTICKERED_LABEL = 'No Sticker';
+/** The default verdict, for a toy Jason has given none of the others. Worked out, never stored. */
+export const FINE_LABEL = 'Fine I Guess?';
 
 /**
- * Which of Jason's verdict stickers a toy wears, if any. The Director's Cut
- * is not a verdict, so it is not one of these: read `toy.reworked` for it.
+ * Which verdict sticker a toy wears: always exactly one, Fine unless Jason has
+ * said otherwise (Jason, 1 Jan 2027). The Director's Cut is not a verdict, so
+ * it is not one of these: read `toy.reworked` for it.
  */
-export function toySticker(toy: Toy): 'banger' | 'stinker' | undefined {
+export function toySticker(toy: Toy): 'banger' | 'fine' | 'stinker' {
 	if (toy.banger) return 'banger';
 	if (toy.stinker) return 'stinker';
-	return undefined;
+	return 'fine';
 }
 
 /**
- * Every sticker filter value a toy answers to: its verdict, its Director's
- * Cut, both, or "No Sticker" when it wears neither. A one-shot is still a
+ * Every sticker filter value a toy answers to: its verdict, and its Director's
+ * Cut when it has one. A one-shot is still a
  * banger, so it answers to both names.
  */
 export function toyStickers(toy: Toy): string[] {
-	const stickers = [
+	return [
 		...(toy.banger ? [BANGER_LABEL] : []),
 		...(toy.oneShot ? [ONE_SHOT_LABEL] : []),
+		...(toySticker(toy) === 'fine' ? [FINE_LABEL] : []),
 		...(toy.stinker ? [STINKER_LABEL] : []),
 		...(toy.reworked ? [REWORKED_LABEL] : [])
 	];
-	return stickers.length > 0 ? stickers : [UNSTICKERED_LABEL];
 }
 
 /** Bangers lead, stinkers trail, everything else sits between. */
@@ -196,7 +197,7 @@ function newestFirst(a: { toy: Toy; index: number }, b: { toy: Toy; index: numbe
 
 /**
  * Every toy in the order the toybox shows them: Certified Bangers first, then
- * the unmarked toys, then Proper Stinkers, each group newest first.
+ * the Fine ones, then Proper Stinkers, each group newest first.
  */
 export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
 	return list

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { NO_DATE, TOY_THEMES, TOY_WHENS, getToysInDisplayOrder } from '$lib/data/toybox.js';
+import {
+	FINE_LABEL,
+	NO_DATE,
+	TOY_THEMES,
+	TOY_WHENS,
+	getToysInDisplayOrder
+} from '$lib/data/toybox.js';
 import { applyFacets } from './facets.js';
 import { decodeTagSet } from '$lib/url-state.js';
 import {
@@ -12,6 +18,7 @@ import {
 	groupToys,
 	measurePeriod,
 	parseGrouping,
+	readToyFilter,
 	tileCovers,
 	toyFilterParams,
 	toyGroupings,
@@ -60,6 +67,14 @@ describe('groupForFilters', () => {
 	it('recognises lowercase links from before the values were title-cased', () => {
 		expect(groupForFilters(new URLSearchParams('genres=word+game'))?.label).toBe('Word Game');
 		expect(groupForFilters(new URLSearchParams('banger=certified+banger'))?.by).toBe('sticker');
+	});
+
+	it('takes an old No Sticker link to Fine', () => {
+		for (const query of ['banger=No%20Sticker', 'banger=no+sticker']) {
+			const params = new URLSearchParams(query);
+			expect([...readToyFilter(params, 'banger')], query).toEqual([FINE_LABEL]);
+			expect(groupForFilters(params)?.label, query).toBe(FINE_LABEL);
+		}
 	});
 
 	it('files a lone theme under subjects', () => {

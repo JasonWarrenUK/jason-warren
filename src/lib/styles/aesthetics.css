@@ -155,8 +155,7 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	border-bottom: var(--gallery-card-border);
 }
 
-/* A corner sticker (Certified Banger) in the nav's highlighter yellow,
-   outlined in ink like everything else in the shop. Same pair in both
+/* A corner sticker (Certified Banger) in orange, outlined in ink like everything else in the shop. Same pair in both
    modes, so it reads as a sticker slapped on top, not part of the card. */
 .gallery[data-aesthetic='gallery'] .corner-sticker {
 	color: var(--gallery-on-blaze);
@@ -171,13 +170,13 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	background-color: var(--gallery-sun);
 }
 
-/* Its scornful twin (Proper Stinker) swaps the yellow for bog green. */
+/* Its scornful twin (Proper Stinker) swaps the orange for bog green. */
 .gallery[data-aesthetic='gallery'] .corner-sticker[data-tone='scorn'] {
 	color: var(--gallery-on-bog);
 	background-color: var(--gallery-bog);
 }
 
-/* Its better grade (One Shot): the jagged outline carries the yellow and the
+/* Its better grade (One Shot): the jagged outline carries the red and the
    ink, and the band swaps the pair round. */
 .gallery[data-aesthetic='gallery'] .corner-sticker[data-graded] {
 	color: var(--gallery-on-siren);

@@ -12,18 +12,18 @@
 		TOY_SUBJECTS,
 		filterHeading,
 		groupForFilters,
+		readToyFilter,
 		toyValues
 	} from '$lib/gallery/toy-groups.js';
-	import { decodeTagSet } from '$lib/url-state.js';
 	import { writeParam } from '$lib/url-write.js';
 	import {
 		BANGER_LABEL,
+		FINE_LABEL,
 		NO_DATE,
 		ONE_SHOT_LABEL,
 		REWORKED_LABEL,
 		STINKER_LABEL,
 		TOY_WHENS,
-		UNSTICKERED_LABEL,
 		currentToySlug,
 		describeWhen,
 		getToysNewestFirst,
@@ -53,8 +53,8 @@
 	// (?subjects=, ?themes=), the period it belongs to (?when=), the version
 	// of the nightly prompt that built it (?prompt=) and
 	// Jason's stickers (?banger=, the param it had before stinkers existed, so
-	// old links still work). A toy can wear a verdict and a Director's Cut at
-	// once, so it can answer to two chips in the row. In the rows with a fixed
+	// old links still work). Every toy wears one verdict and can have a
+	// Director's Cut as well, so it can answer to two chips in the row. In the rows with a fixed
 	// order, a value gets a chip only once some toy carries it. A toy has to
 	// match every chip picked, in whichever row.
 	// Prerender has no query string, so the server always renders the full list.
@@ -72,8 +72,14 @@
 		if (slug) window.location.replace(`#${slug}`);
 	});
 	const readParam = (name: string): Set<string> =>
-		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
-	const stickerWords = { banger: 'Certified Banger', stinker: 'Proper Stinker' } as const;
+		hydrated ? readToyFilter($page.url.searchParams, name) : new Set<string>();
+	const stickerWords = {
+		banger: BANGER_LABEL,
+		// The label breaks after "Fine", never between "I" and "Guess".
+		fine: FINE_LABEL.replace('I ', 'I\u00a0'),
+		stinker: STINKER_LABEL
+	} as const;
+	const stickerTones = { banger: 'praise', fine: 'shrug', stinker: 'scorn' } as const;
 	const inUse = (order: readonly string[], values: (toy: Toy) => string[]): string[] =>
 		order.filter((value) => data.toys.some((toy) => values(toy).includes(value)));
 	const facets: Facet<Toy>[] = $derived(
@@ -82,7 +88,7 @@
 				param: 'banger',
 				label: 'Sticker',
 				values: toyStickers,
-				order: [BANGER_LABEL, ONE_SHOT_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL]
+				order: [BANGER_LABEL, ONE_SHOT_LABEL, FINE_LABEL, STINKER_LABEL, REWORKED_LABEL]
 			},
 			{ param: 'genres', label: 'Genre', values: (toy: Toy) => toy.genres },
 			{
@@ -191,8 +197,8 @@
 				strapline={toy.strapline}
 				row
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
-				cornerSticker={sticker ? stickerWords[sticker] : 'Fine'}
-				cornerStickerTone={sticker === 'stinker' ? 'scorn' : sticker ? 'praise' : 'shrug'}
+				cornerSticker={stickerWords[sticker]}
+				cornerStickerTone={stickerTones[sticker]}
 				cornerStickerGrade={toy.oneShot ? { band: 'One Shot', short: ONE_SHOT_LABEL } : undefined}
 				tape={toy.reworked ? "Director's Cut" : undefined}
 				image={toy.imageAlt

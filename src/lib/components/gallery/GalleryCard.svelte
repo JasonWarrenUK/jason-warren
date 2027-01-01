@@ -53,13 +53,15 @@
 	 * spreads across the row, and it ignores the pointer so the corner still
 	 * opens the card. Its words are real text, read after the title.
 	 *
-	 * Its tone says which way the verdict goes. Praise is the banger's yellow;
-	 * scorn (the toybox's "Proper Stinker", Jason, 15 Dec 2026) is a bilious
-	 * green with stink lines rising off it, so the two can never be confused
+	 * Its tone says which way the verdict goes. Praise is the banger's orange;
+	 * a shrug ("Fine I Guess?", the default since 1 Jan 2027) is a small yellow
+	 * label like a supermarket's reduced sticker, kept small because most toys
+	 * wear it; scorn (the toybox's "Proper Stinker", Jason, 15 Dec 2026) is a bilious
+	 * green with stink lines rising off it, so they can never be confused
 	 * at a glance.
 	 *
 	 * A verdict can come in a better grade (the toybox's "One Shot", Jason, 1
-	 * Jan 2027): the same yellow sticker cut jagged, with the grade on a dark
+	 * Jan 2027): the same sticker cut jagged and in red, with the grade on a dark
 	 * band. It replaces the round sticker rather than joining it, because a
 	 * toy can't earn the grade without the verdict. A phone's compact row has
 	 * no room for both sets of words, so it takes one short name for the pair.
@@ -111,7 +113,7 @@
 		collaborators?: string[];
 		/** Words on a sticker across the face's top-right corner, e.g. "Certified Banger". */
 		cornerSticker?: string;
-		/** Which way the sticker's verdict goes: praise (the default) or scorn. */
+		/** Which way the sticker's verdict goes: praise (the default), a shrug or scorn. */
 		cornerStickerTone?: 'praise' | 'shrug' | 'scorn';
 		/** A better grade of the same verdict: its words on the sticker's band, and the pair's name on a compact row. */
 		cornerStickerGrade?: StickerGrade;
@@ -405,9 +407,10 @@
 	.gcard__corner[data-tone='shrug'] {
 		width: auto;
 		aspect-ratio: auto;
-		padding: 0.5rem 0.95rem;
+		max-width: 5.25rem;
+		padding: 0.4rem 0.7rem;
 		border-radius: 0.3rem;
-		font-size: var(--text-base);
+		font-size: var(--text-sm);
 		letter-spacing: 0.02em;
 		text-transform: none;
 	}
