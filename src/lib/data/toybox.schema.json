@@ -110,6 +110,32 @@
 					"minimum": 1,
 					"description": "The version of the nightly job's prompt this toy was first built from, matching one in `prompts`. Later reworking by hand doesn't change it. toybox:add fills it in from the date."
 				},
+				"steered": {
+					"type": "object",
+					"minProperties": 1,
+					"additionalProperties": false,
+					"properties": {
+						"genres": {
+							"type": "array",
+							"minItems": 1,
+							"uniqueItems": true,
+							"items": { "$ref": "#/$defs/Genre" }
+						},
+						"themes": {
+							"type": "array",
+							"minItems": 1,
+							"uniqueItems": true,
+							"items": { "$ref": "#/$defs/Theme" }
+						},
+						"when": {
+							"type": "array",
+							"minItems": 1,
+							"uniqueItems": true,
+							"items": { "$ref": "#/$defs/When" }
+						}
+					},
+					"description": "What Jason picked before a run he started himself from the steerable prompt, where he chose the genres, themes or periods and the job didn't. Absent for a toy the job chose freely. These are his picks, which can be more than the toy uses: with several in a row he can leave the final choice to Claude. toybox:add fills it in from the `toybox:steered` meta tag in the toy's page (--page). Leave these toys out of anything that measures what the job chooses by itself."
+				},
 				"strapline": {
 					"type": "string",
 					"minLength": 1,

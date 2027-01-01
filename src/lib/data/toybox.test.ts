@@ -17,6 +17,7 @@ import {
 	TOY_THEMES,
 	TOY_WHENS,
 	currentToySlug,
+	describeSteer,
 	describeWhen,
 	getToysInDisplayOrder,
 	getToysNewestFirst,
@@ -92,6 +93,31 @@ describe('toybox.json schema conformance', () => {
 			expect(TOY_QUALITIES, String(toy.slug)).toContain(toy.quality);
 			expect(TOY_ITERATIONS, String(toy.slug)).toContain(toy.iterations);
 		}
+	});
+
+	it('steered holds only picks from the closed lists, and never an empty row', () => {
+		const lists: Record<string, readonly string[]> = {
+			genres: TOY_GENRES,
+			themes: TOY_THEMES,
+			when: TOY_WHENS
+		};
+		expect(Object.keys(toySchema.properties.steered.properties)).toEqual(Object.keys(lists));
+		for (const toy of toys.filter((each) => 'steered' in each)) {
+			const rows = Object.entries(toy.steered as Record<string, string[]>);
+			expect(rows.length, String(toy.slug)).toBeGreaterThan(0);
+			for (const [row, picks] of rows) {
+				expect(picks.length, `${String(toy.slug)} ${row}`).toBeGreaterThan(0);
+				for (const pick of picks) expect(lists[row], String(toy.slug)).toContain(pick);
+			}
+		}
+	});
+
+	it('words what a steered toy was asked for', () => {
+		expect(describeSteer({})).toBeUndefined();
+		expect(describeSteer({ steered: { themes: ['Law'] } })).toBe('Law');
+		expect(
+			describeSteer({ steered: { genres: ['Deduction'], themes: ['Law'], when: [NO_DATE] } })
+		).toBe('Deduction, Law and no date');
 	});
 
 	it("titles drop the artifact's 'Toybox · ' prefix", () => {
