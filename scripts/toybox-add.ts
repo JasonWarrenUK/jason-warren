@@ -49,6 +49,7 @@ import {
 	UNJUDGED,
 	promptVersionAt,
 	toyImagePath,
+	unlistedPicks,
 	type Toy,
 	type ToySteer
 } from '../src/lib/data/toybox.ts';
@@ -244,6 +245,9 @@ async function main(): Promise<void> {
 	console.log(
 		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}${entry.steered ? ', steered' : ''}`
 	);
+	for (const [row, picks] of Object.entries(unlistedPicks(entry))) {
+		console.log(`toybox:add: picks not on the ${row} list, to propose: ${picks.join('; ')}`);
+	}
 }
 
 if (import.meta.main) await main();

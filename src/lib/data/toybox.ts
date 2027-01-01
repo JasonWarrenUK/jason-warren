@@ -52,7 +52,10 @@ export interface ToyPrompt {
 	changes: string;
 }
 
-/** What Jason picked before a run he steered himself. Each row he left alone is absent. */
+/**
+ * What Jason picked before a run he steered himself. Each row he left alone is
+ * absent. Picks can be his own words, which the closed lists don't have.
+ */
 export interface ToySteer {
 	genres?: string[];
 	themes?: string[];
@@ -139,6 +142,17 @@ export function describeSteer({ steered }: Pick<Toy, 'steered'>): string | undef
 		...(steered.when ?? []).map((range) => (range === NO_DATE ? 'no date' : range))
 	];
 	return picks.length > 1 ? `${picks.slice(0, -1).join(', ')} and ${picks.at(-1)}` : picks[0];
+}
+
+/** Jason's own words among a steered toy's picks: values the closed lists don't have. */
+export function unlistedPicks({ steered }: Pick<Toy, 'steered'>): ToySteer {
+	const lists = { genres: TOY_GENRES, themes: TOY_THEMES, when: TOY_WHENS };
+	const unlisted: ToySteer = {};
+	for (const row of ['genres', 'themes', 'when'] as const) {
+		const own = steered?.[row]?.filter((pick) => !lists[row].includes(pick)) ?? [];
+		if (own.length > 0) unlisted[row] = own;
+	}
+	return unlisted;
 }
 
 /** What a version of the prompt changed, or undefined for a version nobody logged. */

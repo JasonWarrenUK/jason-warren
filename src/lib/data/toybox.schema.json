@@ -119,22 +119,22 @@
 							"type": "array",
 							"minItems": 1,
 							"uniqueItems": true,
-							"items": { "$ref": "#/$defs/Genre" }
+							"items": { "$ref": "#/$defs/Steer" }
 						},
 						"themes": {
 							"type": "array",
 							"minItems": 1,
 							"uniqueItems": true,
-							"items": { "$ref": "#/$defs/Theme" }
+							"items": { "$ref": "#/$defs/Steer" }
 						},
 						"when": {
 							"type": "array",
 							"minItems": 1,
 							"uniqueItems": true,
-							"items": { "$ref": "#/$defs/When" }
+							"items": { "$ref": "#/$defs/Steer" }
 						}
 					},
-					"description": "What Jason picked before a run he started himself from the steerable prompt, where he chose the genres, themes or periods and the job didn't. Absent for a toy the job chose freely. These are his picks, which can be more than the toy uses: with several in a row he can leave the final choice to Claude. toybox:add fills it in from the `toybox:steered` meta tag in the toy's page (--page). Leave these toys out of anything that measures what the job chooses by itself."
+					"description": "What Jason picked before a run he started himself from the steerable prompt, where he chose the genres, themes or periods and the job didn't. Absent for a toy the job chose freely. These are his picks, which can be more than the toy uses: with several in a row he can leave the final choice to Claude. He can also type values that aren't on the lists, and they are kept here as he typed them; the toy's own tags still come from the lists. toybox:add fills it in from the `toybox:steered` meta tag in the toy's page (--page). Leave these toys out of anything that measures what the job chooses by itself."
 				},
 				"strapline": {
 					"type": "string",
@@ -199,6 +199,12 @@
 					"description": "How much work it took to reach the state `quality` describes, least first: how worn its card looks, and a filter. One Shot: no tweaks from Jason (shrink-wrapped). Minor Tweaks: one round of them (the wrap torn open, the card still good). Moderate Meddling: a bit of prompting back and forth (creased). Director's Cut: significant human involvement (tattered, and taped). Never changes the sort order. Only Jason judges: toybox:add gives every new toy One Shot, which is true until somebody meddles with it."
 				}
 			}
+		},
+		"Steer": {
+			"description": "One of Jason's picks for a steered run: a value from the matching list, spelled as it is there, or his own words.",
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 60
 		},
 		"Genre": {
 			"description": "How a toy plays, named for what the player does. Deduction: work out the truth from evidence. Placement: decide what goes where, when it can't all go where you'd like. Navigation: pick a route. Management: keep something going. Design: make something other people have to live with. Push Your Luck: stop now or risk it for more. Storytelling: tell a tale to an audience. Cat & Mouse: outwit something that reacts to what you do. Word Game: play with the words themselves. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code. Title case.",

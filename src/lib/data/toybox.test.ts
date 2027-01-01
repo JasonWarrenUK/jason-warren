@@ -27,6 +27,7 @@ import {
 	promptToys,
 	promptVersionAt,
 	toyImagePath,
+	unlistedPicks,
 	type Toy,
 	type ToyQuality
 } from './toybox.js';
@@ -95,7 +96,7 @@ describe('toybox.json schema conformance', () => {
 		}
 	});
 
-	it('steered holds only picks from the closed lists, and never an empty row', () => {
+	it('steered picks are spelled as on the lists where they can be, and never leave a row empty', () => {
 		const lists: Record<string, readonly string[]> = {
 			genres: TOY_GENRES,
 			themes: TOY_THEMES,
@@ -107,9 +108,24 @@ describe('toybox.json schema conformance', () => {
 			expect(rows.length, String(toy.slug)).toBeGreaterThan(0);
 			for (const [row, picks] of rows) {
 				expect(picks.length, `${String(toy.slug)} ${row}`).toBeGreaterThan(0);
-				for (const pick of picks) expect(lists[row], String(toy.slug)).toContain(pick);
+				for (const pick of picks) {
+					expect(pick.trim(), String(toy.slug)).toBe(pick);
+					expect(pick.length, String(toy.slug)).toBeGreaterThan(0);
+					expect(pick.length, String(toy.slug)).toBeLessThanOrEqual(
+						toyboxSchema.$defs.Steer.maxLength
+					);
+					const listed = lists[row].find((name) => name.toLowerCase() === pick.toLowerCase());
+					expect(listed ?? pick, String(toy.slug)).toBe(pick);
+				}
 			}
 		}
+	});
+
+	it("finds the picks that are Jason's own words", () => {
+		expect(unlistedPicks({})).toEqual({});
+		expect(
+			unlistedPicks({ steered: { genres: ['Rhythm', 'Deduction'], themes: ['Law'] } })
+		).toEqual({ genres: ['Rhythm'] });
 	});
 
 	it('words what a steered toy was asked for', () => {
