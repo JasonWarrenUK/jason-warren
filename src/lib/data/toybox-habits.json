@@ -1,277 +1,205 @@
 {
-	"_note": "Habits no prompt asked for, in toys 1 to 40. Tagged by Claude on 1 Jan 2027 from each toy's title screen and its own text, so sky, title, place, orb, job and rescue are judgement calls. sky: the title screen's. title: trade (the subject's own jargon), phrase (an everyday phrase with a second meaning), quote, or plain. place: where it is mostly set. orb: a sun or moon on the title screen. job: you are put in one. rescue: the point is to save or rebuild something being lost. sentences: the tagline is two or more sentences. book: the title screen offers a something book of facts. daily: it has a game of the day. hyperlegible: set in Atkinson Hyperlegible. nobody, kings, farm, geese, sea: the toy's text has the word (sea also counts ships). Later toys can be added; the findings only count toys listed here.",
+	"_note": "What toys 1 to 40 do, where toybox.json doesn't say. Tagged by Claude on 1 Jan 2027 from each toy's title screen and its own text, so most of it is judgement. sky: the title screen's. title: trade (the subject's own jargon), phrase (an everyday phrase with a second meaning), quote, or plain. orb: a sun or moon on the title screen. people: somebody is drawn on it. job: you are put in one. rescue: the point is to save or rebuild something being lost. daily: it has a game of the day. opponent: somebody in it plays against you. hyperlegible: set in Atkinson Hyperlegible. Later toys can be added; the findings only count toys listed here.",
 	"toys": {
 		"whale-road": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "britain",
-			"habits": ["orb", "job", "book", "daily", "farm", "sea"]
+			"habits": ["orb", "job", "daily"]
 		},
 		"memory-of-a-memory": {
 			"sky": "dark",
 			"title": "plain",
-			"place": "nowhere",
-			"habits": ["job", "rescue", "sentences", "daily", "kings", "farm"]
+			"habits": ["job", "rescue", "daily"]
 		},
 		"seven-ships": {
 			"sky": "dark",
 			"title": "plain",
-			"place": "europe",
-			"habits": ["job", "rescue", "sentences", "daily", "nobody", "kings", "sea"]
+			"habits": ["job", "rescue", "daily"]
 		},
 		"distance-number": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "elsewhere",
-			"habits": ["rescue", "sentences", "daily", "kings"]
+			"habits": ["rescue", "daily"]
 		},
 		"grue": {
 			"sky": "none",
 			"title": "trade",
-			"place": "nowhere",
-			"habits": ["job", "daily", "sea"]
+			"habits": ["job", "daily"]
 		},
 		"the-lie-of-the-land": {
 			"sky": "day",
 			"title": "phrase",
-			"place": "britain",
-			"habits": ["orb", "job", "rescue", "sentences", "daily", "farm"]
+			"habits": ["orb", "job", "rescue", "daily"]
 		},
 		"three-times-nightly": {
 			"sky": "none",
 			"title": "plain",
-			"place": "nowhere",
-			"habits": ["sentences", "daily", "nobody"]
+			"habits": ["daily"]
 		},
 		"ten-thousand-names": {
 			"sky": "dark",
 			"title": "quote",
-			"place": "europe",
-			"habits": ["orb", "sentences", "daily", "nobody", "kings", "farm", "geese", "sea"]
+			"habits": ["orb", "daily"]
 		},
 		"borrowed-letters": {
 			"sky": "dark",
 			"title": "plain",
-			"place": "nowhere",
-			"habits": ["orb", "rescue", "sentences", "daily", "nobody", "kings"]
+			"habits": ["orb", "rescue", "daily"]
 		},
 		"meanwhile-sir-gawain": {
 			"sky": "dark",
 			"title": "plain",
-			"place": "britain",
-			"habits": ["orb", "job", "daily", "nobody", "kings", "farm", "geese", "sea"]
+			"habits": ["orb", "job", "daily", "people"]
 		},
 		"ten-into-four": {
 			"sky": "dark",
 			"title": "plain",
-			"place": "nowhere",
-			"habits": ["job", "rescue", "daily", "nobody"]
+			"habits": ["job", "rescue", "daily"]
 		},
 		"not-one-ox": {
 			"sky": "day",
 			"title": "quote",
-			"place": "britain",
-			"habits": ["orb", "job", "rescue", "sentences", "daily", "kings", "farm"]
+			"habits": ["orb", "job", "rescue", "daily", "people"]
 		},
 		"azure-a-bend-or": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "britain",
-			"habits": ["job", "daily", "kings"]
+			"habits": ["job", "daily"]
 		},
 		"gone-to-seed": {
 			"sky": "day",
 			"title": "phrase",
-			"place": "britain",
-			"habits": ["orb", "job", "rescue", "daily", "nobody", "farm"]
+			"habits": ["orb", "job", "rescue", "daily"]
 		},
 		"house-rules": {
 			"sky": "none",
 			"title": "phrase",
-			"place": "europe",
-			"habits": ["daily", "nobody", "kings", "sea"]
+			"habits": ["daily", "people", "opponent"]
 		},
 		"lost-in-relay": {
 			"sky": "none",
 			"title": "phrase",
-			"place": "nowhere",
-			"habits": ["job", "rescue", "sentences", "daily", "nobody"]
+			"habits": ["job", "rescue", "daily", "people"]
 		},
 		"kites-and-darts": {
 			"sky": "none",
 			"title": "trade",
-			"place": "nowhere",
-			"habits": ["job", "book", "daily", "nobody", "kings"]
+			"habits": ["job", "daily"]
 		},
 		"strandline": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "nowhere",
-			"habits": [
-				"orb",
-				"job",
-				"rescue",
-				"sentences",
-				"book",
-				"daily",
-				"kings",
-				"farm",
-				"geese",
-				"sea"
-			]
+			"habits": ["orb", "job", "rescue", "daily", "people"]
 		},
 		"come-round": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "britain",
-			"habits": ["orb", "sentences", "book", "daily", "hyperlegible", "nobody"]
+			"habits": ["orb", "daily", "hyperlegible"]
 		},
 		"a-frivolous-digression": {
 			"sky": "day",
 			"title": "quote",
-			"place": "europe",
-			"habits": ["orb", "job", "daily", "nobody", "kings", "farm"]
+			"habits": ["orb", "job", "daily"]
 		},
 		"last-pick": {
 			"sky": "day",
 			"title": "phrase",
-			"place": "britain",
-			"habits": ["sentences", "daily", "nobody", "farm"]
+			"habits": ["daily", "people", "opponent"]
 		},
 		"distributed-relatives": {
 			"sky": "none",
 			"title": "trade",
-			"place": "nowhere",
-			"habits": ["job", "daily", "sea"]
+			"habits": ["job", "daily"]
 		},
 		"mark-the-moment": {
 			"sky": "day",
 			"title": "phrase",
-			"place": "nowhere",
-			"habits": ["orb", "sentences", "book", "daily", "hyperlegible", "farm", "sea"]
+			"habits": ["orb", "daily", "hyperlegible"]
 		},
 		"desperate-great": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "nowhere",
-			"habits": ["orb", "sentences", "daily", "nobody"]
+			"habits": ["orb", "daily", "people"]
 		},
 		"giants-work": {
 			"sky": "dark",
 			"title": "quote",
-			"place": "britain",
-			"habits": [
-				"orb",
-				"rescue",
-				"sentences",
-				"daily",
-				"hyperlegible",
-				"nobody",
-				"kings",
-				"farm",
-				"sea"
-			]
+			"habits": ["orb", "rescue", "daily", "hyperlegible"]
 		},
 		"bastard-amber": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "nowhere",
-			"habits": ["orb", "job", "sentences", "hyperlegible", "nobody", "sea"]
+			"habits": ["orb", "job", "hyperlegible", "people"]
 		},
 		"cover-story": {
 			"sky": "dark",
 			"title": "phrase",
-			"place": "britain",
-			"habits": ["orb", "job", "sentences", "hyperlegible", "nobody", "sea"]
+			"habits": ["orb", "job", "hyperlegible", "opponent"]
 		},
 		"out-of-sorts": {
 			"sky": "dark",
 			"title": "phrase",
-			"place": "britain",
-			"habits": ["orb", "job", "book", "hyperlegible", "kings", "farm", "geese", "sea"]
+			"habits": ["orb", "job", "hyperlegible"]
 		},
 		"ultramarine": {
 			"sky": "none",
 			"title": "trade",
-			"place": "europe",
-			"habits": ["job", "rescue", "sentences", "book", "hyperlegible", "nobody", "sea"]
+			"habits": ["job", "rescue", "hyperlegible"]
 		},
 		"retrograde": {
 			"sky": "none",
 			"title": "trade",
-			"place": "nowhere",
-			"habits": ["job", "nobody", "sea"]
+			"habits": ["job"]
 		},
 		"star-path": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "elsewhere",
-			"habits": ["job", "sentences", "book", "hyperlegible", "sea"]
+			"habits": ["job", "hyperlegible"]
 		},
 		"wheel-thrown": {
 			"sky": "day",
 			"title": "trade",
-			"place": "britain",
-			"habits": ["orb", "rescue", "book", "daily", "hyperlegible", "nobody", "kings", "farm", "sea"]
+			"habits": ["orb", "rescue", "daily", "hyperlegible"]
 		},
 		"hell-and-the-flies": {
 			"sky": "none",
 			"title": "trade",
-			"place": "britain",
-			"habits": ["job", "book", "nobody", "kings", "sea"]
+			"habits": ["job", "people"]
 		},
 		"heartwood": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "europe",
-			"habits": ["orb", "job", "book", "hyperlegible", "nobody", "kings", "sea"]
+			"habits": ["orb", "job", "hyperlegible"]
 		},
 		"fewmets": {
 			"sky": "dark",
 			"title": "trade",
-			"place": "britain",
-			"habits": ["orb", "job", "sentences", "book", "nobody", "kings", "farm", "geese", "sea"]
+			"habits": ["orb", "job", "people", "opponent"]
 		},
 		"two-miles-down": {
 			"sky": "dark",
 			"title": "plain",
-			"place": "elsewhere",
-			"habits": [
-				"orb",
-				"job",
-				"sentences",
-				"book",
-				"daily",
-				"nobody",
-				"kings",
-				"farm",
-				"geese",
-				"sea"
-			]
+			"habits": ["orb", "job", "daily"]
 		},
 		"any-resemblance": {
 			"sky": "day",
 			"title": "phrase",
-			"place": "europe",
-			"habits": ["job", "nobody", "farm", "geese"]
+			"habits": ["job", "people"]
 		},
 		"the-unpaid-help": {
 			"sky": "dark",
 			"title": "plain",
-			"place": "britain",
-			"habits": ["job", "sentences", "book", "nobody", "farm", "sea"]
+			"habits": ["job", "people"]
 		},
 		"an-arch-never-sleeps": {
 			"sky": "day",
 			"title": "plain",
-			"place": "europe",
-			"habits": ["orb", "job", "book", "nobody", "kings", "farm"]
+			"habits": ["orb", "job"]
 		},
 		"light-fingered": {
 			"sky": "none",
 			"title": "phrase",
-			"place": "europe",
-			"habits": ["hyperlegible", "nobody", "kings", "farm", "geese", "sea"]
+			"habits": ["hyperlegible", "people", "opponent"]
 		}
 	}
 }

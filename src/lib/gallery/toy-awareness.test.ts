@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import manifest from '$lib/data/toybox.json';
 import awareness from '$lib/data/toybox-awareness.json';
 import type { Toy } from '$lib/data/toybox.js';
-import { TRAITS, awarenessFor, awarenessOf, repeatChance, repeatsOf } from './toy-awareness.js';
+import { TRAITS, awarenessFor, awarenessOf, repeatsOf } from './toy-awareness.js';
 import { awarenessSplit, repeatsByTrait } from './toy-repeats.js';
 
 const toys: Toy[] = manifest.toys;
@@ -25,10 +25,12 @@ describe('what each build could look up', () => {
 		expect(could.length + couldNot.length).toBe(Object.keys(awareness.toys).length);
 	});
 
-	it.each(TRAITS)('shows as many %s repeats as its bars count', (trait) => {
-		const { bars, repeats } = repeatsByTrait(toys, trait);
-		const counted = bars.slice(1, 4).map(({ says }) => Number(says.split(' ')[0]) || 0);
-		expect(counted.reduce((sum, count) => sum + count, 0)).toBe(repeats.length);
+	it.each(TRAITS)('fills as many %s squares as there are repeats', (trait) => {
+		const { sides, repeats } = repeatsByTrait(toys, trait);
+		expect(sides.reduce((sum, { count }) => sum + count, 0)).toBe(repeats.length);
+		for (const side of sides) {
+			expect(side.toys.filter(({ did }) => did).length).toBe(side.count);
+		}
 	});
 
 	it('works out what a new build could find from when it started', () => {
@@ -43,6 +45,5 @@ describe('what each build could look up', () => {
 	it('never counts two undated toys as sharing a period', () => {
 		const undated: Toy = { ...toys[0], when: ['No Date'] };
 		expect(repeatsOf(undated, undated).period).toEqual([]);
-		expect(repeatChance([undated, undated], 'period')).toBe(0);
 	});
 });

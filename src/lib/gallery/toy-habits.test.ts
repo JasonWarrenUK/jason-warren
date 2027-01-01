@@ -10,19 +10,15 @@ const tags = Object.entries(habitsFile.toys);
 describe('the habits no prompt asked for', () => {
 	it('tags only real toys, with values the findings know', () => {
 		const slugs = new Set(toys.map(({ slug }) => slug));
-		for (const [slug, { sky, title, place }] of tags) {
+		for (const [slug, { sky, title }] of tags) {
 			expect(slugs.has(slug), slug).toBe(true);
 			expect(['dark', 'day', 'none']).toContain(sky);
 			expect(['trade', 'phrase', 'quote', 'plain']).toContain(title);
-			expect(['britain', 'europe', 'elsewhere', 'nowhere']).toContain(place);
 		}
 	});
 
 	it('uses every habit it tags, so a misspelt one shows up', () => {
-		const known = [
-			...['orb', 'job', 'rescue', 'sentences', 'book', 'daily'],
-			...['hyperlegible', 'nobody', 'kings', 'farm', 'geese', 'sea']
-		];
+		const known = ['orb', 'people', 'job', 'rescue', 'daily', 'opponent', 'hyperlegible'];
 		expect(new Set(tags.flatMap(([, { habits }]) => habits))).toEqual(new Set(known));
 	});
 

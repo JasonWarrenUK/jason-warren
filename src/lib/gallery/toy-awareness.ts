@@ -50,19 +50,6 @@ export function repeatsOf(toy: Toy, before: Toy): Awareness['repeats'] {
 	};
 }
 
-/** How often two toys picked at random share something: what shuffling them would give. */
-export function repeatChance(toys: readonly Toy[], trait: Trait): number {
-	let pairs = 0;
-	let shared = 0;
-	toys.forEach((toy, at) => {
-		for (const other of toys.slice(at + 1)) {
-			pairs += 1;
-			if (sharedLabels(toy, other, trait).length > 0) shared += 1;
-		}
-	});
-	return pairs === 0 ? 0 : shared / pairs;
-}
-
 /** The record for a toy just built. `listedAt` gives the slugs on main at a moment. */
 export function awarenessFor(
 	toy: Toy,

@@ -8,7 +8,7 @@
 import { FINE_LABEL, NO_DATE, TOY_PROMPTS, toySticker, type Toy } from '$lib/data/toybox.js';
 import { inWords, type FindingBar, type FindingGroup, type Share } from './toy-findings.js';
 import { TOY_SUBJECTS, groupToys } from './toy-groups.js';
-import { isBookish } from './toy-habits.js';
+import { isBookish, promptedHabits } from './toy-habits.js';
 
 export type EvolutionView = 'sticker' | 'genre' | 'theme' | 'when';
 
@@ -370,7 +370,8 @@ export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
 					title: 'Stinkers Earn Their Keep',
 					text: 'I wrote v5 the day I called Come Round a stinker and v7 the day I did it to Retrograde.',
 					bars: [4, 5, 6, 7].map((version) => bar(`v${version}`, [version, version], isStinker))
-				}
+				},
+				...promptedHabits(toys)
 			]
 		},
 		{

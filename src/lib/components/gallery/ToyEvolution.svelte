@@ -9,11 +9,11 @@
 	import ToyEvolutionChart from './ToyEvolutionChart.svelte';
 	import ToyEvolutionPrompt from './ToyEvolutionPrompt.svelte';
 	import { toyImagePath, type Toy } from '$lib/data/toybox.js';
-	import { awarenessOf, TRAITS } from '$lib/gallery/toy-awareness.js';
+	import { TRAITS } from '$lib/gallery/toy-awareness.js';
 	import { findingsFor, isWorthIt, versionBands } from '$lib/gallery/toy-evolution.js';
 	import type { Finding, FindingBar, FindingGroup } from '$lib/gallery/toy-findings.js';
 	import { habitsFor } from '$lib/gallery/toy-habits.js';
-	import { awarenessSplit, memoryFindings, repeatsByTrait } from '$lib/gallery/toy-repeats.js';
+	import { memoryComparisons, repeatsByTrait, type Comparison } from '$lib/gallery/toy-repeats.js';
 
 	interface Props {
 		/** Every toy, oldest first. */
@@ -23,11 +23,6 @@
 	}
 
 	let { toys, imageFor = (toy) => `${base}${toyImagePath(toy.slug)}` }: Props = $props();
-
-	const split = $derived(awarenessSplit(toys));
-	const judged = $derived([...split.could, ...split.couldNot]);
-	const genreThen = (list: Toy[]): number =>
-		list.filter((toy) => awarenessOf(toy)?.repeatedThen.genre).length;
 </script>
 
 {#snippet chevron()}
@@ -44,6 +39,27 @@
 			</dd>
 		{/each}
 	</dl>
+{/snippet}
+
+{#snippet squares({ text, key, sides }: Comparison)}
+	<p>{text}</p>
+	<p class="key"><span class="square square--did" aria-hidden="true"></span>{key}</p>
+	{#each sides as side (side.label)}
+		<div class="side">
+			<p>
+				<b>{side.label}:</b>
+				{side.count} of {side.toys.length}
+			</p>
+			<div
+				aria-hidden="true"
+				style:--columns={Math.max(...sides.map(({ toys: list }) => list.length))}
+			>
+				{#each side.toys as { toy, did } (toy.slug)}
+					<span class="square" class:square--did={did} title={toy.title}></span>
+				{/each}
+			</div>
+		</div>
+	{/each}
 {/snippet}
 
 {#snippet findingList(findings: Finding[])}
@@ -129,8 +145,8 @@
 		</summary>
 		<div class="fold__body">
 			<p class="lead">
-				None of this is in any of the prompts. Claude keeps doing it anyway. Claude also did the
-				counting, so it’s marking its own homework.
+				Nothing in the prompts explains these. Claude did the counting, so it’s marking its own
+				homework.
 			</p>
 			{@render groupList(habitsFor(toys))}
 		</div>
@@ -143,21 +159,20 @@
 		</summary>
 		<div class="fold__body">
 			<p class="lead">
-				Every toy is built by a fresh Claude that knows what I like and has to look up what’s
-				already been made. The list only updates when I approve a toy, so if I’m slow, the last one
-				isn’t in there yet.
+				Every toy is made by a fresh Claude that can’t remember making the others. It checks a list
+				to find out what came before. I have to approve each toy before it goes on the list, so
+				sometimes the last one’s missing.
 			</p>
-			{#each TRAITS.map( (trait) => repeatsByTrait(toys, trait) ) as { trait, title, text, bars, repeats } (trait)}
+			{#each TRAITS as trait (trait)}
+				{@const comparison = repeatsByTrait(toys, trait)}
 				<details class="fold fold--small">
 					<summary>
 						{@render chevron()}
-						<h4>{title}</h4>
+						<h4>{comparison.title}</h4>
 					</summary>
 					<div class="findings">
 						<div class="finding__body">
-							<p>{text}</p>
-							<p class="tally">Toys that repeated the last one’s {title.toLowerCase()}:</p>
-							{@render barList(bars)}
+							{@render squares(comparison)}
 						</div>
 						<details class="finding">
 							<summary>
@@ -165,7 +180,7 @@
 								<h5>The Repeats</h5>
 							</summary>
 							<ul class="finding__body" role="list">
-								{#each repeats as { toy, before, labels } (toy.slug)}
+								{#each comparison.repeats as { toy, before, labels } (toy.slug)}
 									<li><b>{labels.join(', ')}:</b> {before.title}, then {toy.title}</li>
 								{/each}
 							</ul>
@@ -176,24 +191,21 @@
 			<details class="fold fold--small">
 				<summary>
 					{@render chevron()}
-					<h4>What It Makes From Memory</h4>
+					<h4>What Else Changes</h4>
 				</summary>
-				{@render findingList(memoryFindings(toys, isWorthIt))}
-			</details>
-			<details class="fold fold--small">
-				<summary>
-					{@render chevron()}
-					<h4>How Far to Trust This</h4>
-				</summary>
-				<p class="small">
-					Not very. It’s {judged.length} toys, and most of the ones that couldn’t see the last toy were
-					made on days when I was building several, which might be the real difference. I don’t know when
-					each build started, so I’ve guessed 90 minutes before it came out. I also renamed the genres
-					and themes in late December. By the genre names Claude was reading at the time, it’s {genreThen(
-						split.could
-					)} of {split.could.length} with the list and {genreThen(split.couldNot)} of {split
-						.couldNot.length} without.
-				</p>
+				<div class="findings">
+					{#each memoryComparisons(toys, isWorthIt) as comparison (comparison.title)}
+						<details class="finding">
+							<summary>
+								{@render chevron()}
+								<h5>{comparison.title}</h5>
+							</summary>
+							<div class="finding__body">
+								{@render squares(comparison)}
+							</div>
+						</details>
+					{/each}
+				</div>
 			</details>
 		</div>
 	</details>
@@ -327,13 +339,6 @@
 		line-height: 1.45;
 	}
 
-	.small {
-		max-width: var(--measure-lead);
-		padding-bottom: var(--space-4);
-		font-size: var(--text-sm);
-		line-height: 1.5;
-	}
-
 	.findings {
 		padding-bottom: var(--space-4);
 	}
@@ -354,9 +359,37 @@
 		padding: 0 0 var(--space-4) calc(var(--space-4) + 1.25rem + var(--space-3));
 	}
 
-	.tally {
+	.key {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
 		font-size: var(--text-sm);
-		font-weight: 700;
+	}
+
+	.side {
+		display: grid;
+		gap: var(--space-1);
+	}
+
+	.side > div {
+		display: grid;
+		grid-template-columns: repeat(var(--columns), minmax(0, 1.25rem));
+		gap: 0.1875rem;
+	}
+
+	.square {
+		aspect-ratio: 1;
+		border: 2px solid var(--gallery-ink);
+		border-radius: 0.25rem;
+	}
+
+	.key .square {
+		flex: none;
+		width: 1.125rem;
+	}
+
+	.square--did {
+		background-color: var(--gallery-sticker);
 	}
 
 	.findings dl {

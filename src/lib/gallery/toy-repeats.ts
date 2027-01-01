@@ -1,10 +1,9 @@
 /**
- * How often a build repeats the toy before it, by what it could find out about
- * that toy, and what it makes when it can't (Jason, 1 Jan 2027).
+ * How often a build repeats the toy before it, by whether it could look that
+ * toy up, and what else changes when it can't (Jason, 1 Jan 2027).
  */
 import type { Toy } from '$lib/data/toybox.js';
-import { awarenessOf, repeatChance, repeatsOf, type LastToy, type Trait } from './toy-awareness.js';
-import { barOf, type Finding, type FindingBar } from './toy-findings.js';
+import { awarenessOf, type Trait } from './toy-awareness.js';
 
 /** One toy that took something from the toy before it, by today's labels. */
 export interface Repeat {
@@ -13,64 +12,19 @@ export interface Repeat {
 	labels: string[];
 }
 
-export interface TraitRepeats {
-	trait: Trait;
-	title: string;
-	text: string;
-	bars: FindingBar[];
-	repeats: Repeat[];
+/** One side of a comparison: its toys, those that did the thing first. */
+export interface Side {
+	label: string;
+	toys: Array<{ toy: Toy; did: boolean }>;
+	count: number;
 }
 
-const SEEN: ReadonlyArray<{ label: string; lastToy: LastToy }> = [
-	{ label: 'Last Toy in the List', lastToy: 'listed' },
-	{ label: 'Title & Blurb Only', lastToy: 'artifact' },
-	{ label: 'Couldn’t See It', lastToy: 'unseen' }
-];
-
-const COPY: Record<Trait, { title: string; text: string }> = {
-	genre: {
-		title: 'Genre',
-		text: 'Every prompt since v2 says to pick a different genre from the last toy. It does, if it can look the genre up. If it can’t, it’s worse than picking at random.'
-	},
-	theme: {
-		title: 'Theme',
-		text: 'It’s told not to repeat these either, and hardly ever does. It doesn’t need the list, because a title and a blurb give away what a toy’s about. They don’t say what genre it is.'
-	},
-	period: {
-		title: 'Time Period',
-		text: 'I’ve never told it to change period, so this is what it does when I don’t ask. It’s about as good as picking at random, whatever it can see.'
-	}
-};
-
-export function repeatsByTrait(toys: readonly Toy[], trait: Trait): TraitRepeats {
-	const first = toys.filter((toy, at) => at > 0 && !awarenessOf(toy) && toy.prompt === 1);
-	const judged = toys.filter((toy) => awarenessOf(toy));
-	const repeated = (toy: Toy): boolean => (awarenessOf(toy)?.repeats[trait].length ?? 0) > 0;
-	const chance = repeatChance(toys, trait);
-	return {
-		trait,
-		...COPY[trait],
-		bars: [
-			barOf(
-				'v1, No List at All',
-				first,
-				(toy) => repeatsOf(toy, toys[toys.indexOf(toy) - 1])[trait].length > 0
-			),
-			...SEEN.map(({ label, lastToy }) =>
-				barOf(
-					label,
-					judged.filter((toy) => awarenessOf(toy)?.lastToy === lastToy),
-					repeated
-				)
-			),
-			{ label: 'Picking at Random', fill: chance, says: `1 in ${Math.round(1 / chance)}` }
-		],
-		repeats: judged.filter(repeated).map((toy) => ({
-			toy,
-			before: toys[toys.indexOf(toy) - 1],
-			labels: awarenessOf(toy)?.repeats[trait] ?? []
-		}))
-	};
+export interface Comparison {
+	title: string;
+	text: string;
+	/** What a filled square means. */
+	key: string;
+	sides: Side[];
 }
 
 /** Toys from v2 on, by whether the last toy was in the list to look up. */
@@ -82,31 +36,102 @@ export function awarenessSplit(toys: readonly Toy[]): { could: Toy[]; couldNot: 
 	};
 }
 
+function compare(
+	toys: readonly Toy[],
+	copy: Omit<Comparison, 'sides'>,
+	test: (toy: Toy) => boolean
+): Comparison {
+	const side = (label: string, list: Toy[]): Side => {
+		const did = list.filter(test);
+		const rest = list.filter((toy) => !test(toy));
+		return {
+			label,
+			toys: [
+				...did.map((toy) => ({ toy, did: true })),
+				...rest.map((toy) => ({ toy, did: false }))
+			],
+			count: did.length
+		};
+	};
+	const { could, couldNot } = awarenessSplit(toys);
+	return {
+		...copy,
+		sides: [side('Last Toy on the List', could), side('Last Toy Missing', couldNot)]
+	};
+}
+
+const COPY: Record<Trait, Omit<Comparison, 'sides'>> = {
+	genre: {
+		title: 'Genre',
+		text: 'I’ve told it not to make the same genre twice in a row. When the last toy’s missing from the list, it does it a lot more.',
+		key: 'Same genre as the toy before'
+	},
+	theme: {
+		title: 'Theme',
+		text: 'Same rule, but it hardly ever breaks this one. The list doesn’t seem to make a difference.',
+		key: 'Shares a theme with the toy before'
+	},
+	period: {
+		title: 'Time Period',
+		text: 'I’ve never said anything about time periods. It doesn’t repeat them much anyway.',
+		key: 'Shares a period with the toy before'
+	}
+};
+
+const repeated = (toy: Toy, trait: Trait): string[] => awarenessOf(toy)?.repeats[trait] ?? [];
+
+export function repeatsByTrait(
+	toys: readonly Toy[],
+	trait: Trait
+): Comparison & { trait: Trait; repeats: Repeat[] } {
+	return {
+		trait,
+		...compare(toys, COPY[trait], (toy) => repeated(toy, trait).length > 0),
+		repeats: toys
+			.filter((toy) => repeated(toy, trait).length > 0)
+			.map((toy) => ({
+				toy,
+				before: toys[toys.indexOf(toy) - 1],
+				labels: repeated(toy, trait)
+			}))
+	};
+}
+
 const LANGUAGE = ['Linguistics', 'Scripts & Print', 'Literature'];
 const SORTING = ['Placement', 'Management'];
 
-/** What a build makes knowing only what Jason likes, against one that can see it all. */
-export function memoryFindings(toys: readonly Toy[], isWorthIt: (toy: Toy) => boolean): Finding[] {
-	const { could, couldNot } = awarenessSplit(toys);
-	const both = (test: (toy: Toy) => boolean): FindingBar[] => [
-		barOf('Up-to-Date List', could, test),
-		barOf('Out of Date', couldNot, test)
-	];
+/** What else changes when a build doesn't know what came before it. */
+export function memoryComparisons(
+	toys: readonly Toy[],
+	isWorthIt: (toy: Toy) => boolean
+): Comparison[] {
 	return [
-		{
-			title: 'It Gives You Chores',
-			text: 'With no idea what it made last, it goes for Placement or Management. You put things where they go, or you keep a place running.',
-			bars: both((toy) => toy.genres.some((genre) => SORTING.includes(genre)))
-		},
-		{
-			title: 'It Forgets I Like Words',
-			text: 'Nearly all the toys about language, writing and literature came from builds that could see everything. I can’t explain that one.',
-			bars: both((toy) => toy.themes.some((theme) => LANGUAGE.includes(theme)))
-		},
-		{
-			title: 'I Like Them Less',
-			text: 'These are the bangers and the ones I thought were worth reworking.',
-			bars: both(isWorthIt)
-		}
+		compare(
+			toys,
+			{
+				title: 'It Gives You Chores',
+				text: 'When the last toy’s missing, it makes more toys about putting things in the right place or keeping somewhere running.',
+				key: 'Placement or Management'
+			},
+			(toy) => toy.genres.some((genre) => SORTING.includes(genre))
+		),
+		compare(
+			toys,
+			{
+				title: 'It Forgets I Like Words',
+				text: 'When the last toy’s missing, it hardly ever makes one about language, writing or books. I can’t explain that one.',
+				key: 'About language, writing or books'
+			},
+			(toy) => toy.themes.some((theme) => LANGUAGE.includes(theme))
+		),
+		compare(
+			toys,
+			{
+				title: 'I Like Fewer of Them',
+				text: 'When the last toy’s on the list, I’m more likely to call the toy a banger or think it’s worth reworking.',
+				key: 'Banger or Director’s Cut'
+			},
+			isWorthIt
+		)
 	];
 }
