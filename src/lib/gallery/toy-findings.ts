@@ -14,6 +14,8 @@ export interface Finding {
 	bars: FindingBar[];
 	/** Toys laid out one mark each, in place of bars. */
 	rows?: MarkRows;
+	/** Groups of different sizes, compared by what share of each is what. */
+	shares?: MarkRows;
 }
 
 /** Rows of toys, each drawn as its sticker or as how worn its card is. */
@@ -51,6 +53,10 @@ export interface Share {
 	count: number;
 	of: number;
 }
+
+/** "28%", or nothing at all for an empty group. */
+export const asPercent = ({ count, of }: Share): string =>
+	of === 0 ? '' : `${Math.round((count / of) * 100)}%`;
 
 /** "all 8" or "3 of 32". */
 export const inWords = ({ count, of }: Share): string =>

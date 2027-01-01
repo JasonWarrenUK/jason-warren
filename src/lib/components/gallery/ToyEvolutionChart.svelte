@@ -55,8 +55,11 @@
 			}))
 		])
 	);
+	/** The biggest share any row has of a version's toys: the darkest square. */
 	const most = $derived(
-		Math.max(1, ...allRows.flatMap(({ cells }) => cells.map((at) => at.length)))
+		Math.max(
+			...allRows.flatMap(({ cells }) => cells.map((at, index) => at.length / bands[index].count))
+		)
 	);
 	const judged = $derived(view === 'quality' || view === 'iterations');
 	const sharesRows = $derived(lanes.reduce((sum, { at }) => sum + at.length, 0) > toys.length);
@@ -127,12 +130,12 @@
 							{/if}
 						</th>
 						{#each cells as at, index (index)}
-							{@const { version } = bands[index]}
+							{@const { version, count } = bands[index]}
 							<td class="cell">
 								{#if at.length > 0}
 									<button
 										type="button"
-										style:--shade="{15 + (at.length / most) * 45}%"
+										style:--shade="{15 + (at.length / count / most) * 45}%"
 										aria-expanded={isOpen(label, version)}
 										aria-label="v{version}, {label}: {countOf(at.length)}"
 										onclick={() => (open = isOpen(label, version) ? undefined : { label, version })}

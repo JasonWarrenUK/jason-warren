@@ -42,9 +42,19 @@ export interface Level {
 	means: string;
 	/** What to draw it as. */
 	as: { quality: ToyQuality } | { iterations: ToyIterations };
-	/** Its colour on a line graph. */
+	/** Its colour on a graph. */
 	tone: string;
+	/** What is legible on that colour. */
+	ink: string;
 }
+
+const QUALITY_INKS: Record<ToyQuality, string> = {
+	'Certified Banger': 'var(--gallery-on-sky)',
+	Respectable: 'var(--gallery-on-leaf)',
+	'Not Bad For Slop': 'var(--gallery-on-sun)',
+	'Damp Squib': 'var(--gallery-on-blaze)',
+	'Proper Stinker': 'var(--gallery-on-siren)'
+};
 
 const QUALITY_TONES: Record<ToyQuality, string> = {
 	'Certified Banger': 'var(--gallery-sky)',
@@ -59,7 +69,8 @@ export const QUALITY_LEVELS: readonly Level[] = TOY_QUALITIES.map((quality) => (
 	label: quality,
 	means: QUALITY_PITCHES[quality],
 	as: { quality },
-	tone: QUALITY_TONES[quality]
+	tone: QUALITY_TONES[quality],
+	ink: QUALITY_INKS[quality]
 }));
 
 /** Every amount of work, least first, in one colour that deepens. */
@@ -67,7 +78,8 @@ export const ITERATION_LEVELS: readonly Level[] = TOY_ITERATIONS.map((iterations
 	label: iterations,
 	means: ITERATION_PITCHES[iterations],
 	as: { iterations },
-	tone: `color-mix(in oklab, var(--gallery-sticker-3) ${10 + index * 30}%, var(--gallery-print))`
+	tone: `color-mix(in oklab, var(--gallery-sticker-3) ${10 + index * 27}%, var(--gallery-print))`,
+	ink: 'var(--gallery-on-sun)'
 }));
 
 /** One row of the chart. */
@@ -239,7 +251,7 @@ export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 			const first = share(toys, [1, 1], isBanger);
 			const middle = share(toys, [2, 5], isBanger);
 			const late = share(toys, [6, LATEST], isBanger);
-			return `v1 made ${first.count} banger in ${first.of} toys. v2 to v5 made ${middle.count || 'none'} in ${middle.of}. Since v6 it’s ${late.count} in ${late.of}.`;
+			return `v1 fluked ${first.count} banger in ${first.of} toys. v2 to v5 made ${middle.count || 'none'} in ${middle.of}. v6 has to pitch six ideas and let a second Claude kill the weak ones, and it’s been ${late.count} in ${late.of} since. Or I’ve been in a better mood.`;
 		}
 		case 'iterations': {
 			const first = share(toys, [1, 1], isWorked);
@@ -255,7 +267,7 @@ export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 		case 'theme': {
 			const early = share(toys, [1, 2], isBookish);
 			const later = share(toys, [3, LATEST], isBookish);
-			return `v1 and v2 barely left the library: ${early.count} of their ${early.of} toys are about history or words. Since v3 it’s ${later.count} in ${later.of}.`;
+			return `v1 and v2 barely left the library: ${early.count} of their ${early.of} toys are about history or words. Both prompts said I like things “historically or linguistically grounded”. I took that out in v3, and since then it’s ${later.count} in ${later.of}.`;
 		}
 		case 'when': {
 			const early = share(toys, [1, 1], isViking);
@@ -302,15 +314,6 @@ export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
 		{
 			title: 'What Stuck',
 			findings: [
-				{
-					title: 'Binning Bad Ideas',
-					text: 'v1 fluked one banger and then I didn’t get another until v6, which has to pitch six ideas and let a second Claude kill the weak ones. Or I’ve been in a better mood.',
-					bars: [
-						bar('v1', [1, 1], isBanger),
-						bar('v2 to v5', [2, 5], isBanger),
-						bar('Since v6', [6, LATEST], isBanger)
-					]
-				},
 				{
 					title: 'A Second Trick',
 					text: 'v6 also asks for four kinds of problem per toy. These are the toys that need two genres to describe them.',

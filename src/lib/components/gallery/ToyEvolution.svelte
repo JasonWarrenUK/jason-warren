@@ -11,6 +11,7 @@
 	import ToyEvolutionLatent from './ToyEvolutionLatent.svelte';
 	import ToyEvolutionPrompt from './ToyEvolutionPrompt.svelte';
 	import ToyEvolutionKey from './ToyEvolutionKey.svelte';
+	import ToyEvolutionShares from './ToyEvolutionShares.svelte';
 	import ToyMark from './ToyMark.svelte';
 	import type { LatentTheme } from '$lib/data/latent-themes.js';
 	import { LATENT_THEMES, toyImagePath, type Toy } from '$lib/data/toybox.js';
@@ -120,6 +121,9 @@
 					<p>{finding.text}</p>
 					{#if finding.bars.length > 0}
 						{@render barList(finding.bars)}
+					{/if}
+					{#if finding.shares}
+						<ToyEvolutionShares rows={finding.shares} levels={levelsIn(finding.shares)} />
 					{/if}
 					{#if finding.rows}
 						{@render markRows(finding.rows)}

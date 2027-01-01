@@ -81,11 +81,6 @@ export function promptedHabits(allToys: readonly Toy[]): Finding[] {
 				versions('v1 & v2', 1, 2, has('hyperlegible')),
 				versions('Since v3', 3, LATEST, has('hyperlegible'))
 			]
-		},
-		{
-			title: 'Fewer Books',
-			text: 'v1 and v2 said I like things “historically or linguistically grounded”. I took that out in v3 so it would look further afield, and it did. These are the toys about history or words.',
-			bars: [versions('v1 & v2', 1, 2, isBookish), versions('Since v3', 3, LATEST, isBookish)]
 		}
 	];
 }
