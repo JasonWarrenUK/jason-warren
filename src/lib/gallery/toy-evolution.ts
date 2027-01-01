@@ -29,7 +29,7 @@ export interface Sticker {
 	tapeOnly?: boolean;
 }
 
-/** Every sticker and its meaning, best first, with one-shots apart from other bangers. */
+/** Every sticker and its meaning, best first, then the tape that can go with any of them. */
 export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> = [
 	{
 		label: 'One-Shot Banger',
@@ -43,13 +43,7 @@ export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> 
 		as: { banger: true },
 		test: (toy) => toy.banger === true && !toy.oneShot
 	},
-	{
-		label: 'Director’s Cut',
-		means: 'good idea, needed work',
-		as: { reworked: true },
-		tapeOnly: true,
-		test: (toy) => toy.reworked === true
-	},
+
 	{
 		label: FINE_LABEL,
 		means: 'neither great nor terrible',
@@ -61,6 +55,13 @@ export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> 
 		means: 'doesn’t really work',
 		as: { stinker: true },
 		test: (toy) => toy.stinker === true
+	},
+	{
+		label: 'Director’s Cut',
+		means: 'toys I significantly reworked',
+		as: { reworked: true },
+		tapeOnly: true,
+		test: (toy) => toy.reworked === true
 	}
 ];
 

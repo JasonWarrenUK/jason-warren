@@ -6,6 +6,7 @@
 	 */
 	import { base } from '$app/paths';
 	import ToyEvolutionChart from './ToyEvolutionChart.svelte';
+	import ToyEvolutionPrompts from './ToyEvolutionPrompts.svelte';
 	import { toyImagePath, type Toy } from '$lib/data/toybox.js';
 	import {
 		awarenessOf,
@@ -54,7 +55,16 @@
 			{@render chevron()}
 			<h3>{toys.length} Toys, {versionBands(toys).length} Prompts</h3>
 		</summary>
-		<div class="fold__body"><ToyEvolutionChart {toys} {imageFor} /></div>
+		<div class="fold__body">
+			<ToyEvolutionChart {toys} {imageFor} />
+			<details class="fold fold--small">
+				<summary>
+					{@render chevron()}
+					<h4>What Each Prompt Asked For</h4>
+				</summary>
+				<ToyEvolutionPrompts {toys} />
+			</details>
+		</div>
 	</details>
 
 	<details class="fold">

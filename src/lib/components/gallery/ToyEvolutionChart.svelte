@@ -2,16 +2,13 @@
 	/**
 	 * How many toys each prompt version made of each kind: a row for every
 	 * sticker, genre, theme or period, a column for every version and the count
-	 * where they meet. Opening a count names its toys under that row. The
-	 * versions are listed below: what each asked for, its toys and what came of
-	 * them.
+	 * where they meet. Opening a count names its toys under that row.
 	 */
 	import { base } from '$app/paths';
 	import ToyMark from './ToyMark.svelte';
 	import type { Toy } from '$lib/data/toybox.js';
 	import {
 		STICKERS,
-		VERDICTS,
 		captionFor,
 		cellsFor,
 		cutVerdict,
@@ -52,137 +49,114 @@
 	}
 </script>
 
-<div class="layout">
-	<div class="stage">
-		<div class="questions" role="group" aria-label="What the chart shows">
-			{#each evolutionViews as { id, label } (id)}
-				<button type="button" aria-pressed={view === id} onclick={() => show(id)}>{label}</button>
-			{/each}
-		</div>
-
-		<p class="caption" aria-live="polite">{captionFor(toys, view)}</p>
-
-		<table class:stickers={view === 'sticker'} style:--versions={bands.length}>
-			<thead>
-				<tr>
-					<td class="corner"></td>
-					{#each bands as { version, count } (version)}
-						<th scope="col"><b>v{version}</b>{countOf(count)}</th>
-					{/each}
-				</tr>
-			</thead>
-			<tbody>
-				{#each rows as { label, heading, sticker, cells } (label)}
-					{#if heading}
-						<tr><th scope="colgroup" colspan={bands.length + 1} class="family">{heading}</th></tr>
-					{/if}
-					<tr>
-						<th scope="row" class="name" class:name--sticker={sticker}>
-							{#if sticker}
-								<svg width="22" height="22" aria-hidden="true"
-									><ToyMark toy={sticker.as} tapeOnly={sticker.tapeOnly} x={11} y={11} /></svg
-								>
-								<span><b>{named(label)}</b><br /> {sticker.means}</span>
-							{:else}
-								{label}
-							{/if}
-						</th>
-						{#each cells as at, index (index)}
-							{@const { version } = bands[index]}
-							<td class="cell">
-								{#if at.length > 0}
-									<button
-										type="button"
-										style:--shade="{15 + (at.length / most) * 45}%"
-										aria-expanded={isOpen(label, version)}
-										aria-label="v{version}, {label}: {countOf(at.length)}"
-										onclick={() => (open = isOpen(label, version) ? undefined : { label, version })}
-										>{at.length}</button
-									>
-								{/if}
-							</td>
-						{/each}
-					</tr>
-					{#if open?.label === label}
-						{@const chosen = cells[bands.findIndex(({ version }) => version === open?.version)]}
-						<tr>
-							<td colspan={bands.length + 1} class="answer">
-								<h4>v{open.version}, {label}</h4>
-								<ul role="list">
-									{#each chosen.map((index) => toys[index]) as toy (toy.slug)}
-										<li>
-											{#if toy.imageAlt}<img
-													src={imageFor(toy)}
-													alt=""
-													width="128"
-													height="80"
-												/>{/if}
-											<svg width="22" height="22" aria-hidden="true"
-												><ToyMark {toy} x={11} y={11} /></svg
-											>
-											<div>
-												<a href="{base}/gallery/toybox/all#{toy.slug}">{toy.title}</a>
-												{#if cutVerdict(toy)}<p>{cutVerdict(toy)}</p>{/if}
-											</div>
-										</li>
-									{/each}
-								</ul>
-							</td>
-						</tr>
-					{/if}
-				{/each}
-			</tbody>
-		</table>
-
-		{#if view !== 'sticker'}
-			<ul class="key" role="list">
-				{#each STICKERS as { label, means, as, tapeOnly } (label)}
-					<li>
-						<svg width="22" height="22" aria-hidden="true"
-							><ToyMark toy={as} {tapeOnly} x={11} y={11} /></svg
-						>
-						<span><b>{named(label)}</b> {means}</span>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-		{#if sharesRows}<p class="small">Some toys are in more than one row.</p>{/if}
+<div class="stage">
+	<div class="questions" role="group" aria-label="What the chart shows">
+		{#each evolutionViews as { id, label } (id)}
+			<button type="button" aria-pressed={view === id} onclick={() => show(id)}>{label}</button>
+		{/each}
 	</div>
 
-	<ol class="versions" role="list">
-		{#each bands as { version, title, changes, start, count } (version)}
-			<li class:on={open?.version === version}>
-				<h4><span>v{version}</span> {title ?? ''}</h4>
-				<p>{changes}.</p>
-				<svg
-					class="tally"
-					viewBox="0 0 {count * 19 + 2} 20"
-					width={count * 19 + 2}
-					height="20"
-					role="img"
-					aria-label="{count} toys"
-				>
-					{#each toys.slice(start, start + count) as each, index (each.slug)}
-						<ToyMark toy={each} x={index * 19 + 10} y={10} />
+	<p class="caption" aria-live="polite">{captionFor(toys, view)}</p>
+
+	<table class:stickers={view === 'sticker'} style:--versions={bands.length}>
+		<thead>
+			<tr>
+				<td class="corner"></td>
+				{#each bands as { version, count } (version)}
+					<th scope="col"><b>v{version}</b>{countOf(count)}</th>
+				{/each}
+			</tr>
+		</thead>
+		<tbody>
+			{#each rows as { label, heading, sticker, cells } (label)}
+				{#if sticker?.tapeOnly}
+					<tr aria-hidden="true"><td colspan={bands.length + 1} class="divider"></td></tr>
+				{/if}
+				{#if heading}
+					<tr><th scope="colgroup" colspan={bands.length + 1} class="family">{heading}</th></tr>
+				{/if}
+				<tr>
+					<th scope="row" class="name" class:name--sticker={sticker}>
+						{#if sticker}
+							<svg width="22" height="22" aria-hidden="true"
+								><ToyMark toy={sticker.as} tapeOnly={sticker.tapeOnly} x={11} y={11} /></svg
+							>
+							<span><b>{named(label)}</b><br /> {sticker.means}</span>
+						{:else}
+							{label}
+						{/if}
+					</th>
+					{#each cells as at, index (index)}
+						{@const { version } = bands[index]}
+						<td class="cell">
+							{#if at.length > 0}
+								<button
+									type="button"
+									style:--shade="{15 + (at.length / most) * 45}%"
+									aria-expanded={isOpen(label, version)}
+									aria-label="v{version}, {label}: {countOf(at.length)}"
+									onclick={() => (open = isOpen(label, version) ? undefined : { label, version })}
+									>{at.length}</button
+								>
+							{/if}
+						</td>
 					{/each}
-				</svg>
-				{#if VERDICTS[version]}<p class="verdict">{VERDICTS[version]}</p>{/if}
-			</li>
-		{/each}
-	</ol>
+				</tr>
+				{#if open?.label === label}
+					{@const chosen = cells[bands.findIndex(({ version }) => version === open?.version)]}
+					<tr>
+						<td colspan={bands.length + 1} class="answer">
+							<h4>v{open.version}, {label}</h4>
+							<ul role="list">
+								{#each chosen.map((index) => toys[index]) as toy (toy.slug)}
+									<li>
+										{#if toy.imageAlt}<img
+												src={imageFor(toy)}
+												alt=""
+												width="128"
+												height="80"
+											/>{/if}
+										<svg width="22" height="22" aria-hidden="true"
+											><ToyMark {toy} x={11} y={11} /></svg
+										>
+										<div>
+											<a href="{base}/gallery/toybox/all#{toy.slug}">{toy.title}</a>
+											{#if cutVerdict(toy)}<p>{cutVerdict(toy)}</p>{/if}
+										</div>
+									</li>
+								{/each}
+							</ul>
+						</td>
+					</tr>
+				{/if}
+			{/each}
+		</tbody>
+	</table>
+
+	{#if view !== 'sticker'}
+		<ul class="key" role="list">
+			{#each STICKERS as { label, means, as, tapeOnly } (label)}
+				<li>
+					<svg width="22" height="22" aria-hidden="true"
+						><ToyMark toy={as} {tapeOnly} x={11} y={11} /></svg
+					>
+					<span><b>{named(label)}</b> {means}</span>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+	{#if sharesRows}<p class="small">Some toys are in more than one row.</p>{/if}
 </div>
 
 <style>
 	h4,
 	p,
-	ul,
-	ol {
+	ul {
 		margin: 0;
 		padding: 0;
 	}
 
-	ul,
-	ol {
+	ul {
 		list-style: none;
 	}
 
@@ -190,11 +164,6 @@
 		font-size: var(--text-base);
 		font-weight: 700;
 		line-height: 1.3;
-	}
-
-	.layout {
-		display: grid;
-		gap: var(--space-6);
 	}
 
 	.stage {
@@ -261,40 +230,6 @@
 		flex: none;
 	}
 
-	.versions {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-		gap: var(--space-5) var(--space-6);
-	}
-
-	.versions li {
-		display: grid;
-		align-content: start;
-		gap: 0.25rem;
-		padding-top: var(--space-2);
-		border-top: 4px solid var(--gallery-rule);
-		font-size: var(--text-sm);
-		line-height: 1.4;
-	}
-
-	.versions li.on {
-		border-top-color: var(--gallery-sticker);
-	}
-
-	.versions h4 span {
-		margin-right: 0.25rem;
-		color: var(--gallery-ink-soft);
-	}
-
-	.tally {
-		max-width: 100%;
-		height: auto;
-	}
-
-	.verdict {
-		font-weight: 700;
-	}
-
 	/* Laid out as a grid so a name can sit over its row on a phone. */
 	table {
 		display: grid;
@@ -337,6 +272,12 @@
 	.family,
 	.answer {
 		grid-column: 1 / -1;
+	}
+
+	.divider {
+		grid-column: 1 / -1;
+		margin-block: var(--space-2);
+		border-top: 3px solid var(--gallery-ink);
 	}
 
 	.family {
