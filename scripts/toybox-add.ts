@@ -98,9 +98,9 @@ export function publishTimeFromVersion(version: string): string | null {
  * Throws on a tag it can't read, so a steered toy never passes as a free one.
  */
 export function steerFromPage(html: string): ToySteer | undefined {
-	const tag = /<meta\b[^>]*\bname=(["'])toybox:steered\1[^>]*>/i.exec(html)?.[0];
+	const tag = /<meta\b[^>]*\bname\s*=\s*["']?toybox:steered\b[^>]*>/i.exec(html)?.[0];
 	if (!tag) return undefined;
-	const content = /\bcontent=(?:'([^']*)'|"([^"]*)")/i.exec(tag);
+	const content = /\bcontent\s*=\s*(?:'([^']*)'|"([^"]*)")/i.exec(tag);
 	const json = (content?.[1] ?? content?.[2] ?? '')
 		.replace(/&quot;|&#34;/g, '"')
 		.replace(/&#39;|&apos;/g, "'")
@@ -185,7 +185,7 @@ async function main(): Promise<void> {
 	}
 	if (values.page) {
 		try {
-			raw.steered = steerFromPage(readFileSync(values.page, 'utf8'));
+			raw.steered = steerFromPage(readFileSync(values.page, 'utf8')) ?? raw.steered;
 		} catch (error) {
 			fail(`could not read the toybox:steered tag in ${values.page}: ${String(error)}`);
 		}

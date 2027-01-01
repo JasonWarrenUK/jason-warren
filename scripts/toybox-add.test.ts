@@ -19,7 +19,9 @@ describe('steerFromPage', () => {
 		for (const tag of [
 			`<meta name="toybox:steered" content='${json}'>`,
 			`<meta name="toybox:steered" content="${escaped}" />`,
-			`<meta content='${json}' name='toybox:steered'>`
+			`<meta content='${json}' name='toybox:steered'>`,
+			`<meta\n\tname = "toybox:steered"\n\tcontent = '${json}'\n>`,
+			`<meta name=toybox:steered content='${json}'>`
 		]) {
 			expect(steerFromPage(`<head><title>Grue</title>${tag}</head>`)).toEqual(picks);
 		}
