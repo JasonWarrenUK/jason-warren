@@ -79,7 +79,7 @@
 			"themes": ["Mythology", "Historiography"],
 			"when": ["No Date"],
 			"imageAlt": "Title screen of Memory of a Memory: the second Memory fading into the night sky above a valley road, under the line Every source remembers wrongly. Work out how., with Begin the casebook, Today's valley and Free valleys below.",
-			"quality": "Certified Banger",
+			"quality": "Respectable",
 			"iterations": "Director's Cut"
 		},
 		{
@@ -109,8 +109,8 @@
 			"themes": ["Time", "Maths"],
 			"when": ["600 to 800 CE", "800 to 1050 CE"],
 			"imageAlt": "Title screen of Distance Number: Maya bar-and-dot numerals above the title, giant calendar gears and a stepped pyramid behind it, and the line Count the days. Restore the stones. over the Begin and How to play buttons.",
-			"quality": "Proper Stinker",
-			"iterations": "Director's Cut"
+			"quality": "Damp Squib",
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "grue",
@@ -140,7 +140,7 @@
 			"when": ["800 to 1050 CE"],
 			"imageAlt": "Title screen of The Lie of the Land: the title and The land is gone. The names kept it. over a painted countryside of woods, hills and a river past Hendon, Oakley, Ashford and Selby, above Survey today's county and Any county.",
 			"quality": "Respectable",
-			"iterations": "Director's Cut"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "three-times-nightly",
@@ -154,7 +154,7 @@
 			"themes": ["Theatre", "Time"],
 			"when": ["2007 to Now"],
 			"imageAlt": "Title screen of Three Times Nightly: red velvet curtains and gold lettering over a spotlit stage where the ribboned glass stands alone on a plinth, under One party. One poisoned glass. The same hour, three times.",
-			"quality": "Proper Stinker",
+			"quality": "Damp Squib",
 			"iterations": "Director's Cut"
 		},
 		{
@@ -194,7 +194,7 @@
 			"themes": ["Scripts & Print", "Linguistics"],
 			"when": ["600 to 800 CE", "800 to 1050 CE"],
 			"imageAlt": "Title screen of Borrowed Letters: the title and One alphabet, handed down. Every sound you merge, they inherit. above a runestone under a pale moon, with Play, New peoples and Today's peoples below.",
-			"quality": "Damp Squib",
+			"quality": "Not Bad For Slop",
 			"iterations": "Moderate Meddling"
 		},
 		{
@@ -226,7 +226,7 @@
 			"when": ["1970 to 1991"],
 			"imageAlt": "Title screen of Ten Into Four: the striped title beside a reel-to-reel tape machine with four VU meters, a red Recording sign overhead, a city window at dusk, and the menu Learn the desk, New session, Today's session, How to play, Record box and a Hard switch.",
 			"quality": "Respectable",
-			"iterations": "One Shot"
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "not-one-ox",
@@ -241,7 +241,7 @@
 			"when": ["1050 to 1200"],
 			"imageAlt": "Title screen of Not One Ox: a painted Essex field with a ploughman, two oxen, a church, a watermill and a written return, the red and black title beneath, and the menu Begin the campaign, Today's circuit, A new circuit, Hard, Enter a code and How to play.",
 			"quality": "Not Bad For Slop",
-			"iterations": "Moderate Meddling"
+			"iterations": "Director's Cut"
 		},
 		{
 			"slug": "azure-a-bend-or",
@@ -255,8 +255,8 @@
 			"themes": ["Colour", "Law", "Classification"],
 			"when": ["1350 to 1500"],
 			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play.",
-			"quality": "Certified Banger",
-			"iterations": "One Shot"
+			"quality": "Respectable",
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "gone-to-seed",
@@ -270,8 +270,8 @@
 			"themes": ["Nature"],
 			"when": ["2007 to Now"],
 			"imageAlt": "Title screen of Gone to Seed: the dark green title on a sunburst sky, a dandelion clock shedding seeds, a river winding past an oak and a grazing longhorn, and the menu Start here, Today's land, New land, How to play, Field notes and a Hard switch.",
-			"quality": "Respectable",
-			"iterations": "One Shot"
+			"quality": "Not Bad For Slop",
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "house-rules",
@@ -285,7 +285,7 @@
 			"themes": ["Tabletop Games"],
 			"when": ["800 to 1050 CE"],
 			"imageAlt": "Title screen of House Rules: the cream and gold pixel title on red woven cloth, a longship crossing a blue band of sea, two players facing each other across a hnefatafl board under a gold roof beam, and the menu First voyage, New voyage, Today's voyage, Hard voyage and How to play.",
-			"quality": "Certified Banger",
+			"quality": "Respectable",
 			"iterations": "Minor Tweaks"
 		},
 		{
@@ -300,8 +300,8 @@
 			"themes": ["Linguistics", "Technology"],
 			"when": ["1945 to 1970"],
 			"imageAlt": "Title screen of Lost in Relay: the cream block title over a walnut conference hall, nine lit booths labelled EN to TR with a headphoned interpreter in each, rows of headsets below, and the menu First week, Today's congress, New congress, Hard congress, How to play and Booth notes.",
-			"quality": "Not Bad For Slop",
-			"iterations": "Moderate Meddling"
+			"quality": "Damp Squib",
+			"iterations": "Director's Cut"
 		},
 		{
 			"slug": "kites-and-darts",
@@ -315,8 +315,8 @@
 			"themes": ["Maths"],
 			"when": ["1970 to 1991"],
 			"imageAlt": "Title screen of Kites and Darts: a ragged patch of cream kites and slate-blue darts with gold-studded corners spreading across a dark floor, the cream and gold title to its right, and the menu New floor, Today's floor, First floors, Tight room, How to play and Point book.",
-			"quality": "Not Bad For Slop",
-			"iterations": "One Shot"
+			"quality": "Respectable",
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "strandline",
@@ -360,8 +360,8 @@
 			"themes": ["Scripts & Print", "Linguistics", "Cryptography"],
 			"when": ["1945 to 1970"],
 			"imageAlt": "Title screen of A Frivolous Digression: the black title in a blue sky, a red-columned Minoan palace with horns on its roof, cypresses, a clay tablet of Linear B signs and tally strokes in front, and the menu Start at Knossos, New dig, Today's dig, The five digs and How to play.",
-			"quality": "Certified Banger",
-			"iterations": "One Shot"
+			"quality": "Respectable",
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "last-pick",
@@ -405,8 +405,8 @@
 			"themes": ["Psychology"],
 			"when": ["1970 to 1991"],
 			"imageAlt": "Title screen of Mark the Moment: the navy and red title with a red clicker behind it, a brown dog in a play bow over scattered treats on a green rug, a sunset through the window, and the menu Lessons, Today's dog, New dog, Hard mode: off and How to play.",
-			"quality": "Not Bad For Slop",
-			"iterations": "One Shot"
+			"quality": "Damp Squib",
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "desperate-great",
@@ -420,8 +420,8 @@
 			"themes": ["Tabletop Games", "Maths"],
 			"when": ["2007 to Now"],
 			"imageAlt": "Title screen of Desperate, Great: the cream and gold slab title in a starry night sky, a segmented clock for a moon, three scoundrels in silhouette by a glowing street lamp, a dark tower with one lit window, and the menu Start the lessons, New job, Today's job, Harder job and How to play.",
-			"quality": "Damp Squib",
-			"iterations": "One Shot"
+			"quality": "Proper Stinker",
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "giants-work",
@@ -507,7 +507,7 @@
 			"when": ["1350 to 1500", "1500 to 1650", "1650 to 1760", "1760 to 1840", "1840 to 1914"],
 			"imageAlt": "Title screen of Ultramarine: the pale blue title on a dark studio, a shaft of dusty window light crossing an easel with a gold panel of a woman in a blue mantle and red dress, three dishes of pigment on a bench, and the menu New career, Lessons, How to play and The Pigment Book.",
 			"quality": "Respectable",
-			"iterations": "Moderate Meddling"
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "retrograde",
@@ -522,7 +522,7 @@
 			"when": ["1945 to 1970", "1970 to 1991", "1991 to 2007", "2007 to Now"],
 			"imageAlt": "Title screen of Retrograde: the glowing amber title and the line To catch up, slow down on a starry black sky, a white capsule on a dashed amber orbit chasing a second craft on a cyan one above a dark green horizon, and the menu New flight programme, Lessons and How to play.",
 			"quality": "Proper Stinker",
-			"iterations": "Moderate Meddling"
+			"iterations": "Director's Cut"
 		},
 		{
 			"slug": "star-path",
@@ -537,7 +537,7 @@
 			"when": ["1200 to 1350"],
 			"imageAlt": "Title screen of Star Path: the glowing gold title and the line No compass. No chart. Only the sky. over a dark blue sea at night, a twin-hulled canoe with two sails in silhouette, a bright star at the start of a dotted arc, and the menu New voyage, Lessons, How to play and Star book.",
 			"quality": "Not Bad For Slop",
-			"iterations": "One Shot"
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "wheel-thrown",
@@ -552,7 +552,7 @@
 			"when": ["400 to 600 CE"],
 			"imageAlt": "Title screen of Wheel-Thrown: the dark brown title and the line Keep a Roman town's crafts alive, AD 400–600 over tan hills with a ringed hillfort, a broken wall, a hatched stone arch and a smoking orange kiln on green fields, and the menu New game, Today's town, Lessons and How to play.",
 			"quality": "Certified Banger",
-			"iterations": "Moderate Meddling"
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "hell-and-the-flies",
@@ -566,7 +566,7 @@
 			"themes": ["Theatre", "Technology"],
 			"when": ["1840 to 1914"],
 			"imageAlt": "Title screen of Hell and the Flies: the gold title over a dim stage in a red and gold frame, ropes hanging above, a crowned figure in red rising through the stage floor with both arms up, the dark cellar below, and the menu New night, Lessons, Effects Book and How to play.",
-			"quality": "Not Bad For Slop",
+			"quality": "Respectable",
 			"iterations": "One Shot"
 		},
 		{
@@ -581,7 +581,7 @@
 			"themes": ["Time", "Architecture"],
 			"when": ["1970 to 1991", "1991 to 2007"],
 			"imageAlt": "Title screen of Heartwood: the cream title and the line Every beam remembers the year it was felled. on a purple and orange dusk, a huge sawn log showing its rings and a line drilled to the centre, a timber barn frame by a low sun, and the menu New season, Lessons, How to play and The Ring Book.",
-			"quality": "Not Bad For Slop",
+			"quality": "Respectable",
 			"iterations": "One Shot"
 		},
 		{
@@ -612,7 +612,7 @@
 			"when": ["1840 to 1914", "1914 to 1945"],
 			"imageAlt": "Title screen of Two Miles Down: the cream title on an orange sunset, a black paddle steamer with five funnels trailing an orange cable past a whale and along a bumpy brown sea bed, and the menu Lesson 1, New company, Today's company, Lessons, The Cable Book and How to play.",
 			"quality": "Respectable",
-			"iterations": "Moderate Meddling"
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "any-resemblance",
@@ -627,7 +627,7 @@
 			"when": ["1 to 400 CE"],
 			"imageAlt": "Title screen of Any Resemblance: the white title and the line Every new emperor used to be somebody else. on a blue sky, a giant brown curly-haired stone head with a lined white face cut into its front, a carver in yellow on wooden scaffolding, and the menu New game, Lessons and How to play.",
 			"quality": "Respectable",
-			"iterations": "Moderate Meddling"
+			"iterations": "One Shot"
 		},
 		{
 			"slug": "the-unpaid-help",
@@ -641,8 +641,8 @@
 			"themes": ["Mythology"],
 			"when": ["1840 to 1914"],
 			"imageAlt": "Title screen of The Unpaid Help: the cream title beside a dark red house at night, spirits looking out of its lit windows, a red-hatted gnome in the open door of number 14, a black cat, a trunk with three creatures climbing out, and the menu Lessons, New winter, House Book and How to play.",
-			"quality": "Respectable",
-			"iterations": "Moderate Meddling"
+			"quality": "Certified Banger",
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "an-arch-never-sleeps",
