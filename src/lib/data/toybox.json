@@ -49,6 +49,11 @@
 			"date": "2027-01-01T15:27:00Z",
 			"title": "Room to Think",
 			"changes": "Written after Light-Fingered. When a phone screen gets crowded, the toy shows your next decision full size and keeps the whole picture a tap away"
+		},
+		{
+			"version": 9,
+			"date": "2027-01-01T23:21:25Z",
+			"changes": "Reads my new verdicts on old toys: how good each one is, and separately how much work it took me. Every choice gets tested, daft ones included, so a toy never talks as if I’d played sensibly"
 		}
 	],
 	"toys": [
