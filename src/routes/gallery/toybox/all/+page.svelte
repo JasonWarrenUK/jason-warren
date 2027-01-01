@@ -29,6 +29,7 @@
 		getToysNewestFirst,
 		parseToyOrder,
 		TOY_PROMPTS,
+		describeSteer,
 		promptChanges,
 		promptLabel,
 		toyDay,
@@ -230,6 +231,9 @@
 							)}
 						</h3>
 						<p>{promptChanges(toy.prompt)}</p>
+						{#if toy.steered}
+							<p>I steered this one. I asked for {describeSteer(toy)}.</p>
+						{/if}
 					</div>
 				{/snippet}
 			</GalleryCard>

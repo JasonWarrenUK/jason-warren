@@ -2,7 +2,37 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import toyboxSchema from '../src/lib/data/toybox.schema.json';
-import { normaliseEntry, pngSize, publishTimeFromVersion, utcTimestamp } from './toybox-add.ts';
+import {
+	normaliseEntry,
+	pngSize,
+	publishTimeFromVersion,
+	steerFromPage,
+	utcTimestamp
+} from './toybox-add.ts';
+
+describe('steerFromPage', () => {
+	const picks = { genres: ['Cat & Mouse'], when: ['1650 to 1760'] };
+
+	it('reads the picks however the tag was quoted or escaped', () => {
+		const json = JSON.stringify(picks);
+		const escaped = json.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+		for (const tag of [
+			`<meta name="toybox:steered" content='${json}'>`,
+			`<meta name="toybox:steered" content="${escaped}" />`,
+			`<meta content='${json}' name='toybox:steered'>`
+		]) {
+			expect(steerFromPage(`<head><title>Grue</title>${tag}</head>`)).toEqual(picks);
+		}
+	});
+
+	it('finds nothing on a toy the job chose freely', () => {
+		expect(steerFromPage('<meta name="claude:search" content="A game">')).toBeUndefined();
+	});
+
+	it('refuses a tag it cannot read rather than passing the toy as free', () => {
+		expect(() => steerFromPage('<meta name="toybox:steered" content="Law">')).toThrow();
+	});
+});
 
 describe('normaliseEntry', () => {
 	it("trims the artifact's Toybox prefix from the title", () => {
@@ -64,6 +94,7 @@ describe('normaliseEntry key order', () => {
 				themes: ['x', 'y'],
 				genres: ['z'],
 				summary: 's',
+				steered: { themes: ['Law'] },
 				strapline: 'l',
 				url: 'u',
 				title: 't',

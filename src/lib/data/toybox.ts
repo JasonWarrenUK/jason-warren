@@ -30,6 +30,13 @@ export interface ToyPrompt {
 	changes: string;
 }
 
+/** What Jason picked before a run he steered himself. Each row he left alone is absent. */
+export interface ToySteer {
+	genres?: string[];
+	themes?: string[];
+	when?: string[];
+}
+
 export interface Toy {
 	slug: string;
 	/** Slugs from before a rename; links to them are sent on to `slug`. */
@@ -43,6 +50,12 @@ export interface Toy {
 	date: string;
 	/** The version of the nightly job's prompt it was first built from: one of TOY_PROMPTS. */
 	prompt: number;
+	/**
+	 * Jason's picks, for a toy he steered rather than one the job chose freely.
+	 * They can be more than the toy uses. Skip toys with this when measuring
+	 * what the job chooses by itself.
+	 */
+	steered?: ToySteer;
 	/** What you do in it, in at most 60 characters: the closed card's only prose. */
 	strapline: string;
 	summary: string;
@@ -105,6 +118,17 @@ export function promptToys(version: number, all: readonly Toy[] = toys): PromptT
 		inResponseTo: all.findLast((toy) => toy.prompt === version - 1),
 		first: all.find((toy) => toy.prompt === version)
 	};
+}
+
+/** What Jason asked for in a steered run ("Deduction, Law and 1650 to 1760"), or undefined for any other toy. */
+export function describeSteer({ steered }: Pick<Toy, 'steered'>): string | undefined {
+	if (!steered) return undefined;
+	const picks = [
+		...(steered.genres ?? []),
+		...(steered.themes ?? []),
+		...(steered.when ?? []).map((range) => (range === NO_DATE ? 'no date' : range))
+	];
+	return picks.length > 1 ? `${picks.slice(0, -1).join(', ')} and ${picks.at(-1)}` : picks[0];
 }
 
 /** What a version of the prompt changed, or undefined for a version nobody logged. */

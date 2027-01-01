@@ -2,7 +2,8 @@
  * Add one toy to the toybox: append its entry to src/lib/data/toybox.json and,
  * if there is one, turn its title-screen screenshot into the card's WebP.
  *
- *   bun run toybox:add --entry toy.json [--shot shot.png] [--artifact-version 1797076284-7fcd]
+ *   bun run toybox:add --entry toy.json [--shot shot.png] [--page index.html]
+ *     [--artifact-version 1797076284-7fcd]
  *
  * Written for the nightly toybox job, which builds a toy, publishes it as a
  * claude.ai artifact and then opens a PR with this script's output. The rules
@@ -23,6 +24,10 @@
  * there before adding the first toy built from it, or give `prompt` in the
  * entry where the date misleads (a toy finished just after an edit).
  *
+ * Pass the toy's saved HTML as --page and its `toybox:steered` meta tag, if it
+ * has one, becomes `steered`. The steerable prompt asks for that tag when Jason
+ * picks the genres, themes or periods himself; most toys have none.
+ *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
  * Chromium, so no image library is needed. Set CHROMIUM_PATH to use a
@@ -40,7 +45,8 @@ import {
 	TOY_IMAGE_WIDTH,
 	promptVersionAt,
 	toyImagePath,
-	type Toy
+	type Toy,
+	type ToySteer
 } from '../src/lib/data/toybox.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -79,6 +85,22 @@ export function utcTimestamp(moment: Date): string {
 export function publishTimeFromVersion(version: string): string | null {
 	const match = /^(\d{10})-[0-9a-f]+$/.exec(version);
 	return match ? utcTimestamp(new Date(Number(match[1]) * 1000)) : null;
+}
+
+/**
+ * Jason's picks from a page's `toybox:steered` meta tag, or undefined when it has
+ * none. The content is JSON, and its quotes may have been escaped on the way in.
+ * Throws on a tag it can't read, so a steered toy never passes as a free one.
+ */
+export function steerFromPage(html: string): ToySteer | undefined {
+	const tag = /<meta\b[^>]*\bname=(["'])toybox:steered\1[^>]*>/i.exec(html)?.[0];
+	if (!tag) return undefined;
+	const content = /\bcontent=(?:'([^']*)'|"([^"]*)")/i.exec(tag);
+	const json = (content?.[1] ?? content?.[2] ?? '')
+		.replace(/&quot;|&#34;/g, '"')
+		.replace(/&#39;|&apos;/g, "'")
+		.replace(/&amp;/g, '&');
+	return JSON.parse(json) as ToySteer;
 }
 
 /** The entry as it should be stored: prefix trimmed, date and prompt version defaulted. */
@@ -132,12 +154,13 @@ async function main(): Promise<void> {
 		options: {
 			entry: { type: 'string' },
 			shot: { type: 'string' },
+			page: { type: 'string' },
 			'artifact-version': { type: 'string' }
 		}
 	});
 	if (!values.entry) {
 		fail(
-			'usage: bun run toybox:add --entry toy.json [--shot shot.png] [--artifact-version <version id>]'
+			'usage: bun run toybox:add --entry toy.json [--shot shot.png] [--page index.html] [--artifact-version <version id>]'
 		);
 	}
 
@@ -149,6 +172,13 @@ async function main(): Promise<void> {
 		const published = publishTimeFromVersion(version);
 		if (!published) fail(`${version} is not an artifact version id (like 1797076284-7fcd)`);
 		now = published;
+	}
+	if (values.page) {
+		try {
+			raw.steered = steerFromPage(readFileSync(values.page, 'utf8'));
+		} catch (error) {
+			fail(`could not read the toybox:steered tag in ${values.page}: ${String(error)}`);
+		}
 	}
 	const entry = normaliseEntry(raw, now);
 	if (typeof entry.slug !== 'string') fail('the entry needs a slug');
@@ -218,7 +248,7 @@ async function main(): Promise<void> {
 	}
 
 	console.log(
-		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}`
+		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}${entry.steered ? ', steered' : ''}`
 	);
 }
 
