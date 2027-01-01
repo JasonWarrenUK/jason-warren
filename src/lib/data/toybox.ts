@@ -4,6 +4,7 @@
  * first, so the job only ever adds to the end; ordering for display happens
  * here, not in the data.
  */
+import { applyLiveThemes, settleThemes, type LatentTheme } from './latent-themes.js';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 
@@ -52,6 +53,16 @@ export interface ToyPrompt {
 	changes: string;
 }
 
+/**
+ * What Jason picked before a run he steered himself. Each row he left alone is
+ * absent. Picks can be his own words, which the closed lists don't have.
+ */
+export interface ToySteer {
+	genres?: string[];
+	themes?: string[];
+	when?: string[];
+}
+
 export interface Toy {
 	slug: string;
 	/** Slugs from before a rename; links to them are sent on to `slug`. */
@@ -65,13 +76,21 @@ export interface Toy {
 	date: string;
 	/** The version of the nightly job's prompt it was first built from: one of TOY_PROMPTS. */
 	prompt: number;
+	/**
+	 * Jason's picks, for a toy he steered rather than one the job chose freely.
+	 * They can be more than the toy uses. Skip toys with this when measuring
+	 * what the job chooses by itself.
+	 */
+	steered?: ToySteer;
 	/** What you do in it, in at most 60 characters: the closed card's only prose. */
 	strapline: string;
 	summary: string;
 	/** How it plays: one or two of TOY_GENRES. */
 	genres: string[];
-	/** What it is about: one to three of TOY_THEMES. */
+	/** What it is about: one to three of TOY_THEMES, plus any latent ones that have gone live. */
 	themes: string[];
+	/** Themes it also has that the site doesn't show yet; see latent-themes.ts. */
+	latentThemes?: string[];
 	/** When it belongs, whatever it is about: one or more of TOY_WHENS, oldest first. */
 	when: string[];
 	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
@@ -91,7 +110,15 @@ export function toyImagePath(slug: string): string {
 	return `/gallery/toybox/${slug}.webp`;
 }
 
-const toys = toyboxManifest.toys as Toy[];
+const settledThemes = settleThemes(toyboxManifest.toys as Toy[], TOY_THEMES);
+
+/** The themes the site shows, in list order: TOY_THEMES without the latent ones. */
+export const LIVE_THEMES: readonly string[] = settledThemes.live;
+
+/** The themes toys carry that aren't on show yet, and the live themes in their way. */
+export const LATENT_THEMES: readonly LatentTheme[] = settledThemes.latent;
+
+const toys = applyLiveThemes(toyboxManifest.toys as Toy[], LIVE_THEMES);
 
 /** Every logged version of the nightly job's prompt, oldest first. */
 export const TOY_PROMPTS: readonly ToyPrompt[] = toyboxManifest.prompts;
@@ -115,6 +142,45 @@ export function promptToys(version: number, all: readonly Toy[] = toys): PromptT
 		inResponseTo: all.findLast((toy) => toy.prompt === version - 1),
 		first: all.find((toy) => toy.prompt === version)
 	};
+}
+
+/** What Jason asked for in a steered run ("Deduction, Law and 1650 to 1760"), or undefined for any other toy. */
+export function describeSteer({ steered }: Pick<Toy, 'steered'>): string | undefined {
+	if (!steered) return undefined;
+	const picks = [
+		...(steered.genres ?? []),
+		...(steered.themes ?? []),
+		...(steered.when ?? []).map((range) => (range === NO_DATE ? 'no date' : range))
+	];
+	return picks.length > 1 ? `${picks.slice(0, -1).join(', ')} and ${picks.at(-1)}` : picks[0];
+}
+
+const steerLists = { genres: TOY_GENRES, themes: TOY_THEMES, when: TOY_WHENS };
+
+/** The list's own spelling of a pick ("food and drink" is "Food & Drink"), or undefined when it isn't there. */
+function listedPick(list: readonly string[], pick: string): string | undefined {
+	const fold = (value: string): string => value.toLowerCase().replace(/\band\b/g, '&');
+	return list.find((name) => fold(name) === fold(pick));
+}
+
+/** A steered toy's picks, spelled as the lists spell them wherever they have the value. */
+export function spellPicks(steered: ToySteer): ToySteer {
+	const spelled: ToySteer = { ...steered };
+	for (const row of ['genres', 'themes', 'when'] as const) {
+		const picks = steered[row]?.map((pick) => listedPick(steerLists[row], pick) ?? pick);
+		if (picks) spelled[row] = [...new Set(picks)];
+	}
+	return spelled;
+}
+
+/** Jason's own words among a steered toy's picks: values the closed lists don't have. */
+export function unlistedPicks({ steered }: Pick<Toy, 'steered'>): ToySteer {
+	const unlisted: ToySteer = {};
+	for (const row of ['genres', 'themes', 'when'] as const) {
+		const own = steered?.[row]?.filter((pick) => !listedPick(steerLists[row], pick)) ?? [];
+		if (own.length > 0) unlisted[row] = own;
+	}
+	return unlisted;
 }
 
 /** What a version of the prompt changed, or undefined for a version nobody logged. */

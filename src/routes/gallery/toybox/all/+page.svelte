@@ -13,7 +13,7 @@
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
 	import {
 		ITERATION_PITCHES,
-		TOY_SUBJECTS,
+		LIVE_SUBJECTS,
 		filterHeading,
 		groupForFilters,
 		modernToyQuery,
@@ -31,6 +31,7 @@
 		getToysNewestFirst,
 		parseToyOrder,
 		TOY_PROMPTS,
+		describeSteer,
 		promptChanges,
 		promptLabel,
 		toyDay,
@@ -106,14 +107,14 @@
 				param: 'subjects',
 				label: 'Subject',
 				values: (toy: Toy) => toyValues(toy, 'subject'),
-				order: TOY_SUBJECTS.map(({ label }) => label)
+				order: LIVE_SUBJECTS.map(({ label }) => label)
 			},
 			{
 				param: 'themes',
 				label: 'Theme',
 				values: (toy: Toy) => toy.themes,
 				within: 'subjects',
-				sections: TOY_SUBJECTS.map(({ label, themes }) => ({ label, tags: themes }))
+				sections: LIVE_SUBJECTS.map(({ label, themes }) => ({ label, tags: themes }))
 			},
 			{ param: 'when', label: 'Set In', values: (toy: Toy) => toy.when, order: TOY_WHENS },
 			{
@@ -241,6 +242,9 @@
 							)}
 						</h3>
 						<p>{promptChanges(toy.prompt)}</p>
+						{#if toy.steered}
+							<p>I steered this one. I asked for {describeSteer(toy)}.</p>
+						{/if}
 					</div>
 				{/snippet}
 			</GalleryCard>

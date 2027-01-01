@@ -11,11 +11,11 @@
 import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
 import type { FilterRowSpec } from './tag-filter.js';
 import {
+	LIVE_THEMES,
 	NO_DATE,
 	TOY_GENRES,
 	TOY_ITERATIONS,
 	TOY_PROMPTS,
-	TOY_THEMES,
 	TOY_WHENS,
 	promptLabel,
 	UNJUDGED,
@@ -73,6 +73,12 @@ export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly strin
 	},
 	{ label: 'Nature, Time & Minds', themes: ['Nature', 'Time', 'Psychology'] }
 ];
+
+/** The subjects as pages show them, without themes that are still latent. */
+export const LIVE_SUBJECTS: typeof TOY_SUBJECTS = TOY_SUBJECTS.map(({ label, themes }) => ({
+	label,
+	themes: themes.filter((theme) => LIVE_THEMES.includes(theme))
+})).filter(({ themes }) => themes.length > 0);
 
 interface GroupSpec {
 	by: ToyGrouping;
@@ -135,7 +141,7 @@ function valueGroups(by: ToyGrouping, values: readonly string[]): GroupSpec[] {
 	return values.map((value) => ({ by, label: value, value }));
 }
 
-const subjectGroups: GroupSpec[] = TOY_SUBJECTS.map(({ label, themes }) => ({
+const subjectGroups: GroupSpec[] = LIVE_SUBJECTS.map(({ label, themes }) => ({
 	by: 'subject',
 	label,
 	pitch: themes.join(', '),
@@ -300,7 +306,7 @@ export function groupForFilters(
 	if (active.length !== 1) return undefined;
 	const selected = [...decodeTagSet(params.get(active[0]))];
 	if (selected.length !== 1) return undefined;
-	const theme = TOY_THEMES.find((name) => name.toLowerCase() === selected[0].toLowerCase());
+	const theme = LIVE_THEMES.find((name) => name.toLowerCase() === selected[0].toLowerCase());
 	if (active[0] === 'themes') return theme ? { by: 'subject', label: theme } : undefined;
 	return Object.values(specs)
 		.flat()

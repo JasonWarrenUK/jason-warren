@@ -2,7 +2,8 @@
  * Add one toy to the toybox: append its entry to src/lib/data/toybox.json and,
  * if there is one, turn its title-screen screenshot into the card's WebP.
  *
- *   bun run toybox:add --entry toy.json [--shot shot.png] [--artifact-version 1797076284-7fcd]
+ *   bun run toybox:add --entry toy.json [--shot shot.png] [--page index.html]
+ *     [--artifact-version 1797076284-7fcd]
  *
  * Written for the nightly toybox job, which builds a toy, publishes it as a
  * claude.ai artifact and then opens a PR with this script's output. The rules
@@ -30,6 +31,15 @@
  * Its stickers are filled in as well, at the middle verdict and One Shot, until
  * Jason judges the toy by editing toybox.json.
  *
+ * Pass the toy's saved HTML as --page and its `toybox:steered` meta tag, if it
+ * has one, becomes `steered`. The steerable prompt asks for that tag when Jason
+ * picks the genres, themes or periods himself; most toys have none. A value he
+ * typed that deserves a place on a list goes into toybox.schema.json first, so
+ * the pick and the toy's own tag are both spelled as the list has it.
+ *
+ * A theme that fits but would only repeat another theme's toys goes in the
+ * entry's `latentThemes`. The site shows it by itself once it stands apart.
+ *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
  * Chromium, so no image library is needed. Set CHROMIUM_PATH to use a
@@ -42,13 +52,18 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import toyboxSchema from '../src/lib/data/toybox.schema.json';
+import { settleThemes } from '../src/lib/data/latent-themes.ts';
 import {
 	TOY_IMAGE_HEIGHT,
 	TOY_IMAGE_WIDTH,
+	TOY_THEMES,
 	UNJUDGED,
 	promptVersionAt,
 	toyImagePath,
-	type Toy
+	spellPicks,
+	unlistedPicks,
+	type Toy,
+	type ToySteer
 } from '../src/lib/data/toybox.ts';
 import { awarenessPath, updateAwareness } from './toybox-awareness.ts';
 
@@ -88,6 +103,22 @@ export function utcTimestamp(moment: Date): string {
 export function publishTimeFromVersion(version: string): string | null {
 	const match = /^(\d{10})-[0-9a-f]+$/.exec(version);
 	return match ? utcTimestamp(new Date(Number(match[1]) * 1000)) : null;
+}
+
+/**
+ * Jason's picks from a page's `toybox:steered` meta tag, or undefined when it has
+ * none. The content is JSON, and its quotes may have been escaped on the way in.
+ * Throws on a tag it can't read, so a steered toy never passes as a free one.
+ */
+export function steerFromPage(html: string): ToySteer | undefined {
+	const tag = /<meta\b[^>]*\bname\s*=\s*["']?toybox:steered\b[^>]*>/i.exec(html)?.[0];
+	if (!tag) return undefined;
+	const content = /\bcontent\s*=\s*(?:'([^']*)'|"([^"]*)")/i.exec(tag);
+	const json = (content?.[1] ?? content?.[2] ?? '')
+		.replace(/&quot;|&#34;/g, '"')
+		.replace(/&#39;|&apos;/g, "'")
+		.replace(/&amp;/g, '&');
+	return spellPicks(JSON.parse(json) as ToySteer);
 }
 
 /** The entry as it should be stored: prefix trimmed, date, prompt version and stickers defaulted. */
@@ -141,12 +172,13 @@ async function main(): Promise<void> {
 		options: {
 			entry: { type: 'string' },
 			shot: { type: 'string' },
+			page: { type: 'string' },
 			'artifact-version': { type: 'string' }
 		}
 	});
 	if (!values.entry) {
 		fail(
-			'usage: bun run toybox:add --entry toy.json [--shot shot.png] [--artifact-version <version id>]'
+			'usage: bun run toybox:add --entry toy.json [--shot shot.png] [--page index.html] [--artifact-version <version id>]'
 		);
 	}
 
@@ -162,6 +194,13 @@ async function main(): Promise<void> {
 	for (const field of ['quality', 'iterations']) {
 		if (raw[field] !== undefined) {
 			fail(`${field} is for Jason to judge by hand once the toy is in, never on the way in`);
+		}
+	}
+	if (values.page) {
+		try {
+			raw.steered = steerFromPage(readFileSync(values.page, 'utf8')) ?? raw.steered;
+		} catch (error) {
+			fail(`could not read the toybox:steered tag in ${values.page}: ${String(error)}`);
 		}
 	}
 	const entry = normaliseEntry(raw, now);
@@ -228,8 +267,15 @@ async function main(): Promise<void> {
 	}
 
 	console.log(
-		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}`
+		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}${entry.steered ? ', steered' : ''}`
 	);
+	for (const [row, picks] of Object.entries(unlistedPicks(entry))) {
+		console.log(`toybox:add: picks not on the ${row} list: ${picks.join('; ')}`);
+	}
+	for (const { theme, blockedBy } of settleThemes(manifest.toys, TOY_THEMES).latent) {
+		if (!entry.latentThemes?.includes(theme)) continue;
+		console.log(`toybox:add: ${theme} stays latent, too close to ${blockedBy.join(' and ')}`);
+	}
 }
 
 if (import.meta.main) await main();
