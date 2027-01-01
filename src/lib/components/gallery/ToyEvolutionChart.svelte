@@ -43,6 +43,9 @@
 		open?.label === label && open.version === version;
 	const countOf = (count: number): string => `${count} ${count === 1 ? 'toy' : 'toys'}`;
 
+	/** A label leading into its meaning: a colon, unless it asks its own question. */
+	const named = (label: string): string => (label.endsWith('?') ? label : `${label}:`);
+
 	function show(next: EvolutionView): void {
 		view = next;
 		open = undefined;
@@ -77,9 +80,9 @@
 						<th scope="row" class="name" class:name--sticker={sticker}>
 							{#if sticker}
 								<svg width="22" height="22" aria-hidden="true"
-									><ToyMark toy={sticker.as} x={11} y={11} /></svg
+									><ToyMark toy={sticker.as} tapeOnly={sticker.tapeOnly} x={11} y={11} /></svg
 								>
-								<span><b>{label}:</b><br /> {sticker.means}</span>
+								<span><b>{named(label)}</b><br /> {sticker.means}</span>
 							{:else}
 								{label}
 							{/if}
@@ -133,10 +136,12 @@
 
 		{#if view !== 'sticker'}
 			<ul class="key" role="list">
-				{#each STICKERS as { label, means, as } (label)}
+				{#each STICKERS as { label, means, as, tapeOnly } (label)}
 					<li>
-						<svg width="22" height="22" aria-hidden="true"><ToyMark toy={as} x={11} y={11} /></svg>
-						<span><b>{label}:</b> {means}</span>
+						<svg width="22" height="22" aria-hidden="true"
+							><ToyMark toy={as} {tapeOnly} x={11} y={11} /></svg
+						>
+						<span><b>{named(label)}</b> {means}</span>
 					</li>
 				{/each}
 			</ul>

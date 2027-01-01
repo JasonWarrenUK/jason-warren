@@ -7,7 +7,7 @@
  * the list.
  */
 import awareness from '$lib/data/toybox-awareness.json';
-import { TOY_THEMES, TOY_PROMPTS, type Toy } from '$lib/data/toybox.js';
+import { FINE_LABEL, TOY_THEMES, TOY_PROMPTS, toySticker, type Toy } from '$lib/data/toybox.js';
 import { TOY_SUBJECTS, groupToys } from './toy-groups.js';
 
 export type EvolutionView = 'sticker' | 'genre' | 'theme' | 'when';
@@ -25,6 +25,8 @@ export interface Sticker {
 	means: string;
 	/** A toy wearing only this, for drawing it. */
 	as: Pick<Toy, 'banger' | 'oneShot' | 'stinker' | 'reworked'>;
+	/** The tape is no verdict, so its own row draws it with nothing on top. */
+	tapeOnly?: boolean;
 }
 
 /** Every sticker and its meaning, best first, with one-shots apart from other bangers. */
@@ -45,13 +47,14 @@ export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> 
 		label: 'Director’s Cut',
 		means: 'good idea, needed work',
 		as: { reworked: true },
+		tapeOnly: true,
 		test: (toy) => toy.reworked === true
 	},
 	{
-		label: 'No Sticker',
-		means: 'fine',
+		label: FINE_LABEL,
+		means: 'neither great nor terrible',
 		as: {},
-		test: (toy) => !toy.banger && !toy.stinker && !toy.reworked
+		test: (toy) => toySticker(toy) === 'fine'
 	},
 	{
 		label: 'Proper Stinker',
@@ -269,7 +272,7 @@ export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
 					text: 'A Director’s Cut needed work, but the first try was interesting enough for me to bother. So when one’s a stinker, like Distance Number or Three Times Nightly, I saw something in it, put the hours in and still lost.',
 					bars: [
 						ofCuts('Banger', isBanger),
-						ofCuts('No verdict', (toy) => !isBanger(toy) && !isStinker(toy)),
+						ofCuts('Fine', (toy) => toySticker(toy) === 'fine'),
 						ofCuts('Stinker', isStinker)
 					]
 				},

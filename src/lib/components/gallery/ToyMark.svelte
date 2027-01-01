@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * One toy on the evolution chart, as the sticker it wears. Shape says it as
-	 * well as colour: disc, burst, wonky square or plain dot, with a strip of
-	 * tape behind a Director's Cut. Drawn inside an <svg>, centred on x, y.
+	 * well as colour: disc, burst, wonky square or small oblong label, with a strip
+	 * of tape behind a Director's Cut. Drawn inside an <svg>, centred on x, y.
 	 */
 	import type { Toy } from '$lib/data/toybox.js';
 
@@ -11,9 +11,11 @@
 		x: number;
 		y: number;
 		size?: number;
+		/** Leave the verdict off, to show the tape by itself. */
+		tapeOnly?: boolean;
 	}
 
-	let { toy, x, y, size = 1 }: Props = $props();
+	let { toy, x, y, size = 1, tapeOnly = false }: Props = $props();
 
 	const burst = Array.from({ length: 18 }, (_, index) => {
 		const radius = index % 2 === 0 ? 8 : 5.2;
@@ -26,10 +28,12 @@
 	{#if toy.reworked}
 		<rect x="-8.5" y="-3.5" width="17" height="7" transform="rotate(-32)" class="mark__tape" />
 	{/if}
-	{#if toy.oneShot}
-		<polygon points={burst} class="mark__sun" />
+	{#if tapeOnly}
+		<!-- The tape is the whole mark. -->
+	{:else if toy.oneShot}
+		<polygon points={burst} class="mark__siren" />
 	{:else if toy.banger}
-		<circle r="5.5" class="mark__sun" />
+		<circle r="5.5" class="mark__blaze" />
 	{:else if toy.stinker}
 		<rect
 			x="-4.8"
@@ -41,7 +45,7 @@
 			class="mark__bog"
 		/>
 	{:else}
-		<circle r="3.4" class="mark__plain" class:mark__plain--taped={toy.reworked} />
+		<rect x="-5.5" y="-3.2" width="11" height="6.4" rx="1" class="mark__sun" />
 	{/if}
 </g>
 
@@ -55,6 +59,14 @@
 		fill: var(--gallery-sun);
 	}
 
+	.mark__blaze {
+		fill: var(--gallery-blaze);
+	}
+
+	.mark__siren {
+		fill: var(--gallery-siren);
+	}
+
 	.mark__bog {
 		fill: var(--gallery-bog);
 	}
@@ -62,15 +74,5 @@
 	.mark__tape {
 		fill: var(--gallery-tape);
 		stroke-width: 1;
-	}
-
-	.mark .mark__plain {
-		fill: var(--gallery-ink);
-		stroke: none;
-	}
-
-	/* The tape is pale in both themes, so the dot on it stays dark. */
-	.mark .mark__plain--taped {
-		fill: var(--gallery-on-tape);
 	}
 </style>
