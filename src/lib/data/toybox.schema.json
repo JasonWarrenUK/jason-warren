@@ -69,7 +69,9 @@
 				"summary",
 				"genres",
 				"themes",
-				"when"
+				"when",
+				"quality",
+				"iterations"
 			],
 			"additionalProperties": false,
 			"properties": {
@@ -156,30 +158,19 @@
 					"maxLength": 300,
 					"description": "Alt text for the in-play screenshot at static/gallery/toybox/<slug>.webp. Present exactly when that file exists. Describe the game state on screen, not the game in general."
 				},
-				"banger": {
-					"const": true,
-					"description": "Jason's mark for an exceptional toy: the card wears a Certified Banger sticker and the page gains a filter row for them. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
+				"quality": {
+					"enum": [
+						"Certified Banger",
+						"Respectable",
+						"Not Bad For Slop",
+						"Damp Squib",
+						"Proper Stinker"
+					],
+					"description": "How good the toy is, in Jason's judgement, best first: the sticker on its card, a filter and the sort order. Certified Banger: good enough to play even without caring about the experiment. Respectable: worth playing. Not Bad For Slop: works, and no more than that. Damp Squib: an idea that fizzled. Proper Stinker: doesn't work as a toy. Says nothing about how it got there, which is `iterations`. Only Jason judges: toybox:add gives every new toy Not Bad For Slop until he does."
 				},
-				"oneShot": {
-					"const": true,
-					"description": "Jason's mark for a banger that came out right first time: its orange Certified Banger sticker is swapped for a jagged red one with a One Shot band. A better grade of banger, so it needs banger alongside it and can't sit with reworked. It doesn't change the sort order. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
-				},
-				"stinker": {
-					"const": true,
-					"description": "Jason's mark for a toy that doesn't work great: the card wears a Proper Stinker sticker, sorts after every other toy and joins the Sticker filter row. Only Jason awards it; the nightly job never sets it. A toy is never both a banger and a stinker. Leave the field out rather than writing false."
-				},
-				"reworked": {
-					"const": true,
-					"description": "Jason's mark for a toy he has reworked a lot himself: the card wears a Director's Cut strip of tape and joins the Sticker filter row. It sits alongside a banger or stinker rather than replacing one, and never changes the sort order. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
-				}
-			},
-			"not": {
-				"required": ["banger", "stinker"]
-			},
-			"dependencies": {
-				"oneShot": {
-					"required": ["banger"],
-					"not": { "required": ["reworked"] }
+				"iterations": {
+					"enum": ["One Shot", "Minor Tweaks", "Moderate Meddling", "Director's Cut"],
+					"description": "How much work it took to reach the state `quality` describes, least first: how worn its card looks, and a filter. One Shot: no tweaks from Jason (shrink-wrapped). Minor Tweaks: one round of them (the wrap torn open, the card still good). Moderate Meddling: a bit of prompting back and forth (creased). Director's Cut: significant human involvement (tattered, and taped). Never changes the sort order. Only Jason judges: toybox:add gives every new toy One Shot, which is true until somebody meddles with it."
 				}
 			}
 		},

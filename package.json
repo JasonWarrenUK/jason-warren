@@ -33,6 +33,7 @@
 	},
 	"devDependencies": {
 		"@fontsource/inter": "^5.2.8",
+		"@fontsource/permanent-marker": "^6.0.0",
 		"@fontsource/source-serif-4": "5.2.9",
 		"@resvg/resvg-js": "^2.6.2",
 		"@shikijs/langs": "^4.2.0",

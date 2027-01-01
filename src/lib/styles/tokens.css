@@ -289,20 +289,28 @@
 	   sits on it in both themes. */
 	--gallery-sun: var(--color-yellow-2);
 	--gallery-on-sun: var(--color-gray-6);
-	/* Bog green: the Proper Stinker sticker, the yellow's sickly twin. Dark
-	   text on it in both themes, like the sun. */
-	--gallery-bog: color-mix(in oklab, var(--color-chartreuse-2) 72%, var(--color-gray-4));
-	--gallery-on-bog: var(--color-gray-6);
-	/* Masking tape: the Director's Cut strip. Pale and slightly yellowed,
-	   dark marker ink on it in both themes. */
-	/* Stickers: orange and red from the same family sit too close, so the
-	   orange is pulled towards yellow and the red a shade darker. */
+	/* The toybox's verdict stickers, best to worst: sky, leaf, sun (above),
+	   blaze and siren. Orange and red from the same family sit too close, so
+	   the orange is pulled towards yellow and the red a shade darker. */
+	--gallery-sky: var(--color-blue-4);
+	--gallery-on-sky: var(--color-blue-1);
+	--gallery-leaf: color-mix(in oklab, var(--color-green-2) 45%, var(--color-green-3));
+	--gallery-on-leaf: var(--color-green-6);
 	--gallery-blaze: color-mix(in oklab, var(--color-orange-3) 62%, var(--color-yellow-2));
 	--gallery-on-blaze: var(--color-orange-6);
 	--gallery-siren: var(--color-red-4);
 	--gallery-on-siren: var(--color-red-1);
+	/* Masking tape: the Director's Cut strip. Pale and slightly yellowed,
+	   dark marker ink on it in both themes. */
 	--gallery-tape: color-mix(in oklab, var(--color-amber-1) 70%, var(--color-gray-1));
 	--gallery-on-tape: var(--color-gray-6);
+	/* The white border of a picture stuck on a tattered card. */
+	--gallery-print: color-mix(in oklab, var(--color-gray-1) 60%, white);
+	/* The back of a card, seen where a corner has folded over. */
+	--gallery-card-back: light-dark(
+		color-mix(in oklab, var(--color-amber-1) 50%, var(--color-gray-2)),
+		color-mix(in oklab, var(--color-gray-5) 60%, var(--color-violet-4))
+	);
 	/* The highlighter stroke behind page titles. Yellow under dark ink in
 	   light; in dark the title is pale, so the stroke goes deep raspberry. */
 	--gallery-highlight: light-dark(var(--gallery-sun), var(--color-raspberry-5));
