@@ -11,6 +11,7 @@ import toyboxSchema from './toybox.schema.json';
 import {
 	BANGER_LABEL,
 	NO_DATE,
+	ONE_SHOT_LABEL,
 	REWORKED_LABEL,
 	STINKER_LABEL,
 	TOY_GENRES,
@@ -28,6 +29,7 @@ import {
 	promptToys,
 	promptVersionAt,
 	toyImagePath,
+	toyStickers,
 	type Toy
 } from './toybox.js';
 import { promptTextLoader } from './toybox-prompt-texts.js';
@@ -83,9 +85,10 @@ describe('toybox.json schema conformance', () => {
 		expect(new Set(former).size).toBe(former.length);
 	});
 
-	it('banger, stinker and reworked are each either absent or exactly true', () => {
+	it('banger, oneShot, stinker and reworked are each either absent or exactly true', () => {
 		for (const toy of toys) {
 			if ('banger' in toy) expect(toy.banger, String(toy.slug)).toBe(true);
+			if ('oneShot' in toy) expect(toy.oneShot, String(toy.slug)).toBe(true);
 			if ('stinker' in toy) expect(toy.stinker, String(toy.slug)).toBe(true);
 			if ('reworked' in toy) expect(toy.reworked, String(toy.slug)).toBe(true);
 		}
@@ -94,6 +97,22 @@ describe('toybox.json schema conformance', () => {
 	it("the schema lets a Director's Cut sit alongside either verdict", () => {
 		expect(toySchema.properties.reworked).toMatchObject({ const: true });
 		expect(toySchema.not.required).not.toContain('reworked');
+	});
+
+	it('a one-shot is always a banger and never reworked', () => {
+		for (const toy of toys.filter((each) => 'oneShot' in each)) {
+			expect(toy.banger, String(toy.slug)).toBe(true);
+			expect('reworked' in toy, String(toy.slug)).toBe(false);
+		}
+		expect(toySchema.dependencies.oneShot).toEqual({
+			required: ['banger'],
+			not: { required: ['reworked'] }
+		});
+	});
+
+	it('a one-shot answers to both banger filters', () => {
+		const oneShot = { banger: true, oneShot: true } as Toy;
+		expect(toyStickers(oneShot)).toEqual([BANGER_LABEL, ONE_SHOT_LABEL]);
 	});
 
 	it('no toy is both a Certified Banger and a Proper Stinker', () => {
@@ -211,7 +230,13 @@ describe('toybox.json schema conformance', () => {
 	it('title-cases every tag and heading, with ampersands for "and"', () => {
 		const small = ['to', 'of', 'the', 'a', 'in'];
 		const headings = TOY_SUBJECTS.map(({ label }) => label);
-		const stickers = [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL];
+		const stickers = [
+			BANGER_LABEL,
+			ONE_SHOT_LABEL,
+			STINKER_LABEL,
+			REWORKED_LABEL,
+			UNSTICKERED_LABEL
+		];
 		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, headings, stickers];
 		for (const tag of lists.flat()) {
 			expect(tag).not.toMatch(/\band\b/i);

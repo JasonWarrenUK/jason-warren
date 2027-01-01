@@ -155,6 +155,9 @@ async function main(): Promise<void> {
 	if (entry.banger !== undefined) {
 		fail('banger is for Jason to award by hand once the toy is in, never on the way in');
 	}
+	if (entry.oneShot !== undefined) {
+		fail('oneShot is for Jason to award by hand once the toy is in, never on the way in');
+	}
 	if (entry.stinker !== undefined) {
 		fail('stinker is for Jason to award by hand once the toy is in, never on the way in');
 	}

@@ -160,6 +160,10 @@
 					"const": true,
 					"description": "Jason's mark for an exceptional toy: the card wears a Certified Banger sticker and the page gains a filter row for them. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
 				},
+				"oneShot": {
+					"const": true,
+					"description": "Jason's mark for a banger that came out right first time: its Certified Banger sticker is swapped for a jagged one with a One Shot band. A better grade of banger, so it needs banger alongside it and can't sit with reworked. It doesn't change the sort order. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
+				},
 				"stinker": {
 					"const": true,
 					"description": "Jason's mark for a toy that doesn't work great: the card wears a Proper Stinker sticker, sorts after every other toy and joins the Sticker filter row. Only Jason awards it; the nightly job never sets it. A toy is never both a banger and a stinker. Leave the field out rather than writing false."
@@ -171,6 +175,12 @@
 			},
 			"not": {
 				"required": ["banger", "stinker"]
+			},
+			"dependencies": {
+				"oneShot": {
+					"required": ["banger"],
+					"not": { "required": ["reworked"] }
+				}
 			}
 		},
 		"Genre": {

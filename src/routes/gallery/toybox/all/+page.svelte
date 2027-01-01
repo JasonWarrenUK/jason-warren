@@ -19,6 +19,7 @@
 	import {
 		BANGER_LABEL,
 		NO_DATE,
+		ONE_SHOT_LABEL,
 		REWORKED_LABEL,
 		STINKER_LABEL,
 		TOY_WHENS,
@@ -81,7 +82,7 @@
 				param: 'banger',
 				label: 'Sticker',
 				values: toyStickers,
-				order: [BANGER_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL]
+				order: [BANGER_LABEL, ONE_SHOT_LABEL, STINKER_LABEL, REWORKED_LABEL, UNSTICKERED_LABEL]
 			},
 			{ param: 'genres', label: 'Genre', values: (toy: Toy) => toy.genres },
 			{
@@ -192,6 +193,7 @@
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
 				cornerSticker={sticker && stickerWords[sticker]}
 				cornerStickerTone={sticker === 'stinker' ? 'scorn' : 'praise'}
+				cornerStickerGrade={toy.oneShot ? { band: 'One Shot', short: ONE_SHOT_LABEL } : undefined}
 				tape={toy.reworked ? "Director's Cut" : undefined}
 				image={toy.imageAlt
 					? {
