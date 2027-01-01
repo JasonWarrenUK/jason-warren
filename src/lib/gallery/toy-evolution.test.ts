@@ -3,11 +3,11 @@ import manifest from '$lib/data/toybox.json';
 import type { Toy } from '$lib/data/toybox.js';
 import awareness from '$lib/data/toybox-awareness.json';
 import {
+	cellsFor,
 	TEACHING_WORDS,
 	awarenessSplit,
 	evolutionViews,
 	lanesFor,
-	stack,
 	versionBands
 } from './toy-evolution.js';
 
@@ -40,25 +40,15 @@ describe('the evolution chart', () => {
 		expect(judged.every((toy) => toy.prompt >= 2)).toBe(true);
 	});
 
-	it('keeps every mark in a row clear of the others', () => {
-		const column = 7;
-		const footprint = 13;
+	it('files every toy in a row under exactly one version', () => {
+		const bands = versionBands(toysOldestFirst);
 		for (const { id } of evolutionViews) {
-			for (const { at } of lanesFor(toysOldestFirst, id)) {
-				const offsets = stack(at, column, footprint);
-				expect(offsets.length).toBe(at.length);
-				at.forEach((position, index) => {
-					for (let other = index + 1; other < at.length; other++) {
-						const clear =
-							(at[other] - position) * column >= footprint || offsets[other] !== offsets[index];
-						expect(clear).toBe(true);
-					}
-				});
+			for (const lane of lanesFor(toysOldestFirst, id)) {
+				expect(cellsFor(lane, bands).flat(), `${id}, ${lane.label}`).toEqual(lane.at);
 			}
 		}
 	});
 
-	// The bullet that says how to teach a new player, and its sub-bullets.
 	it.each(TEACHING_WORDS)('counts v$version’s words on teaching from its text', (entry) => {
 		const text = prompts[`../data/toybox-prompts/v${entry.version}.md`];
 		const bullet =

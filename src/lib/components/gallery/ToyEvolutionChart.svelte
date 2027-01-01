@@ -1,13 +1,10 @@
 <script lang="ts">
 	/**
-	 * Every toy in build order, left to right, under the prompt version that
-	 * built it, in rows by sticker, genre, theme or period. The versions are
-	 * listed under it: what each asked for, its toys and what came of them.
-	 *
-	 * The slider is the chart's keyboard and touch control: a column is too thin
-	 * for a fingertip once there are forty of them. It and the picked toy stick
-	 * to the bottom of the window, so a tap anywhere on a tall chart shows its
-	 * answer.
+	 * How many toys each prompt version made of each kind: a row for every
+	 * sticker, genre, theme or period, a column for every version and the count
+	 * where they meet. Opening a count names its toys under that row. The
+	 * versions are listed below: what each asked for, its toys and what came of
+	 * them.
 	 */
 	import { base } from '$app/paths';
 	import ToyMark from './ToyMark.svelte';
@@ -15,13 +12,11 @@
 	import {
 		STICKERS,
 		VERDICTS,
-		awarenessOf,
 		captionFor,
+		cellsFor,
 		cutVerdict,
 		evolutionViews,
 		lanesFor,
-		repeatOf,
-		stack,
 		versionBands,
 		type EvolutionView
 	} from '$lib/gallery/toy-evolution.js';
@@ -35,52 +30,22 @@
 	let { toys, imageFor }: Props = $props();
 
 	let view = $state<EvolutionView>('sticker');
-	let picked = $state<number | undefined>();
-	/** Zero while the chart is folded away. */
-	let measured = $state(0);
-	const width = $derived(measured || 720);
+	/** The count whose toys are showing. */
+	let open = $state<{ label: string; version: number } | undefined>();
 
-	const current = $derived(picked ?? toys.length - 1);
-	const toy = $derived(toys[current]);
-	const repeat = $derived(repeatOf(toys, toy));
 	const bands = $derived(versionBands(toys));
 	const lanes = $derived(lanesFor(toys, view));
+	const rows = $derived(lanes.map((lane) => ({ ...lane, cells: cellsFor(lane, bands) })));
+	const most = $derived(Math.max(1, ...rows.flatMap(({ cells }) => cells.map((at) => at.length))));
 	const sharesRows = $derived(lanes.reduce((sum, { at }) => sum + at.length, 0) > toys.length);
 
-	// Wide: names in a column down the left. Narrow: each name sits over its row.
-	const narrow = $derived(width < 560);
-	const left = $derived(narrow ? 8 : view === 'sticker' ? 210 : 160);
-	const RIGHT = 8;
-	const column = $derived((width - left - RIGHT) / toys.length);
-	const markSize = $derived(narrow ? 0.8 : 1);
-	const footprint = $derived(16 * markSize);
-	const HEADING = 26;
-	const TOP = 30;
+	const isOpen = (label: string, version: number): boolean =>
+		open?.label === label && open.version === version;
+	const countOf = (count: number): string => `${count} ${count === 1 ? 'toy' : 'toys'}`;
 
-	const rows = $derived.by(() => {
-		let y = TOP;
-		return lanes.map((lane) => {
-			if (lane.heading) y += HEADING;
-			const top = y;
-			const offsets = stack(lane.at, column, footprint);
-			const spread = (Math.max(0, ...offsets) * 2 + 1) * footprint;
-			const space = Math.max(spread, narrow ? 14 : lane.sticker ? 34 : 20) + 6;
-			y += (narrow ? 17 : 0) + space;
-			return { ...lane, top, offsets, mid: y - space / 2 };
-		});
-	});
-	const height = $derived((rows.at(-1)?.mid ?? TOP) + footprint * 1.5 + 6);
-	const centre = (index: number): number => left + (index + 0.5) * column;
-
-	function pickFrom(event: PointerEvent): void {
-		if (event.type === 'pointermove' && event.buttons === 0) return;
-		const box = (event.currentTarget as SVGElement).getBoundingClientRect();
-		const index = Math.floor((event.clientX - box.left - left) / column);
-		if (index >= 0 && index < toys.length) picked = index;
-	}
-
-	function step(by: number): void {
-		picked = Math.min(toys.length - 1, Math.max(0, current + by));
+	function show(next: EvolutionView): void {
+		view = next;
+		open = undefined;
 	}
 </script>
 
@@ -88,141 +53,83 @@
 	<div class="stage">
 		<div class="questions" role="group" aria-label="What the chart shows">
 			{#each evolutionViews as { id, label } (id)}
-				<button type="button" aria-pressed={view === id} onclick={() => (view = id)}>{label}</button
-				>
+				<button type="button" aria-pressed={view === id} onclick={() => show(id)}>{label}</button>
 			{/each}
 		</div>
 
 		<p class="caption" aria-live="polite">{captionFor(toys, view)}</p>
 
-		<div class="chart" bind:clientWidth={measured}>
-			<!-- svelte-ignore a11y_no_static_element_interactions -- the slider below does this by keyboard -->
-			<svg {width} {height} aria-hidden="true" onpointerdown={pickFrom} onpointermove={pickFrom}>
-				{#each bands as each, index (each.version)}
-					<rect
-						x={left + each.start * column}
-						y="0"
-						width={each.count * column}
-						{height}
-						class="band"
-						class:band--odd={index % 2 === 0}
-					/>
-					<text
-						x={left + (each.start + each.count / 2) * column}
-						y="19"
-						class="version"
-						class:version--on={each.version === toy.prompt}>v{each.version}</text
-					>
-				{/each}
-				<rect
-					x={left + current * column}
-					y={TOP - 4}
-					width={column}
-					height={height - TOP + 4}
-					class="here"
-				/>
-				{#each rows as { label, heading, sticker, at, top, mid, offsets } (label)}
-					{#if heading}
-						<text x={narrow ? left : 0} y={top - 7} class="heading">{heading}</text>
-					{/if}
-					<line x1={left} x2={width - RIGHT} y1={mid} y2={mid} class="rail" />
-					{#if at.length > 1}
-						<line
-							x1={centre(at[0])}
-							x2={centre(at[at.length - 1])}
-							y1={mid}
-							y2={mid}
-							class="span"
-						/>
-					{/if}
-					{#if sticker}
-						<!-- Each sticker's row says what it means, so this view needs no key. -->
-						<ToyMark
-							toy={sticker.as}
-							x={narrow ? left + 8 : 12}
-							y={narrow ? top + 8 : mid - 8}
-							size={markSize}
-						/>
-						<text
-							x={narrow ? left + 20 : 28}
-							y={narrow ? top + 13 : mid - 3}
-							class="label"
-							class:label--on={at.includes(current)}
-							><tspan class="sticker">{label}{narrow ? ':' : ''}</tspan><tspan
-								x={narrow ? undefined : 28}
-								dx={narrow ? 4 : undefined}
-								dy={narrow ? 0 : 16}>{sticker.means}</tspan
-							></text
-						>
-					{:else}
-						<text
-							x={narrow ? left : left - 12}
-							y={narrow ? top + 13 : mid + 4.5}
-							class="label"
-							class:label--right={!narrow}
-							class:label--on={at.includes(current)}>{label}</text
-						>
-					{/if}
-					{#each at as index, nth (index)}
-						<ToyMark
-							toy={toys[index]}
-							x={centre(index)}
-							y={mid + offsets[nth] * footprint}
-							size={index === current ? markSize * 1.25 : markSize}
-						/>
+		<table class:stickers={view === 'sticker'} style:--versions={bands.length}>
+			<thead>
+				<tr>
+					<td class="corner"></td>
+					{#each bands as { version, count } (version)}
+						<th scope="col"><b>v{version}</b>{countOf(count)}</th>
 					{/each}
-				{/each}
-			</svg>
-		</div>
-
-		<div class="picked">
-			<input
-				type="range"
-				min="0"
-				max={toys.length - 1}
-				value={current}
-				style:margin-left="{left}px"
-				style:width="{width - left - RIGHT}px"
-				aria-label="Toy"
-				aria-valuetext="Toy {current + 1}, {toy.title}, v{toy.prompt}"
-				oninput={(event) => (picked = event.currentTarget.valueAsNumber)}
-			/>
-			<article class="toy">
-				<button
-					type="button"
-					aria-label="Toy before"
-					disabled={current === 0}
-					onclick={() => step(-1)}
-				>
-					<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7" /></svg>
-				</button>
-				<div class="toy__body">
-					{#if toy.imageAlt}
-						{#key toy.slug}<img src={imageFor(toy)} alt="" width="128" height="80" />{/key}
+				</tr>
+			</thead>
+			<tbody>
+				{#each rows as { label, heading, sticker, cells } (label)}
+					{#if heading}
+						<tr><th scope="colgroup" colspan={bands.length + 1} class="family">{heading}</th></tr>
 					{/if}
-					<div>
-						<h4><a href="{base}/gallery/toybox/all#{toy.slug}">{toy.title}</a></h4>
-						<p>
-							v{toy.prompt} · {toy.genres.join(', ')}<span class="themes"
-								>{' · '}{toy.themes.join(', ')}</span
-							>
-						</p>
-						{#if cutVerdict(toy)}<p>{cutVerdict(toy)}</p>{/if}
-						{#if repeat && awarenessOf(toy)}
-							<p>{repeat.genre} twice running.</p>
-						{/if}
-					</div>
-				</div>
-				<button
-					type="button"
-					aria-label="Toy after"
-					disabled={current === toys.length - 1}
-					onclick={() => step(1)}
-				>
-					<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7" /></svg>
-				</button>
-			</article>
-		</div>
+					<tr>
+						<th scope="row" class="name" class:name--sticker={sticker}>
+							{#if sticker}
+								<svg width="22" height="22" aria-hidden="true"
+									><ToyMark toy={sticker.as} x={11} y={11} /></svg
+								>
+								<span><b>{label}:</b><br /> {sticker.means}</span>
+							{:else}
+								{label}
+							{/if}
+						</th>
+						{#each cells as at, index (index)}
+							{@const { version } = bands[index]}
+							<td class="cell">
+								{#if at.length > 0}
+									<button
+										type="button"
+										style:--shade="{15 + (at.length / most) * 45}%"
+										aria-expanded={isOpen(label, version)}
+										aria-label="v{version}, {label}: {countOf(at.length)}"
+										onclick={() => (open = isOpen(label, version) ? undefined : { label, version })}
+										>{at.length}</button
+									>
+								{/if}
+							</td>
+						{/each}
+					</tr>
+					{#if open?.label === label}
+						{@const chosen = cells[bands.findIndex(({ version }) => version === open?.version)]}
+						<tr>
+							<td colspan={bands.length + 1} class="answer">
+								<h4>v{open.version}, {label}</h4>
+								<ul role="list">
+									{#each chosen.map((index) => toys[index]) as toy (toy.slug)}
+										<li>
+											{#if toy.imageAlt}<img
+													src={imageFor(toy)}
+													alt=""
+													width="128"
+													height="80"
+												/>{/if}
+											<svg width="22" height="22" aria-hidden="true"
+												><ToyMark {toy} x={11} y={11} /></svg
+											>
+											<div>
+												<a href="{base}/gallery/toybox/all#{toy.slug}">{toy.title}</a>
+												{#if cutVerdict(toy)}<p>{cutVerdict(toy)}</p>{/if}
+											</div>
+										</li>
+									{/each}
+								</ul>
+							</td>
+						</tr>
+					{/if}
+				{/each}
+			</tbody>
+		</table>
 
 		{#if view !== 'sticker'}
 			<ul class="key" role="list">
@@ -239,7 +146,7 @@
 
 	<ol class="versions" role="list">
 		{#each bands as { version, title, changes, start, count } (version)}
-			<li class:on={version === toy.prompt}>
+			<li class:on={open?.version === version}>
 				<h4><span>v{version}</span> {title ?? ''}</h4>
 				<p>{changes}.</p>
 				<svg
@@ -332,174 +239,6 @@
 		line-height: 1.5;
 	}
 
-	.chart {
-		min-width: 0;
-		overflow: hidden;
-	}
-
-	.chart > svg {
-		display: block;
-		touch-action: pan-y;
-		cursor: pointer;
-		user-select: none;
-	}
-
-	.band {
-		fill: transparent;
-	}
-
-	.band--odd {
-		fill: color-mix(in oklab, var(--gallery-sticker-3) 13%, transparent);
-	}
-
-	.here {
-		fill: color-mix(in oklab, var(--gallery-sticker) 32%, transparent);
-	}
-
-	.rail {
-		stroke: var(--gallery-rule);
-		stroke-width: 1;
-	}
-
-	.span {
-		stroke: var(--gallery-sticker-3);
-		stroke-width: 2;
-	}
-
-	text {
-		fill: var(--gallery-ink);
-		font-size: 13px;
-	}
-
-	.version {
-		font-weight: 700;
-		text-anchor: middle;
-	}
-
-	.version--on {
-		text-decoration: underline;
-		text-decoration-thickness: 3px;
-		text-decoration-color: var(--gallery-sticker);
-	}
-
-	.heading {
-		font-weight: 800;
-	}
-
-	.label {
-		fill: var(--gallery-ink-soft);
-	}
-
-	.label--right {
-		text-anchor: end;
-	}
-
-	.sticker {
-		fill: var(--gallery-ink);
-		font-weight: 700;
-	}
-
-	.label--on {
-		fill: var(--gallery-ink);
-		font-weight: 700;
-	}
-
-	input[type='range'] {
-		display: block;
-		height: 2.75rem;
-		margin-block: 0;
-		margin-right: 0;
-		accent-color: var(--gallery-sticker);
-		cursor: pointer;
-	}
-
-	input[type='range']:focus-visible {
-		outline: 3px solid var(--gallery-ink);
-		outline-offset: -4px;
-		border-radius: var(--radius-md);
-	}
-
-	.toy > button {
-		display: grid;
-		place-items: center;
-		border: 0;
-		background-color: var(--gallery-sun);
-		color: var(--gallery-on-sun);
-		cursor: pointer;
-	}
-
-	.toy > button:disabled {
-		background: none;
-		color: var(--gallery-rule);
-		cursor: default;
-	}
-
-	.toy > button:focus-visible {
-		outline: 3px solid currentColor;
-		outline-offset: -6px;
-	}
-
-	.toy > button svg {
-		width: 1.25rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 3;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-
-	.toy h4 a {
-		color: inherit;
-		text-decoration: underline double var(--gallery-sticker) 3px;
-		text-underline-offset: 4px;
-	}
-
-	.picked {
-		position: sticky;
-		bottom: 0;
-		z-index: 1;
-		padding-bottom: var(--space-2);
-		background-color: var(--color-surface-raised);
-	}
-
-	/* Too short a window to give a third of it away. */
-	@media (max-height: 30rem) {
-		.picked {
-			position: static;
-		}
-	}
-
-	.toy {
-		display: grid;
-		grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
-		border: 2px solid var(--gallery-ink);
-		border-radius: var(--radius-md);
-		overflow: hidden;
-	}
-
-	.toy__body {
-		display: flex;
-		align-items: center;
-		gap: var(--space-3);
-		min-height: 6.5rem;
-		padding: var(--space-2) var(--space-3);
-		font-size: var(--text-sm);
-		line-height: 1.4;
-	}
-
-	.toy__body > div {
-		display: grid;
-		gap: 0.25rem;
-	}
-
-	.toy img {
-		flex: none;
-		width: 8rem;
-		height: auto;
-		border: 2px solid var(--gallery-ink);
-		border-radius: 0.375rem;
-	}
-
 	.key {
 		display: flex;
 		flex-wrap: wrap;
@@ -551,6 +290,149 @@
 		font-weight: 700;
 	}
 
+	/* Laid out as a grid so a name can sit over its row on a phone. */
+	table {
+		display: grid;
+		grid-template-columns: minmax(0, 13rem) repeat(var(--versions), minmax(0, 1fr));
+		gap: 4px;
+	}
+
+	thead,
+	tbody,
+	tr {
+		display: contents;
+	}
+
+	th,
+	td {
+		min-width: 0;
+		padding: 0;
+		font-weight: inherit;
+		text-align: left;
+	}
+
+	thead td,
+	thead th {
+		position: sticky;
+		/* Clear of the site's own sticky row. */
+		top: var(--site-nav-height, 0px);
+		z-index: 1;
+		padding-block: var(--space-1);
+		background-color: var(--color-surface-raised);
+		font-size: var(--text-sm);
+		line-height: 1.25;
+		text-align: center;
+	}
+
+	thead b {
+		display: block;
+		font-size: var(--text-base);
+	}
+
+	.family,
+	.answer {
+		grid-column: 1 / -1;
+	}
+
+	.family {
+		padding-top: var(--space-3);
+		font-weight: 800;
+	}
+
+	.name {
+		align-self: center;
+		padding-right: var(--space-2);
+		font-size: var(--text-sm);
+		line-height: 1.25;
+	}
+
+	.name--sticker {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.name svg {
+		flex: none;
+	}
+
+	.cell {
+		min-height: 2.5rem;
+		border-radius: 0.375rem;
+		background-color: color-mix(in oklab, var(--gallery-sticker-3) 7%, transparent);
+	}
+
+	.cell button {
+		display: block;
+		width: 100%;
+		height: 100%;
+		min-height: 2.5rem;
+		padding: 0;
+		border: 2px solid transparent;
+		border-radius: inherit;
+		background-color: color-mix(in oklab, var(--gallery-sticker-3) var(--shade), transparent);
+		color: inherit;
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.cell button:hover {
+		border-color: var(--gallery-ink);
+	}
+
+	.cell button[aria-expanded='true'] {
+		border-color: var(--gallery-ink);
+		background-color: var(--gallery-sun);
+		color: var(--gallery-on-sun);
+	}
+
+	.cell button:focus-visible {
+		outline: 3px solid var(--gallery-ink);
+		outline-offset: 2px;
+	}
+
+	.answer {
+		margin-bottom: var(--space-2);
+		padding: var(--space-3);
+		border: 2px solid var(--gallery-ink);
+		border-radius: var(--radius-md);
+	}
+
+	.answer ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+		gap: var(--space-2) var(--space-4);
+		margin-top: var(--space-2);
+	}
+
+	.answer li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: var(--text-sm);
+		line-height: 1.35;
+	}
+
+	.answer li > svg {
+		flex: none;
+	}
+
+	.answer img {
+		flex: none;
+		width: 4rem;
+		height: auto;
+		border: 2px solid var(--gallery-ink);
+		border-radius: 0.25rem;
+	}
+
+	.answer a {
+		color: inherit;
+		font-weight: 700;
+		text-decoration: underline double var(--gallery-sticker) 3px;
+		text-underline-offset: 4px;
+	}
+
 	@media (max-width: 46.49rem) {
 		.questions {
 			display: grid;
@@ -565,22 +447,36 @@
 			font-size: var(--text-base);
 		}
 
-		.toy {
-			grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem;
+		table {
+			grid-template-columns: 5.75rem repeat(var(--versions), minmax(0, 1fr));
+			gap: 3px;
 		}
 
-		.toy__body {
-			min-height: 7.25rem;
-			gap: var(--space-2);
-			padding-inline: var(--space-2);
+		thead th {
+			font-size: 0.6875rem;
 		}
 
-		.toy img {
-			width: 4.5rem;
+		.name {
+			padding-right: var(--space-1);
+			font-size: 0.8125rem;
 		}
 
-		/* The chart's own rows name them, and the card has to stay short. */
-		.themes {
+		/* A sticker's name and meaning need the whole width, so they sit over its row. */
+		.stickers {
+			grid-template-columns: repeat(var(--versions), minmax(0, 1fr));
+		}
+
+		.stickers .corner {
+			display: none;
+		}
+
+		.stickers .name {
+			grid-column: 1 / -1;
+			padding-top: var(--space-2);
+			font-size: var(--text-sm);
+		}
+
+		.stickers .name br {
 			display: none;
 		}
 	}

@@ -119,6 +119,13 @@ export function lanesFor(toys: Toy[], view: EvolutionView): Lane[] {
 	return view === 'genre' ? lanes.sort((a, b) => a.at[0] - b.at[0]) : lanes;
 }
 
+/** A row's toys, split by the version that built them, one entry per band. */
+export function cellsFor({ at }: Lane, bands: readonly VersionBand[]): number[][] {
+	return bands.map(({ start, count }) =>
+		at.filter((position) => position >= start && position < start + count)
+	);
+}
+
 function positions(toys: readonly Toy[], test: (toy: Toy) => boolean): number[] {
 	return toys.flatMap((toy, index) => (test(toy) ? [index] : []));
 }
@@ -391,25 +398,4 @@ export function awarenessSplit(toys: readonly Toy[]): { could: Toy[]; couldNot: 
 		could: repeatsFirst(judged.filter((toy) => awarenessOf(toy)?.lastToy === 'listed')),
 		couldNot: repeatsFirst(judged.filter((toy) => awarenessOf(toy)?.lastToy !== 'listed'))
 	};
-}
-
-/**
- * Sets marks that would overlap side by side onto levels above and below the
- * line. Returns each mark's offset in levels, 0 being the line itself.
- */
-export function stack(at: readonly number[], column: number, footprint: number): number[] {
-	const offsets: number[] = [];
-	let run: number[] = [];
-	const settle = (): void => {
-		const levels = Math.min(run.length, Math.ceil(footprint / column));
-		run.forEach((_, index) => offsets.push((index % levels) - (levels - 1) / 2));
-		run = [];
-	};
-	for (const position of at) {
-		const last = run.at(-1);
-		if (last !== undefined && (position - last) * column >= footprint) settle();
-		run.push(position);
-	}
-	if (run.length > 0) settle();
-	return offsets;
 }
