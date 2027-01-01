@@ -20,10 +20,53 @@ export const evolutionViews: ReadonlyArray<{ id: EvolutionView; label: string }>
 	{ id: 'when', label: 'When Are They Set?' }
 ];
 
+export interface Sticker {
+	label: string;
+	means: string;
+	/** A toy wearing only this, for drawing it. */
+	as: Pick<Toy, 'banger' | 'oneShot' | 'stinker' | 'reworked'>;
+}
+
+/** Every sticker and its meaning, best first, with one-shots apart from other bangers. */
+export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> = [
+	{
+		label: 'One-Shot Banger',
+		means: 'great, first try',
+		as: { banger: true, oneShot: true },
+		test: (toy) => toy.oneShot === true
+	},
+	{
+		label: 'Certified Banger',
+		means: 'great, but not first try',
+		as: { banger: true },
+		test: (toy) => toy.banger === true && !toy.oneShot
+	},
+	{
+		label: 'Director’s Cut',
+		means: 'I reworked it a lot',
+		as: { reworked: true },
+		test: (toy) => toy.reworked === true
+	},
+	{
+		label: 'No Sticker',
+		means: 'fine',
+		as: {},
+		test: (toy) => !toy.banger && !toy.stinker && !toy.reworked
+	},
+	{
+		label: 'Proper Stinker',
+		means: 'doesn’t really work',
+		as: { stinker: true },
+		test: (toy) => toy.stinker === true
+	}
+];
+
 /** One row of the chart. `heading` opens a new family of rows. */
 export interface Lane {
 	label: string;
 	heading?: string;
+	/** The sticker this row is for, and what it means. */
+	sticker?: Sticker;
 	/** Positions (0 is the first toy ever) of the toys in this row. */
 	at: number[];
 }
@@ -60,6 +103,13 @@ export function lanesFor(toys: Toy[], view: EvolutionView): Lane[] {
 				.sort((a, b) => a.at[0] - b.at[0])
 				.map((lane, index) => (index === 0 ? { ...lane, heading: subject } : lane))
 		);
+	}
+	if (view === 'sticker') {
+		return STICKERS.map((sticker) => ({
+			label: sticker.label,
+			sticker,
+			at: positions(toys, sticker.test)
+		})).filter(({ at }) => at.length > 0);
 	}
 	const lanes = groupToys(toys, view).map((group) => ({
 		label: group.label,
@@ -110,7 +160,8 @@ export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 		case 'sticker': {
 			const middle = share(toys, [2, 5], isBanger);
 			const late = share(toys, [6, LATEST], isBanger);
-			return `v2 to v5 made ${middle.count} bangers in ${middle.of} toys. Since v6 it’s ${late.count} in ${late.of}.`;
+			const oneShots = share(toys, [2, LATEST], (toy) => toy.oneShot === true);
+			return `v2 to v5 made ${middle.count} bangers in ${middle.of} toys. Since v6 it’s ${late.count} in ${late.of}. Of those ${middle.count + late.count}, ${oneShots.count} were one-shots.`;
 		}
 		case 'genre': {
 			const early = share(toys, [1, 1], isDeduction);

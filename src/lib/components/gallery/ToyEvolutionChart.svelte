@@ -13,6 +13,7 @@
 	import ToyMark from './ToyMark.svelte';
 	import type { Toy } from '$lib/data/toybox.js';
 	import {
+		STICKERS,
 		VERDICTS,
 		awarenessOf,
 		captionFor,
@@ -47,7 +48,7 @@
 
 	// Wide: names in a column down the left. Narrow: each name sits over its row.
 	const narrow = $derived(width < 560);
-	const left = $derived(narrow ? 8 : 160);
+	const left = $derived(narrow ? 8 : view === 'sticker' ? 210 : 160);
 	const RIGHT = 8;
 	const column = $derived((width - left - RIGHT) / toys.length);
 	const markSize = $derived(narrow ? 0.8 : 1);
@@ -62,25 +63,13 @@
 			const top = y;
 			const offsets = stack(lane.at, column, footprint);
 			const spread = (Math.max(0, ...offsets) * 2 + 1) * footprint;
-			const space = Math.max(spread, narrow ? 14 : 20) + 6;
+			const space = Math.max(spread, narrow ? 14 : lane.sticker ? 34 : 20) + 6;
 			y += (narrow ? 17 : 0) + space;
 			return { ...lane, top, offsets, mid: y - space / 2 };
 		});
 	});
 	const height = $derived((rows.at(-1)?.mid ?? TOP) + footprint * 1.5 + 6);
 	const centre = (index: number): number => left + (index + 0.5) * column;
-
-	const key = [
-		{ label: 'Banger', means: 'a favourite', as: { banger: true as const } },
-		{
-			label: 'One-Shot',
-			means: 'a banger I never had to fix',
-			as: { banger: true as const, oneShot: true as const }
-		},
-		{ label: 'Stinker', means: 'doesn’t really work', as: { stinker: true as const } },
-		{ label: 'No Sticker', means: 'fine', as: {} },
-		{ label: 'Director’s Cut', means: 'I reworked it a lot', as: { reworked: true as const } }
-	];
 
 	function pickFrom(event: PointerEvent): void {
 		if (event.type === 'pointermove' && event.buttons === 0) return;
@@ -131,7 +120,7 @@
 					height={height - TOP + 4}
 					class="here"
 				/>
-				{#each rows as { label, heading, at, top, mid, offsets } (label)}
+				{#each rows as { label, heading, sticker, at, top, mid, offsets } (label)}
 					{#if heading}
 						<text x={narrow ? left : 0} y={top - 7} class="heading">{heading}</text>
 					{/if}
@@ -145,13 +134,34 @@
 							class="span"
 						/>
 					{/if}
-					<text
-						x={narrow ? left : left - 12}
-						y={narrow ? top + 13 : mid + 4.5}
-						class="label"
-						class:label--right={!narrow}
-						class:label--on={at.includes(current)}>{label}</text
-					>
+					{#if sticker}
+						<!-- Each sticker's row says what it means, so this view needs no key. -->
+						<ToyMark
+							toy={sticker.as}
+							x={narrow ? left + 8 : 12}
+							y={narrow ? top + 8 : mid - 8}
+							size={markSize}
+						/>
+						<text
+							x={narrow ? left + 20 : 28}
+							y={narrow ? top + 13 : mid - 3}
+							class="label"
+							class:label--on={at.includes(current)}
+							><tspan class="sticker">{label}{narrow ? ':' : ''}</tspan><tspan
+								x={narrow ? undefined : 28}
+								dx={narrow ? 4 : undefined}
+								dy={narrow ? 0 : 16}>{sticker.means}</tspan
+							></text
+						>
+					{:else}
+						<text
+							x={narrow ? left : left - 12}
+							y={narrow ? top + 13 : mid + 4.5}
+							class="label"
+							class:label--right={!narrow}
+							class:label--on={at.includes(current)}>{label}</text
+						>
+					{/if}
 					{#each at as index, nth (index)}
 						<ToyMark
 							toy={toys[index]}
@@ -212,14 +222,16 @@
 			</article>
 		</div>
 
-		<ul class="key" role="list">
-			{#each key as { label, means, as } (label)}
-				<li>
-					<svg width="22" height="22" aria-hidden="true"><ToyMark toy={as} x={11} y={11} /></svg>
-					<span><b>{label}:</b> {means}</span>
-				</li>
-			{/each}
-		</ul>
+		{#if view !== 'sticker'}
+			<ul class="key" role="list">
+				{#each STICKERS as { label, means, as } (label)}
+					<li>
+						<svg width="22" height="22" aria-hidden="true"><ToyMark toy={as} x={11} y={11} /></svg>
+						<span><b>{label}:</b> {means}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 		{#if sharesRows}<p class="small">Some toys are in more than one row.</p>{/if}
 	</div>
 
@@ -378,6 +390,11 @@
 
 	.label--right {
 		text-anchor: end;
+	}
+
+	.sticker {
+		fill: var(--gallery-ink);
+		font-weight: 700;
 	}
 
 	.label--on {
