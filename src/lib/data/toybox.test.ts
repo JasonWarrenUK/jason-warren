@@ -18,7 +18,7 @@ import {
 	TOY_PROMPTS,
 	TOY_THEMES,
 	TOY_WHENS,
-	UNSTICKERED_LABEL,
+	FINE_LABEL,
 	currentToySlug,
 	describeWhen,
 	getToysInDisplayOrder,
@@ -113,6 +113,16 @@ describe('toybox.json schema conformance', () => {
 	it('a one-shot answers to both banger filters', () => {
 		const oneShot = { banger: true, oneShot: true } as Toy;
 		expect(toyStickers(oneShot)).toEqual([BANGER_LABEL, ONE_SHOT_LABEL]);
+	});
+
+	it('every toy wears exactly one verdict, Fine when Jason has given no other', () => {
+		const verdicts = [BANGER_LABEL, FINE_LABEL, STINKER_LABEL];
+		for (const toy of getToysInDisplayOrder()) {
+			const worn = toyStickers(toy).filter((label) => verdicts.includes(label));
+			expect(worn, toy.slug).toHaveLength(1);
+			expect(worn[0] === FINE_LABEL, toy.slug).toBe(!toy.banger && !toy.stinker);
+		}
+		expect(toyStickers({ reworked: true } as Toy)).toEqual([FINE_LABEL, REWORKED_LABEL]);
 	});
 
 	it('no toy is both a Certified Banger and a Proper Stinker', () => {
@@ -230,13 +240,7 @@ describe('toybox.json schema conformance', () => {
 	it('title-cases every tag and heading, with ampersands for "and"', () => {
 		const small = ['to', 'of', 'the', 'a', 'in'];
 		const headings = TOY_SUBJECTS.map(({ label }) => label);
-		const stickers = [
-			BANGER_LABEL,
-			ONE_SHOT_LABEL,
-			STINKER_LABEL,
-			REWORKED_LABEL,
-			UNSTICKERED_LABEL
-		];
+		const stickers = [BANGER_LABEL, ONE_SHOT_LABEL, STINKER_LABEL, REWORKED_LABEL, FINE_LABEL];
 		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, headings, stickers];
 		for (const tag of lists.flat()) {
 			expect(tag).not.toMatch(/\band\b/i);
