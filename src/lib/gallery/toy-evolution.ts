@@ -255,7 +255,7 @@ export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
 	};
 	return [
 		{
-			title: 'What a Director’s Cut Says',
+			title: 'What Director’s Cut Means',
 			findings: [
 				{
 					title: 'Worth Fighting For',
