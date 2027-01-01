@@ -612,7 +612,8 @@
 			"themes": ["Religion"],
 			"when": ["1 to 400 CE", "600 to 800 CE", "800 to 1050 CE", "1050 to 1200"],
 			"imageAlt": "Title screen of Light-Fingered: the red stitched title on cream cloth with embroidered borders, a man in a red tunic holding a glowing gold casket over his head, four men with spears and torches behind him by a church, and the menu New theft, Lessons, Treasury and How to play.",
-			"banger": true
+			"banger": true,
+			"oneShot": true
 		}
 	]
 }
