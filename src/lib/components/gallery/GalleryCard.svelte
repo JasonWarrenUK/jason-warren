@@ -43,41 +43,25 @@
 	 *
 	 * Arriving at #id (a "Same world as" link, a shared URL) opens the card.
 	 *
-	 * A corner sticker (the toybox's "Certified Banger", Jason, 12 Dec 2026)
-	 * is a round sticker slapped on the screenshot's top-right corner, as if
-	 * by someone in a hurry: each card's copy sits at its own angle and
-	 * offset, with its own peeling edge and scuffing, all derived from the
-	 * card's id so a card always looks the same (Jason, 12 Dec 2026: "if it
-	 * still covers a letter or two, it doesn't matter"). It sits on the face
-	 * rather than the card so it stays on the picture when an opened card
-	 * spreads across the row, and it ignores the pointer so the corner still
-	 * opens the card. Its words are real text, read after the title.
+	 * A `sticker` snippet lands on the screenshot's top-right corner (see
+	 * QualitySticker). It sits on the face rather than the card so it stays on
+	 * the picture when an opened card spreads across the row.
 	 *
-	 * Its tone says which way the verdict goes. Praise is the banger's orange;
-	 * a shrug ("Fine I Guess?", the default since 1 Jan 2027) is a small yellow
-	 * label like a supermarket's reduced sticker, kept small because most toys
-	 * wear it; scorn (the toybox's "Proper Stinker", Jason, 15 Dec 2026) is a bilious
-	 * green with stink lines rising off it, so they can never be confused
-	 * at a glance.
-	 *
-	 * A verdict can come in a better grade (the toybox's "One Shot", Jason, 1
-	 * Jan 2027): the same sticker cut jagged and in red, with the grade on a dark
-	 * band. It replaces the round sticker rather than joining it, because a
-	 * toy can't earn the grade without the verdict. A phone's compact row has
-	 * no room for both sets of words, so it takes one short name for the pair.
-	 *
-	 * Tape (the toybox's "Director's Cut", Jason, 21 Dec 2026) is a strip of
-	 * masking tape across the screenshot's top-left corner, for a toy Jason
-	 * has reworked himself. It is a fact about the toy rather than a verdict,
-	 * so it sits on the opposite corner and can share a card with a sticker.
-	 * Its tilt and reach are hashed from the id like the sticker's.
+	 * `wear` is how much handling the card has had, which the toybox uses for
+	 * how much work a toy took (Jason, 1 Jan 2027): shrink-wrapped and
+	 * untouched, creased with a folded corner, or ragged and tea-stained with
+	 * its label handwritten on tape. The look is all in card-wear.css. Its
+	 * words are always there to be read: on the tape, or for a screen reader
+	 * where the card only shows it. Opening a wrapped card takes the film off.
 	 */
 	import '@fontsource/permanent-marker/latin-400.css';
+	import '$lib/styles/card-wear.css';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { slideDuration } from '$lib/gallery/motion.js';
 	import CardActions from '$lib/components/gallery/CardActions.svelte';
 	import Credits from '$lib/components/gallery/Credits.svelte';
+	import { seededPick } from '$lib/gallery/seeded-pick.js';
 	import type { CardAction } from '$lib/gallery/card-action.js';
 	import type { Strapline } from '$lib/gallery/strapline.js';
 
@@ -88,9 +72,9 @@
 		height: number;
 	}
 
-	interface StickerGrade {
-		band: string;
-		short: string;
+	interface Wear {
+		look: 'wrapped' | 'handled' | 'tattered';
+		label: string;
 	}
 
 	interface Props {
@@ -112,16 +96,10 @@
 		action?: CardAction;
 		/** Other people's GitHub logins, credited on the closed face. */
 		collaborators?: string[];
-		/** Words on a sticker across the face's top-right corner, e.g. "Certified Banger". */
-		cornerSticker?: string;
-		/** Which way the sticker's verdict goes: praise (the default), a shrug or scorn. */
-		cornerStickerTone?: 'praise' | 'shrug' | 'scorn';
-		quality?: 'banger' | 'respectable' | 'slop' | 'squib' | 'stinker';
-		wear?: 'wrapped' | 'handled' | 'tattered';
-		/** A better grade of the same verdict: its words on the sticker's band, and the pair's name on a compact row. */
-		cornerStickerGrade?: StickerGrade;
-		/** Words on a strip of tape across the face's top-left corner, e.g. "Director's Cut". */
-		tape?: string;
+		/** A sticker for the picture's top-right corner. */
+		sticker?: Snippet;
+		/** How handled the card looks, and the words for it. */
+		wear?: Wear;
 		/** On a phone, show the closed card as a compact row. */
 		row?: boolean;
 		/** Everything the open card adds. */
@@ -139,12 +117,8 @@
 		chips,
 		action,
 		collaborators = [],
-		cornerSticker,
-		cornerStickerTone = 'praise',
-		quality,
+		sticker,
 		wear,
-		cornerStickerGrade,
-		tape,
 		row = false,
 		detail
 	}: Props = $props();
@@ -161,35 +135,6 @@
 	}
 	const detailId = $derived(`${id}-detail`);
 
-	/**
-	 * How carelessly this card's sticker went on: a turn, an offset from the
-	 * corner, which edge is peeling and how scuffed it is. Seeded by the id
-	 * (FNV-1a), so the same card gets the same sticker on every build.
-	 */
-	function seededPick(seed: string): (shift: number) => number {
-		let hash = 2166136261;
-		for (let index = 0; index < seed.length; index++) {
-			hash ^= seed.charCodeAt(index);
-			hash = Math.imul(hash, 16777619);
-		}
-		return (shift) => ((hash >>> shift) & 0xff) / 255;
-	}
-	function stickerStyle(seed: string): string {
-		const pick = seededPick(seed);
-		const turn = Math.round(-26 + pick(0) * 40);
-		const top = (0.35 + pick(8) * 1.1).toFixed(2);
-		const right = (0.35 + pick(16) * 1.3).toFixed(2);
-		const peel = Math.round(pick(24) * 360);
-		const wear = (0.25 + pick(4) * 0.5).toFixed(2);
-		return `--sticker-turn: ${turn}deg; --sticker-top: ${top}rem; --sticker-right: ${right}rem; --sticker-peel: ${peel}deg; --sticker-wear: ${wear};`;
-	}
-	/** The graded sticker's jagged outline, as points in a 100 by 100 box. */
-	const BURST_SPIKES = 18;
-	const burstPoints = Array.from({ length: BURST_SPIKES * 2 }, (_, index) => {
-		const radius = index % 2 === 0 ? 49 : 43;
-		const angle = (Math.PI * index) / BURST_SPIKES;
-		return `${(50 + radius * Math.cos(angle)).toFixed(1)},${(50 + radius * Math.sin(angle)).toFixed(1)}`;
-	}).join(' ');
 	/** How the tape went on: a slight tilt and how far down the corner it sits. */
 	function tapeStyle(seed: string): string {
 		const pick = seededPick(`${seed}:tape`);
@@ -217,28 +162,13 @@
 <li
 	class="gcard sticker"
 	class:gcard--open={open}
-	data-wear={wear}
+	data-wear={wear?.look}
 	class:gcard--row={row && !open}
 	{id}
 	bind:this={card}
 >
-	<svg class="gcard__filters" aria-hidden="true" width="0" height="0"
-		><filter id="tatter" x="-5%" y="-5%" width="110%" height="110%"
-			><feTurbulence
-				type="fractalNoise"
-				baseFrequency="0.045"
-				numOctaves="3"
-				seed="7"
-			/><feDisplacementMap
-				in="SourceGraphic"
-				scale="11"
-				xChannelSelector="R"
-				yChannelSelector="G"
-			/></filter
-		></svg
-	>
 	<div class="gcard__face">
-		{#if wear && wear !== 'wrapped'}<span class="gcard__dent" aria-hidden="true"></span>{/if}
+		{#if wear?.look === 'handled'}<span class="gcard__dent" aria-hidden="true"></span>{/if}
 		{#if image}
 			<img
 				class="gcard__shot sticker__shot"
@@ -265,61 +195,14 @@
 					onclick={toggle}>{title}</button
 				>
 			</svelte:element>
-			{#if quality}
-				<p class="gcard__corner q" data-q={quality} style={stickerStyle(id)}>
-					<svg viewBox="0 0 100 100" aria-hidden="true" class="q__shape">
-						{#if quality === 'banger'}<polygon points={burstPoints} />
-						{:else if quality === 'respectable'}<circle cx="50" cy="50" r="46" /><circle
-								cx="50"
-								cy="50"
-								r="42"
-								class="q__ring"
-							/>
-						{:else if quality === 'squib'}<path
-								d="M50 5C76 5 95 22 95 46c0 13-4 20-7 26-2 5 0 12-5 12s-4-8-8-8-3 20-9 20-5-14-10-14-5 6-9 6-3-6-8-7C18 77 5 66 5 46 5 22 24 5 50 5Z"
-							/>
-						{:else if quality === 'stinker'}<path
-								d="M51 5c17-2 30 6 38 19 9 14 7 28 3 43-5 18-19 28-38 29-18 1-33-5-42-20C3 61 3 46 9 31 16 14 32 6 51 5Z"
-							/>{/if}
-					</svg>
-					{#if quality === 'stinker'}<svg
-							class="gcard__fumes"
-							viewBox="0 0 36 24"
-							aria-hidden="true"
-							><path
-								d="M6 22c-3-3 3-5 0-8s3-5 0-8M18 22c-3-3 3-5 0-8s3-5 0-8s3-4 1-6M30 22c-3-3 3-5 0-8s3-5 0-8"
-							/></svg
-						>{/if}
-					{cornerSticker}
-				</p>
-			{:else if cornerSticker}
+			{@render sticker?.()}
+			{#if wear}
 				<p
-					class="gcard__corner corner-sticker"
-					data-tone={cornerStickerTone}
-					data-graded={cornerStickerGrade ? '' : undefined}
-					style={stickerStyle(id)}
+					class={wear.look === 'tattered' ? 'gcard__tape corner-tape' : 'gcard__wear-label'}
+					style={wear.look === 'tattered' ? tapeStyle(id) : undefined}
 				>
-					{#if cornerStickerTone === 'scorn'}<svg
-							class="gcard__fumes"
-							viewBox="0 0 36 24"
-							aria-hidden="true"
-							focusable="false"
-							><path
-								d="M6 22c-3-3 3-5 0-8s3-5 0-8M18 22c-3-3 3-5 0-8s3-5 0-8s3-4 1-6M30 22c-3-3 3-5 0-8s3-5 0-8"
-							/></svg
-						>{/if}{#if cornerStickerGrade}<svg
-							class="gcard__burst"
-							viewBox="0 0 100 100"
-							aria-hidden="true"
-							focusable="false"><polygon points={burstPoints} /></svg
-						><span class="gcard__verdict">{cornerSticker}</span>
-						<span class="gcard__band">{cornerStickerGrade.band}</span><span class="gcard__short"
-							>{cornerStickerGrade.short}</span
-						>{:else}{cornerSticker}{/if}
+					{wear.label}
 				</p>
-			{/if}
-			{#if tape}
-				<p class="gcard__tape corner-tape" style={tapeStyle(id)}>{tape}</p>
 			{/if}
 			{#if strapline}
 				{#if typeof strapline === 'string'}
@@ -380,36 +263,6 @@
 		overflow: hidden;
 	}
 
-	/* A round sticker on the screenshot's top-right corner, put on in a hurry:
-	   the turn, the offset, the peeling edge and the scuffing come from
-	   stickerStyle(), so no two cards wear it the same way. Colours come from
-	   the room's look (.corner-sticker in aesthetics.css). */
-	.gcard__corner {
-		position: absolute;
-		top: var(--sticker-top, 0.75rem);
-		right: var(--sticker-right, 0.75rem);
-		z-index: 1;
-		display: grid;
-		place-items: center;
-		width: 5.75rem;
-		aspect-ratio: 1;
-		margin: 0;
-		padding: var(--space-2);
-		border-radius: 50%;
-		transform: rotate(var(--sticker-turn, -12deg));
-		pointer-events: none;
-		text-align: center;
-		font-family: var(--font-display);
-		font-size: var(--text-xs);
-		font-weight: 800;
-		line-height: 1.05;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--color-accent-text);
-		background-color: var(--color-accent-bg);
-		border: 2px solid var(--color-border-strong);
-	}
-
 	/* A strip of masking tape over the screenshot's top-left corner, its left
 	   end running off the face (which clips it) and its right end torn.
 	   Colours come from the room's look (.corner-tape in aesthetics.css). */
@@ -417,18 +270,17 @@
 		position: absolute;
 		top: var(--tape-top, 0.75rem);
 		left: -0.75rem;
-		z-index: 1;
+		z-index: 2;
 		margin: 0;
 		padding: 0.3rem 1.1rem 0.3rem 1.4rem;
 		transform: rotate(var(--tape-turn, -5deg));
 		transform-origin: left center;
 		pointer-events: none;
-		font-family: var(--font-display);
-		font-size: var(--text-xs);
-		font-weight: 800;
+		font-family: 'Permanent Marker', cursive;
+		font-size: 1rem;
+		font-weight: 400;
 		line-height: 1.1;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		letter-spacing: 0.01em;
 		white-space: nowrap;
 		color: var(--color-text);
 		background-color: var(--color-surface-sunken);
@@ -445,405 +297,18 @@
 		);
 	}
 
-	/* Scuffs: pale patches where it has been rubbed, stronger on some copies. */
-	/* Scorn: a lumpier sticker, as if it has been sat on, with stink lines
-	   rising over the words. The lines sit inside the sticker because the
-	   face clips anything past its edge. */
-	.gcard__corner[data-tone='scorn'] {
-		align-content: center;
-		gap: 0.1rem;
-		border-radius: 47% 53% 44% 56% / 55% 46% 54% 45%;
-	}
-	/* A shrug: a small oblong label, the size of the verdict it carries. */
-	.gcard__corner[data-tone='shrug'] {
-		width: auto;
-		aspect-ratio: auto;
-		max-width: 5.25rem;
-		padding: 0.4rem 0.7rem;
-		border-radius: 0.3rem;
-		font-size: var(--text-sm);
-		letter-spacing: 0.02em;
-		text-transform: none;
-	}
-	.gcard__corner[data-tone='shrug']::before {
-		background: radial-gradient(
-			circle at 82% 30%,
-			rgb(255 255 255 / 0.9) 0 0.1rem,
-			transparent 0.35rem
-		);
-	}
-	/* One corner lifting, in place of the round stickers' peeling rim. */
-	.gcard__corner[data-tone='shrug']::after {
-		inset: auto -3px -3px auto;
-		width: 0.8rem;
-		height: 0.8rem;
-		border-radius: 0.5rem 0 0 0;
-		background: linear-gradient(135deg, rgb(250 248 240) 50%, transparent 50%);
-		mask: none;
-	}
-	.gcard__fumes {
-		width: 1.6rem;
-		height: auto;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2.2;
-		stroke-linecap: round;
-		opacity: 0.8;
-	}
-	.gcard__corner::before {
-		content: '';
+	/* How handled the card is, for anyone who can't see it. */
+	.gcard__wear-label {
 		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		background:
-			radial-gradient(circle at 28% 72%, rgb(255 255 255 / 0.9) 0 0.18rem, transparent 0.5rem),
-			radial-gradient(circle at 70% 24%, rgb(255 255 255 / 0.8) 0 0.1rem, transparent 0.35rem),
-			radial-gradient(circle at 62% 80%, rgb(255 255 255 / 0.7) 0 0.08rem, transparent 0.3rem);
-		opacity: var(--sticker-wear, 0.4);
-	}
-
-	/* The peeling edge: one stretch of the rim lifted off the picture, showing
-	   the sticker's pale backing. A wedge of the circle, masked to the rim. */
-	.gcard__corner::after {
-		content: '';
-		position: absolute;
-		inset: -2px;
-		border-radius: inherit;
-		background: conic-gradient(
-			from var(--sticker-peel, 40deg),
-			rgb(250 248 240) 0 38deg,
-			transparent 38deg
-		);
-		mask: radial-gradient(circle closest-side, transparent 80%, #000 81%);
-		filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
-	}
-
-	/* The better grade: the circle gives way to a jagged outline drawn behind
-	   the words, a touch bigger to fit the band. No scuffs or peeling edge,
-	   which are both cut to a circle. */
-	.gcard__corner[data-graded] {
-		width: 6.9rem;
-		align-content: center;
-		gap: 0.3rem;
-		isolation: isolate;
-	}
-	.gcard__corner[data-graded]::before,
-	.gcard__corner[data-graded]::after {
-		content: none;
-	}
-	.gcard__burst {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-		fill: var(--color-accent-bg);
-		stroke: var(--color-border-strong);
-		stroke-width: 2.6;
-		stroke-linejoin: round;
-	}
-	.gcard__band {
-		padding: 0.2rem 0.5rem;
-		border-radius: 2px;
-		color: var(--color-accent-bg);
-		background-color: var(--color-accent-text);
-	}
-	.gcard__short {
-		display: none;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	/* 16:10 in-play captures; the ratio and width/height attributes reserve
 	   the box so the grid does not jump as they load. */
-	.gcard__filters {
-		position: absolute;
-	}
-	.gcard__corner.q.q.q {
-		width: 6.1rem;
-		align-content: center;
-		gap: 0.1rem;
-		isolation: isolate;
-		color: var(--q-ink);
-		background: none;
-		border: 0;
-		box-shadow: none;
-		filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.45));
-	}
-	.q.q::before,
-	.q.q::after {
-		content: none;
-	}
-	.q__shape {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-		fill: var(--q);
-		stroke: var(--gallery-ink);
-		stroke-width: 3;
-		stroke-linejoin: round;
-	}
-	.q__ring {
-		fill: none;
-		stroke: var(--q-ink);
-		stroke-width: 1.5;
-		stroke-dasharray: 3 3;
-	}
-	.q[data-q='banger'] {
-		--q: var(--color-blue-4);
-		--q-ink: var(--color-blue-1);
-	}
-	.q.q.q[data-q='banger'] {
-		width: 6.7rem;
-	}
-	.q[data-q='respectable'] {
-		--q: color-mix(in oklab, var(--color-green-2) 45%, var(--color-green-3));
-		--q-ink: var(--color-green-6);
-		font-size: 0.6875rem;
-		letter-spacing: -0.01em;
-	}
-	.q.q.q[data-q='respectable'] {
-		width: 6.6rem;
-	}
-	.q[data-q='slop'] {
-		--q: var(--gallery-sun);
-		--q-ink: var(--gallery-on-sun);
-	}
-	.gcard__corner.q.q.q[data-q='slop'] {
-		width: 6.2rem;
-		aspect-ratio: auto;
-		padding: 0.45rem 0.5rem;
-		font-size: var(--text-sm);
-		letter-spacing: 0.01em;
-		text-transform: none;
-		background: var(--gallery-sun);
-		border: 3px solid var(--gallery-ink);
-		border-radius: 0.3rem;
-	}
-	.q[data-q='slop'] .q__shape {
-		display: none;
-	}
-	.q[data-q='squib'] {
-		--q: color-mix(in oklab, var(--color-orange-3) 62%, var(--color-yellow-2));
-		--q-ink: var(--color-orange-6);
-		padding-bottom: 1rem;
-	}
-	.q[data-q='stinker'] {
-		--q: var(--color-red-4);
-		--q-ink: var(--color-red-1);
-	}
-
-	/* ---- wear ---- */
-	.gcard__wear {
-		position: absolute;
-		inset: 0;
-		z-index: 2;
-		pointer-events: none;
-		border-radius: inherit;
-	}
-	/* Shrink wrap: film stretched over the card, heat-sealed past its edges. */
-	[data-wear='wrapped'].gcard.gcard {
-		overflow: visible;
-	}
-	[data-wear='wrapped'] .gcard__face {
-		border-radius: calc(var(--gallery-card-radius) - 3px);
-	}
-	[data-wear='wrapped'] > .gcard__wear {
-		inset: -9px;
-		border-radius: 0.5rem;
-		border: 1px solid rgb(255 255 255 / 0.75);
-		box-shadow:
-			0 0 0 1px rgb(60 70 110 / 0.35),
-			inset 0 0 10px rgb(255 255 255 / 0.55);
-		background:
-			linear-gradient(
-				116deg,
-				transparent 12%,
-				rgb(255 255 255 / 0.5) 12.3%,
-				rgb(255 255 255 / 0.12) 19%,
-				transparent 19.3%,
-				transparent 22%,
-				rgb(255 255 255 / 0.4) 22.2%,
-				rgb(255 255 255 / 0.2) 24%,
-				transparent 24.2%,
-				transparent 74%,
-				rgb(255 255 255 / 0.32) 74.2%,
-				rgb(255 255 255 / 0.05) 84%,
-				transparent 84.2%
-			),
-			repeating-linear-gradient(90deg, rgb(120 130 170 / 0.5) 0 2px, rgb(255 255 255 / 0.6) 2px 5px)
-				top / 100% 8px no-repeat,
-			repeating-linear-gradient(90deg, rgb(120 130 170 / 0.5) 0 2px, rgb(255 255 255 / 0.6) 2px 5px)
-				bottom / 100% 8px no-repeat;
-	}
-	/* Damage to the paper sits under the words; damage to the picture, over it. */
-	[data-wear='handled'] > .gcard__wear,
-	[data-wear='tattered'] > .gcard__wear {
-		z-index: -1;
-	}
-	.gcard__dent {
-		position: absolute;
-		inset: 0 0 auto;
-		z-index: 1;
-		aspect-ratio: 16 / 10;
-		pointer-events: none;
-	}
-
-	.gcard__corner.q.q.q,
-	.gcard__tape {
-		z-index: 2;
-	}
-	[data-wear='handled'] .gcard__dent {
-		background:
-			linear-gradient(
-				38deg,
-				transparent 15.4%,
-				rgb(0 0 0 / 0.35) 15.7%,
-				rgb(255 255 255 / 0.85) 16.1%,
-				transparent 16.7%
-			),
-			radial-gradient(ellipse 2.4rem 0.35rem at 34% 0, rgb(255 255 255 / 0.9), transparent),
-			radial-gradient(ellipse 0.35rem 1.6rem at 0 46%, rgb(255 255 255 / 0.9), transparent);
-	}
-	[data-wear='tattered'] .gcard__dent {
-		background:
-			linear-gradient(
-				164deg,
-				transparent 62.4%,
-				rgb(0 0 0 / 0.4) 62.7%,
-				rgb(255 255 255 / 0.85) 63.2%,
-				transparent 64%
-			),
-			linear-gradient(
-				66deg,
-				transparent 47.4%,
-				rgb(0 0 0 / 0.4) 47.7%,
-				rgb(255 255 255 / 0.8) 48.1%,
-				transparent 48.8%
-			),
-			radial-gradient(circle at 50.5% 60%, rgb(255 255 255 / 0.75) 0 0.14rem, transparent 0.4rem),
-			radial-gradient(ellipse 0.4rem 2rem at 0 70%, rgb(255 255 255 / 0.85), transparent),
-			radial-gradient(ellipse 2.5rem 0.4rem at 60% 0, rgb(255 255 255 / 0.85), transparent);
-	}
-	/* Handled: a folded-over corner, one crease and rubbed edges. */
-	[data-wear='handled'] > .gcard__wear {
-		background:
-			linear-gradient(
-				24deg,
-				transparent 21.6%,
-				var(--crease-dark) 21.8%,
-				var(--crease-light) 22.1%,
-				transparent 22.5%
-			),
-			radial-gradient(ellipse 1.6rem 0.3rem at 32% 0, var(--scuff), transparent),
-			radial-gradient(ellipse 0.3rem 2rem at 100% 62%, var(--scuff), transparent),
-			radial-gradient(ellipse 0.3rem 1.4rem at 0 40%, var(--scuff), transparent);
-	}
-	[data-wear='handled'] > .gcard__wear::after {
-		content: '';
-		position: absolute;
-		right: -3px;
-		bottom: -3px;
-		width: 2rem;
-		height: 2rem;
-		background: linear-gradient(
-			135deg,
-			var(--gallery-ink) 0 3px,
-			var(--dog-ear) 3px 50%,
-			var(--gallery-ink) 50% calc(50% + 3px),
-			var(--sticker-pop) calc(50% + 3px)
-		);
-	}
-	.gcard {
-		position: relative;
-		isolation: isolate;
-		--crease-dark: light-dark(rgb(40 30 60 / 0.3), rgb(0 0 0 / 0.55));
-		--crease-light: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.3));
-		--scuff: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.5));
-		--dog-ear: light-dark(#e9e2cf, #4a5185);
-	}
-	@media (max-width: 46.49rem) {
-		.gcard--row .gcard__dent {
-			inset: 0 auto 0 0;
-			width: var(--row-shot);
-			aspect-ratio: auto;
-		}
-		.gcard--row[data-wear='wrapped'] > .gcard__wear {
-			inset: -6px;
-		}
-	} /* Tattered: torn edges, a missing corner, creases and a tea ring. */
-	[data-wear='tattered'].gcard.gcard.gcard {
-		overflow: visible;
-		background: none;
-		border-color: transparent;
-		box-shadow: none;
-		filter: drop-shadow(7px 7px 0 var(--sticker-pop));
-		isolation: isolate;
-	}
-	[data-wear='tattered']::before,
-	[data-wear='tattered']::after {
-		content: '';
-		position: absolute;
-		inset: -3px;
-		border-radius: 0.9rem 1.5rem 0.4rem 1.2rem;
-		filter: url(#tatter);
-		pointer-events: none;
-	}
-	[data-wear='tattered']::before {
-		z-index: -1;
-		background: var(--gallery-paper);
-	}
-	[data-wear='tattered']::after {
-		z-index: 3;
-		border: 4px solid var(--gallery-ink);
-	}
-	[data-wear='tattered'] .gcard__face {
-		border-radius: 0.9rem 1.5rem 0 0;
-		overflow: hidden;
-	}
-	[data-wear='tattered'] > .gcard__wear {
-		background:
-			radial-gradient(
-				circle at 74% 84%,
-				transparent 2.55rem,
-				var(--tea) 2.65rem 2.8rem,
-				var(--tea-faint) 2.85rem 2.95rem,
-				transparent 3rem
-			),
-			linear-gradient(
-				164deg,
-				transparent 37.6%,
-				var(--crease-dark) 37.8%,
-				var(--crease-light) 38.2%,
-				transparent 38.7%
-			),
-			linear-gradient(
-				71deg,
-				transparent 57.7%,
-				var(--crease-dark) 57.9%,
-				var(--crease-light) 58.3%,
-				transparent 58.8%
-			),
-			linear-gradient(
-				24deg,
-				transparent 14.6%,
-				var(--crease-dark) 14.8%,
-				var(--crease-light) 15.1%,
-				transparent 15.5%
-			);
-		--tea: light-dark(rgb(140 84 20 / 0.36), rgb(222 170 100 / 0.3));
-		--tea-faint: light-dark(rgb(140 84 20 / 0.16), rgb(222 170 100 / 0.14));
-	}
-	.gcard__tape.gcard__tape.gcard__tape {
-		font-family: 'Permanent Marker', cursive;
-		font-size: 1rem;
-		font-weight: 400;
-		letter-spacing: 0.01em;
-		text-transform: none;
-	}
-
 	.gcard__shot {
 		display: block;
 		width: 100%;
@@ -1114,11 +579,10 @@
 		}
 
 		/* Read after the title, shown after the strapline. */
-		.gcard--row :is(.gcard__corner, .gcard__tape) {
+		.gcard--row .gcard__tape {
 			order: 1;
 		}
 
-		.gcard--row.sticker .gcard__corner.gcard__corner.gcard__corner,
 		.gcard--row.sticker .gcard__tape.gcard__tape.gcard__tape {
 			position: static;
 			display: block;
@@ -1130,41 +594,12 @@
 			clip-path: none;
 			filter: none;
 			border: 1.5px solid var(--color-border-strong);
-			border-radius: var(--radius-full);
+			border-radius: 2px;
 			box-shadow: none;
 			font-size: 0.6875rem;
 			line-height: 1.4;
 			letter-spacing: 0;
 			text-transform: none;
-		}
-
-		.gcard--row.sticker .gcard__corner.gcard__corner.gcard__corner[data-graded] {
-			color: var(--row-sticker, var(--color-accent-bg));
-			background: var(--row-sticker-bg, var(--color-accent-text));
-		}
-
-		.gcard--row.sticker .gcard__corner.q.q.q.q {
-			width: auto;
-			background: var(--q);
-		}
-		.gcard--row .q__shape {
-			display: none;
-		}
-		.gcard--row.sticker .gcard__tape.gcard__tape.gcard__tape {
-			border-radius: 2px;
-		}
-
-		.gcard--row .gcard__corner::before,
-		.gcard--row .gcard__corner::after {
-			content: none;
-		}
-
-		.gcard--row :is(.gcard__fumes, .gcard__burst, .gcard__verdict, .gcard__band) {
-			display: none;
-		}
-
-		.gcard--row .gcard__short {
-			display: inline;
 		}
 
 		/* Each chip flows on from the sticker labels rather than starting a line. */

@@ -9,16 +9,13 @@ import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 import {
-	BANGER_LABEL,
 	NO_DATE,
-	ONE_SHOT_LABEL,
-	REWORKED_LABEL,
-	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_ITERATIONS,
 	TOY_PROMPTS,
+	TOY_QUALITIES,
 	TOY_THEMES,
 	TOY_WHENS,
-	FINE_LABEL,
 	currentToySlug,
 	describeWhen,
 	getToysInDisplayOrder,
@@ -29,8 +26,8 @@ import {
 	promptToys,
 	promptVersionAt,
 	toyImagePath,
-	toyStickers,
-	type Toy
+	type Toy,
+	type ToyQuality
 } from './toybox.js';
 import { promptTextLoader } from './toybox-prompt-texts.js';
 
@@ -85,53 +82,16 @@ describe('toybox.json schema conformance', () => {
 		expect(new Set(former).size).toBe(former.length);
 	});
 
-	it('banger, oneShot, stinker and reworked are each either absent or exactly true', () => {
+	it('lists the same verdicts and work levels, in the same order, as the schema', () => {
+		expect(toySchema.properties.quality.enum).toEqual([...TOY_QUALITIES]);
+		expect(toySchema.properties.iterations.enum).toEqual([...TOY_ITERATIONS]);
+	});
+
+	it('every toy has one verdict and one work level from those lists', () => {
 		for (const toy of toys) {
-			if ('banger' in toy) expect(toy.banger, String(toy.slug)).toBe(true);
-			if ('oneShot' in toy) expect(toy.oneShot, String(toy.slug)).toBe(true);
-			if ('stinker' in toy) expect(toy.stinker, String(toy.slug)).toBe(true);
-			if ('reworked' in toy) expect(toy.reworked, String(toy.slug)).toBe(true);
+			expect(TOY_QUALITIES, String(toy.slug)).toContain(toy.quality);
+			expect(TOY_ITERATIONS, String(toy.slug)).toContain(toy.iterations);
 		}
-	});
-
-	it("the schema lets a Director's Cut sit alongside either verdict", () => {
-		expect(toySchema.properties.reworked).toMatchObject({ const: true });
-		expect(toySchema.not.required).not.toContain('reworked');
-	});
-
-	it('a one-shot is always a banger and never reworked', () => {
-		for (const toy of toys.filter((each) => 'oneShot' in each)) {
-			expect(toy.banger, String(toy.slug)).toBe(true);
-			expect('reworked' in toy, String(toy.slug)).toBe(false);
-		}
-		expect(toySchema.dependencies.oneShot).toEqual({
-			required: ['banger'],
-			not: { required: ['reworked'] }
-		});
-	});
-
-	it('a one-shot answers to both banger filters', () => {
-		const oneShot = { banger: true, oneShot: true } as Toy;
-		expect(toyStickers(oneShot)).toEqual([BANGER_LABEL, ONE_SHOT_LABEL]);
-	});
-
-	it('every toy wears exactly one verdict, Fine when Jason has given no other', () => {
-		const verdicts = [BANGER_LABEL, FINE_LABEL, STINKER_LABEL];
-		for (const toy of getToysInDisplayOrder()) {
-			const worn = toyStickers(toy).filter((label) => verdicts.includes(label));
-			expect(worn, toy.slug).toHaveLength(1);
-			expect(worn[0] === FINE_LABEL, toy.slug).toBe(!toy.banger && !toy.stinker);
-		}
-		expect(toyStickers({ reworked: true } as Toy)).toEqual([FINE_LABEL, REWORKED_LABEL]);
-	});
-
-	it('no toy is both a Certified Banger and a Proper Stinker', () => {
-		const both = toys.filter((toy) => 'banger' in toy && 'stinker' in toy).map((toy) => toy.slug);
-		expect(both).toEqual([]);
-	});
-
-	it('the schema itself forbids a toy carrying both marks', () => {
-		expect(toySchema.not).toEqual({ required: ['banger', 'stinker'] });
 	});
 
 	it("titles drop the artifact's 'Toybox · ' prefix", () => {
@@ -240,7 +200,7 @@ describe('toybox.json schema conformance', () => {
 	it('title-cases every tag and heading, with ampersands for "and"', () => {
 		const small = ['to', 'of', 'the', 'a', 'in'];
 		const headings = TOY_SUBJECTS.map(({ label }) => label);
-		const stickers = [BANGER_LABEL, ONE_SHOT_LABEL, STINKER_LABEL, REWORKED_LABEL, FINE_LABEL];
+		const stickers = [...TOY_QUALITIES, ...TOY_ITERATIONS];
 		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, headings, stickers];
 		for (const tag of lists.flat()) {
 			expect(tag).not.toMatch(/\band\b/i);
@@ -394,49 +354,39 @@ describe('currentToySlug', () => {
 });
 
 describe('getToysInDisplayOrder', () => {
-	const toy = (slug: string, date: string, mark?: 'banger' | 'stinker' | 'reworked'): Toy =>
-		({ slug, date, ...(mark ? { [mark]: true } : {}) }) as Toy;
+	const toy = (
+		slug: string,
+		date: string,
+		quality: ToyQuality = 'Not Bad For Slop',
+		iterations: Toy['iterations'] = 'One Shot'
+	): Toy => ({ slug, date, quality, iterations }) as Toy;
 
 	it('shows every toy once', () => {
 		expect(getToysInDisplayOrder()).toHaveLength(toys.length);
 		expect(new Set(getToysInDisplayOrder().map((t) => t.slug)).size).toBe(toys.length);
 	});
 
-	it('puts every Certified Banger before every other toy', () => {
-		const ordered = getToysInDisplayOrder();
-		const firstPlain = ordered.findIndex((t) => !t.banger);
-		expect(ordered.slice(firstPlain).some((t) => t.banger)).toBe(false);
+	it('runs from the best sticker to the worst', () => {
+		const ranks = getToysInDisplayOrder().map((t) => TOY_QUALITIES.indexOf(t.quality));
+		expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
 	});
 
-	it('puts every Proper Stinker after every other toy', () => {
-		const ordered = getToysInDisplayOrder();
-		const firstStinker = ordered.findIndex((t) => t.stinker);
-		if (firstStinker === -1) return;
-		expect(ordered.slice(firstStinker).every((t) => t.stinker)).toBe(true);
-	});
-
-	it("ignores the Director's Cut when sorting", () => {
-		const plain = [
-			toy('old', '2026-12-09'),
-			toy('mid', '2026-12-10', 'stinker'),
-			toy('new', '2026-12-11')
-		];
-		const recut = [
-			toy('old', '2026-12-09', 'reworked'),
-			{ ...toy('mid', '2026-12-10', 'stinker'), reworked: true },
-			toy('new', '2026-12-11')
-		];
-		const slugs = (list: Toy[]): string[] => getToysInDisplayOrder(list).map((t) => t.slug);
-		expect(slugs(recut)).toEqual(slugs(plain));
+	it('ignores how much work a toy took when sorting', () => {
+		const ordered = getToysInDisplayOrder([
+			toy('old', '2026-12-09', 'Respectable', "Director's Cut"),
+			toy('new', '2026-12-11', 'Respectable', 'One Shot'),
+			toy('mid', '2026-12-10', 'Respectable', 'Some Meddling')
+		]);
+		expect(ordered.map((t) => t.slug)).toEqual(['new', 'mid', 'old']);
 	});
 
 	it('orders each group newest first, by day', () => {
 		const ordered = getToysInDisplayOrder([
-			toy('old-stinker', '2026-12-08', 'stinker'),
-			toy('old-banger', '2026-12-09', 'banger'),
+			toy('old-stinker', '2026-12-08', 'Proper Stinker'),
+			toy('old-banger', '2026-12-09', 'Certified Banger'),
 			toy('old', '2026-12-09'),
-			toy('new-stinker', '2026-12-13', 'stinker'),
-			toy('new-banger', '2026-12-11', 'banger'),
+			toy('new-stinker', '2026-12-13', 'Proper Stinker'),
+			toy('new-banger', '2026-12-11', 'Certified Banger'),
 			toy('new', '2026-12-12')
 		]);
 		expect(ordered.map((t) => t.slug)).toEqual([
@@ -451,9 +401,9 @@ describe('getToysInDisplayOrder', () => {
 
 	it('can ignore the stickers and go purely by date', () => {
 		const ordered = getToysNewestFirst([
-			toy('old', '2026-12-08', 'banger'),
+			toy('old', '2026-12-08', 'Certified Banger'),
 			toy('mid', '2026-12-09'),
-			toy('new', '2026-12-10', 'stinker')
+			toy('new', '2026-12-10', 'Proper Stinker')
 		]);
 		expect(ordered.map((t) => t.slug)).toEqual(['new', 'mid', 'old']);
 	});

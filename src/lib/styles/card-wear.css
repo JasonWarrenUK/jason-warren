@@ -1,0 +1,250 @@
+/* How handled a GalleryCard looks: the look half of its `wear` prop. Three
+   states, from untouched to falling apart: wrapped, handled, tattered.
+
+   The card takes the damage and the picture doesn't (Jason, 1 Jan 2027, of
+   creases drawn across a toy's title screen). `.gcard__wear` lies under the
+   words and the picture, so a crease never runs through either; on a wrapped
+   card it is the film over everything. A handled picture only has its edges
+   rubbed (`.gcard__dent`), and a tattered card's is a separate print stuck on
+   inside the torn edge, held by the tape, so none of it is lost. The torn
+   edge is an SVG filter from TornEdgeFilter.svelte, drawn on two
+   pseudo-elements so that the text itself stays crisp.
+
+   Unscoped because it is long and only ever applies to cards that ask for it.
+   The repeated classes outrank the sticker shop's card rules (aesthetics.css)
+   and the card's own compact row. */
+
+.gcard[data-wear] {
+	position: relative;
+	isolation: isolate;
+	--crease-dark: light-dark(rgb(40 30 60 / 0.3), rgb(0 0 0 / 0.55));
+	--crease-light: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.3));
+	--scuff: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.5));
+}
+
+.gcard__wear {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	border-radius: inherit;
+}
+
+/* Shrink wrap: film stretched over the card, heat-sealed past its edges. */
+li.gcard.gcard.gcard.gcard[data-wear='wrapped']:not(.gcard--open) {
+	overflow: visible;
+}
+
+[data-wear='wrapped'] .gcard__face.gcard__face {
+	border-radius: calc(var(--gallery-card-radius) - 3px);
+}
+
+/* The film comes off when the card is opened. */
+.gcard--open[data-wear='wrapped'] > .gcard__wear {
+	display: none;
+}
+
+/* Play stays clear of the sheen. */
+[data-wear='wrapped'] .gcard__action.gcard__action {
+	z-index: 3;
+}
+
+[data-wear='wrapped'] > .gcard__wear {
+	inset: -9px;
+	border-radius: 0.5rem;
+	border: 1px solid rgb(255 255 255 / 0.75);
+	box-shadow:
+		0 0 0 1px rgb(60 70 110 / 0.35),
+		inset 0 0 10px rgb(255 255 255 / 0.55);
+	background:
+		linear-gradient(
+			116deg,
+			transparent 12%,
+			rgb(255 255 255 / 0.5) 12.3%,
+			rgb(255 255 255 / 0.12) 19%,
+			transparent 19.3%,
+			transparent 22%,
+			rgb(255 255 255 / 0.4) 22.2%,
+			rgb(255 255 255 / 0.2) 24%,
+			transparent 24.2%,
+			transparent 74%,
+			rgb(255 255 255 / 0.32) 74.2%,
+			rgb(255 255 255 / 0.05) 84%,
+			transparent 84.2%
+		),
+		repeating-linear-gradient(90deg, rgb(120 130 170 / 0.5) 0 2px, rgb(255 255 255 / 0.6) 2px 5px)
+			top / 100% 8px no-repeat,
+		repeating-linear-gradient(90deg, rgb(120 130 170 / 0.5) 0 2px, rgb(255 255 255 / 0.6) 2px 5px)
+			bottom / 100% 8px no-repeat;
+}
+
+/* Damage to the paper sits under the words; damage to the picture, over it. */
+[data-wear='handled'] > .gcard__wear,
+[data-wear='tattered'] > .gcard__wear {
+	z-index: -1;
+}
+
+.gcard__dent {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 1;
+	aspect-ratio: 16 / 10;
+	pointer-events: none;
+}
+
+[data-wear='handled'] .gcard__dent {
+	background:
+		radial-gradient(ellipse 2.4rem 0.35rem at 34% 0, rgb(255 255 255 / 0.9), transparent),
+		radial-gradient(ellipse 0.35rem 1.6rem at 0 46%, rgb(255 255 255 / 0.9), transparent),
+		radial-gradient(ellipse 0.3rem 1.2rem at 100% 78%, rgb(255 255 255 / 0.8), transparent);
+}
+
+/* Handled: a folded-over corner, one crease and rubbed edges. */
+[data-wear='handled'] > .gcard__wear {
+	background:
+		linear-gradient(
+			24deg,
+			transparent 21.6%,
+			var(--crease-dark) 21.8%,
+			var(--crease-light) 22.1%,
+			transparent 22.5%
+		),
+		radial-gradient(ellipse 1.6rem 0.3rem at 32% 0, var(--scuff), transparent),
+		radial-gradient(ellipse 0.3rem 2rem at 100% 62%, var(--scuff), transparent),
+		radial-gradient(ellipse 0.3rem 1.4rem at 0 40%, var(--scuff), transparent);
+}
+
+[data-wear='handled'] > .gcard__wear::after {
+	content: '';
+	position: absolute;
+	right: -3px;
+	bottom: -3px;
+	width: 2rem;
+	height: 2rem;
+	background: linear-gradient(
+		135deg,
+		var(--gallery-ink) 0 3px,
+		var(--gallery-card-back) 3px 50%,
+		var(--gallery-ink) 50% calc(50% + 3px),
+		var(--sticker-pop) calc(50% + 3px)
+	);
+}
+
+/* Tattered: torn edges, a missing corner, creases and a tea ring. */
+li.gcard.gcard.gcard.gcard[data-wear='tattered'] {
+	overflow: visible;
+	background: none;
+	border-color: transparent;
+	box-shadow: none;
+	filter: drop-shadow(7px 7px 0 var(--sticker-pop));
+}
+
+[data-wear='tattered']::before,
+[data-wear='tattered']::after {
+	content: '';
+	position: absolute;
+	inset: -3px;
+	border-radius: 0.9rem 1.5rem 0.4rem 1.2rem;
+	filter: url(#torn-edge);
+	pointer-events: none;
+}
+
+[data-wear='tattered']::before {
+	z-index: -1;
+	background: var(--gallery-paper);
+}
+
+[data-wear='tattered']::after {
+	z-index: 3;
+	border: 4px solid var(--gallery-ink);
+}
+
+[data-wear='tattered'] .gcard__face.gcard__face {
+	border-radius: 0.9rem 1.5rem 0 0;
+	overflow: hidden;
+}
+
+[data-wear='tattered'] > .gcard__wear {
+	background:
+		radial-gradient(
+			circle at 74% 84%,
+			transparent 2.55rem,
+			var(--tea) 2.65rem 2.8rem,
+			var(--tea-faint) 2.85rem 2.95rem,
+			transparent 3rem
+		),
+		linear-gradient(
+			164deg,
+			transparent 37.6%,
+			var(--crease-dark) 37.8%,
+			var(--crease-light) 38.2%,
+			transparent 38.7%
+		),
+		linear-gradient(
+			71deg,
+			transparent 57.7%,
+			var(--crease-dark) 57.9%,
+			var(--crease-light) 58.3%,
+			transparent 58.8%
+		),
+		linear-gradient(
+			24deg,
+			transparent 14.6%,
+			var(--crease-dark) 14.8%,
+			var(--crease-light) 15.1%,
+			transparent 15.5%
+		);
+	--tea: light-dark(rgb(140 84 20 / 0.36), rgb(222 170 100 / 0.3));
+	--tea-faint: light-dark(rgb(140 84 20 / 0.16), rgb(222 170 100 / 0.14));
+}
+
+/* The picture as a print stuck on the card, whole and a little crooked. */
+.gcard[data-wear='tattered'] .gcard__shot.sticker__shot.sticker__shot.sticker__shot {
+	width: calc(100% - 1.75rem);
+	margin: 0.875rem 0.875rem 0.25rem;
+	border: 0.3rem solid var(--gallery-print);
+	border-radius: 2px;
+	box-shadow:
+		0 0 0 1px rgb(0 0 0 / 0.25),
+		0 3px 5px rgb(0 0 0 / 0.35);
+	transform: rotate(calc(var(--sticker-tilt, -1deg) * -1.5));
+}
+
+/* Opened, the card is mostly prose, so the creases go and the tea ring moves
+   to the corner. */
+.gcard--open[data-wear] > .gcard__wear {
+	background: none;
+}
+
+.gcard--open[data-wear='tattered'] > .gcard__wear {
+	overflow: hidden;
+	background: radial-gradient(
+		circle at calc(100% - 0.75rem) calc(100% - 0.5rem),
+		transparent 2.55rem,
+		var(--tea) 2.65rem 2.8rem,
+		var(--tea-faint) 2.85rem 2.95rem,
+		transparent 3rem
+	);
+}
+
+/* On a phone's compact row the picture is a strip down the left. */
+@media (max-width: 46.49rem) {
+	.gcard--row > .gcard__face > .gcard__dent {
+		inset: 0 auto 0 0;
+		width: var(--row-shot);
+		aspect-ratio: auto;
+	}
+
+	.gcard--row[data-wear='wrapped'] > .gcard__wear {
+		inset: -6px;
+	}
+
+	.gcard.gcard--row[data-wear='tattered']
+		.gcard__shot.sticker__shot.sticker__shot.sticker__shot.sticker__shot {
+		inset: 0.625rem auto 0.625rem 0.5rem;
+		width: calc(var(--row-shot) - 0.625rem);
+		height: calc(100% - 1.25rem);
+		margin: 0;
+		border: 0.2rem solid var(--gallery-print);
+	}
+}

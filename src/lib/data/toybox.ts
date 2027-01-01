@@ -15,6 +15,23 @@ export const TOY_GENRES: readonly string[] = toyboxSchema.$defs.Genre.enum;
 export const TOY_THEMES: readonly string[] = toyboxSchema.$defs.Theme.enum;
 /** Year ranges, oldest first. */
 export const TOY_WHENS: readonly string[] = toyboxSchema.$defs.When.enum;
+/** Jason's verdicts, best first. The schema's list, repeated so the type can name them; a test keeps them equal. */
+export const TOY_QUALITIES = [
+	'Certified Banger',
+	'Respectable',
+	'Not Bad For Slop',
+	'Damp Squib',
+	'Proper Stinker'
+] as const;
+export type ToyQuality = (typeof TOY_QUALITIES)[number];
+/** How much work a toy took, least first. Kept equal to the schema's list like the verdicts. */
+export const TOY_ITERATIONS = ['One Shot', 'Some Meddling', "Director's Cut"] as const;
+export type ToyIterations = (typeof TOY_ITERATIONS)[number];
+/** What a toy wears until Jason has judged it (toybox:add fills these in). */
+export const UNJUDGED = {
+	quality: 'Not Bad For Slop',
+	iterations: 'One Shot'
+} as const satisfies Pick<Toy, 'quality' | 'iterations'>;
 /** For a toy tied to no time at all: a filter value, left off the card. */
 export const NO_DATE = 'No Date';
 
@@ -54,22 +71,10 @@ export interface Toy {
 	when: string[];
 	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
 	imageAlt?: string;
-	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
-	banger?: boolean;
-	/**
-	 * Jason's One Shot mark, for a banger that came out right first time. A
-	 * better grade of banger, so the schema refuses it without `banger`, or
-	 * alongside `reworked`.
-	 */
-	oneShot?: boolean;
-	/** Jason's Proper Stinker mark, for a toy that doesn't work great. Never alongside `banger`. */
-	stinker?: boolean;
-	/**
-	 * Jason's Director's Cut mark, for a toy he has reworked a lot himself.
-	 * Worn alongside a banger or stinker, never instead of one, and ignored
-	 * by the sort.
-	 */
-	reworked?: boolean;
+	/** How good it is, in Jason's judgement: its sticker, and its place in the sort. */
+	quality: ToyQuality;
+	/** How much work it took to get there: how worn its card looks. */
+	iterations: ToyIterations;
 }
 
 /** Every toy screenshot is a 1280x800 title-screen capture, so the card can reserve its space. */
@@ -81,7 +86,7 @@ export function toyImagePath(slug: string): string {
 	return `/gallery/toybox/${slug}.webp`;
 }
 
-const toys: Toy[] = toyboxManifest.toys;
+const toys = toyboxManifest.toys as Toy[];
 
 /** Every logged version of the nightly job's prompt, oldest first. */
 export const TOY_PROMPTS: readonly ToyPrompt[] = toyboxManifest.prompts;
@@ -129,47 +134,6 @@ export function promptVersionAt(
 	return prompts.findLast((prompt) => isOnOrAfter(date, prompt.date))?.version;
 }
 
-/** The chip, sticker and filter value for a flagged toy. */
-export const BANGER_LABEL = 'Certified Banger';
-export const ONE_SHOT_LABEL = 'One-Shot Banger';
-export const STINKER_LABEL = 'Proper Stinker';
-export const REWORKED_LABEL = "Director's Cut";
-/** The default verdict, for a toy Jason has given none of the others. Worked out, never stored. */
-export const FINE_LABEL = 'Fine I Guess?';
-
-/**
- * Which verdict sticker a toy wears: always exactly one, Fine unless Jason has
- * said otherwise (Jason, 1 Jan 2027). The Director's Cut is not a verdict, so
- * it is not one of these: read `toy.reworked` for it.
- */
-export function toySticker(toy: Toy): 'banger' | 'fine' | 'stinker' {
-	if (toy.banger) return 'banger';
-	if (toy.stinker) return 'stinker';
-	return 'fine';
-}
-
-/**
- * Every sticker filter value a toy answers to: its verdict, and its Director's
- * Cut when it has one. A one-shot is still a
- * banger, so it answers to both names.
- */
-export function toyStickers(toy: Toy): string[] {
-	return [
-		...(toy.banger ? [BANGER_LABEL] : []),
-		...(toy.oneShot ? [ONE_SHOT_LABEL] : []),
-		...(toySticker(toy) === 'fine' ? [FINE_LABEL] : []),
-		...(toy.stinker ? [STINKER_LABEL] : []),
-		...(toy.reworked ? [REWORKED_LABEL] : [])
-	];
-}
-
-/** Bangers lead, stinkers trail, everything else sits between. */
-function stickerRank(toy: Toy): number {
-	if (toy.banger) return 0;
-	if (toy.stinker) return 2;
-	return 1;
-}
-
 /**
  * The current slug for a slug a toy used to have, or undefined when no toy
  * ever had it. Lets an old #anchor land on the renamed card.
@@ -196,13 +160,17 @@ function newestFirst(a: { toy: Toy; index: number }, b: { toy: Toy; index: numbe
 }
 
 /**
- * Every toy in the order the toybox shows them: Certified Bangers first, then
- * the Fine ones, then Proper Stinkers, each group newest first.
+ * Every toy in the order the toybox shows them: best sticker first, and newest
+ * first within each. How much work a toy took makes no difference.
  */
 export function getToysInDisplayOrder(list: Toy[] = toys): Toy[] {
 	return list
 		.map((toy, index) => ({ toy, index }))
-		.sort((a, b) => stickerRank(a.toy) - stickerRank(b.toy) || newestFirst(a, b))
+		.sort(
+			(a, b) =>
+				TOY_QUALITIES.indexOf(a.toy.quality) - TOY_QUALITIES.indexOf(b.toy.quality) ||
+				newestFirst(a, b)
+		)
 		.map(({ toy }) => toy);
 }
 

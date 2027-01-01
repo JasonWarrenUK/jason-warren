@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	FINE_LABEL,
-	NO_DATE,
-	TOY_THEMES,
-	TOY_WHENS,
-	getToysInDisplayOrder
-} from '$lib/data/toybox.js';
+import { NO_DATE, TOY_THEMES, TOY_WHENS, getToysInDisplayOrder } from '$lib/data/toybox.js';
 import { applyFacets } from './facets.js';
 import { decodeTagSet } from '$lib/url-state.js';
 import {
@@ -17,8 +11,8 @@ import {
 	groupTopics,
 	groupToys,
 	measurePeriod,
+	modernToyQuery,
 	parseGrouping,
-	readToyFilter,
 	tileCovers,
 	toyFilterParams,
 	toyGroupings,
@@ -69,14 +63,6 @@ describe('groupForFilters', () => {
 		expect(groupForFilters(new URLSearchParams('banger=certified+banger'))?.by).toBe('sticker');
 	});
 
-	it('takes an old No Sticker link to Fine', () => {
-		for (const query of ['banger=No%20Sticker', 'banger=no+sticker']) {
-			const params = new URLSearchParams(query);
-			expect([...readToyFilter(params, 'banger')], query).toEqual([FINE_LABEL]);
-			expect(groupForFilters(params)?.label, query).toBe(FINE_LABEL);
-		}
-	});
-
 	it('files a lone theme under subjects', () => {
 		expect(groupForFilters(new URLSearchParams('themes=maths'))).toEqual({
 			by: 'subject',
@@ -91,10 +77,51 @@ describe('groupForFilters', () => {
 			'genres=placement&themes=maths',
 			'themes=history',
 			'when=no%20date&genres=placement',
-			'banger=no%20sticker&when=no%20date',
+			'banger=respectable&iterations=one%20shot',
 			'by=genre'
 		])
 			expect(groupForFilters(new URLSearchParams(query)), query).toBeUndefined();
+	});
+});
+
+describe('modernToyQuery', () => {
+	/** The rewritten link's filters, decoded, or undefined when it was left alone. */
+	const rewritten = (query: string): Record<string, string[]> | undefined => {
+		const modern = modernToyQuery(new URLSearchParams(query));
+		return (
+			modern && Object.fromEntries([...modern].map(([key, raw]) => [key, [...decodeTagSet(raw)]]))
+		);
+	};
+
+	it('sends each retired sticker to where it went', () => {
+		expect(rewritten('banger=no+sticker')).toEqual({ banger: ['Not Bad For Slop'] });
+		expect(rewritten('banger=Fine%20I%20Guess%3F')).toEqual({ banger: ['Not Bad For Slop'] });
+		expect(rewritten('banger=one-shot+banger')).toEqual({
+			banger: ['Certified Banger'],
+			iterations: ['One Shot']
+		});
+		expect(rewritten("banger=director's+cut")).toEqual({ iterations: ["Director's Cut"] });
+	});
+
+	it('keeps the other filters, and a current sticker beside a retired one', () => {
+		expect(rewritten("banger=proper+stinker,director's+cut&genres=placement")).toEqual({
+			banger: ['proper stinker'],
+			genres: ['placement'],
+			iterations: ["Director's Cut"]
+		});
+	});
+
+	it('leaves current links alone', () => {
+		for (const current of ['', 'banger=certified+banger', "iterations=director's+cut", 'when=x'])
+			expect(rewritten(current), current).toBeUndefined();
+	});
+
+	it('only ever points at a tile or a pair of filters that has toys', () => {
+		for (const old of ['no sticker', 'one-shot banger', "director's cut"]) {
+			const params = modernToyQuery(new URLSearchParams({ banger: old }))!;
+			const { visible } = applyFacets(toys, facets, (param) => decodeTagSet(params.get(param)));
+			expect(visible.length, old).toBeGreaterThan(0);
+		}
 	});
 });
 

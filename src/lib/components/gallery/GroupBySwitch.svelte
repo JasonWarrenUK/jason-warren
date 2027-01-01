@@ -4,8 +4,8 @@
 	 * "Group by: Nothing" became "All 37"). Each choice is a link: the groupings
 	 * are views of /gallery/toybox and the first is the plain list at
 	 * /gallery/toybox/all, so every view can be linked and the back button
-	 * steps through them. It sits on both pages in the same place, as one strip
-	 * that spans a phone's width without wrapping.
+	 * steps through them. It sits on both pages in the same place, as one strip,
+	 * or two rows on a phone.
 	 */
 	import { base } from '$app/paths';
 	import { toyGroupings, type ToyGrouping } from '$lib/gallery/toy-groups.js';
@@ -74,25 +74,23 @@
 		white-space: nowrap;
 	}
 
-	@media (max-width: 30rem) {
-		.views {
-			width: 100%;
-		}
-
-		.views__item {
-			flex: 1 0 auto;
-		}
-
+	@media (max-width: 52rem) {
 		.views__choice {
-			padding-inline: var(--space-1);
+			padding-inline: var(--space-3);
 		}
 	}
 
-	/* Six choices don't fit across the narrowest phones: two rows of three. */
-	@media (max-width: 23rem) {
+	/* Seven choices don't fit across a phone: two rows of four, with the whole
+	   box taking the spare place. */
+	@media (max-width: 38rem) {
 		.views {
 			display: grid;
-			grid-template-columns: repeat(3, 1fr);
+			grid-template-columns: repeat(4, 1fr);
+			width: 100%;
+		}
+
+		.views__item:first-child {
+			grid-column: span 2;
 		}
 
 		.views__item:nth-child(4) {
@@ -101,6 +99,16 @@
 
 		.views__item:nth-child(n + 4) {
 			border-top: 2px solid var(--color-border-strong);
+		}
+
+		.views__choice {
+			padding-inline: 0;
+		}
+	}
+
+	@media (max-width: 22rem) {
+		.views__choice {
+			font-size: var(--text-xs);
 		}
 	}
 

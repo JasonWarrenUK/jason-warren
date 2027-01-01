@@ -1,28 +1,30 @@
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import TagChip from '$lib/components/gallery/TagChip.svelte';
 	import FilterPanel from '$lib/components/gallery/FilterPanel.svelte';
 	import GroupBySwitch from '$lib/components/gallery/GroupBySwitch.svelte';
+	import QualitySticker from '$lib/components/gallery/QualitySticker.svelte';
+	import TornEdgeFilter from '$lib/components/gallery/TornEdgeFilter.svelte';
 	import GalleryCard from '$lib/components/gallery/GalleryCard.svelte';
 	import { applyFacets, type Facet } from '$lib/gallery/facets.js';
 	import {
+		ITERATION_PITCHES,
 		TOY_SUBJECTS,
 		filterHeading,
 		groupForFilters,
-		readToyFilter,
+		modernToyQuery,
 		toyValues
 	} from '$lib/gallery/toy-groups.js';
+	import { decodeTagSet } from '$lib/url-state.js';
 	import { writeParam } from '$lib/url-write.js';
 	import {
-		BANGER_LABEL,
-		FINE_LABEL,
 		NO_DATE,
-		ONE_SHOT_LABEL,
-		REWORKED_LABEL,
-		STINKER_LABEL,
+		TOY_ITERATIONS,
+		TOY_QUALITIES,
 		TOY_WHENS,
 		currentToySlug,
 		describeWhen,
@@ -33,11 +35,10 @@
 		promptLabel,
 		toyDay,
 		toyImagePath,
-		toySticker,
-		toyStickers,
 		TOY_IMAGE_WIDTH,
 		TOY_IMAGE_HEIGHT,
 		type Toy,
+		type ToyIterations,
 		type ToyOrder
 	} from '$lib/data/toybox.js';
 	import { formatDayMonthYear } from '$lib/format-date.js';
@@ -52,18 +53,22 @@
 	// Rows: how it plays (?genres=), broadly and exactly what it is about
 	// (?subjects=, ?themes=), the period it belongs to (?when=), the version
 	// of the nightly prompt that built it (?prompt=) and
-	// Jason's stickers (?banger=, the param it had before stinkers existed, so
-	// old links still work). Every toy wears one verdict and can have a
-	// Director's Cut as well, so it can answer to two chips in the row. In the rows with a fixed
-	// order, a value gets a chip only once some toy carries it. A toy has to
-	// match every chip picked, in whichever row.
+	// Jason's two judgements: how good it is (?banger=, the param it had when
+	// there was only one sticker) and how much work it took (?iterations=). In
+	// the rows with a fixed order, a value gets a chip only once some toy
+	// carries it. A toy has to match every chip picked, in whichever row.
 	// Prerender has no query string, so the server always renders the full list.
 	// Filters apply only once hydrated. Hydration has to see exactly what the
 	// server rendered (everything), or Svelte reuses a server-rendered card
 	// for a different item and keeps its old screenshot: it does not repair
 	// a mismatched src while hydrating.
 	let hydrated = $state(false);
-	onMount(() => {
+	onMount(async () => {
+		// An old link's stickers go on to today's before the filters read them.
+		const query = modernToyQuery($page.url.searchParams);
+		if (query) {
+			await goto(`?${query}${window.location.hash}`, { replaceState: true, noScroll: true });
+		}
 		hydrated = true;
 		// A link to a renamed toy's old anchor goes on to its new one. replace()
 		// adds no history entry, and the hashchange it fires opens the card.
@@ -72,35 +77,13 @@
 		if (slug) window.location.replace(`#${slug}`);
 	});
 	const readParam = (name: string): Set<string> =>
-		hydrated ? readToyFilter($page.url.searchParams, name) : new Set<string>();
-	const stickerWords = {
-		banger: BANGER_LABEL,
-		// The label breaks after "Fine", never between "I" and "Guess".
-		fine: FINE_LABEL.replace('I ', 'I\u00a0'),
-		stinker: STINKER_LABEL
-	} as const;
-	const stickerTones = { banger: 'praise', fine: 'shrug', stinker: 'scorn' } as const;
-	type Q = 'banger' | 'respectable' | 'slop' | 'squib' | 'stinker';
-	type W = 'wrapped' | 'handled' | 'tattered';
-	const words = {
-		banger: 'Certified Banger',
-		respectable: 'Respectable',
-		slop: 'Not Bad For Slop',
-		squib: 'Damp Squib',
-		stinker: 'Proper Stinker'
-	};
-	const demos: Record<string, [Q, W]> = {
-		'an-arch-never-sleeps': ['banger', 'wrapped'],
-		'wheel-thrown': ['banger', 'handled'],
-		'cover-story': ['banger', 'tattered'],
-		'gone-to-seed': ['respectable', 'wrapped'],
-		strandline: ['slop', 'handled'],
-		'the-lie-of-the-land': ['respectable', 'tattered'],
-		'desperate-great': ['squib', 'wrapped'],
-		retrograde: ['stinker', 'handled'],
-		'distance-number': ['stinker', 'tattered']
-	};
-	const demo = (toy: Toy): [Q, W] => demos[toy.slug] ?? ['slop', 'handled'];
+		hydrated ? decodeTagSet($page.url.searchParams.get(name)) : new Set<string>();
+	// The more work a toy took, the more handled its card looks.
+	const wearLooks = {
+		'One Shot': 'wrapped',
+		'Some Meddling': 'handled',
+		"Director's Cut": 'tattered'
+	} as const satisfies Record<ToyIterations, string>;
 	const inUse = (order: readonly string[], values: (toy: Toy) => string[]): string[] =>
 		order.filter((value) => data.toys.some((toy) => values(toy).includes(value)));
 	const facets: Facet<Toy>[] = $derived(
@@ -108,8 +91,14 @@
 			{
 				param: 'banger',
 				label: 'Sticker',
-				values: toyStickers,
-				order: [BANGER_LABEL, ONE_SHOT_LABEL, FINE_LABEL, STINKER_LABEL, REWORKED_LABEL]
+				values: (toy: Toy) => toyValues(toy, 'sticker'),
+				order: TOY_QUALITIES
+			},
+			{
+				param: 'iterations',
+				label: 'Iterations',
+				values: (toy: Toy) => toyValues(toy, 'iterations'),
+				order: TOY_ITERATIONS
 			},
 			{ param: 'genres', label: 'Genre', values: (toy: Toy) => toy.genres },
 			{
@@ -136,7 +125,7 @@
 	);
 	const filtered = $derived(applyFacets(data.toys, facets, readParam));
 
-	// ?sort=newest, or the default: bangers first, stinkers last.
+	// ?sort=newest, or the default: best sticker first.
 	const order: ToyOrder = $derived(
 		hydrated ? parseToyOrder($page.url.searchParams.get('sort')) : 'best'
 	);
@@ -208,9 +197,9 @@
 		{/snippet}
 	</FilterPanel>
 
+	<TornEdgeFilter />
 	<ol class="toys">
 		{#each visibleToys as toy (toy.slug)}
-			{@const sticker = toySticker(toy)}
 			{@const when = describeWhen(toy.when)}
 			<GalleryCard
 				id={toy.slug}
@@ -218,10 +207,7 @@
 				strapline={toy.strapline}
 				row
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
-				quality={demo(toy)[0]}
-				wear={demo(toy)[1]}
-				cornerSticker={words[demo(toy)[0]]}
-				tape={demo(toy)[1] === 'tattered' ? "Director's Cut" : undefined}
+				wear={{ look: wearLooks[toy.iterations], label: toy.iterations }}
 				image={toy.imageAlt
 					? {
 							src: `${base}${toyImagePath(toy.slug)}`,
@@ -231,6 +217,7 @@
 						}
 					: undefined}
 			>
+				{#snippet sticker()}<QualitySticker quality={toy.quality} seed={toy.slug} />{/snippet}
 				{#snippet chips()}
 					{#each toy.genres as genre (genre)}<TagChip label={genre} strong />{/each}
 					<!-- Left off a phone's compact row, which has no room for them. -->
@@ -242,7 +229,9 @@
 					<p>{toy.summary}</p>
 					<p class="toy__facts">
 						Built <time datetime={toy.date}>{formatDayMonthYear(toyDay(toy.date))}</time
-						>{#if when}<br />Set in {when}{/if}
+						>{#if when}<br />Set in {when}{/if}<br />{toy.iterations}: {ITERATION_PITCHES[
+							toy.iterations
+						]}
 					</p>
 					<div class="toy__prompt">
 						<h3 class="toy__prompt-label">

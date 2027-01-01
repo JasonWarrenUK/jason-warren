@@ -21,6 +21,15 @@ describe('normaliseEntry', () => {
 	});
 });
 
+describe('stickers on a new toy', () => {
+	it('start at the middle verdict and One Shot, for Jason to change', () => {
+		expect(normaliseEntry({}, '2027-01-02')).toMatchObject({
+			quality: 'Not Bad For Slop',
+			iterations: 'One Shot'
+		});
+	});
+});
+
 describe('publish times', () => {
 	it('stores timestamps to the second, in UTC', () => {
 		expect(utcTimestamp(new Date('2026-12-12T03:41:07.912Z'))).toBe('2026-12-12T03:41:07Z');
@@ -55,10 +64,6 @@ describe('normaliseEntry key order', () => {
 	it('stores keys in the order the schema lists them', () => {
 		const entry = normaliseEntry(
 			{
-				reworked: true,
-				stinker: true,
-				banger: true,
-				oneShot: true,
 				imageAlt: 'a',
 				when: ['w'],
 				themes: ['x', 'y'],
@@ -78,7 +83,7 @@ describe('normaliseEntry key order', () => {
 
 	it('puts keys the schema does not know at the end, for the tests to reject', () => {
 		const entry = normaliseEntry({ tags: ['x'], slug: 'z' }, '2026-12-12');
-		expect(Object.keys(entry)).toEqual(['slug', 'date', 'prompt', 'tags']);
+		expect(Object.keys(entry)).toEqual(['slug', 'date', 'prompt', 'quality', 'iterations', 'tags']);
 	});
 });
 

@@ -23,6 +23,9 @@
  * there before adding the first toy built from it, or give `prompt` in the
  * entry where the date misleads (a toy finished just after an edit).
  *
+ * Its stickers are filled in as well, at the middle verdict and One Shot, until
+ * Jason judges the toy by editing toybox.json.
+ *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
  * Chromium, so no image library is needed. Set CHROMIUM_PATH to use a
@@ -38,6 +41,7 @@ import toyboxSchema from '../src/lib/data/toybox.schema.json';
 import {
 	TOY_IMAGE_HEIGHT,
 	TOY_IMAGE_WIDTH,
+	UNJUDGED,
 	promptVersionAt,
 	toyImagePath,
 	type Toy
@@ -81,9 +85,9 @@ export function publishTimeFromVersion(version: string): string | null {
 	return match ? utcTimestamp(new Date(Number(match[1]) * 1000)) : null;
 }
 
-/** The entry as it should be stored: prefix trimmed, date and prompt version defaulted. */
+/** The entry as it should be stored: prefix trimmed, date, prompt version and stickers defaulted. */
 export function normaliseEntry(raw: Record<string, unknown>, now: string): Toy {
-	const given: Record<string, unknown> = { ...raw };
+	const given: Record<string, unknown> = { ...UNJUDGED, ...raw };
 	if (typeof given.title === 'string') given.title = given.title.replace(titlePrefix, '').trim();
 	if (given.date === undefined) given.date = now;
 	if (given.prompt === undefined) given.prompt = promptVersionAt(String(given.date));
@@ -150,23 +154,13 @@ async function main(): Promise<void> {
 		if (!published) fail(`${version} is not an artifact version id (like 1797076284-7fcd)`);
 		now = published;
 	}
+	for (const field of ['quality', 'iterations']) {
+		if (raw[field] !== undefined) {
+			fail(`${field} is for Jason to judge by hand once the toy is in, never on the way in`);
+		}
+	}
 	const entry = normaliseEntry(raw, now);
 	if (typeof entry.slug !== 'string') fail('the entry needs a slug');
-	if (entry.banger !== undefined) {
-		fail('banger is for Jason to award by hand once the toy is in, never on the way in');
-	}
-	if (entry.oneShot !== undefined) {
-		fail('oneShot is for Jason to award by hand once the toy is in, never on the way in');
-	}
-	if (entry.stinker !== undefined) {
-		fail('stinker is for Jason to award by hand once the toy is in, never on the way in');
-	}
-	if (entry.reworked !== undefined) {
-		fail(
-			'reworked is for Jason to award by hand once he has reworked the toy, never on the way in'
-		);
-	}
-
 	if (!entry.strapline) {
 		fail(
 			'the entry needs a strapline: what you do in the toy, at most 60 characters, no full stop (see toybox.schema.json)'
