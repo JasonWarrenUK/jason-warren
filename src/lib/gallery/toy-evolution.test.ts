@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '$lib/data/toybox.json';
-import type { Toy } from '$lib/data/toybox.js';
+import { TOY_WHENS, type Toy } from '$lib/data/toybox.js';
 import awareness from '$lib/data/toybox-awareness.json';
 import {
+	MOST_LINES,
+	PERIOD_SPANS,
 	cellsFor,
+	everyLane,
+	openingLines,
+	scaleTop,
 	TEACHING_WORDS,
 	awarenessSplit,
 	evolutionViews,
@@ -43,10 +48,42 @@ describe('the evolution chart', () => {
 	it('files every toy in a row under exactly one version', () => {
 		const bands = versionBands(toysOldestFirst);
 		for (const { id } of evolutionViews) {
-			for (const lane of lanesFor(toysOldestFirst, id)) {
+			for (const lane of everyLane(lanesFor(toysOldestFirst, id))) {
 				expect(cellsFor(lane, bands).flat(), `${id}, ${lane.label}`).toEqual(lane.at);
 			}
 		}
+	});
+
+	it('opens each line graph with few enough lines to read, all of them real rows', () => {
+		for (const { id } of evolutionViews) {
+			const lanes = lanesFor(toysOldestFirst, id);
+			const opening = openingLines(lanes);
+			expect(opening.length, id).toBe(id === 'sticker' ? lanes.length - 1 : MOST_LINES);
+			expect(lanes.map(({ label }) => label)).toEqual(expect.arrayContaining(opening));
+		}
+	});
+
+	it('puts every period in one span, in order', () => {
+		expect(PERIOD_SPANS.flatMap(({ ranges }) => ranges)).toEqual(TOY_WHENS);
+	});
+
+	it('gives every row its own name, and a broad row exactly the toys in its parts', () => {
+		for (const { id } of evolutionViews) {
+			const lanes = lanesFor(toysOldestFirst, id);
+			const labels = everyLane(lanes).map(({ label }) => label);
+			expect(new Set(labels).size, id).toBe(labels.length);
+			expect(new Set(lanes.flatMap(({ at }) => at)).size, id).toBe(toysOldestFirst.length);
+			for (const { at, parts } of lanes.filter((lane) => lane.parts)) {
+				expect(new Set(parts?.flatMap((part) => part.at))).toEqual(new Set(at));
+				expect(new Set(at).size).toBe(at.length);
+			}
+		}
+	});
+
+	it('fits the scale to the tallest share', () => {
+		expect([[], [0.2, 0.1], [0.26], [0.5], [0.51, 0]].map(scaleTop)).toEqual([
+			0.25, 0.25, 0.5, 0.5, 1
+		]);
 	});
 
 	it.each(TEACHING_WORDS)('counts v$version’s words on teaching from its text', (entry) => {

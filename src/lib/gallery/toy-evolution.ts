@@ -7,7 +7,7 @@
  * the list.
  */
 import awareness from '$lib/data/toybox-awareness.json';
-import { FINE_LABEL, TOY_THEMES, TOY_PROMPTS, toySticker, type Toy } from '$lib/data/toybox.js';
+import { FINE_LABEL, NO_DATE, TOY_PROMPTS, toySticker, type Toy } from '$lib/data/toybox.js';
 import { TOY_SUBJECTS, groupToys } from './toy-groups.js';
 
 export type EvolutionView = 'sticker' | 'genre' | 'theme' | 'when';
@@ -27,6 +27,8 @@ export interface Sticker {
 	as: Pick<Toy, 'banger' | 'oneShot' | 'stinker' | 'reworked'>;
 	/** The tape is no verdict, so its own row draws it with nothing on top. */
 	tapeOnly?: boolean;
+	/** Its colour on a line graph, as a token. */
+	tone: string;
 }
 
 /** Every sticker and its meaning, best first, then the tape that can go with any of them. */
@@ -35,12 +37,14 @@ export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> 
 		label: 'One-Shot Banger',
 		means: 'great, first try',
 		as: { banger: true, oneShot: true },
+		tone: '--gallery-siren',
 		test: (toy) => toy.oneShot === true
 	},
 	{
 		label: 'Certified Banger',
 		means: 'great, but not first try',
 		as: { banger: true },
+		tone: '--gallery-blaze',
 		test: (toy) => toy.banger === true && !toy.oneShot
 	},
 
@@ -48,12 +52,14 @@ export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> 
 		label: FINE_LABEL,
 		means: 'neither great nor terrible',
 		as: {},
+		tone: '--gallery-sun',
 		test: (toy) => toySticker(toy) === 'fine'
 	},
 	{
 		label: 'Proper Stinker',
 		means: 'doesn’t really work',
 		as: { stinker: true },
+		tone: '--gallery-bog',
 		test: (toy) => toy.stinker === true
 	},
 	{
@@ -61,14 +67,16 @@ export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> 
 		means: 'toys I significantly reworked',
 		as: { reworked: true },
 		tapeOnly: true,
+		tone: '--gallery-tape',
 		test: (toy) => toy.reworked === true
 	}
 ];
 
-/** One row of the chart. `heading` opens a new family of rows. */
+/** One row of the chart. */
 export interface Lane {
 	label: string;
-	heading?: string;
+	/** The narrower rows this one opens into. A toy in two of them counts once here. */
+	parts?: Lane[];
 	/** The sticker this row is for, and what it means. */
 	sticker?: Sticker;
 	/** Positions (0 is the first toy ever) of the toys in this row. */
@@ -94,19 +102,75 @@ export function versionBands(toys: readonly Toy[]): VersionBand[] {
 	})).filter(({ count }) => count > 0);
 }
 
+/**
+ * The toybox's periods gathered into longer spans. Years only, as the periods
+ * are, and every edge is one of theirs: 600 CE the end of Roman rule in the
+ * west and its migrations, 1050 the end of the Viking Age, 1500 the Atlantic
+ * voyages and print, 1760 industry, 1914 the first world war, 1991 the web.
+ */
+export const PERIOD_SPANS: ReadonlyArray<{ label: string; ranges: readonly string[] }> = [
+	{
+		label: 'Before 1 CE',
+		ranges: [
+			'Before 3300 BCE',
+			'3300 to 1250 BCE',
+			'1250 to 1150 BCE',
+			'1150 to 500 BCE',
+			'500 to 1 BCE'
+		]
+	},
+	{ label: '1 to 600 CE', ranges: ['1 to 400 CE', '400 to 600 CE'] },
+	{ label: '600 to 1050 CE', ranges: ['600 to 800 CE', '800 to 1050 CE'] },
+	{ label: '1050 to 1500', ranges: ['1050 to 1200', '1200 to 1350', '1350 to 1500'] },
+	{ label: '1500 to 1760', ranges: ['1500 to 1650', '1650 to 1760'] },
+	{ label: '1760 to 1914', ranges: ['1760 to 1840', '1840 to 1914'] },
+	{ label: '1914 to 1991', ranges: ['1914 to 1945', '1945 to 1970', '1970 to 1991'] },
+	{ label: '1991 to Now', ranges: ['1991 to 2007', '2007 to Now'] },
+	{ label: NO_DATE, ranges: [NO_DATE] }
+];
+
+/** One row per value that any toy has. */
+function lanesOf(
+	toys: readonly Toy[],
+	values: readonly string[],
+	valuesOf: (toy: Toy) => readonly string[]
+): Lane[] {
+	return values
+		.map((label) => ({ label, at: positions(toys, (toy) => valuesOf(toy).includes(label)) }))
+		.filter(({ at }) => at.length > 0);
+}
+
+/** A row holding every toy in any of its parts, which it can open into. */
+function broadLane(toys: readonly Toy[], label: string, parts: Lane[]): Lane {
+	const inside = new Set(parts.flatMap(({ at }) => at));
+	const at = [...toys.keys()].filter((position) => inside.has(position));
+	return parts.every((part) => part.label === label) ? { label, at } : { label, at, parts };
+}
+
+/** Every row, with each broad one followed by its parts. */
+export function everyLane(lanes: readonly Lane[]): Lane[] {
+	return lanes.flatMap((lane) => [lane, ...(lane.parts ?? [])]);
+}
+
 export function lanesFor(toys: Toy[], view: EvolutionView): Lane[] {
 	if (view === 'theme') {
-		return TOY_SUBJECTS.flatMap(({ label: subject, themes }) =>
-			themes
-				.filter((theme) => TOY_THEMES.includes(theme))
-				.map((theme) => ({
-					label: theme,
-					at: positions(toys, (toy) => toy.themes.includes(theme))
-				}))
-				.filter(({ at }) => at.length > 0)
-				.sort((a, b) => a.at[0] - b.at[0])
-				.map((lane, index) => (index === 0 ? { ...lane, heading: subject } : lane))
-		);
+		return TOY_SUBJECTS.map(({ label, themes }) =>
+			broadLane(
+				toys,
+				label,
+				// In the order they turned up, so the arrivals step down the chart.
+				lanesOf(toys, themes, (toy) => toy.themes).sort((a, b) => a.at[0] - b.at[0])
+			)
+		).filter(({ at }) => at.length > 0);
+	}
+	if (view === 'when') {
+		return PERIOD_SPANS.map(({ label, ranges }) =>
+			broadLane(
+				toys,
+				label,
+				lanesOf(toys, ranges, (toy) => toy.when)
+			)
+		).filter(({ at }) => at.length > 0);
 	}
 	if (view === 'sticker') {
 		return STICKERS.map((sticker) => ({
@@ -115,12 +179,12 @@ export function lanesFor(toys: Toy[], view: EvolutionView): Lane[] {
 			at: positions(toys, sticker.test)
 		})).filter(({ at }) => at.length > 0);
 	}
-	const lanes = groupToys(toys, view).map((group) => ({
-		label: group.label,
-		at: positions(toys, (toy) => group.toys.includes(toy))
-	}));
-	// Genres in the order they turned up, so the arrivals step down the chart.
-	return view === 'genre' ? lanes.sort((a, b) => a.at[0] - b.at[0]) : lanes;
+	return groupToys(toys, view)
+		.map((group) => ({
+			label: group.label,
+			at: positions(toys, (toy) => group.toys.includes(toy))
+		}))
+		.sort((a, b) => a.at[0] - b.at[0]);
 }
 
 /** A row's toys, split by the version that built them, one entry per band. */
@@ -132,6 +196,27 @@ export function cellsFor({ at }: Lane, bands: readonly VersionBand[]): number[][
 
 function positions(toys: readonly Toy[], test: (toy: Toy) => boolean): number[] {
 	return toys.flatMap((toy, index) => (test(toy) ? [index] : []));
+}
+
+/** How many lines a graph can carry and still be read, where rows have no colour of their own. */
+export const MOST_LINES = 3;
+
+/** The rows a line graph opens with: every verdict, or the most common few of anything else. */
+export function openingLines(lanes: readonly Lane[]): string[] {
+	if (lanes.every(({ sticker }) => sticker)) {
+		// The tape goes with any verdict, so it waits to be asked for.
+		return lanes.filter(({ sticker }) => !sticker?.tapeOnly).map(({ label }) => label);
+	}
+	return lanes
+		.toSorted((a, b) => b.at.length - a.at.length)
+		.slice(0, MOST_LINES)
+		.map(({ label }) => label);
+}
+
+/** The top of a graph's scale: the first of a quarter, half or whole that fits every share. */
+export function scaleTop(shares: readonly number[]): number {
+	const most = Math.max(0, ...shares);
+	return [0.25, 0.5, 1].find((top) => most <= top) ?? 1;
 }
 
 /** How many of a run of versions' toys pass a test. */
