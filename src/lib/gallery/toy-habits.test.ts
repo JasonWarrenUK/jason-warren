@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '$lib/data/toybox.json';
 import habitsFile from '$lib/data/toybox-habits.json';
-import type { Toy } from '$lib/data/toybox.js';
+import { getToysInBuildOrder, type Toy } from '$lib/data/toybox.js';
 import { habitsFor } from './toy-habits.js';
 
-const toys = manifest.toys as Toy[];
+const toys = getToysInBuildOrder();
 const tags = Object.entries(habitsFile.toys);
 
 describe('the habits no prompt asked for', () => {

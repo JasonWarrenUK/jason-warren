@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '$lib/data/toybox.json';
 import {
 	TOY_ITERATIONS,
 	TOY_QUALITIES,
-	TOY_THEMES,
+	LIVE_THEMES,
 	TOY_WHENS,
+	getToysInBuildOrder,
 	type Toy
 } from '$lib/data/toybox.js';
 import {
@@ -16,7 +16,7 @@ import {
 } from './toy-combinations.js';
 import { isBad, isWorked } from './toy-findings.js';
 
-const toys = manifest.toys as Toy[];
+const toys = getToysInBuildOrder();
 const findings = combinationFindings(toys).flatMap((group) => group.findings);
 
 describe('the twenty combinations', () => {
@@ -32,7 +32,7 @@ describe('the twenty combinations', () => {
 	it('can be split by everything a toy is tagged with, each name once', () => {
 		const ids = slicesOf(toys).flatMap(({ slices }) => slices.map(({ id }) => id));
 		expect(new Set(ids).size).toBe(ids.length);
-		for (const theme of TOY_THEMES) expect(ids).toContain(`theme:${theme}`);
+		for (const theme of LIVE_THEMES) expect(ids).toContain(`theme:${theme}`);
 		const used = TOY_WHENS.filter((range) => toys.some(({ when }) => when.includes(range)));
 		for (const range of used) expect(ids).toContain(`when:${range}`);
 	});

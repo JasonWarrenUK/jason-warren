@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '$lib/data/toybox.json';
 import awareness from '$lib/data/toybox-awareness.json';
-import type { Toy } from '$lib/data/toybox.js';
+import { getToysInBuildOrder, type Toy } from '$lib/data/toybox.js';
 import { TRAITS, awarenessFor, awarenessOf, choseFreely, repeatsOf } from './toy-awareness.js';
 import { awarenessSplit, repeatsByTrait } from './toy-repeats.js';
 
-const toys = manifest.toys as Toy[];
+const toys = getToysInBuildOrder();
 
 describe('what each build could look up', () => {
 	it('has a record for every toy since v2, still true of its labels today', () => {

@@ -253,6 +253,11 @@ export function parseToyOrder(raw: string | null): ToyOrder {
 	return raw === 'newest' ? 'newest' : 'best';
 }
 
+/** Every toy in the order it was built, as toybox.json has them but with live latent themes counted. */
+export function getToysInBuildOrder(): Toy[] {
+	return [...toys];
+}
+
 /** Every toy newest first, whatever sticker it wears. */
 export function getToysNewestFirst(list: Toy[] = toys): Toy[] {
 	return list

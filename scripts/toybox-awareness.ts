@@ -12,7 +12,8 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { Toy } from '../src/lib/data/toybox.ts';
+import { applyLiveThemes, settleThemes } from '../src/lib/data/latent-themes.ts';
+import { TOY_THEMES, type Toy } from '../src/lib/data/toybox.ts';
 import { awarenessFor, repeatsOf, type Awareness } from '../src/lib/gallery/toy-awareness.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -61,10 +62,12 @@ export function refreshed(
 
 export function updateAwareness(): void {
 	const { toys } = JSON.parse(readFileSync(root + listPath, 'utf8')) as { toys: Toy[] };
+	// By the themes the site shows, so a latent theme never counts as a repeat.
+	const asShown = applyLiveThemes(toys, settleThemes(toys, TOY_THEMES).live);
 	const file = JSON.parse(readFileSync(awarenessPath, 'utf8')) as {
 		toys: Record<string, Awareness>;
 	};
-	const updated = { ...file, toys: refreshed(toys, file.toys, listedOnMain) };
+	const updated = { ...file, toys: refreshed(asShown, file.toys, listedOnMain) };
 	writeFileSync(awarenessPath, `${JSON.stringify(updated, null, '\t')}\n`);
 	const { status } = spawnSync('bunx', ['prettier', '--write', awarenessPath], {
 		cwd: root,

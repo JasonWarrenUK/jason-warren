@@ -8,10 +8,12 @@
 	import { base } from '$app/paths';
 	import ToyEvolutionChart from './ToyEvolutionChart.svelte';
 	import ToyEvolutionCombinations from './ToyEvolutionCombinations.svelte';
+	import ToyEvolutionLatent from './ToyEvolutionLatent.svelte';
 	import ToyEvolutionPrompt from './ToyEvolutionPrompt.svelte';
 	import ToyEvolutionKey from './ToyEvolutionKey.svelte';
 	import ToyMark from './ToyMark.svelte';
-	import { toyImagePath, type Toy } from '$lib/data/toybox.js';
+	import type { LatentTheme } from '$lib/data/latent-themes.js';
+	import { LATENT_THEMES, toyImagePath, type Toy } from '$lib/data/toybox.js';
 	import { TRAITS } from '$lib/gallery/toy-awareness.js';
 	import {
 		ITERATION_LEVELS,
@@ -30,9 +32,15 @@
 		toys: Toy[];
 		/** Where a toy's picture is, if not on this site. */
 		imageFor?: (toy: Toy) => string;
+		/** Themes the site isn't showing yet. */
+		latent?: readonly LatentTheme[];
 	}
 
-	let { toys, imageFor = (toy) => `${base}${toyImagePath(toy.slug)}` }: Props = $props();
+	let {
+		toys,
+		imageFor = (toy) => `${base}${toyImagePath(toy.slug)}`,
+		latent = LATENT_THEMES
+	}: Props = $props();
 
 	/** The judgements that turn up in some rows of marks. */
 	const levelsIn = ({ by, rows }: MarkRows): Level[] =>
@@ -269,6 +277,20 @@
 					{/each}
 				</div>
 			</details>
+		</div>
+	</details>
+
+	<details class="fold">
+		<summary>
+			{@render chevron()}
+			<h3>Themes in Waiting</h3>
+		</summary>
+		<div class="fold__body">
+			<p class="lead">
+				A theme stays hidden while it completely overlaps with another one, because it wouldn’t tell
+				you anything new.
+			</p>
+			<ToyEvolutionLatent {latent} {toys} />
 		</div>
 	</details>
 </details>

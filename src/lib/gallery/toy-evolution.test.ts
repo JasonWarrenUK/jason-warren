@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '$lib/data/toybox.json';
-import { TOY_WHENS, type Toy } from '$lib/data/toybox.js';
+import { TOY_WHENS, getToysInBuildOrder, type Toy } from '$lib/data/toybox.js';
 import {
 	MOST_LINES,
 	PERIOD_SPANS,
@@ -19,7 +18,7 @@ const prompts = import.meta.glob<string>('../data/toybox-prompts/v*.md', {
 	import: 'default',
 	eager: true
 });
-const toysOldestFirst = manifest.toys as Toy[];
+const toysOldestFirst = getToysInBuildOrder();
 
 describe('the evolution chart', () => {
 	it('puts every toy in exactly one version band, in build order', () => {
