@@ -21,6 +21,7 @@
       },
       "devDependencies": {
         "@fontsource/inter": "^5.2.8",
+        "@fontsource/permanent-marker": "^6.0.0",
         "@fontsource/source-serif-4": "5.2.9",
         "@resvg/resvg-js": "^2.6.2",
         "@shikijs/langs": "^4.2.0",
@@ -116,6 +117,8 @@
     "@fontsource/newsreader": ["@fontsource/newsreader@5.3.1", "", {}, "sha512-J5p6/1kMOBRwz09Jg+7S2TI3nIe/zYrIIW9ZK1LA4Xm2onRR2vd5BYMoisQ3/jeu/i9bzbTuf6i8b6BJCrdRdw=="],
 
     "@fontsource/oswald": ["@fontsource/oswald@5.3.1", "", {}, "sha512-O361rZh0GFNCui7R9o8i2meojQS0u5INNqZdSk5hQ0lRRmoz5Ua4Q8qu2Bl2F97R7rz7oupTsQPeUW4rEwFPSw=="],
+
+    "@fontsource/permanent-marker": ["@fontsource/permanent-marker@6.0.0", "", {}, "sha512-2meK1nC2V1ibe1adZoaxQMtqJkQbJ/QdUjUEyq+l2vRwbm7jKfNUWmhqfjuiWgS0JPsiqZ7lZvdHG0aQPwQdFQ=="],
 
     "@fontsource/source-serif-4": ["@fontsource/source-serif-4@5.2.9", "", {}, "sha512-er/Pym9emsEVJNf947umJ4kXarXfsiN6CN7kTYinefKRaHLwiquiiHOZvKvxWgkV8JMCf3pV3g0NcsPFpVCH9w=="],
 

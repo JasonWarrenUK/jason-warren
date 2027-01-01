@@ -2,7 +2,8 @@
  * Add one toy to the toybox: append its entry to src/lib/data/toybox.json and,
  * if there is one, turn its title-screen screenshot into the card's WebP.
  *
- *   bun run toybox:add --entry toy.json [--shot shot.png] [--artifact-version 1797076284-7fcd]
+ *   bun run toybox:add --entry toy.json [--shot shot.png] [--page index.html]
+ *     [--artifact-version 1797076284-7fcd]
  *
  * Written for the nightly toybox job, which builds a toy, publishes it as a
  * claude.ai artifact and then opens a PR with this script's output. The rules
@@ -23,6 +24,23 @@
  * there before adding the first toy built from it, or give `prompt` in the
  * entry where the date misleads (a toy finished just after an edit).
  *
+ * What the build could look up about the toy before it, and what it repeated, go
+ * in toybox-awareness.json (see toybox-awareness.ts). That reads main's history,
+ * so the clone needs a couple of weeks of origin/main.
+ *
+ * Its stickers are filled in as well, at the middle verdict and One Shot, until
+ * Jason judges the toy by editing toybox.json.
+ *
+ * Pass the toy's saved HTML as --page and its `toybox:steered` meta tag, if it
+ * has one, becomes `steered`. The steerable prompt asks for that tag when Jason
+ * describes an idea or picks the genres, themes or periods himself; most toys
+ * have none. A value he
+ * typed that deserves a place on a list goes into toybox.schema.json first, so
+ * the pick and the toy's own tag are both spelled as the list has it.
+ *
+ * A theme that fits but would only repeat another theme's toys goes in the
+ * entry's `latentThemes`. The site shows it by itself once it stands apart.
+ *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
  * Chromium, so no image library is needed. Set CHROMIUM_PATH to use a
@@ -35,13 +53,20 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import toyboxSchema from '../src/lib/data/toybox.schema.json';
+import { settleThemes } from '../src/lib/data/latent-themes.ts';
 import {
 	TOY_IMAGE_HEIGHT,
 	TOY_IMAGE_WIDTH,
+	TOY_THEMES,
+	UNJUDGED,
 	promptVersionAt,
 	toyImagePath,
-	type Toy
+	spellPicks,
+	unlistedPicks,
+	type Toy,
+	type ToySteer
 } from '../src/lib/data/toybox.ts';
+import { awarenessPath, updateAwareness } from './toybox-awareness.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const manifestPath = `${root}src/lib/data/toybox.json`;
@@ -81,9 +106,25 @@ export function publishTimeFromVersion(version: string): string | null {
 	return match ? utcTimestamp(new Date(Number(match[1]) * 1000)) : null;
 }
 
-/** The entry as it should be stored: prefix trimmed, date and prompt version defaulted. */
+/**
+ * Jason's picks from a page's `toybox:steered` meta tag, or undefined when it has
+ * none. The content is JSON, and its quotes may have been escaped on the way in.
+ * Throws on a tag it can't read, so a steered toy never passes as a free one.
+ */
+export function steerFromPage(html: string): ToySteer | undefined {
+	const tag = /<meta\b[^>]*\bname\s*=\s*["']?toybox:steered\b[^>]*>/i.exec(html)?.[0];
+	if (!tag) return undefined;
+	const content = /\bcontent\s*=\s*(?:'([^']*)'|"([^"]*)")/i.exec(tag);
+	const json = (content?.[1] ?? content?.[2] ?? '')
+		.replace(/&quot;|&#34;/g, '"')
+		.replace(/&#39;|&apos;/g, "'")
+		.replace(/&amp;/g, '&');
+	return spellPicks(JSON.parse(json) as ToySteer);
+}
+
+/** The entry as it should be stored: prefix trimmed, date, prompt version and stickers defaulted. */
 export function normaliseEntry(raw: Record<string, unknown>, now: string): Toy {
-	const given: Record<string, unknown> = { ...raw };
+	const given: Record<string, unknown> = { ...UNJUDGED, ...raw };
 	if (typeof given.title === 'string') given.title = given.title.replace(titlePrefix, '').trim();
 	if (given.date === undefined) given.date = now;
 	if (given.prompt === undefined) given.prompt = promptVersionAt(String(given.date));
@@ -132,12 +173,13 @@ async function main(): Promise<void> {
 		options: {
 			entry: { type: 'string' },
 			shot: { type: 'string' },
+			page: { type: 'string' },
 			'artifact-version': { type: 'string' }
 		}
 	});
 	if (!values.entry) {
 		fail(
-			'usage: bun run toybox:add --entry toy.json [--shot shot.png] [--artifact-version <version id>]'
+			'usage: bun run toybox:add --entry toy.json [--shot shot.png] [--page index.html] [--artifact-version <version id>]'
 		);
 	}
 
@@ -150,23 +192,20 @@ async function main(): Promise<void> {
 		if (!published) fail(`${version} is not an artifact version id (like 1797076284-7fcd)`);
 		now = published;
 	}
+	for (const field of ['quality', 'iterations']) {
+		if (raw[field] !== undefined) {
+			fail(`${field} is for Jason to judge by hand once the toy is in, never on the way in`);
+		}
+	}
+	if (values.page) {
+		try {
+			raw.steered = steerFromPage(readFileSync(values.page, 'utf8')) ?? raw.steered;
+		} catch (error) {
+			fail(`could not read the toybox:steered tag in ${values.page}: ${String(error)}`);
+		}
+	}
 	const entry = normaliseEntry(raw, now);
 	if (typeof entry.slug !== 'string') fail('the entry needs a slug');
-	if (entry.banger !== undefined) {
-		fail('banger is for Jason to award by hand once the toy is in, never on the way in');
-	}
-	if (entry.oneShot !== undefined) {
-		fail('oneShot is for Jason to award by hand once the toy is in, never on the way in');
-	}
-	if (entry.stinker !== undefined) {
-		fail('stinker is for Jason to award by hand once the toy is in, never on the way in');
-	}
-	if (entry.reworked !== undefined) {
-		fail(
-			'reworked is for Jason to award by hand once he has reworked the toy, never on the way in'
-		);
-	}
-
 	if (!entry.strapline) {
 		fail(
 			'the entry needs a strapline: what you do in the toy, at most 60 characters, no full stop (see toybox.schema.json)'
@@ -177,6 +216,7 @@ async function main(): Promise<void> {
 	if (!values.shot && entry.imageAlt !== undefined) fail('imageAlt needs a screenshot (--shot)');
 
 	const manifestBefore = readFileSync(manifestPath, 'utf8');
+	const awarenessBefore = readFileSync(awarenessPath, 'utf8');
 	const manifest = JSON.parse(manifestBefore) as Manifest;
 	if (manifest.toys.some((toy) => toy.slug === entry.slug)) fail(`${entry.slug} is already in`);
 
@@ -202,6 +242,7 @@ async function main(): Promise<void> {
 
 	const restore = (): void => {
 		writeFileSync(manifestPath, manifestBefore);
+		writeFileSync(awarenessPath, awarenessBefore);
 		if (webp) rmSync(imagePath, { force: true });
 	};
 
@@ -217,9 +258,25 @@ async function main(): Promise<void> {
 		fail('the toybox tests failed, so nothing was changed; fix the entry and run again');
 	}
 
+	try {
+		updateAwareness();
+	} catch (error) {
+		restore();
+		fail(
+			`could not record what this build could look up (${error instanceof Error ? error.message : error}); fetch origin/main with its history and run again`
+		);
+	}
+
 	console.log(
-		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}`
+		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}${entry.steered ? ', steered' : ''}`
 	);
+	for (const [row, picks] of Object.entries(unlistedPicks(entry))) {
+		console.log(`toybox:add: picks not on the ${row} list: ${picks.join('; ')}`);
+	}
+	for (const { theme, blockedBy } of settleThemes(manifest.toys, TOY_THEMES).latent) {
+		if (!entry.latentThemes?.includes(theme)) continue;
+		console.log(`toybox:add: ${theme} stays latent, too close to ${blockedBy.join(' and ')}`);
+	}
 }
 
 if (import.meta.main) await main();

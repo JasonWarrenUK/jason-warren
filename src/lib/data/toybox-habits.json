@@ -1,0 +1,205 @@
+{
+	"_note": "What toys 1 to 40 do, where toybox.json doesn't say. Tagged by Claude on 1 Jan 2027 from each toy's title screen and its own text, so most of it is judgement. sky: the title screen's. title: trade (the subject's own jargon), phrase (an everyday phrase with a second meaning), quote, or plain. orb: a sun or moon on the title screen. people: somebody is drawn on it. job: you are put in one. rescue: the point is to save or rebuild something being lost. daily: it has a game of the day. opponent: somebody in it plays against you. hyperlegible: set in Atkinson Hyperlegible. Later toys can be added; the findings only count toys listed here.",
+	"toys": {
+		"whale-road": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["orb", "job", "daily"]
+		},
+		"memory-of-a-memory": {
+			"sky": "dark",
+			"title": "plain",
+			"habits": ["job", "rescue", "daily"]
+		},
+		"seven-ships": {
+			"sky": "dark",
+			"title": "plain",
+			"habits": ["job", "rescue", "daily"]
+		},
+		"distance-number": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["rescue", "daily"]
+		},
+		"grue": {
+			"sky": "none",
+			"title": "trade",
+			"habits": ["job", "daily"]
+		},
+		"the-lie-of-the-land": {
+			"sky": "day",
+			"title": "phrase",
+			"habits": ["orb", "job", "rescue", "daily"]
+		},
+		"three-times-nightly": {
+			"sky": "none",
+			"title": "plain",
+			"habits": ["daily"]
+		},
+		"ten-thousand-names": {
+			"sky": "dark",
+			"title": "quote",
+			"habits": ["orb", "daily"]
+		},
+		"borrowed-letters": {
+			"sky": "dark",
+			"title": "plain",
+			"habits": ["orb", "rescue", "daily"]
+		},
+		"meanwhile-sir-gawain": {
+			"sky": "dark",
+			"title": "plain",
+			"habits": ["orb", "job", "daily", "people"]
+		},
+		"ten-into-four": {
+			"sky": "dark",
+			"title": "plain",
+			"habits": ["job", "rescue", "daily"]
+		},
+		"not-one-ox": {
+			"sky": "day",
+			"title": "quote",
+			"habits": ["orb", "job", "rescue", "daily", "people"]
+		},
+		"azure-a-bend-or": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["job", "daily"]
+		},
+		"gone-to-seed": {
+			"sky": "day",
+			"title": "phrase",
+			"habits": ["orb", "job", "rescue", "daily"]
+		},
+		"house-rules": {
+			"sky": "none",
+			"title": "phrase",
+			"habits": ["daily", "people", "opponent"]
+		},
+		"lost-in-relay": {
+			"sky": "none",
+			"title": "phrase",
+			"habits": ["job", "rescue", "daily", "people"]
+		},
+		"kites-and-darts": {
+			"sky": "none",
+			"title": "trade",
+			"habits": ["job", "daily"]
+		},
+		"strandline": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["orb", "job", "rescue", "daily", "people"]
+		},
+		"come-round": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["orb", "daily", "hyperlegible"]
+		},
+		"a-frivolous-digression": {
+			"sky": "day",
+			"title": "quote",
+			"habits": ["orb", "job", "daily"]
+		},
+		"last-pick": {
+			"sky": "day",
+			"title": "phrase",
+			"habits": ["daily", "people", "opponent"]
+		},
+		"distributed-relatives": {
+			"sky": "none",
+			"title": "trade",
+			"habits": ["job", "daily"]
+		},
+		"mark-the-moment": {
+			"sky": "day",
+			"title": "phrase",
+			"habits": ["orb", "daily", "hyperlegible"]
+		},
+		"desperate-great": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["orb", "daily", "people"]
+		},
+		"giants-work": {
+			"sky": "dark",
+			"title": "quote",
+			"habits": ["orb", "rescue", "daily", "hyperlegible"]
+		},
+		"bastard-amber": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["orb", "job", "hyperlegible", "people"]
+		},
+		"cover-story": {
+			"sky": "dark",
+			"title": "phrase",
+			"habits": ["orb", "job", "hyperlegible", "opponent"]
+		},
+		"out-of-sorts": {
+			"sky": "dark",
+			"title": "phrase",
+			"habits": ["orb", "job", "hyperlegible"]
+		},
+		"ultramarine": {
+			"sky": "none",
+			"title": "trade",
+			"habits": ["job", "rescue", "hyperlegible"]
+		},
+		"retrograde": {
+			"sky": "none",
+			"title": "trade",
+			"habits": ["job"]
+		},
+		"star-path": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["job", "hyperlegible"]
+		},
+		"wheel-thrown": {
+			"sky": "day",
+			"title": "trade",
+			"habits": ["orb", "rescue", "daily", "hyperlegible"]
+		},
+		"hell-and-the-flies": {
+			"sky": "none",
+			"title": "trade",
+			"habits": ["job", "people"]
+		},
+		"heartwood": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["orb", "job", "hyperlegible"]
+		},
+		"fewmets": {
+			"sky": "dark",
+			"title": "trade",
+			"habits": ["orb", "job", "people", "opponent"]
+		},
+		"two-miles-down": {
+			"sky": "dark",
+			"title": "plain",
+			"habits": ["orb", "job", "daily"]
+		},
+		"any-resemblance": {
+			"sky": "day",
+			"title": "phrase",
+			"habits": ["job", "people"]
+		},
+		"the-unpaid-help": {
+			"sky": "dark",
+			"title": "plain",
+			"habits": ["job", "people"]
+		},
+		"an-arch-never-sleeps": {
+			"sky": "day",
+			"title": "plain",
+			"habits": ["orb", "job"]
+		},
+		"light-fingered": {
+			"sky": "none",
+			"title": "phrase",
+			"habits": ["hyperlegible", "people", "opponent"]
+		}
+	}
+}

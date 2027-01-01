@@ -1,6 +1,6 @@
 /**
- * How the toybox sorts its toys into groups: by sticker, genre,
- * subject, or period. /gallery/toybox shows one grouping at a
+ * How the toybox sorts its toys into groups: by sticker, by the work
+ * they took, or by genre, subject, period or prompt. /gallery/toybox shows one grouping at a
  * time as picture tiles, and each tile opens /gallery/toybox/all with the
  * filter that selects its toys.
  *
@@ -11,36 +11,37 @@
 import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
 import type { FilterRowSpec } from './tag-filter.js';
 import {
-	BANGER_LABEL,
-	FINE_LABEL,
+	LIVE_THEMES,
 	NO_DATE,
-	REWORKED_LABEL,
-	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_ITERATIONS,
 	TOY_PROMPTS,
-	TOY_THEMES,
 	TOY_WHENS,
-	toyStickers,
 	promptLabel,
-	type Toy
+	UNJUDGED,
+	type Toy,
+	type ToyIterations,
+	type ToyQuality
 } from '$lib/data/toybox.js';
 
-export type ToyGrouping = 'sticker' | 'genre' | 'subject' | 'when' | 'prompt';
+export type ToyGrouping = 'sticker' | 'iterations' | 'genre' | 'subject' | 'when' | 'prompt';
 
 export const DEFAULT_GROUPING: ToyGrouping = 'sticker';
 
 /** The switch's choices, in order. */
 export const toyGroupings: ReadonlyArray<{ by: ToyGrouping; label: string }> = [
 	{ by: 'sticker', label: 'Stickers' },
+	{ by: 'iterations', label: 'Iterations' },
 	{ by: 'genre', label: 'Genre' },
 	{ by: 'subject', label: 'Subject' },
 	{ by: 'when', label: 'Period' },
 	{ by: 'prompt', label: 'Prompt' }
 ];
 
-/** The filter row (URL param) each grouping selects on. */
+/** The filter row (URL param) each grouping selects on. Stickers keep the param they had when there was only one. */
 const groupingParams: Record<ToyGrouping, string> = {
 	sticker: 'banger',
+	iterations: 'iterations',
 	genre: 'genres',
 	subject: 'subjects',
 	when: 'when',
@@ -59,19 +60,53 @@ export const toyFilterParams: readonly string[] = [...Object.values(groupingPara
 export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly string[] }> = [
 	{
 		label: 'History & Myth',
-		themes: ['Historiography', 'Mythology', 'Religion', 'Law', 'War', 'Economics', 'Anthropology']
+		themes: [
+			'Historiography',
+			'Mythology',
+			'Religion',
+			'Law',
+			'War',
+			'Economics',
+			'Anthropology',
+			'Crime',
+			'Folklore',
+			'Collapse',
+			'Politics',
+			'Family'
+		]
 	},
-	{ label: 'Words & Writing', themes: ['Linguistics', 'Scripts & Print', 'Literature'] },
+	{
+		label: 'Words & Writing',
+		themes: ['Linguistics', 'Scripts & Print', 'Literature', 'Poetry', 'Prose Fiction', 'Signals']
+	},
 	{
 		label: 'Stage, Sound & Technology',
-		themes: ['Theatre', 'Music', 'Art', 'Architecture', 'Colour', 'Technology']
+		themes: ['Theatre', 'Music', 'Art', 'Architecture', 'Colour', 'Technology', 'Engineering']
 	},
 	{
 		label: 'Numbers, Games & Sorting',
 		themes: ['Maths', 'Tabletop Games', 'Classification', 'Cryptography']
 	},
-	{ label: 'Nature, Time & Minds', themes: ['Nature', 'Time', 'Psychology'] }
+	{
+		label: 'Nature, Time & Minds',
+		themes: [
+			'Nature',
+			'Time',
+			'Psychology',
+			'Landscape',
+			'Animals',
+			'Seafaring',
+			'Stars & Space',
+			'Decay'
+		]
+	}
 ];
+
+/** The subjects as pages show them, without themes that are still latent. */
+export const LIVE_SUBJECTS: typeof TOY_SUBJECTS = TOY_SUBJECTS.map(({ label, themes }) => ({
+	label,
+	themes: themes.filter((theme) => LIVE_THEMES.includes(theme))
+})).filter(({ themes }) => themes.length > 0);
 
 interface GroupSpec {
 	by: ToyGrouping;
@@ -86,39 +121,55 @@ export interface ToyGroup extends GroupSpec {
 	toys: Toy[];
 }
 
-const stickerGroups: GroupSpec[] = [
+const qualityTiles: ReadonlyArray<{ value: ToyQuality; label?: string; pitch: string }> = [
 	{
-		by: 'sticker',
+		value: 'Certified Banger',
 		label: 'Certified Bangers',
-		pitch: 'Good enough to play even without caring about the underlying experiment',
-		value: BANGER_LABEL
+		pitch: 'Good enough to play even without caring about the underlying experiment'
 	},
+	{ value: 'Respectable', pitch: 'Worth your time, just short of a banger' },
+	{ value: 'Not Bad For Slop', pitch: 'It works, and nobody is writing home about it' },
+	{ value: 'Damp Squib', label: 'Damp Squibs', pitch: 'Promising idea, disappointing fizz' },
 	{
-		by: 'sticker',
-		label: 'Director’s Cut',
-		pitch: 'Large amounts of human-led iteration after the initial result',
-		value: REWORKED_LABEL
-	},
-	{
-		by: 'sticker',
-		label: FINE_LABEL,
-		pitch: 'Neither a banger nor a stinker',
-		value: FINE_LABEL
-	},
-	{
-		by: 'sticker',
+		value: 'Proper Stinker',
 		label: 'Proper Stinkers',
-		pitch: 'Unsuccessful as toys, but often pivotal for refining the toybox prompt',
-		value: STINKER_LABEL
+		pitch: 'Unsuccessful as toys, but often pivotal for refining the toybox prompt'
 	}
 ];
+
+const stickerGroups: GroupSpec[] = qualityTiles.map(({ value, label = value, pitch }) => ({
+	by: 'sticker',
+	label,
+	pitch,
+	value
+}));
+
+/** What each verdict means, in the tiles' words. */
+export const QUALITY_PITCHES = Object.fromEntries(
+	qualityTiles.map(({ value, pitch }) => [value, pitch])
+) as Readonly<Record<ToyQuality, string>>;
+
+/** What each level of work means, in the words the cards and tiles share. */
+export const ITERATION_PITCHES: Readonly<Record<ToyIterations, string>> = {
+	'One Shot': 'Very little tweaking from me, if any',
+	'Minor Tweaks': 'A few rounds of minor polishing',
+	'Moderate Meddling': 'A bit of prompting back and forth after the initial result',
+	"Director's Cut": 'Large amounts of human-led iteration after the initial result'
+};
+
+const iterationGroups: GroupSpec[] = TOY_ITERATIONS.map((value) => ({
+	by: 'iterations',
+	label: value,
+	pitch: ITERATION_PITCHES[value],
+	value
+}));
 
 /** A group per value, labelled with the value itself. */
 function valueGroups(by: ToyGrouping, values: readonly string[]): GroupSpec[] {
 	return values.map((value) => ({ by, label: value, value }));
 }
 
-const subjectGroups: GroupSpec[] = TOY_SUBJECTS.map(({ label, themes }) => ({
+const subjectGroups: GroupSpec[] = LIVE_SUBJECTS.map(({ label, themes }) => ({
 	by: 'subject',
 	label,
 	pitch: themes.join(', '),
@@ -148,6 +199,7 @@ export function groupTopics(group: Pick<ToyGroup, 'by' | 'label' | 'toys'>): Toy
 
 const specs: Record<ToyGrouping, GroupSpec[]> = {
 	sticker: stickerGroups,
+	iterations: iterationGroups,
 	genre: valueGroups('genre', TOY_GENRES),
 	subject: subjectGroups,
 	when: valueGroups('when', TOY_WHENS),
@@ -163,7 +215,9 @@ const specs: Record<ToyGrouping, GroupSpec[]> = {
 export function toyValues(toy: Toy, by: ToyGrouping): string[] {
 	switch (by) {
 		case 'sticker':
-			return toyStickers(toy);
+			return [toy.quality];
+		case 'iterations':
+			return [toy.iterations];
 		case 'genre':
 			return toy.genres;
 		case 'subject':
@@ -222,14 +276,45 @@ export function groupQuery(group: Pick<ToyGroup, 'by' | 'value'>): string {
 	return `?${query}`;
 }
 
-/** Sticker filter values that have been renamed, lowercase, so old links still work. */
-const renamedStickers: Readonly<Record<string, string>> = { 'no sticker': FINE_LABEL };
+/**
+ * Where sticker filter values from before 2 Jan 2027 went, lowercase. Stickers
+ * then mixed the verdict with the work behind it, so some now filter another
+ * row as well or instead.
+ */
+const retiredStickers: Readonly<
+	Record<string, { quality?: ToyQuality; iterations?: ToyIterations }>
+> = {
+	'no sticker': { quality: UNJUDGED.quality },
+	'fine i guess?': { quality: UNJUDGED.quality },
+	'one-shot banger': { quality: 'Certified Banger', iterations: 'One Shot' },
+	"director's cut": { iterations: "Director's Cut" }
+};
 
-/** The values picked in one of the list page's filter rows. */
-export function readToyFilter(params: URLSearchParams, param: string): Set<string> {
-	const picked = decodeTagSet(params.get(param));
-	if (param !== groupingParams.sticker) return picked;
-	return new Set([...picked].map((value) => renamedStickers[value.toLowerCase()] ?? value));
+/**
+ * An old link's query rewritten for today's stickers, or undefined when there
+ * is nothing to rewrite. The page replaces the URL with it, so the filter rows
+ * only ever see values they have chips for.
+ */
+export function modernToyQuery(params: URLSearchParams): URLSearchParams | undefined {
+	const stickers = [...decodeTagSet(params.get(groupingParams.sticker))];
+	if (!stickers.some((value) => value.toLowerCase() in retiredStickers)) return undefined;
+	const qualities = new Set<string>();
+	const iterations = decodeTagSet(params.get(groupingParams.iterations));
+	for (const value of stickers) {
+		const moved = retiredStickers[value.toLowerCase()] ?? { quality: value };
+		if (moved.quality) qualities.add(moved.quality);
+		if (moved.iterations) iterations.add(moved.iterations);
+	}
+	const query = new URLSearchParams(params);
+	for (const [param, values] of [
+		[groupingParams.sticker, qualities],
+		[groupingParams.iterations, iterations]
+	] as const) {
+		const encoded = encodeTagSet(values);
+		if (encoded) query.set(param, encoded);
+		else query.delete(param);
+	}
+	return query;
 }
 
 /** A `?by=` value as a grouping, or the default when it is missing or unknown. */
@@ -245,11 +330,11 @@ export function parseGrouping(raw: string | null): ToyGrouping {
 export function groupForFilters(
 	params: URLSearchParams
 ): Pick<ToyGroup, 'by' | 'label' | 'pitch'> | undefined {
-	const active = toyFilterParams.filter((param) => readToyFilter(params, param).size > 0);
+	const active = toyFilterParams.filter((param) => decodeTagSet(params.get(param)).size > 0);
 	if (active.length !== 1) return undefined;
-	const selected = [...readToyFilter(params, active[0])];
+	const selected = [...decodeTagSet(params.get(active[0]))];
 	if (selected.length !== 1) return undefined;
-	const theme = TOY_THEMES.find((name) => name.toLowerCase() === selected[0].toLowerCase());
+	const theme = LIVE_THEMES.find((name) => name.toLowerCase() === selected[0].toLowerCase());
 	if (active[0] === 'themes') return theme ? { by: 'subject', label: theme } : undefined;
 	return Object.values(specs)
 		.flat()

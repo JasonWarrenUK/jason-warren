@@ -19,6 +19,7 @@
 		"games:dates": "bun run scripts/game-dates.ts",
 		"liveries:parity": "bun run scripts/check-livery-parity.ts",
 		"toybox:add": "bun run scripts/toybox-add.ts",
+		"toybox:awareness": "bun run scripts/toybox-awareness.ts",
 		"liveries:render": "bun run scripts/check-livery-render.ts",
 		"corridor:contract": "bun run scripts/check-corridor-contract.ts",
 		"favicon:build": "bun run scripts/build-favicon.ts",
@@ -32,6 +33,7 @@
 	},
 	"devDependencies": {
 		"@fontsource/inter": "^5.2.8",
+		"@fontsource/permanent-marker": "^6.0.0",
 		"@fontsource/source-serif-4": "5.2.9",
 		"@resvg/resvg-js": "^2.6.2",
 		"@shikijs/langs": "^4.2.0",

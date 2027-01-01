@@ -155,50 +155,6 @@ body:has([data-aesthetic='gallery']) .site-nav__link--active {
 	border-bottom: var(--gallery-card-border);
 }
 
-/* A corner sticker (Certified Banger) in orange, outlined in ink like everything else in the shop. Same pair in both
-   modes, so it reads as a sticker slapped on top, not part of the card. */
-.gallery[data-aesthetic='gallery'] .corner-sticker {
-	color: var(--gallery-on-blaze);
-	background-color: var(--gallery-blaze);
-	border: 3px solid var(--gallery-ink);
-	box-shadow: 0 3px 0 var(--gallery-ink);
-}
-
-/* Fine: the supermarket's yellow sticker. */
-.gallery[data-aesthetic='gallery'] .corner-sticker[data-tone='shrug'] {
-	color: var(--gallery-on-sun);
-	background-color: var(--gallery-sun);
-}
-
-/* Its scornful twin (Proper Stinker) swaps the orange for bog green. */
-.gallery[data-aesthetic='gallery'] .corner-sticker[data-tone='scorn'] {
-	color: var(--gallery-on-bog);
-	background-color: var(--gallery-bog);
-}
-
-/* Its better grade (One Shot): the jagged outline carries the red and the
-   ink, and the band swaps the pair round. */
-.gallery[data-aesthetic='gallery'] .corner-sticker[data-graded] {
-	color: var(--gallery-on-siren);
-	background: none;
-	border: 0;
-	box-shadow: none;
-	filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.45));
-}
-.gallery[data-aesthetic='gallery'] .corner-sticker .gcard__burst {
-	fill: var(--gallery-siren);
-	stroke: var(--gallery-ink);
-}
-.gallery[data-aesthetic='gallery'] .corner-sticker .gcard__band {
-	color: var(--gallery-siren);
-	background-color: var(--gallery-on-siren);
-}
-/* On a compact row it is a pill in the same red. */
-.gallery[data-aesthetic='gallery'] .gcard--row .corner-sticker[data-graded] {
-	--row-sticker: var(--gallery-on-siren);
-	--row-sticker-bg: var(--gallery-siren);
-}
-
 /* Director's Cut: a strip of masking tape, creased lengthways, the ink
    written straight on in marker. Same pair in both modes, like the sun. */
 .gallery[data-aesthetic='gallery'] .corner-tape {

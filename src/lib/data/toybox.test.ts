@@ -9,17 +9,17 @@ import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 import {
-	BANGER_LABEL,
+	LATENT_THEMES,
+	LIVE_THEMES,
 	NO_DATE,
-	ONE_SHOT_LABEL,
-	REWORKED_LABEL,
-	STINKER_LABEL,
 	TOY_GENRES,
+	TOY_ITERATIONS,
 	TOY_PROMPTS,
+	TOY_QUALITIES,
 	TOY_THEMES,
 	TOY_WHENS,
-	FINE_LABEL,
 	currentToySlug,
+	describeSteer,
 	describeWhen,
 	getToysInDisplayOrder,
 	getToysNewestFirst,
@@ -29,8 +29,11 @@ import {
 	promptToys,
 	promptVersionAt,
 	toyImagePath,
-	toyStickers,
-	type Toy
+	spellPicks,
+	unlistedPicks,
+	type Toy,
+	type ToyQuality,
+	type ToySteer
 } from './toybox.js';
 import { promptTextLoader } from './toybox-prompt-texts.js';
 
@@ -46,6 +49,7 @@ const summaryMax = toySchema.properties.summary.maxLength;
 const straplineMax = toySchema.properties.strapline.maxLength;
 const genresRule = toySchema.properties.genres;
 const themesRule = toySchema.properties.themes;
+const latentRule = toySchema.properties.latentThemes;
 const whenRule = toySchema.properties.when;
 const structuredFields = ['prompt', 'genres', 'themes', 'when'];
 const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
@@ -85,53 +89,70 @@ describe('toybox.json schema conformance', () => {
 		expect(new Set(former).size).toBe(former.length);
 	});
 
-	it('banger, oneShot, stinker and reworked are each either absent or exactly true', () => {
+	it('lists the same verdicts and work levels, in the same order, as the schema', () => {
+		expect(toySchema.properties.quality.enum).toEqual([...TOY_QUALITIES]);
+		expect(toySchema.properties.iterations.enum).toEqual([...TOY_ITERATIONS]);
+	});
+
+	it('every toy has one verdict and one work level from those lists', () => {
 		for (const toy of toys) {
-			if ('banger' in toy) expect(toy.banger, String(toy.slug)).toBe(true);
-			if ('oneShot' in toy) expect(toy.oneShot, String(toy.slug)).toBe(true);
-			if ('stinker' in toy) expect(toy.stinker, String(toy.slug)).toBe(true);
-			if ('reworked' in toy) expect(toy.reworked, String(toy.slug)).toBe(true);
+			expect(TOY_QUALITIES, String(toy.slug)).toContain(toy.quality);
+			expect(TOY_ITERATIONS, String(toy.slug)).toContain(toy.iterations);
 		}
 	});
 
-	it("the schema lets a Director's Cut sit alongside either verdict", () => {
-		expect(toySchema.properties.reworked).toMatchObject({ const: true });
-		expect(toySchema.not.required).not.toContain('reworked');
+	it('steered picks are tidy text, and never leave a row empty', () => {
+		expect(Object.keys(toySchema.properties.steered.properties)).toEqual([
+			'brief',
+			'genres',
+			'themes',
+			'when'
+		]);
+		for (const toy of toys.filter((each) => 'steered' in each)) {
+			const { brief, ...lists } = toy.steered as ToySteer;
+			const rows = Object.entries(lists as Record<string, string[]>);
+			expect(rows.length + (brief ? 1 : 0), String(toy.slug)).toBeGreaterThan(0);
+			expect(brief?.length ?? 0, String(toy.slug)).toBeLessThanOrEqual(
+				toySchema.properties.steered.properties.brief.maxLength
+			);
+			for (const [row, picks] of rows) {
+				expect(picks.length, `${String(toy.slug)} ${row}`).toBeGreaterThan(0);
+				for (const pick of picks) {
+					expect(pick.trim(), String(toy.slug)).toBe(pick);
+					expect(pick.length, String(toy.slug)).toBeGreaterThan(0);
+					expect(pick.length, String(toy.slug)).toBeLessThanOrEqual(
+						toyboxSchema.$defs.Steer.maxLength
+					);
+				}
+			}
+		}
 	});
 
-	it('a one-shot is always a banger and never reworked', () => {
-		for (const toy of toys.filter((each) => 'oneShot' in each)) {
-			expect(toy.banger, String(toy.slug)).toBe(true);
-			expect('reworked' in toy, String(toy.slug)).toBe(false);
-		}
-		expect(toySchema.dependencies.oneShot).toEqual({
-			required: ['banger'],
-			not: { required: ['reworked'] }
+	it('spells picks as the lists do, and leaves his own words alone', () => {
+		expect(spellPicks({ genres: ['cat and mouse', 'Cat & Mouse'], themes: ['Food'] })).toEqual({
+			genres: ['Cat & Mouse'],
+			themes: ['Food']
 		});
+		expect(unlistedPicks({ steered: { genres: ['cat and mouse'] } })).toEqual({});
 	});
 
-	it('a one-shot answers to both banger filters', () => {
-		const oneShot = { banger: true, oneShot: true } as Toy;
-		expect(toyStickers(oneShot)).toEqual([BANGER_LABEL, ONE_SHOT_LABEL]);
+	it("finds the picks that are Jason's own words", () => {
+		expect(unlistedPicks({})).toEqual({});
+		expect(
+			unlistedPicks({ steered: { genres: ['Not On Any List', 'Deduction'], themes: ['Law'] } })
+		).toEqual({ genres: ['Not On Any List'] });
 	});
 
-	it('every toy wears exactly one verdict, Fine when Jason has given no other', () => {
-		const verdicts = [BANGER_LABEL, FINE_LABEL, STINKER_LABEL];
-		for (const toy of getToysInDisplayOrder()) {
-			const worn = toyStickers(toy).filter((label) => verdicts.includes(label));
-			expect(worn, toy.slug).toHaveLength(1);
-			expect(worn[0] === FINE_LABEL, toy.slug).toBe(!toy.banger && !toy.stinker);
-		}
-		expect(toyStickers({ reworked: true } as Toy)).toEqual([FINE_LABEL, REWORKED_LABEL]);
-	});
-
-	it('no toy is both a Certified Banger and a Proper Stinker', () => {
-		const both = toys.filter((toy) => 'banger' in toy && 'stinker' in toy).map((toy) => toy.slug);
-		expect(both).toEqual([]);
-	});
-
-	it('the schema itself forbids a toy carrying both marks', () => {
-		expect(toySchema.not).toEqual({ required: ['banger', 'stinker'] });
+	it('words what a steered toy was asked for', () => {
+		expect(describeSteer({})).toBeUndefined();
+		expect(describeSteer({ steered: { themes: ['Law'] } })).toBe('Law');
+		expect(
+			describeSteer({ steered: { genres: ['Deduction'], themes: ['Law'], when: [NO_DATE] } })
+		).toBe('Deduction, Law and no date');
+		expect(describeSteer({ steered: { brief: 'How the Sith change' } })).toBe('an idea of my own');
+		expect(describeSteer({ steered: { brief: 'How the Sith change', themes: ['Law'] } })).toBe(
+			'an idea of my own and Law'
+		);
 	});
 
 	it("titles drop the artifact's 'Toybox · ' prefix", () => {
@@ -219,17 +240,20 @@ describe('toybox.json schema conformance', () => {
 	});
 
 	it('has no theme whose toys all sit inside another theme', () => {
-		// Never retag a toy to get past this. A real overlap is Jason's to settle:
-		// he drops the theme, or allows it here because it will outgrow the other.
+		// Never retag a toy to get past this. A new theme that lands here belongs in
+		// the toy's latentThemes until it can stand apart. Any other overlap is
+		// Jason's to settle: he drops the theme, or allows it here.
 		const allowed = ['Religion < Mythology'];
 		const slugsBy = new Map(
-			TOY_THEMES.map((theme) => [
+			LIVE_THEMES.map((theme) => [
 				theme,
-				toys.filter((toy) => (toy.themes as string[]).includes(theme)).map((toy) => toy.slug)
+				getToysNewestFirst()
+					.filter((toy) => toy.themes.includes(theme))
+					.map((toy) => toy.slug)
 			])
 		);
-		const subsets = TOY_THEMES.flatMap((inner) =>
-			TOY_THEMES.filter((outer) => {
+		const subsets = LIVE_THEMES.flatMap((inner) =>
+			LIVE_THEMES.filter((outer) => {
 				const [few, many] = [slugsBy.get(inner)!, slugsBy.get(outer)!];
 				return few.length < many.length && few.every((slug) => many.includes(slug));
 			}).map((outer) => `${inner} < ${outer}`)
@@ -237,10 +261,25 @@ describe('toybox.json schema conformance', () => {
 		expect(subsets.filter((pair) => !allowed.includes(pair))).toEqual([]);
 	});
 
+	it('keeps latent themes listed, apart from the toy’s own and off the page', () => {
+		for (const toy of toyboxManifest.toys as Toy[]) {
+			if (!toy.latentThemes) continue;
+			expect(toy.latentThemes.length, toy.slug).toBeGreaterThanOrEqual(latentRule.minItems);
+			expect(toy.latentThemes.length, toy.slug).toBeLessThanOrEqual(latentRule.maxItems);
+			expect(new Set(toy.latentThemes).size, toy.slug).toBe(toy.latentThemes.length);
+			for (const theme of toy.latentThemes) {
+				expect(TOY_THEMES, toy.slug).toContain(theme);
+				expect(toy.themes, toy.slug).not.toContain(theme);
+			}
+		}
+		const shown = getToysNewestFirst().flatMap((toy) => toy.themes);
+		for (const { theme } of LATENT_THEMES) expect(shown).not.toContain(theme);
+	});
+
 	it('title-cases every tag and heading, with ampersands for "and"', () => {
 		const small = ['to', 'of', 'the', 'a', 'in'];
 		const headings = TOY_SUBJECTS.map(({ label }) => label);
-		const stickers = [BANGER_LABEL, ONE_SHOT_LABEL, STINKER_LABEL, REWORKED_LABEL, FINE_LABEL];
+		const stickers = [...TOY_QUALITIES, ...TOY_ITERATIONS];
 		const lists = [TOY_GENRES, TOY_THEMES, TOY_WHENS, headings, stickers];
 		for (const tag of lists.flat()) {
 			expect(tag).not.toMatch(/\band\b/i);
@@ -394,49 +433,39 @@ describe('currentToySlug', () => {
 });
 
 describe('getToysInDisplayOrder', () => {
-	const toy = (slug: string, date: string, mark?: 'banger' | 'stinker' | 'reworked'): Toy =>
-		({ slug, date, ...(mark ? { [mark]: true } : {}) }) as Toy;
+	const toy = (
+		slug: string,
+		date: string,
+		quality: ToyQuality = 'Not Bad For Slop',
+		iterations: Toy['iterations'] = 'One Shot'
+	): Toy => ({ slug, date, quality, iterations }) as Toy;
 
 	it('shows every toy once', () => {
 		expect(getToysInDisplayOrder()).toHaveLength(toys.length);
 		expect(new Set(getToysInDisplayOrder().map((t) => t.slug)).size).toBe(toys.length);
 	});
 
-	it('puts every Certified Banger before every other toy', () => {
-		const ordered = getToysInDisplayOrder();
-		const firstPlain = ordered.findIndex((t) => !t.banger);
-		expect(ordered.slice(firstPlain).some((t) => t.banger)).toBe(false);
+	it('runs from the best sticker to the worst', () => {
+		const ranks = getToysInDisplayOrder().map((t) => TOY_QUALITIES.indexOf(t.quality));
+		expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
 	});
 
-	it('puts every Proper Stinker after every other toy', () => {
-		const ordered = getToysInDisplayOrder();
-		const firstStinker = ordered.findIndex((t) => t.stinker);
-		if (firstStinker === -1) return;
-		expect(ordered.slice(firstStinker).every((t) => t.stinker)).toBe(true);
-	});
-
-	it("ignores the Director's Cut when sorting", () => {
-		const plain = [
-			toy('old', '2026-12-09'),
-			toy('mid', '2026-12-10', 'stinker'),
-			toy('new', '2026-12-11')
-		];
-		const recut = [
-			toy('old', '2026-12-09', 'reworked'),
-			{ ...toy('mid', '2026-12-10', 'stinker'), reworked: true },
-			toy('new', '2026-12-11')
-		];
-		const slugs = (list: Toy[]): string[] => getToysInDisplayOrder(list).map((t) => t.slug);
-		expect(slugs(recut)).toEqual(slugs(plain));
+	it('ignores how much work a toy took when sorting', () => {
+		const ordered = getToysInDisplayOrder([
+			toy('old', '2026-12-09', 'Respectable', "Director's Cut"),
+			toy('new', '2026-12-11', 'Respectable', 'One Shot'),
+			toy('mid', '2026-12-10', 'Respectable', 'Moderate Meddling')
+		]);
+		expect(ordered.map((t) => t.slug)).toEqual(['new', 'mid', 'old']);
 	});
 
 	it('orders each group newest first, by day', () => {
 		const ordered = getToysInDisplayOrder([
-			toy('old-stinker', '2026-12-08', 'stinker'),
-			toy('old-banger', '2026-12-09', 'banger'),
+			toy('old-stinker', '2026-12-08', 'Proper Stinker'),
+			toy('old-banger', '2026-12-09', 'Certified Banger'),
 			toy('old', '2026-12-09'),
-			toy('new-stinker', '2026-12-13', 'stinker'),
-			toy('new-banger', '2026-12-11', 'banger'),
+			toy('new-stinker', '2026-12-13', 'Proper Stinker'),
+			toy('new-banger', '2026-12-11', 'Certified Banger'),
 			toy('new', '2026-12-12')
 		]);
 		expect(ordered.map((t) => t.slug)).toEqual([
@@ -451,9 +480,9 @@ describe('getToysInDisplayOrder', () => {
 
 	it('can ignore the stickers and go purely by date', () => {
 		const ordered = getToysNewestFirst([
-			toy('old', '2026-12-08', 'banger'),
+			toy('old', '2026-12-08', 'Certified Banger'),
 			toy('mid', '2026-12-09'),
-			toy('new', '2026-12-10', 'stinker')
+			toy('new', '2026-12-10', 'Proper Stinker')
 		]);
 		expect(ordered.map((t) => t.slug)).toEqual(['new', 'mid', 'old']);
 	});

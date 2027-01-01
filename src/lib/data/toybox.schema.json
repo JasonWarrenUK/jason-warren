@@ -69,7 +69,9 @@
 				"summary",
 				"genres",
 				"themes",
-				"when"
+				"when",
+				"quality",
+				"iterations"
 			],
 			"additionalProperties": false,
 			"properties": {
@@ -108,6 +110,38 @@
 					"minimum": 1,
 					"description": "The version of the nightly job's prompt this toy was first built from, matching one in `prompts`. Later reworking by hand doesn't change it. toybox:add fills it in from the date."
 				},
+				"steered": {
+					"type": "object",
+					"minProperties": 1,
+					"additionalProperties": false,
+					"properties": {
+						"brief": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 4000,
+							"description": "An idea Jason described at length for the whole toy, exactly as he typed it. The toy's own themes put a short name to it."
+						},
+						"genres": {
+							"type": "array",
+							"minItems": 1,
+							"uniqueItems": true,
+							"items": { "$ref": "#/$defs/Steer" }
+						},
+						"themes": {
+							"type": "array",
+							"minItems": 1,
+							"uniqueItems": true,
+							"items": { "$ref": "#/$defs/Steer" }
+						},
+						"when": {
+							"type": "array",
+							"minItems": 1,
+							"uniqueItems": true,
+							"items": { "$ref": "#/$defs/Steer" }
+						}
+					},
+					"description": "What Jason picked before a run he started himself from the steerable prompt, where he described an idea or chose the genres, themes or periods and the job didn't. Absent for a toy the job chose freely. These are his picks, which can be more than the toy uses: with several in a row he can leave the final choice to Claude. He can also type values that aren't on the lists, and they are kept here as he typed them; the toy's own tags still come from the lists. toybox:add fills it in from the `toybox:steered` meta tag in the toy's page (--page). Leave these toys out of anything that measures what the job chooses by itself."
+				},
 				"strapline": {
 					"type": "string",
 					"minLength": 1,
@@ -141,6 +175,16 @@
 					},
 					"description": "What it is about: usually two or three, from the Theme list. One is fine when nothing else honestly fits; never add a second to fill the space."
 				},
+				"latentThemes": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 3,
+					"uniqueItems": true,
+					"items": {
+						"$ref": "#/$defs/Theme"
+					},
+					"description": "Themes that honestly fit but would only repeat another theme's toys for now. The site shows one by itself once its toys neither sit inside another theme's nor swallow them (latent-themes.ts). Never repeats one in `themes`, and doesn't count towards its limit of three."
+				},
 				"when": {
 					"type": "array",
 					"minItems": 1,
@@ -156,35 +200,30 @@
 					"maxLength": 300,
 					"description": "Alt text for the in-play screenshot at static/gallery/toybox/<slug>.webp. Present exactly when that file exists. Describe the game state on screen, not the game in general."
 				},
-				"banger": {
-					"const": true,
-					"description": "Jason's mark for an exceptional toy: the card wears a Certified Banger sticker and the page gains a filter row for them. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
+				"quality": {
+					"enum": [
+						"Certified Banger",
+						"Respectable",
+						"Not Bad For Slop",
+						"Damp Squib",
+						"Proper Stinker"
+					],
+					"description": "How good the toy is, in Jason's judgement, best first: the sticker on its card, a filter and the sort order. Certified Banger: good enough to play even without caring about the experiment. Respectable: worth playing. Not Bad For Slop: works, and no more than that. Damp Squib: an idea that fizzled. Proper Stinker: doesn't work as a toy. Says nothing about how it got there, which is `iterations`. Only Jason judges: toybox:add gives every new toy Not Bad For Slop until he does."
 				},
-				"oneShot": {
-					"const": true,
-					"description": "Jason's mark for a banger that came out right first time: its orange Certified Banger sticker is swapped for a jagged red one with a One Shot band. A better grade of banger, so it needs banger alongside it and can't sit with reworked. It doesn't change the sort order. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
-				},
-				"stinker": {
-					"const": true,
-					"description": "Jason's mark for a toy that doesn't work great: the card wears a Proper Stinker sticker, sorts after every other toy and joins the Sticker filter row. Only Jason awards it; the nightly job never sets it. A toy is never both a banger and a stinker. Leave the field out rather than writing false."
-				},
-				"reworked": {
-					"const": true,
-					"description": "Jason's mark for a toy he has reworked a lot himself: the card wears a Director's Cut strip of tape and joins the Sticker filter row. It sits alongside a banger or stinker rather than replacing one, and never changes the sort order. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
-				}
-			},
-			"not": {
-				"required": ["banger", "stinker"]
-			},
-			"dependencies": {
-				"oneShot": {
-					"required": ["banger"],
-					"not": { "required": ["reworked"] }
+				"iterations": {
+					"enum": ["One Shot", "Minor Tweaks", "Moderate Meddling", "Director's Cut"],
+					"description": "How much work it took to reach the state `quality` describes, least first: how worn its card looks, and a filter. One Shot: very little tweaking from Jason, if any (shrink-wrapped). Minor Tweaks: a few rounds of minor polishing (the wrap torn open, the card still good). Moderate Meddling: a bit of prompting back and forth (creased). Director's Cut: significant human involvement (tattered, and taped). Never changes the sort order. Only Jason judges: toybox:add gives every new toy One Shot, which is true until somebody meddles with it."
 				}
 			}
 		},
+		"Steer": {
+			"description": "One of Jason's picks for a steered run: a value from the matching list, spelled as it is there, or his own words.",
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 300
+		},
 		"Genre": {
-			"description": "How a toy plays, named for what the player does. Deduction: work out the truth from evidence. Placement: decide what goes where, when it can't all go where you'd like. Navigation: pick a route. Management: keep something going. Design: make something other people have to live with. Push Your Luck: stop now or risk it for more. Storytelling: tell a tale to an audience. Cat & Mouse: outwit something that reacts to what you do. Word Game: play with the words themselves. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. Adding one is a change to this list, reviewed like code. Title case.",
+			"description": "How a toy plays, named for what the player does. Deduction: work out the truth from evidence. Placement: decide what goes where, when it can't all go where you'd like. Navigation: pick a route. Management: keep something going. Design: make something other people have to live with. Push Your Luck: stop now or risk it for more. Storytelling: tell a tale to an audience. Cat & Mouse: outwit something that reacts to what you do. Word Game: play with the words themselves. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. The exception is one he typed himself for a steered run: when nothing here is a good match, it joins the list in that toy's pull request. Adding one is a change to this list, reviewed like code. Title case.",
 			"enum": [
 				"Deduction",
 				"Placement",
@@ -225,7 +264,7 @@
 			]
 		},
 		"Theme": {
-			"description": "What a toy is about. A closed list: if no theme fits honestly, propose a new one to Jason rather than stretching one of these. Keep themes broad (no single cultures, periods or languages). The time a toy belongs to is its `when`, never a reason for a theme. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions, `Scripts & Print` for how words get written down or set in type, `Tabletop Games` for toys about board, card or dice games, `Technology` for toys where what a real machine can and can't do sets the rules, `Economics` for toys where who buys, who works and who eats decides what survives, `Anthropology` for how a people lives, moves and makes sense of the world, `Art` for toys where you make or alter images and objects such as paintings and sculpture, and `Architecture` for how buildings are put up, stay up and change over time. No theme's toys may all sit inside another theme, and no toy may be retagged just to avoid that: ask Jason. Title case, with an ampersand for \"and\".",
+			"description": "What a toy is about. A closed list: if no theme fits honestly, propose a new one to Jason rather than stretching one of these. The exception is one he typed himself for a steered run: when nothing here is a good match, it joins the list in that toy's pull request. Keep themes broad (no single cultures, periods or languages). The time a toy belongs to is its `when`, never a reason for a theme. `Law` is for toys played by a society's own legal rules, `War` for toys where a conflict drives the decisions, `Scripts & Print` for how words get written down or set in type, `Tabletop Games` for toys about board, card or dice games, `Technology` for toys where what a real machine can and can't do sets the rules, `Economics` for toys where who buys, who works and who eats decides what survives, `Anthropology` for how a people lives, moves and makes sense of the world, `Art` for toys where you make or alter images and objects such as paintings and sculpture, `Architecture` for how buildings are put up, stay up and change over time, `Crime` for toys where you commit one or solve one, `Engineering` for toys where loads, weights and materials set the rules, `Landscape` for reading, dividing or changing the land, `Decay` for things wearing out while you try to keep them, `Stars & Space` for finding your way by the sky or through it, `Seafaring` for toys whose problems are a ship's problems, `Animals` for toys where a living creature's behaviour is what you work with, `Folklore` for the beliefs and creatures ordinary people passed on, `Collapse` for societies losing what they had, `Politics` for rulers and how they keep hold, `Signals` for getting a message from sender to receiver: the wire, radio or chain of people that carries it, and who might be listening in (what the words mean and how a language works is `Linguistics`), `Family` for what relatives owe and leave each other, `Poetry` for anything composed in verse, and `Prose Fiction` for invented stories written in prose to be read, such as novels, short stories and prose romances (histories, letters, plays and folk tales stay out). No theme's toys may all sit inside another theme, and no toy may be retagged just to avoid that: a new theme that would do so goes in the toy's `latentThemes` instead, where it waits unseen until it stands apart. Title case, with an ampersand for \"and\".",
 			"enum": [
 				"Historiography",
 				"Mythology",
@@ -249,7 +288,21 @@
 				"Economics",
 				"Anthropology",
 				"Art",
-				"Architecture"
+				"Architecture",
+				"Crime",
+				"Engineering",
+				"Landscape",
+				"Decay",
+				"Stars & Space",
+				"Seafaring",
+				"Animals",
+				"Folklore",
+				"Collapse",
+				"Politics",
+				"Signals",
+				"Family",
+				"Poetry",
+				"Prose Fiction"
 			]
 		}
 	}
