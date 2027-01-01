@@ -60,18 +60,46 @@ export const toyFilterParams: readonly string[] = [...Object.values(groupingPara
 export const TOY_SUBJECTS: ReadonlyArray<{ label: string; themes: readonly string[] }> = [
 	{
 		label: 'History & Myth',
-		themes: ['Historiography', 'Mythology', 'Religion', 'Law', 'War', 'Economics', 'Anthropology']
+		themes: [
+			'Historiography',
+			'Mythology',
+			'Religion',
+			'Law',
+			'War',
+			'Economics',
+			'Anthropology',
+			'Crime',
+			'Folklore',
+			'Collapse',
+			'Politics',
+			'Family'
+		]
 	},
-	{ label: 'Words & Writing', themes: ['Linguistics', 'Scripts & Print', 'Literature'] },
+	{
+		label: 'Words & Writing',
+		themes: ['Linguistics', 'Scripts & Print', 'Literature', 'Communication']
+	},
 	{
 		label: 'Stage, Sound & Technology',
-		themes: ['Theatre', 'Music', 'Art', 'Architecture', 'Colour', 'Technology']
+		themes: ['Theatre', 'Music', 'Art', 'Architecture', 'Colour', 'Technology', 'Engineering']
 	},
 	{
 		label: 'Numbers, Games & Sorting',
 		themes: ['Maths', 'Tabletop Games', 'Classification', 'Cryptography']
 	},
-	{ label: 'Nature, Time & Minds', themes: ['Nature', 'Time', 'Psychology'] }
+	{
+		label: 'Nature, Time & Minds',
+		themes: [
+			'Nature',
+			'Time',
+			'Psychology',
+			'Landscape',
+			'Animals',
+			'Seafaring',
+			'Stars & Space',
+			'Decay'
+		]
+	}
 ];
 
 /** The subjects as pages show them, without themes that are still latent. */
