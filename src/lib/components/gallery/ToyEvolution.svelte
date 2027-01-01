@@ -116,10 +116,6 @@
 	<summary>
 		{@render chevron()}
 		<h2>How the Toys Evolve</h2>
-		<p>
-			Every toy so far, lined up by the version of the prompt that built it. Claude does the
-			building and I keep rewriting the prompt.
-		</p>
 	</summary>
 
 	<details class="fold">
@@ -391,12 +387,6 @@
 			text-decoration-thickness: 2px;
 			text-underline-offset: 0.2em;
 		}
-	}
-
-	summary p {
-		grid-column: 2;
-		max-width: var(--measure-lead);
-		line-height: 1.45;
 	}
 
 	.evolution > summary {
