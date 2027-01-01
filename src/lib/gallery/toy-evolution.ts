@@ -4,7 +4,7 @@
  * here counts from toybox.json, so a new toy moves the chart and its captions
  * by itself. Only the "could it read the last toy's labels" facts come from
  * elsewhere (toybox-awareness.json), since they are about the past state of
- * the site.
+ * the list.
  */
 import awareness from '$lib/data/toybox-awareness.json';
 import { TOY_THEMES, TOY_PROMPTS, type Toy } from '$lib/data/toybox.js';
@@ -99,28 +99,35 @@ export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 	}
 }
 
+/**
+ * What a build could find of the toy before it: its entry in toybox.json, genres
+ * and all; only the artifact, so a title and a blurb; or nothing.
+ */
+export type LastToy = 'listed' | 'artifact' | 'unseen';
+
 export interface Awareness {
-	/** The toy before was on the site when this one's build started. */
-	lastToyListed: boolean;
+	lastToy: LastToy;
 	/** Its first genre matched that toy's, by the labels each was given at the time. */
 	repeatedGenre: boolean;
 }
 
-const awarenessBySlug: Record<string, Awareness | undefined> = awareness.toys;
+const awarenessBySlug: Record<string, Awareness | undefined> = awareness.toys as Record<
+	string,
+	Awareness
+>;
 
 export function awarenessOf(toy: Toy): Awareness | undefined {
 	return awarenessBySlug[toy.slug];
 }
 
-/** Toys split by whether the job could read the last toy's labels, repeats first. */
-export function awarenessSplit(toys: readonly Toy[]): { listed: Toy[]; unlisted: Toy[] } {
-	const known = toys.filter((toy) => awarenessOf(toy));
-	const repeatsFirst = (list: Toy[]): Toy[] => [
-		...list.filter((toy) => awarenessOf(toy)?.repeatedGenre),
-		...list.filter((toy) => !awarenessOf(toy)?.repeatedGenre)
-	];
-	return {
-		listed: repeatsFirst(known.filter((toy) => awarenessOf(toy)?.lastToyListed)),
-		unlisted: repeatsFirst(known.filter((toy) => !awarenessOf(toy)?.lastToyListed))
+/** Toys split by what the job could find of the last one, repeats first. */
+export function awarenessSplit(toys: readonly Toy[]): Record<LastToy, Toy[]> {
+	const where = (lastToy: LastToy): Toy[] => {
+		const found = toys.filter((toy) => awarenessOf(toy)?.lastToy === lastToy);
+		return [
+			...found.filter((toy) => awarenessOf(toy)?.repeatedGenre),
+			...found.filter((toy) => !awarenessOf(toy)?.repeatedGenre)
+		];
 	};
+	return { listed: where('listed'), artifact: where('artifact'), unseen: where('unseen') };
 }

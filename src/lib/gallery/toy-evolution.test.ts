@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '$lib/data/toybox.json';
 import type { Toy } from '$lib/data/toybox.js';
+import awareness from '$lib/data/toybox-awareness.json';
 import { awarenessSplit, evolutionViews, lanesFor, versionBands } from './toy-evolution.js';
 
 const toysOldestFirst: Toy[] = manifest.toys;
@@ -21,7 +22,8 @@ describe('the evolution chart', () => {
 	});
 
 	it('only judges awareness from the first prompt that had labels to read', () => {
-		const { listed, unlisted } = awarenessSplit(toysOldestFirst);
-		expect([...listed, ...unlisted].every((toy) => toy.prompt >= 2)).toBe(true);
+		const judged = Object.values(awarenessSplit(toysOldestFirst)).flat();
+		expect(judged.length).toBe(Object.keys(awareness.toys).length);
+		expect(judged.every((toy) => toy.prompt >= 2)).toBe(true);
 	});
 });

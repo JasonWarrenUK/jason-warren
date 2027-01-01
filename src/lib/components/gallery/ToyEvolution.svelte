@@ -18,7 +18,8 @@
 		evolutionViews,
 		lanesFor,
 		versionBands,
-		type EvolutionView
+		type EvolutionView,
+		type LastToy
 	} from '$lib/gallery/toy-evolution.js';
 
 	interface Props {
@@ -75,6 +76,17 @@
 		{ label: 'Titles & Blurbs', from: 1 },
 		{ label: 'Genre & Theme Labels', from: 2 },
 		{ label: 'Stickers', from: 6 }
+	];
+	/** How far the toy before had got when a build started, for the toy card. */
+	const beforeWas: Record<LastToy, string> = {
+		listed: 'was already on the list',
+		artifact: 'was out, but not on the list yet',
+		unseen: 'wasn’t out yet'
+	};
+	const sides: ReadonlyArray<{ id: LastToy; label: string }> = [
+		{ id: 'listed', label: 'Last Toy on the List' },
+		{ id: 'artifact', label: 'Only Its Artifact' },
+		{ id: 'unseen', label: 'Not Out Yet' }
 	];
 	const startOf = (version: number): number =>
 		bands.find((each) => each.version >= version)?.start ?? toys.length;
@@ -191,11 +203,7 @@
 				{#if before && known}
 					<p>
 						{before.title}
-						{known.lastToyListed
-							? 'was already on the site'
-							: 'wasn’t on the site yet'}{known.repeatedGenre
-							? ', and this repeated its genre.'
-							: '.'}
+						{beforeWas[known.lastToy]}{known.repeatedGenre ? ', and this repeated its genre.' : '.'}
 					</p>
 				{/if}
 			</div>
@@ -210,10 +218,11 @@
 		</button>
 	</article>
 
-	<h2>It Repeats Itself When It Can’t See</h2>
+	<h2>It Repeats Itself When the List Is Behind</h2>
 	<p class="caption">
-		From v2 on, a toy has to open with a different genre from the last one. The job reads those
-		genres off this site. Until I’ve added the last toy, all it has to go on is a title and a blurb.
+		From v2 on, a toy has to open with a different genre from the last one. The job never looks at
+		this page. It fetches the list of toys behind it from GitHub, genres and all, then asks Claude
+		for any artifact I haven’t added yet. Those only come with a title and a blurb.
 	</p>
 
 	<div class="senses">
@@ -232,14 +241,14 @@
 	</div>
 
 	<div class="split">
-		{#each [{ id: 'listed', label: 'Last Toy on the Site', toys: split.listed }, { id: 'unlisted', label: 'Last Toy Missing', toys: split.unlisted }] as side (side.id)}
+		{#each sides as { id, label } (id)}
 			<div class="side">
-				<h3>{side.label}</h3>
+				<h3>{label}</h3>
 				<p class="side__count">
-					<b>{repeats(side.toys)}</b> of {side.toys.length} repeated its genre
+					<b>{repeats(split[id])}</b> of {split[id].length} repeated its genre
 				</p>
 				<ul role="list" aria-hidden="true">
-					{#each side.toys as each (each.slug)}
+					{#each split[id] as each (each.slug)}
 						<li class:repeat={awarenessOf(each)?.repeatedGenre} title={each.title}></li>
 					{/each}
 				</ul>
@@ -248,10 +257,11 @@
 	</div>
 	<p class="small">
 		Counted by the genre names each toy went up with. I’ve renamed them since, and by today’s names
-		it’s {repeatsToday(split.listed)} and {repeatsToday(split.unlisted)}. Start times are a guess:
-		90 minutes before each toy was published. Themes are murkier. 3 of these {split.listed.length +
-			split.unlisted.length} toys share one with the toy before, and shuffling them at random averages
-		5.
+		it’s {repeatsToday(split.listed)}, {repeatsToday(split.artifact)} and {repeatsToday(
+			split.unseen
+		)}. Start times are a guess: 90 minutes before each toy was published. Themes are murkier. 3 of
+		these {split.listed.length + split.artifact.length + split.unseen.length} toys share one with the
+		toy before, and shuffling them at random averages 5.
 	</p>
 </section>
 
@@ -532,7 +542,7 @@
 
 	.split {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: var(--space-6);
 	}
 
@@ -590,6 +600,7 @@
 		}
 
 		.split {
+			grid-template-columns: minmax(0, 1fr);
 			gap: var(--space-4);
 		}
 	}
