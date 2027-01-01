@@ -2,7 +2,8 @@
 	/**
 	 * How the toys have changed as Jason rewrote the prompt (1 Jan 2027): the
 	 * chart, what each rewrite did and didn't fix, what no prompt asked for, and how
-	 * often a build repeats the one before. Everything folds, and every fold starts shut (Jason).
+	 * often a build repeats the one before. Every heading at every level
+	 * is a fold, and every fold starts shut (Jason).
 	 */
 	import { base } from '$app/paths';
 	import ToyEvolutionChart from './ToyEvolutionChart.svelte';
@@ -48,13 +49,18 @@
 {#snippet findingList(findings: Finding[])}
 	<div class="findings">
 		{#each findings as finding (finding.title)}
-			<section>
-				<h5>{finding.title}</h5>
-				<p>{finding.text}</p>
-				{#if finding.bars.length > 0}
-					{@render barList(finding.bars)}
-				{/if}
-			</section>
+			<details class="finding">
+				<summary>
+					{@render chevron()}
+					<h5>{finding.title}</h5>
+				</summary>
+				<div class="finding__body">
+					<p>{finding.text}</p>
+					{#if finding.bars.length > 0}
+						{@render barList(finding.bars)}
+					{/if}
+				</div>
+			</details>
 		{/each}
 	</div>
 {/snippet}
@@ -148,19 +154,22 @@
 						<h4>{title}</h4>
 					</summary>
 					<div class="findings">
-						<section>
-							<h5>Repeated the Last Toy’s {title}</h5>
+						<div class="finding__body">
 							<p>{text}</p>
+							<p class="tally">Toys that repeated the last one’s {title.toLowerCase()}:</p>
 							{@render barList(bars)}
-						</section>
-						<section>
-							<h5>The Repeats</h5>
-							<ul role="list">
+						</div>
+						<details class="finding">
+							<summary>
+								{@render chevron()}
+								<h5>The Repeats</h5>
+							</summary>
+							<ul class="finding__body" role="list">
 								{#each repeats as { toy, before, labels } (toy.slug)}
 									<li><b>{labels.join(', ')}:</b> {before.title}, then {toy.title}</li>
 								{/each}
 							</ul>
-						</section>
+						</details>
 					</div>
 				</details>
 			{/each}
@@ -292,7 +301,7 @@
 	}
 
 	@media (hover: hover) {
-		summary:hover :is(h2, h3, h4) {
+		summary:hover :is(h2, h3, h4, h5) {
 			text-decoration: underline;
 			text-decoration-thickness: 2px;
 			text-underline-offset: 0.2em;
@@ -326,17 +335,28 @@
 	}
 
 	.findings {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--space-6);
-		padding-bottom: var(--space-6);
+		padding-bottom: var(--space-4);
 	}
 
-	.findings section {
+	.finding > summary {
+		padding: var(--space-1) 0 var(--space-1) var(--space-4);
+	}
+
+	.finding__body {
 		display: grid;
 		align-content: start;
 		gap: var(--space-2);
+		max-width: var(--measure-lead);
 		line-height: 1.45;
+	}
+
+	.finding > .finding__body {
+		padding: 0 0 var(--space-4) calc(var(--space-4) + 1.25rem + var(--space-3));
+	}
+
+	.tally {
+		font-size: var(--text-sm);
+		font-weight: 700;
 	}
 
 	.findings dl {
@@ -389,10 +409,6 @@
 
 		.lead {
 			font-size: var(--text-base);
-		}
-
-		.findings {
-			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>
