@@ -116,6 +116,7 @@
 	<summary>
 		{@render chevron()}
 		<h2>How the Toys Evolve</h2>
+		<p>What changed each time I rewrote the prompt.</p>
 	</summary>
 
 	<details class="fold">
@@ -387,6 +388,11 @@
 			text-decoration-thickness: 2px;
 			text-underline-offset: 0.2em;
 		}
+	}
+
+	summary p {
+		grid-column: 2;
+		line-height: 1.45;
 	}
 
 	.evolution > summary {
