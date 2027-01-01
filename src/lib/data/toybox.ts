@@ -144,12 +144,29 @@ export function describeSteer({ steered }: Pick<Toy, 'steered'>): string | undef
 	return picks.length > 1 ? `${picks.slice(0, -1).join(', ')} and ${picks.at(-1)}` : picks[0];
 }
 
+const steerLists = { genres: TOY_GENRES, themes: TOY_THEMES, when: TOY_WHENS };
+
+/** The list's own spelling of a pick ("food and drink" is "Food & Drink"), or undefined when it isn't there. */
+function listedPick(list: readonly string[], pick: string): string | undefined {
+	const fold = (value: string): string => value.toLowerCase().replace(/\band\b/g, '&');
+	return list.find((name) => fold(name) === fold(pick));
+}
+
+/** A steered toy's picks, spelled as the lists spell them wherever they have the value. */
+export function spellPicks(steered: ToySteer): ToySteer {
+	const spelled: ToySteer = { ...steered };
+	for (const row of ['genres', 'themes', 'when'] as const) {
+		const picks = steered[row]?.map((pick) => listedPick(steerLists[row], pick) ?? pick);
+		if (picks) spelled[row] = [...new Set(picks)];
+	}
+	return spelled;
+}
+
 /** Jason's own words among a steered toy's picks: values the closed lists don't have. */
 export function unlistedPicks({ steered }: Pick<Toy, 'steered'>): ToySteer {
-	const lists = { genres: TOY_GENRES, themes: TOY_THEMES, when: TOY_WHENS };
 	const unlisted: ToySteer = {};
 	for (const row of ['genres', 'themes', 'when'] as const) {
-		const own = steered?.[row]?.filter((pick) => !lists[row].includes(pick)) ?? [];
+		const own = steered?.[row]?.filter((pick) => !listedPick(steerLists[row], pick)) ?? [];
 		if (own.length > 0) unlisted[row] = own;
 	}
 	return unlisted;

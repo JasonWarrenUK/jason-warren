@@ -27,6 +27,7 @@ import {
 	promptToys,
 	promptVersionAt,
 	toyImagePath,
+	spellPicks,
 	unlistedPicks,
 	type Toy,
 	type ToyQuality
@@ -96,13 +97,12 @@ describe('toybox.json schema conformance', () => {
 		}
 	});
 
-	it('steered picks are spelled as on the lists where they can be, and never leave a row empty', () => {
-		const lists: Record<string, readonly string[]> = {
-			genres: TOY_GENRES,
-			themes: TOY_THEMES,
-			when: TOY_WHENS
-		};
-		expect(Object.keys(toySchema.properties.steered.properties)).toEqual(Object.keys(lists));
+	it('steered picks are tidy text, and never leave a row empty', () => {
+		expect(Object.keys(toySchema.properties.steered.properties)).toEqual([
+			'genres',
+			'themes',
+			'when'
+		]);
 		for (const toy of toys.filter((each) => 'steered' in each)) {
 			const rows = Object.entries(toy.steered as Record<string, string[]>);
 			expect(rows.length, String(toy.slug)).toBeGreaterThan(0);
@@ -114,18 +114,24 @@ describe('toybox.json schema conformance', () => {
 					expect(pick.length, String(toy.slug)).toBeLessThanOrEqual(
 						toyboxSchema.$defs.Steer.maxLength
 					);
-					const listed = lists[row].find((name) => name.toLowerCase() === pick.toLowerCase());
-					expect(listed ?? pick, String(toy.slug)).toBe(pick);
 				}
 			}
 		}
 	});
 
+	it('spells picks as the lists do, and leaves his own words alone', () => {
+		expect(spellPicks({ genres: ['cat and mouse', 'Cat & Mouse'], themes: ['Food'] })).toEqual({
+			genres: ['Cat & Mouse'],
+			themes: ['Food']
+		});
+		expect(unlistedPicks({ steered: { genres: ['cat and mouse'] } })).toEqual({});
+	});
+
 	it("finds the picks that are Jason's own words", () => {
 		expect(unlistedPicks({})).toEqual({});
 		expect(
-			unlistedPicks({ steered: { genres: ['Rhythm', 'Deduction'], themes: ['Law'] } })
-		).toEqual({ genres: ['Rhythm'] });
+			unlistedPicks({ steered: { genres: ['Not On Any List', 'Deduction'], themes: ['Law'] } })
+		).toEqual({ genres: ['Not On Any List'] });
 	});
 
 	it('words what a steered toy was asked for', () => {

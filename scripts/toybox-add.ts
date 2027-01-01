@@ -29,7 +29,9 @@
  *
  * Pass the toy's saved HTML as --page and its `toybox:steered` meta tag, if it
  * has one, becomes `steered`. The steerable prompt asks for that tag when Jason
- * picks the genres, themes or periods himself; most toys have none.
+ * picks the genres, themes or periods himself; most toys have none. A value he
+ * typed that deserves a place on a list goes into toybox.schema.json first, so
+ * the pick and the toy's own tag are both spelled as the list has it.
  *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
@@ -49,6 +51,7 @@ import {
 	UNJUDGED,
 	promptVersionAt,
 	toyImagePath,
+	spellPicks,
 	unlistedPicks,
 	type Toy,
 	type ToySteer
@@ -105,7 +108,7 @@ export function steerFromPage(html: string): ToySteer | undefined {
 		.replace(/&quot;|&#34;/g, '"')
 		.replace(/&#39;|&apos;/g, "'")
 		.replace(/&amp;/g, '&');
-	return JSON.parse(json) as ToySteer;
+	return spellPicks(JSON.parse(json) as ToySteer);
 }
 
 /** The entry as it should be stored: prefix trimmed, date, prompt version and stickers defaulted. */
@@ -246,7 +249,7 @@ async function main(): Promise<void> {
 		`toybox:add: added ${entry.slug}${webp ? ' with its screenshot' : ''}, built from prompt v${entry.prompt}${entry.steered ? ', steered' : ''}`
 	);
 	for (const [row, picks] of Object.entries(unlistedPicks(entry))) {
-		console.log(`toybox:add: picks not on the ${row} list, to propose: ${picks.join('; ')}`);
+		console.log(`toybox:add: picks not on the ${row} list: ${picks.join('; ')}`);
 	}
 }
 
