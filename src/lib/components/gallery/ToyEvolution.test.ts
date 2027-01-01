@@ -4,7 +4,7 @@ import manifest from '$lib/data/toybox.json';
 import type { Toy } from '$lib/data/toybox.js';
 import ToyEvolution from './ToyEvolution.svelte';
 
-const toys: Toy[] = manifest.toys;
+const toys = manifest.toys as Toy[];
 
 // Jason's standing rule: every heading at every level starts collapsed.
 describe('the evolution panel as it loads', () => {

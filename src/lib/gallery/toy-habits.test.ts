@@ -4,7 +4,7 @@ import habitsFile from '$lib/data/toybox-habits.json';
 import type { Toy } from '$lib/data/toybox.js';
 import { habitsFor } from './toy-habits.js';
 
-const toys: Toy[] = manifest.toys;
+const toys = manifest.toys as Toy[];
 const tags = Object.entries(habitsFile.toys);
 
 describe('the habits no prompt asked for', () => {

@@ -2,11 +2,12 @@
 	/**
 	 * One grid of the evolution chart as a line graph: each picked row's share
 	 * of every version's toys. Shares, because versions made anything from two
-	 * toys to ten and raw counts would mostly plot that. Stickers keep their
-	 * own colours; anything else takes one of three, each with its own shape.
+	 * toys to ten and raw counts would mostly plot that. Stickers and amounts
+	 * of work keep their own colours; anything else takes one of three, each with its own shape.
 	 */
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import type { SvelteSet } from 'svelte/reactivity';
+	import ToyEvolutionToys from './ToyEvolutionToys.svelte';
 	import ToyMark from './ToyMark.svelte';
 	import type { Toy } from '$lib/data/toybox.js';
 	import {
@@ -25,11 +26,10 @@
 		bands: VersionBand[];
 		/** Broad rows showing their parts, shared with the grid. */
 		expanded: SvelteSet<string>;
-		/** Draws a list of toys with their pictures, stickers and links. */
-		toyList: Snippet<[Toy[]]>;
+		imageFor: (toy: Toy) => string;
 	}
 
-	let { toys, lanes, bands, expanded, toyList }: Props = $props();
+	let { toys, lanes, bands, expanded, imageFor }: Props = $props();
 
 	const rows = $derived(
 		everyLane(lanes).map((lane) => ({ ...lane, cells: cellsFor(lane, bands) }))
@@ -38,7 +38,7 @@
 	const TONES = ['--gallery-sticker', '--gallery-sticker-2', '--gallery-sticker-3'];
 	const SHAPES = ['M-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z', 'M-4.5-4.5h9v9h-9Z', 'M0-6 6 4.5H-6Z'];
 
-	const stickers = $derived(rows.every(({ sticker }) => sticker));
+	const judged = $derived(rows.every(({ level }) => level));
 	/** What is drawn. A row keeps its place, and so its colour, until it is taken off. */
 	let picked = $state<Array<string | undefined>>(untrack(() => openingLines(lanes)));
 	/** Places in the order they were filled, so a fourth pick takes over the oldest. */
@@ -69,7 +69,7 @@
 			return {
 				...row,
 				place,
-				tone: row.sticker?.tone ?? TONES[place],
+				tone: row.level?.tone ?? `var(${TONES[place]})`,
 				points: row.cells.map((_, index) => ({
 					x: LEFT + (index + 0.5) * column + nudge,
 					y: yOf(shareAt(row.cells, index))
@@ -85,9 +85,7 @@
 			filled = filled.filter((each) => each !== place);
 			return;
 		}
-		const home = stickers
-			? rows.findIndex((row) => row.label === label)
-			: picked.indexOf(undefined);
+		const home = judged ? rows.findIndex((row) => row.label === label) : picked.indexOf(undefined);
 		const into = home >= 0 ? home : filled[0];
 		picked[into] = label;
 		filled = [...filled.filter((each) => each !== into), into];
@@ -106,14 +104,14 @@
 
 {#snippet swatch(line: (typeof lines)[number])}
 	<svg width="22" height="22" aria-hidden="true">
-		{#if line.sticker}
-			<ToyMark toy={line.sticker.as} tapeOnly={line.sticker.tapeOnly} x={11} y={11} />
+		{#if line.level}
+			<ToyMark {...line.level.as} x={11} y={11} />
 		{:else}
 			<path
 				d={SHAPES[line.place]}
 				transform="translate(11 11)"
 				class="point"
-				style:fill="var({line.tone})"
+				style:fill={line.tone}
 			/>
 		{/if}
 	</svg>
@@ -136,7 +134,7 @@
 	<div
 		class="rows"
 		role="group"
-		aria-label={stickers ? 'Lines to show' : `Lines to show, up to ${MOST_LINES}`}
+		aria-label={judged ? 'Lines to show' : `Lines to show, up to ${MOST_LINES}`}
 	>
 		{#each lanes as { label, parts } (label)}
 			{@const isExpanded = expanded.has(label)}
@@ -180,18 +178,18 @@
 			{#each lines as { label, points, tone } (label)}
 				{@const path = points.map(({ x, y }) => `${x},${y}`).join(' ')}
 				<polyline points={path} class="casing" />
-				<polyline points={path} class="line" style:stroke="var({tone})" />
+				<polyline points={path} class="line" style:stroke={tone} />
 			{/each}
-			{#each lines as { label, points, tone, place, sticker } (label)}
+			{#each lines as { label, points, tone, place, level } (label)}
 				{#each points as { x, y }, index (index)}
-					{#if sticker}
-						<ToyMark toy={sticker.as} tapeOnly={sticker.tapeOnly} {x} {y} />
+					{#if level}
+						<ToyMark {...level.as} {x} {y} />
 					{:else}
 						<path
 							d={SHAPES[place]}
 							transform="translate({x} {y})"
 							class="point"
-							style:fill="var({tone})"
+							style:fill={tone}
 						/>
 					{/if}
 				{/each}
@@ -216,7 +214,7 @@
 						.count}
 				</h5>
 				{#if line.cells[index].length > 0}
-					{@render toyList(line.cells[index].map((position) => toys[position]))}
+					<ToyEvolutionToys toys={line.cells[index].map((position) => toys[position])} {imageFor} />
 				{/if}
 			{/each}
 		</div>

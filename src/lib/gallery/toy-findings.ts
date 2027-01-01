@@ -1,5 +1,5 @@
 /** The shape of one finding about the toys, and the bar that backs it up. */
-import type { Toy } from '$lib/data/toybox.js';
+import { TOY_ITERATIONS, TOY_QUALITIES, type Toy } from '$lib/data/toybox.js';
 
 export interface FindingBar {
 	label: string;
@@ -12,11 +12,39 @@ export interface Finding {
 	title: string;
 	text: string;
 	bars: FindingBar[];
+	/** Toys laid out one mark each, in place of bars. */
+	rows?: MarkRows;
+}
+
+/** Rows of toys, each drawn as its sticker or as how worn its card is. */
+export interface MarkRows {
+	by: 'quality' | 'iterations';
+	rows: Array<{ label: string; toys: Toy[] }>;
 }
 
 export interface FindingGroup {
 	title: string;
 	findings: Finding[];
+}
+
+type Judgement = Pick<Toy, 'quality' | 'iterations'>;
+
+/** One of the top two stickers. */
+export const isGood = ({ quality }: Judgement): boolean =>
+	TOY_QUALITIES.indexOf(quality) <= TOY_QUALITIES.indexOf('Respectable');
+/** One of the bottom two. */
+export const isBad = ({ quality }: Judgement): boolean =>
+	TOY_QUALITIES.indexOf(quality) >= TOY_QUALITIES.indexOf('Damp Squib');
+export const isBanger = ({ quality }: Judgement): boolean => quality === 'Certified Banger';
+/** It took Jason more than one round of tweaks. */
+export const isWorked = ({ iterations }: Judgement): boolean =>
+	TOY_ITERATIONS.indexOf(iterations) >= TOY_ITERATIONS.indexOf('Moderate Meddling');
+
+/** Best sticker first, or least work first. */
+export function byJudgement(toys: readonly Toy[], by: MarkRows['by']): Toy[] {
+	const place = (toy: Toy): number =>
+		by === 'quality' ? TOY_QUALITIES.indexOf(toy.quality) : TOY_ITERATIONS.indexOf(toy.iterations);
+	return toys.toSorted((a, b) => place(a) - place(b));
 }
 
 export interface Share {

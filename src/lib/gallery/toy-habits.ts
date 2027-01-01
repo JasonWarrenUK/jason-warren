@@ -5,6 +5,7 @@
  */
 import habitsFile from '$lib/data/toybox-habits.json';
 import type { Toy } from '$lib/data/toybox.js';
+import { choseFreely } from './toy-awareness.js';
 import { TOY_SUBJECTS } from './toy-groups.js';
 import { barOf, type Finding, type FindingBar, type FindingGroup } from './toy-findings.js';
 
@@ -32,7 +33,7 @@ type Versions = (label: string, from: number, to: number, test: Test) => Finding
 
 /** Bars over the tagged toys from a run of versions. */
 function versionsOf(allToys: readonly Toy[]): { toys: Toy[]; versions: Versions } {
-	const toys = allToys.filter((toy) => habitsBySlug[toy.slug]);
+	const toys = allToys.filter((toy) => habitsBySlug[toy.slug] && choseFreely(toy));
 	return {
 		toys,
 		versions: (label, from, to, test) =>

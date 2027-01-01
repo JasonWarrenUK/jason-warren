@@ -5,80 +5,78 @@
  * by itself. What no prompt asked for is in toy-habits.ts, and what a build
  * could look up about the last toy is in toy-repeats.ts.
  */
-import { FINE_LABEL, NO_DATE, TOY_PROMPTS, toySticker, type Toy } from '$lib/data/toybox.js';
-import { inWords, type FindingBar, type FindingGroup, type Share } from './toy-findings.js';
-import { TOY_SUBJECTS, groupToys } from './toy-groups.js';
+import {
+	NO_DATE,
+	TOY_ITERATIONS,
+	TOY_PROMPTS,
+	TOY_QUALITIES,
+	type Toy,
+	type ToyIterations,
+	type ToyQuality
+} from '$lib/data/toybox.js';
+import {
+	inWords,
+	isBanger,
+	isWorked,
+	type FindingBar,
+	type FindingGroup,
+	type Share
+} from './toy-findings.js';
+import { ITERATION_PITCHES, QUALITY_PITCHES, TOY_SUBJECTS, groupToys } from './toy-groups.js';
 import { isBookish, promptedHabits } from './toy-habits.js';
 
-export type EvolutionView = 'sticker' | 'genre' | 'theme' | 'when';
+export type EvolutionView = 'quality' | 'iterations' | 'genre' | 'theme' | 'when';
 
 /** Each view answers a question, so it can't be mistaken for the page's own switch. */
 export const evolutionViews: ReadonlyArray<{ id: EvolutionView; label: string }> = [
-	{ id: 'sticker', label: 'Are They Any Good?' },
+	{ id: 'quality', label: 'Are They Any Good?' },
+	{ id: 'iterations', label: 'How Much Work Were They?' },
 	{ id: 'genre', label: 'What Do You Do?' },
 	{ id: 'theme', label: 'What Are They About?' },
 	{ id: 'when', label: 'When Are They Set?' }
 ];
 
-export interface Sticker {
-	label: string;
+/** One of Jason's two judgements on a toy: a sticker, or how much work it took. */
+export interface Level {
+	label: ToyQuality | ToyIterations;
 	means: string;
-	/** A toy wearing only this, for drawing it. */
-	as: Pick<Toy, 'banger' | 'oneShot' | 'stinker' | 'reworked'>;
-	/** The tape is no verdict, so its own row draws it with nothing on top. */
-	tapeOnly?: boolean;
-	/** Its colour on a line graph, as a token. */
+	/** What to draw it as. */
+	as: { quality: ToyQuality } | { iterations: ToyIterations };
+	/** Its colour on a line graph. */
 	tone: string;
 }
 
-/** Every sticker and its meaning, best first, then the tape that can go with any of them. */
-export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> = [
-	{
-		label: 'One-Shot Banger',
-		means: 'great, first try',
-		as: { banger: true, oneShot: true },
-		tone: '--gallery-siren',
-		test: (toy) => toy.oneShot === true
-	},
-	{
-		label: 'Certified Banger',
-		means: 'great, but not first try',
-		as: { banger: true },
-		tone: '--gallery-blaze',
-		test: (toy) => toy.banger === true && !toy.oneShot
-	},
+const QUALITY_TONES: Record<ToyQuality, string> = {
+	'Certified Banger': 'var(--gallery-sky)',
+	Respectable: 'var(--gallery-leaf)',
+	'Not Bad For Slop': 'var(--gallery-sun)',
+	'Damp Squib': 'var(--gallery-blaze)',
+	'Proper Stinker': 'var(--gallery-siren)'
+};
 
-	{
-		label: FINE_LABEL,
-		means: 'neither great nor terrible',
-		as: {},
-		tone: '--gallery-sun',
-		test: (toy) => toySticker(toy) === 'fine'
-	},
-	{
-		label: 'Proper Stinker',
-		means: 'doesn’t really work',
-		as: { stinker: true },
-		tone: '--gallery-bog',
-		test: (toy) => toy.stinker === true
-	},
-	{
-		label: 'Director’s Cut',
-		means: 'toys I significantly reworked',
-		as: { reworked: true },
-		tapeOnly: true,
-		tone: '--gallery-tape',
-		test: (toy) => toy.reworked === true
-	}
-];
+/** Every sticker, best first. */
+export const QUALITY_LEVELS: readonly Level[] = TOY_QUALITIES.map((quality) => ({
+	label: quality,
+	means: QUALITY_PITCHES[quality],
+	as: { quality },
+	tone: QUALITY_TONES[quality]
+}));
+
+/** Every amount of work, least first, in one colour that deepens. */
+export const ITERATION_LEVELS: readonly Level[] = TOY_ITERATIONS.map((iterations, index) => ({
+	label: iterations,
+	means: ITERATION_PITCHES[iterations],
+	as: { iterations },
+	tone: `color-mix(in oklab, var(--gallery-sticker-3) ${10 + index * 30}%, var(--gallery-print))`
+}));
 
 /** One row of the chart. */
 export interface Lane {
 	label: string;
 	/** The narrower rows this one opens into. A toy in two of them counts once here. */
 	parts?: Lane[];
-	/** The sticker this row is for, and what it means. */
-	sticker?: Sticker;
+	/** The judgement this row is for, and what it means. */
+	level?: Level;
 	/** Positions (0 is the first toy ever) of the toys in this row. */
 	at: number[];
 }
@@ -172,12 +170,15 @@ export function lanesFor(toys: Toy[], view: EvolutionView): Lane[] {
 			)
 		).filter(({ at }) => at.length > 0);
 	}
-	if (view === 'sticker') {
-		return STICKERS.map((sticker) => ({
-			label: sticker.label,
-			sticker,
-			at: positions(toys, sticker.test)
-		})).filter(({ at }) => at.length > 0);
+	if (view === 'quality' || view === 'iterations') {
+		const levels = view === 'quality' ? QUALITY_LEVELS : ITERATION_LEVELS;
+		return levels
+			.map((level) => ({
+				label: level.label,
+				level,
+				at: positions(toys, (toy) => toy[view] === level.label)
+			}))
+			.filter(({ at }) => at.length > 0);
 	}
 	return groupToys(toys, view)
 		.map((group) => ({
@@ -201,12 +202,9 @@ function positions(toys: readonly Toy[], test: (toy: Toy) => boolean): number[] 
 /** How many lines a graph can carry and still be read, where rows have no colour of their own. */
 export const MOST_LINES = 3;
 
-/** The rows a line graph opens with: every verdict, or the most common few of anything else. */
+/** The rows a line graph opens with: every judgement, or the most common few of anything else. */
 export function openingLines(lanes: readonly Lane[]): string[] {
-	if (lanes.every(({ sticker }) => sticker)) {
-		// The tape goes with any verdict, so it waits to be asked for.
-		return lanes.filter(({ sticker }) => !sticker?.tapeOnly).map(({ label }) => label);
-	}
+	if (lanes.every(({ level }) => level)) return lanes.map(({ label }) => label);
 	return lanes
 		.toSorted((a, b) => b.at.length - a.at.length)
 		.slice(0, MOST_LINES)
@@ -230,25 +228,24 @@ function share(
 }
 
 const LATEST = Infinity;
-const isBanger = (toy: Toy): boolean => toy.banger === true;
-const isStinker = (toy: Toy): boolean => toy.stinker === true;
-const isReworked = (toy: Toy): boolean => toy.reworked === true;
-/**
- * It caught Jason's interest: a banger, or a Director's Cut, which means the
- * first try needed work and was interesting enough to get it (Jason, 1 Jan 2027).
- */
-export const isWorthIt = (toy: Toy): boolean => isBanger(toy) || isReworked(toy);
+const isStinker = (toy: Toy): boolean => toy.quality === 'Proper Stinker';
 const isDeduction = (toy: Toy): boolean => toy.genres.includes('Deduction');
 const isViking = (toy: Toy): boolean => toy.when.includes('800 to 1050 CE');
 
 /** The one thing each view shows, counted afresh each time. */
 export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 	switch (view) {
-		case 'sticker': {
+		case 'quality': {
+			const first = share(toys, [1, 1], isBanger);
 			const middle = share(toys, [2, 5], isBanger);
 			const late = share(toys, [6, LATEST], isBanger);
-			const oneShots = share(toys, [2, LATEST], (toy) => toy.oneShot === true);
-			return `v2 to v5 made ${middle.count} bangers in ${middle.of} toys. Since v6 it’s ${late.count} in ${late.of}. Of those ${middle.count + late.count}, ${oneShots.count} were one-shots.`;
+			return `v1 made ${first.count} banger in ${first.of} toys. v2 to v5 made ${middle.count || 'none'} in ${middle.of}. Since v6 it’s ${late.count} in ${late.of}.`;
+		}
+		case 'iterations': {
+			const first = share(toys, [1, 1], isWorked);
+			const middle = share(toys, [2, 6], isWorked);
+			const late = share(toys, [7, LATEST], isWorked);
+			return `More than one round of tweaks went into ${inWords(first)} of v1’s toys and ${inWords(middle)} from v2 to v6. Since v7 it’s ${inWords(late)}.`;
 		}
 		case 'genre': {
 			const early = share(toys, [1, 1], isDeduction);
@@ -270,21 +267,14 @@ export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 
 /** What came of each version, in Jason's voice. A new version has none until he has lived with it. */
 export const VERDICTS: Readonly<Record<number, string | undefined>> = {
-	1: 'Every one was rough enough to need fixing and good enough to bother.',
+	1: 'Every one of them needed fixing. Three fizzled anyway.',
 	2: 'Bots could win Borrowed Letters. I called it “very opaque”.',
-	3: 'Azure, a Bend Or came out right first time.',
+	3: 'Azure, a Bend Or and Ten Into Four only needed a tweak.',
 	4: 'The briefing lasted five days.',
-	5: 'A Frivolous Digression, then four that were only fine.',
-	6: 'Three bangers in a row. Then Retrograde, which was “impenetrable”.',
-	7: 'Two came out right first time.'
+	5: 'Started Respectable, went steadily downhill and finished on a Proper Stinker.',
+	6: 'Three bangers in a row. Two toys later, Retrograde, which was “impenetrable”.',
+	7: 'Six of them needed nothing from me.'
 };
-
-/** What a Director's Cut came to, given the sticker it ended up with. */
-export function cutVerdict(toy: Toy): string | undefined {
-	if (!isReworked(toy)) return undefined;
-	if (isStinker(toy)) return 'Worth trying to save. I couldn’t.';
-	return isBanger(toy) ? 'Rough at first, and worth the work.' : 'Needed work, and worth doing.';
-}
 
 /** Words each version spends on teaching a new player, counted from its text. */
 export const TEACHING_WORDS: ReadonlyArray<{ version: number; words: number }> = [
@@ -308,50 +298,13 @@ export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
 		return { label, fill: found.of === 0 ? 0 : found.count / found.of, says: inWords(found) };
 	};
 	const mostWords = Math.max(...TEACHING_WORDS.map(({ words }) => words));
-	const cuts = toys.filter(isReworked);
-	const ofCuts = (label: string, test: (toy: Toy) => boolean): FindingBar => {
-		const count = cuts.filter(test).length;
-		return {
-			label,
-			fill: count / Math.max(1, cuts.length),
-			says: inWords({ count, of: cuts.length })
-		};
-	};
 	return [
-		{
-			title: 'What Director’s Cut Means',
-			findings: [
-				{
-					title: 'Worth Fighting For',
-					text: 'A Director’s Cut needed work, but the first try was interesting enough for me to bother. So when one’s a stinker, like Distance Number or Three Times Nightly, I saw something in it, put the hours in and still lost.',
-					bars: [
-						ofCuts('Banger', isBanger),
-						ofCuts('Fine', (toy) => toySticker(toy) === 'fine'),
-						ofCuts('Stinker', isStinker)
-					]
-				},
-				{
-					title: 'I’ve Nearly Stopped Making Them',
-					text: 'That’s good news if the toys need less work, and bad news if fewer are worth the bother.',
-					bars: [bar('v1', [1, 1], isReworked), bar('Since', [2, LATEST], isReworked)]
-				},
-				{
-					title: 'v1 Was a Beautiful Mess',
-					text: 'Here’s everything that was either a banger or worth reworking. Nothing has matched v1 for that, though I may have been easier to please back then.',
-					bars: [
-						bar('v1', [1, 1], isWorthIt),
-						bar('v2 to v5', [2, 5], isWorthIt),
-						bar('Since v6', [6, LATEST], isWorthIt)
-					]
-				}
-			]
-		},
 		{
 			title: 'What Stuck',
 			findings: [
 				{
 					title: 'Binning Bad Ideas',
-					text: 'v6 has to pitch six ideas and let a second Claude kill the weak ones. More bangers since. Or I’ve been in a better mood.',
+					text: 'v1 fluked one banger and then I didn’t get another until v6, which has to pitch six ideas and let a second Claude kill the weak ones. Or I’ve been in a better mood.',
 					bars: [
 						bar('v1', [1, 1], isBanger),
 						bar('v2 to v5', [2, 5], isBanger),
@@ -368,7 +321,7 @@ export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
 				},
 				{
 					title: 'Stinkers Earn Their Keep',
-					text: 'I wrote v5 the day I called Come Round a stinker and v7 the day I did it to Retrograde.',
+					text: 'I wrote v5 the day I called Come Round a stinker, and it still gave me Desperate, Great. I wrote v7 the day I did it to Retrograde, and it’s never made one.',
 					bars: [4, 5, 6, 7].map((version) => bar(`v${version}`, [version, version], isStinker))
 				},
 				...promptedHabits(toys)

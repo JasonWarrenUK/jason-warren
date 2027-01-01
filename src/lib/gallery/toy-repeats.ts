@@ -3,7 +3,8 @@
  * toy up, and what else changes when it can't (Jason, 1 Jan 2027).
  */
 import type { Toy } from '$lib/data/toybox.js';
-import { awarenessOf, type Trait } from './toy-awareness.js';
+import { awarenessOf, choseFreely, type Trait } from './toy-awareness.js';
+import { isGood } from './toy-findings.js';
 
 /** One toy that took something from the toy before it, by today's labels. */
 export interface Repeat {
@@ -29,7 +30,7 @@ export interface Comparison {
 
 /** Toys from v2 on, by whether the last toy was in the list to look up. */
 export function awarenessSplit(toys: readonly Toy[]): { could: Toy[]; couldNot: Toy[] } {
-	const judged = toys.filter((toy) => awarenessOf(toy));
+	const judged = toys.filter((toy) => awarenessOf(toy) && choseFreely(toy));
 	return {
 		could: judged.filter((toy) => awarenessOf(toy)?.lastToy === 'listed'),
 		couldNot: judged.filter((toy) => awarenessOf(toy)?.lastToy !== 'listed')
@@ -88,7 +89,7 @@ export function repeatsByTrait(
 		trait,
 		...compare(toys, COPY[trait], (toy) => repeated(toy, trait).length > 0),
 		repeats: toys
-			.filter((toy) => repeated(toy, trait).length > 0)
+			.filter((toy) => choseFreely(toy) && repeated(toy, trait).length > 0)
 			.map((toy) => ({
 				toy,
 				before: toys[toys.indexOf(toy) - 1],
@@ -101,10 +102,7 @@ const LANGUAGE = ['Linguistics', 'Scripts & Print', 'Literature'];
 const SORTING = ['Placement', 'Management'];
 
 /** What else changes when a build doesn't know what came before it. */
-export function memoryComparisons(
-	toys: readonly Toy[],
-	isWorthIt: (toy: Toy) => boolean
-): Comparison[] {
+export function memoryComparisons(toys: readonly Toy[]): Comparison[] {
 	return [
 		compare(
 			toys,
@@ -127,11 +125,11 @@ export function memoryComparisons(
 		compare(
 			toys,
 			{
-				title: 'I Like Fewer of Them',
-				text: 'When the last toy’s on the list, I’m more likely to call the toy a banger or think it’s worth reworking.',
-				key: 'Banger or Director’s Cut'
+				title: 'I Like Them Just as Much',
+				text: 'Whether it can see the last toy makes no odds to how good the next one is.',
+				key: 'Respectable or better'
 			},
-			isWorthIt
+			isGood
 		)
 	];
 }

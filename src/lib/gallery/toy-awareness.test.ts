@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import manifest from '$lib/data/toybox.json';
 import awareness from '$lib/data/toybox-awareness.json';
 import type { Toy } from '$lib/data/toybox.js';
-import { TRAITS, awarenessFor, awarenessOf, repeatsOf } from './toy-awareness.js';
+import { TRAITS, awarenessFor, awarenessOf, choseFreely, repeatsOf } from './toy-awareness.js';
 import { awarenessSplit, repeatsByTrait } from './toy-repeats.js';
 
-const toys: Toy[] = manifest.toys;
+const toys = manifest.toys as Toy[];
 
 describe('what each build could look up', () => {
 	it('has a record for every toy since v2, still true of its labels today', () => {
@@ -22,7 +22,18 @@ describe('what each build could look up', () => {
 
 	it('splits every judged toy one way or the other', () => {
 		const { could, couldNot } = awarenessSplit(toys);
-		expect(could.length + couldNot.length).toBe(Object.keys(awareness.toys).length);
+		expect(could.length + couldNot.length).toBe(
+			toys.filter((toy) => awarenessOf(toy) && choseFreely(toy)).length
+		);
+	});
+
+	it('leaves out a toy Jason steered', () => {
+		const count = (list: readonly Toy[]): number =>
+			Object.values(awarenessSplit(list)).flat().length;
+		const steered = toys.map((toy, index) =>
+			index === toys.length - 1 ? { ...toy, steered: { genres: toy.genres } } : toy
+		);
+		expect(count(steered)).toBe(count(toys) - 1);
 	});
 
 	it.each(TRAITS)('fills as many %s squares as there are repeats', (trait) => {

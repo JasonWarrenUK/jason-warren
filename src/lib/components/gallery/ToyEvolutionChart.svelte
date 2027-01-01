@@ -1,20 +1,21 @@
 <script lang="ts">
 	/**
 	 * How many toys each prompt version made of each kind: a row for every
-	 * sticker, genre, theme or period, a column for every version and the count
+	 * sticker, amount of work, genre, theme or period, a column for every version and the count
 	 * where they meet. Opening a count names its toys under that row.
 	 * Each grid can be drawn as a line graph instead (Jason, 1 Jan 2027).
 	 */
 	import { SvelteSet } from 'svelte/reactivity';
-	import { base } from '$app/paths';
+	import ToyEvolutionKey from './ToyEvolutionKey.svelte';
 	import ToyEvolutionLines from './ToyEvolutionLines.svelte';
+	import ToyEvolutionToys from './ToyEvolutionToys.svelte';
 	import ToyMark from './ToyMark.svelte';
 	import type { Toy } from '$lib/data/toybox.js';
 	import {
-		STICKERS,
+		ITERATION_LEVELS,
+		QUALITY_LEVELS,
 		captionFor,
 		cellsFor,
-		cutVerdict,
 		everyLane,
 		evolutionViews,
 		lanesFor,
@@ -31,7 +32,7 @@
 
 	let { toys, imageFor }: Props = $props();
 
-	let view = $state<EvolutionView>('sticker');
+	let view = $state<EvolutionView>('quality');
 	let asLines = $state(false);
 	/** The count whose toys are showing. */
 	let open = $state<{ label: string; version: number } | undefined>();
@@ -57,14 +58,12 @@
 	const most = $derived(
 		Math.max(1, ...allRows.flatMap(({ cells }) => cells.map((at) => at.length)))
 	);
+	const judged = $derived(view === 'quality' || view === 'iterations');
 	const sharesRows = $derived(lanes.reduce((sum, { at }) => sum + at.length, 0) > toys.length);
 
 	const isOpen = (label: string, version: number): boolean =>
 		open?.label === label && open.version === version;
 	const countOf = (count: number): string => `${count} ${count === 1 ? 'toy' : 'toys'}`;
-
-	/** A label leading into its meaning: a colon, unless it asks its own question. */
-	const named = (label: string): string => (label.endsWith('?') ? label : `${label}:`);
 
 	function toggle(label: string): void {
 		if (!expanded.delete(label)) expanded.add(label);
@@ -75,21 +74,6 @@
 		open = undefined;
 	}
 </script>
-
-{#snippet toyList(list: Toy[])}
-	<ul class="toys" role="list">
-		{#each list as toy (toy.slug)}
-			<li>
-				{#if toy.imageAlt}<img src={imageFor(toy)} alt="" width="128" height="80" />{/if}
-				<svg width="22" height="22" aria-hidden="true"><ToyMark {toy} x={11} y={11} /></svg>
-				<div>
-					<a href="{base}/gallery/toybox/all#{toy.slug}">{toy.title}</a>
-					{#if cutVerdict(toy)}<p>{cutVerdict(toy)}</p>{/if}
-				</div>
-			</li>
-		{/each}
-	</ul>
-{/snippet}
 
 <div class="stage">
 	<div class="questions" role="group" aria-label="What the chart shows">
@@ -107,9 +91,9 @@
 	</div>
 
 	{#if asLines}
-		{#key view}<ToyEvolutionLines {toys} {lanes} {bands} {expanded} {toyList} />{/key}
+		{#key view}<ToyEvolutionLines {toys} {lanes} {bands} {expanded} {imageFor} />{/key}
 	{:else}
-		<table class:stickers={view === 'sticker'} style:--versions={bands.length}>
+		<table style:--versions={bands.length}>
 			<thead>
 				<tr>
 					<td class="corner"></td>
@@ -119,17 +103,14 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each rows as { label, sticker, parts, isPart, cells } (label)}
-					{#if sticker?.tapeOnly}
-						<tr aria-hidden="true"><td colspan={bands.length + 1} class="divider"></td></tr>
-					{/if}
+				{#each rows as { label, level, parts, isPart, cells } (label)}
 					<tr>
-						<th scope="row" class="name" class:name--sticker={sticker} class:name--part={isPart}>
-							{#if sticker}
+						<th scope="row" class="name" class:name--level={level} class:name--part={isPart}>
+							{#if level}
 								<svg width="22" height="22" aria-hidden="true"
-									><ToyMark toy={sticker.as} tapeOnly={sticker.tapeOnly} x={11} y={11} /></svg
+									><ToyMark {...level.as} x={11} y={11} /></svg
 								>
-								<span><b>{named(label)}</b><br /> {sticker.means}</span>
+								{label}
 							{:else if parts}
 								<button
 									type="button"
@@ -166,7 +147,7 @@
 						<tr>
 							<td colspan={bands.length + 1} class="answer">
 								<h4>v{open.version}, {label}</h4>
-								{@render toyList(chosen.map((index) => toys[index]))}
+								<ToyEvolutionToys toys={chosen.map((index) => toys[index])} {imageFor} />
 							</td>
 						</tr>
 					{/if}
@@ -175,31 +156,17 @@
 		</table>
 	{/if}
 
-	{#if view !== 'sticker' || asLines}
-		<ul class="key" role="list">
-			{#each STICKERS as { label, means, as, tapeOnly } (label)}
-				<li>
-					<svg width="22" height="22" aria-hidden="true"
-						><ToyMark toy={as} {tapeOnly} x={11} y={11} /></svg
-					>
-					<span><b>{named(label)}</b> {means}</span>
-				</li>
-			{/each}
-		</ul>
+	{#if judged}
+		<ToyEvolutionKey levels={view === 'quality' ? QUALITY_LEVELS : ITERATION_LEVELS} />
 	{/if}
 	{#if sharesRows}<p class="small">Some toys are in more than one row.</p>{/if}
 </div>
 
 <style>
 	h4,
-	p,
-	ul {
+	p {
 		margin: 0;
 		padding: 0;
-	}
-
-	ul {
-		list-style: none;
 	}
 
 	h4 {
@@ -277,23 +244,6 @@
 		line-height: 1.5;
 	}
 
-	.key {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-4);
-		font-size: var(--text-sm);
-	}
-
-	.key li {
-		display: flex;
-		align-items: center;
-		gap: var(--space-1);
-	}
-
-	.key svg {
-		flex: none;
-	}
-
 	/* Laid out as a grid so a name can sit over its row on a phone. */
 	table {
 		display: grid;
@@ -337,12 +287,6 @@
 		grid-column: 1 / -1;
 	}
 
-	.divider {
-		grid-column: 1 / -1;
-		margin-block: var(--space-2);
-		border-top: 3px solid var(--gallery-ink);
-	}
-
 	.name {
 		align-self: center;
 		padding-right: var(--space-2);
@@ -350,7 +294,7 @@
 		line-height: 1.25;
 	}
 
-	.name--sticker {
+	.name--level {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -446,40 +390,6 @@
 		border-radius: var(--radius-md);
 	}
 
-	.toys {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-		gap: var(--space-2) var(--space-4);
-		margin-top: var(--space-2);
-	}
-
-	.toys li {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		font-size: var(--text-sm);
-		line-height: 1.35;
-	}
-
-	.toys li > svg {
-		flex: none;
-	}
-
-	.toys img {
-		flex: none;
-		width: 4rem;
-		height: auto;
-		border: 2px solid var(--gallery-ink);
-		border-radius: 0.25rem;
-	}
-
-	.toys a {
-		color: inherit;
-		font-weight: 700;
-		text-decoration: underline double var(--gallery-sticker) 3px;
-		text-underline-offset: 4px;
-	}
-
 	@media (max-width: 46.49rem) {
 		.questions {
 			display: grid;
@@ -508,27 +418,14 @@
 			font-size: 0.8125rem;
 		}
 
+		.name--level {
+			gap: var(--space-1);
+			padding-right: 0;
+			font-size: 0.75rem;
+		}
+
 		.name--part {
 			padding-left: var(--space-2);
-		}
-
-		/* A sticker's name and meaning need the whole width, so they sit over its row. */
-		.stickers {
-			grid-template-columns: repeat(var(--versions), minmax(0, 1fr));
-		}
-
-		.stickers .corner {
-			display: none;
-		}
-
-		.stickers .name {
-			grid-column: 1 / -1;
-			padding-top: var(--space-2);
-			font-size: var(--text-sm);
-		}
-
-		.stickers .name br {
-			display: none;
 		}
 	}
 </style>

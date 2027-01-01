@@ -22,6 +22,14 @@ export interface Awareness {
 	repeatedThen: { genre: boolean; theme: boolean };
 }
 
+/**
+ * Whether the job chose what to make by itself. Jason can pick a toy's genres,
+ * themes or periods before a run (`steered`), and those say nothing about its habits.
+ */
+export function choseFreely(toy: Toy & { steered?: unknown }): boolean {
+	return toy.steered === undefined;
+}
+
 /** How long before publishing a build is taken to have started. */
 const BUILD_MINUTES = 90;
 

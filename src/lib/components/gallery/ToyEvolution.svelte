@@ -1,17 +1,27 @@
 <script lang="ts">
 	/**
 	 * How the toys have changed as Jason rewrote the prompt (1 Jan 2027): the
-	 * chart, what each rewrite did and didn't fix, what no prompt asked for, and how
+	 * toys by sticker and work, the same by prompt, what each rewrite did and didn't fix, what no prompt asked for, and how
 	 * often a build repeats the one before. Every heading at every level
 	 * is a fold, and every fold starts shut (Jason).
 	 */
 	import { base } from '$app/paths';
 	import ToyEvolutionChart from './ToyEvolutionChart.svelte';
+	import ToyEvolutionCombinations from './ToyEvolutionCombinations.svelte';
 	import ToyEvolutionPrompt from './ToyEvolutionPrompt.svelte';
+	import ToyEvolutionKey from './ToyEvolutionKey.svelte';
+	import ToyMark from './ToyMark.svelte';
 	import { toyImagePath, type Toy } from '$lib/data/toybox.js';
 	import { TRAITS } from '$lib/gallery/toy-awareness.js';
-	import { findingsFor, isWorthIt, versionBands } from '$lib/gallery/toy-evolution.js';
-	import type { Finding, FindingBar, FindingGroup } from '$lib/gallery/toy-findings.js';
+	import {
+		ITERATION_LEVELS,
+		QUALITY_LEVELS,
+		findingsFor,
+		versionBands,
+		type Level
+	} from '$lib/gallery/toy-evolution.js';
+	import { COMBINATIONS, combinationFindings } from '$lib/gallery/toy-combinations.js';
+	import type { Finding, FindingBar, FindingGroup, MarkRows } from '$lib/gallery/toy-findings.js';
 	import { habitsFor } from '$lib/gallery/toy-habits.js';
 	import { memoryComparisons, repeatsByTrait, type Comparison } from '$lib/gallery/toy-repeats.js';
 
@@ -23,6 +33,12 @@
 	}
 
 	let { toys, imageFor = (toy) => `${base}${toyImagePath(toy.slug)}` }: Props = $props();
+
+	/** The judgements that turn up in some rows of marks. */
+	const levelsIn = ({ by, rows }: MarkRows): Level[] =>
+		(by === 'quality' ? QUALITY_LEVELS : ITERATION_LEVELS).filter(({ label }) =>
+			rows.some((row) => row.toys.some((toy) => toy[by] === label))
+		);
 </script>
 
 {#snippet chevron()}
@@ -39,6 +55,28 @@
 			</dd>
 		{/each}
 	</dl>
+{/snippet}
+
+{#snippet markRows({ by, rows }: MarkRows)}
+	{#each rows as { label, toys: list } (label)}
+		<div class="marks">
+			<p><b>{label}:</b> {list.length}</p>
+			<ul role="list">
+				{#each list as toy (toy.slug)}
+					<li>
+						<svg width="22" height="22" role="img" aria-label="{toy.title}, {toy[by]}">
+							<title>{toy.title}, {toy[by]}</title>
+							<ToyMark
+								{...by === 'quality' ? { quality: toy.quality } : { iterations: toy.iterations }}
+								x={11}
+								y={11}
+							/>
+						</svg>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{/each}
 {/snippet}
 
 {#snippet squares({ text, key, sides }: Comparison)}
@@ -75,6 +113,10 @@
 					{#if finding.bars.length > 0}
 						{@render barList(finding.bars)}
 					{/if}
+					{#if finding.rows}
+						{@render markRows(finding.rows)}
+						<ToyEvolutionKey brief levels={levelsIn(finding.rows)} />
+					{/if}
 				</div>
 			</details>
 		{/each}
@@ -103,7 +145,27 @@
 	<details class="fold">
 		<summary>
 			{@render chevron()}
-			<h3>{toys.length} Toys, {versionBands(toys).length} Prompts</h3>
+			<h3>{toys.length} Toys, {COMBINATIONS} Combinations</h3>
+		</summary>
+		<div class="fold__body">
+			<ToyEvolutionCombinations {toys} {imageFor} />
+		</div>
+	</details>
+
+	<details class="fold">
+		<summary>
+			{@render chevron()}
+			<h3>What the Combinations Say</h3>
+		</summary>
+		<div class="fold__body">
+			{@render groupList(combinationFindings(toys))}
+		</div>
+	</details>
+
+	<details class="fold">
+		<summary>
+			{@render chevron()}
+			<h3>{versionBands(toys).length} Prompts</h3>
 		</summary>
 		<div class="fold__body">
 			<ToyEvolutionChart {toys} {imageFor} />
@@ -194,7 +256,7 @@
 					<h4>What Else Changes</h4>
 				</summary>
 				<div class="findings">
-					{#each memoryComparisons(toys, isWorthIt) as comparison (comparison.title)}
+					{#each memoryComparisons(toys) as comparison (comparison.title)}
 						<details class="finding">
 							<summary>
 								{@render chevron()}
@@ -366,6 +428,25 @@
 		font-size: var(--text-sm);
 	}
 
+	.marks {
+		display: grid;
+		grid-template-columns: 9rem minmax(0, 1fr);
+		gap: var(--space-2);
+		align-items: center;
+		font-size: var(--text-sm);
+		line-height: 1.25;
+	}
+
+	.findings .marks ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px;
+	}
+
+	.marks svg {
+		display: block;
+	}
+
 	.side {
 		display: grid;
 		gap: var(--space-1);
@@ -442,6 +523,12 @@
 
 		.lead {
 			font-size: var(--text-base);
+		}
+
+		/* The name sits over its row, so a long row keeps to one or two lines. */
+		.marks {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.125rem;
 		}
 	}
 </style>

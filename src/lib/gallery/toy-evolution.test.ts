@@ -19,7 +19,7 @@ const prompts = import.meta.glob<string>('../data/toybox-prompts/v*.md', {
 	import: 'default',
 	eager: true
 });
-const toysOldestFirst: Toy[] = manifest.toys;
+const toysOldestFirst = manifest.toys as Toy[];
 
 describe('the evolution chart', () => {
 	it('puts every toy in exactly one version band, in build order', () => {
@@ -49,7 +49,7 @@ describe('the evolution chart', () => {
 		for (const { id } of evolutionViews) {
 			const lanes = lanesFor(toysOldestFirst, id);
 			const opening = openingLines(lanes);
-			expect(opening.length, id).toBe(id === 'sticker' ? lanes.length - 1 : MOST_LINES);
+			expect(opening.length, id).toBe(lanes[0].level ? lanes.length : MOST_LINES);
 			expect(lanes.map(({ label }) => label)).toEqual(expect.arrayContaining(opening));
 		}
 	});

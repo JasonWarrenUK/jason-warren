@@ -110,6 +110,11 @@ const stickerGroups: GroupSpec[] = qualityTiles.map(({ value, label = value, pit
 	value
 }));
 
+/** What each verdict means, in the tiles' words. */
+export const QUALITY_PITCHES = Object.fromEntries(
+	qualityTiles.map(({ value, pitch }) => [value, pitch])
+) as Readonly<Record<ToyQuality, string>>;
+
 /** What each level of work means, in the words the cards and tiles share. */
 export const ITERATION_PITCHES: Readonly<Record<ToyIterations, string>> = {
 	'One Shot': 'No tweaks from me',

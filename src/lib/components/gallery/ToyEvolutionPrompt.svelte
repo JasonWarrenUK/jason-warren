@@ -13,14 +13,23 @@
 	let { band, toys }: Props = $props();
 
 	const made = $derived(toys.slice(band.start, band.start + band.count));
-	const width = $derived(made.length * 19 + 2);
+	const width = $derived(made.length * 22);
 </script>
 
 <div class="prompt">
 	<p>{band.changes}.</p>
-	<svg viewBox="0 0 {width} 20" {width} height="20" role="img" aria-label="{made.length} toys">
+	<svg
+		viewBox="0 0 {width} 42"
+		{width}
+		height="42"
+		role="img"
+		aria-label={made
+			.map(({ title, quality, iterations }) => `${title}: ${quality}, ${iterations}`)
+			.join('. ')}
+	>
 		{#each made as toy, index (toy.slug)}
-			<ToyMark {toy} x={index * 19 + 10} y={10} />
+			<ToyMark quality={toy.quality} x={index * 22 + 11} y={10} />
+			<ToyMark iterations={toy.iterations} x={index * 22 + 11} y={31} />
 		{/each}
 	</svg>
 	{#if VERDICTS[band.version]}<p class="verdict">{VERDICTS[band.version]}</p>{/if}
