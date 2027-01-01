@@ -43,6 +43,11 @@
 			"date": "2026-12-26T19:31:23Z",
 			"title": "Improved Onboarding",
 			"changes": "Written after Retrograde. Controls arrive one at a time and a Claude playing a complete novice reviews it"
+		},
+		{
+			"version": 8,
+			"date": "2027-01-01T15:27:00Z",
+			"changes": "Written after Light-Fingered. When a phone screen gets crowded, the toy shows your next decision full size and keeps the whole picture a tap away"
 		}
 	],
 	"toys": [
