@@ -185,7 +185,7 @@ export function combinationFindings(toys: Toy[]): FindingGroup[] {
 			findings: [
 				{
 					title: 'How Every Subject Did',
-					text: 'History and myth come out well. Nature, time and minds have never had a banger.',
+					text: 'History and myth has the most bangers, with stage, sound and technology just behind. The other three have managed one each.',
 					bars: [],
 					rows: spread('theme', 'quality')
 				},

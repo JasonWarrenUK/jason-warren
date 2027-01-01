@@ -26,7 +26,10 @@ const has =
 const isBce: Test = (toy) => toy.when.some((range) => range.endsWith('BCE'));
 const bookish = TOY_SUBJECTS.filter(({ label }) =>
 	['History & Myth', 'Words & Writing'].includes(label)
-).flatMap(({ themes }) => themes);
+)
+	.flatMap(({ themes }) => themes)
+	// Filed under history for want of anywhere better: a heist can be set last week.
+	.filter((theme) => !['Crime', 'Family'].includes(theme));
 export const isBookish: Test = (toy) => toy.themes.some((theme) => bookish.includes(theme));
 
 type Versions = (label: string, from: number, to: number, test: Test) => FindingBar;

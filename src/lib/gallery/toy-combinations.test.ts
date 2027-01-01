@@ -14,6 +14,7 @@ import {
 	combinationOf,
 	slicesOf
 } from './toy-combinations.js';
+import { lanesFor } from './toy-evolution.js';
 import { isBad, isWorked } from './toy-findings.js';
 
 const toys = getToysInBuildOrder();
@@ -50,6 +51,11 @@ describe('the twenty combinations', () => {
 		expect(toys.filter((toy) => isBad(toy) && !isWorked(toy))).toEqual([]);
 		expect(madeBy(6).every(isWorked)).toBe(true);
 		expect(madeBy(7).some(isWorked)).toBe(false);
+		const bangers = lanesFor(toys, 'theme').map(
+			({ at }) => at.filter((position) => toys[position].quality === 'Certified Banger').length
+		);
+		expect(bangers.slice(1).every((count) => count < bangers[0])).toBe(true);
+		expect(bangers.filter((count) => count === 1)).toHaveLength(3);
 		const isDeduction = (toy: Toy): boolean => toy.genres.includes('Deduction');
 		expect(toys.filter((toy) => toy.prompt > 1 && isDeduction(toy) && isBad(toy))).toEqual([]);
 	});
