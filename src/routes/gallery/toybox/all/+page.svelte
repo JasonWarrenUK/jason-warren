@@ -191,8 +191,8 @@
 				strapline={toy.strapline}
 				row
 				action={{ href: toy.url, label: 'Play', subject: toy.title, external: true }}
-				cornerSticker={sticker && stickerWords[sticker]}
-				cornerStickerTone={sticker === 'stinker' ? 'scorn' : 'praise'}
+				cornerSticker={sticker ? stickerWords[sticker] : 'Fine'}
+				cornerStickerTone={sticker === 'stinker' ? 'scorn' : sticker ? 'praise' : 'shrug'}
 				cornerStickerGrade={toy.oneShot ? { band: 'One Shot', short: ONE_SHOT_LABEL } : undefined}
 				tape={toy.reworked ? "Director's Cut" : undefined}
 				image={toy.imageAlt

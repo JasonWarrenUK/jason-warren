@@ -295,6 +295,12 @@
 	--gallery-on-bog: var(--color-gray-6);
 	/* Masking tape: the Director's Cut strip. Pale and slightly yellowed,
 	   dark marker ink on it in both themes. */
+	/* Stickers: orange and red from the same family sit too close, so the
+	   orange is pulled towards yellow and the red a shade darker. */
+	--gallery-blaze: color-mix(in oklab, var(--color-orange-3) 62%, var(--color-yellow-2));
+	--gallery-on-blaze: var(--color-orange-6);
+	--gallery-siren: var(--color-red-4);
+	--gallery-on-siren: var(--color-red-1);
 	--gallery-tape: color-mix(in oklab, var(--color-amber-1) 70%, var(--color-gray-1));
 	--gallery-on-tape: var(--color-gray-6);
 	/* The highlighter stroke behind page titles. Yellow under dark ink in

@@ -112,7 +112,7 @@
 		/** Words on a sticker across the face's top-right corner, e.g. "Certified Banger". */
 		cornerSticker?: string;
 		/** Which way the sticker's verdict goes: praise (the default) or scorn. */
-		cornerStickerTone?: 'praise' | 'scorn';
+		cornerStickerTone?: 'praise' | 'shrug' | 'scorn';
 		/** A better grade of the same verdict: its words on the sticker's band, and the pair's name on a compact row. */
 		cornerStickerGrade?: StickerGrade;
 		/** Words on a strip of tape across the face's top-left corner, e.g. "Director's Cut". */
@@ -400,6 +400,32 @@
 		align-content: center;
 		gap: 0.1rem;
 		border-radius: 47% 53% 44% 56% / 55% 46% 54% 45%;
+	}
+	/* A shrug: a small oblong label, the size of the verdict it carries. */
+	.gcard__corner[data-tone='shrug'] {
+		width: auto;
+		aspect-ratio: auto;
+		padding: 0.5rem 0.95rem;
+		border-radius: 0.3rem;
+		font-size: var(--text-base);
+		letter-spacing: 0.02em;
+		text-transform: none;
+	}
+	.gcard__corner[data-tone='shrug']::before {
+		background: radial-gradient(
+			circle at 82% 30%,
+			rgb(255 255 255 / 0.9) 0 0.1rem,
+			transparent 0.35rem
+		);
+	}
+	/* One corner lifting, in place of the round stickers' peeling rim. */
+	.gcard__corner[data-tone='shrug']::after {
+		inset: auto -3px -3px auto;
+		width: 0.8rem;
+		height: 0.8rem;
+		border-radius: 0.5rem 0 0 0;
+		background: linear-gradient(135deg, rgb(250 248 240) 50%, transparent 50%);
+		mask: none;
 	}
 	.gcard__fumes {
 		width: 1.6rem;
