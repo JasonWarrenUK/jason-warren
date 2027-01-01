@@ -2,8 +2,7 @@
 	/**
 	 * How the toys have changed as Jason rewrote the prompt (1 Jan 2027): the
 	 * chart, what each rewrite did and didn't fix, and how often a build repeats
-	 * the one before. Everything folds. The panel starts shut; the chart inside
-	 * starts open, so one tap gets to a picture.
+	 * the one before. Everything folds, and every fold starts shut (Jason).
 	 */
 	import { base } from '$app/paths';
 	import ToyEvolutionChart from './ToyEvolutionChart.svelte';
@@ -50,7 +49,7 @@
 		<p>What changed each time I rewrote the prompt.</p>
 	</summary>
 
-	<details class="fold" open>
+	<details class="fold">
 		<summary>
 			{@render chevron()}
 			<h3>{toys.length} Toys, {versionBands(toys).length} Prompts</h3>
@@ -65,7 +64,7 @@
 		</summary>
 		<div class="fold__body">
 			{#each findingsFor(toys) as { title, findings } (title)}
-				<details class="fold fold--small" open>
+				<details class="fold fold--small">
 					<summary
 						>{@render chevron()}
 						<h4>{title}</h4></summary
