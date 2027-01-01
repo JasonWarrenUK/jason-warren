@@ -238,7 +238,8 @@
 			"themes": ["Colour", "Law", "Classification"],
 			"when": ["1350 to 1500"],
 			"imageAlt": "Title screen of Azure, a Bend Or: a blue shield with a gold diagonal band hanging over a tournament field of striped tents at dusk, the gold title below, and the menu Campaign, Today's roll, Free roll, Crowded roll and How to play.",
-			"banger": true
+			"banger": true,
+			"oneShot": true
 		},
 		{
 			"slug": "gone-to-seed",
@@ -332,7 +333,8 @@
 			"themes": ["Scripts & Print", "Linguistics", "Cryptography"],
 			"when": ["1945 to 1970"],
 			"imageAlt": "Title screen of A Frivolous Digression: the black title in a blue sky, a red-columned Minoan palace with horns on its roof, cypresses, a clay tablet of Linear B signs and tally strokes in front, and the menu Start at Knossos, New dig, Today's dig, The five digs and How to play.",
-			"banger": true
+			"banger": true,
+			"oneShot": true
 		},
 		{
 			"slug": "last-pick",
@@ -598,7 +600,23 @@
 			"themes": ["Architecture"],
 			"when": ["1050 to 1200", "1200 to 1350", "1350 to 1500"],
 			"imageAlt": "Title screen of An Arch Never Sleeps: the gold and white blackletter title on a pale blue sky, a cream stone cathedral with blue, purple and gold windows, flying buttresses and a tall central spire under a yellow sun, and the menu New game, Lessons, Lodge Book and How to play.",
-			"banger": true
+			"banger": true,
+			"oneShot": true
+		},
+		{
+			"slug": "light-fingered",
+			"title": "Light-Fingered",
+			"url": "https://claude.ai/artifact/VQD9hAmfeSGHK7qbarCAkP",
+			"date": "2027-01-01T04:44:35Z",
+			"prompt": 7,
+			"strapline": "Steal a dead saint and outrun the people you robbed",
+			"summary": "Pinch a dead saint and carry the casket home before the people you robbed catch up. Saints get heavier when they dislike your route, and St Wihtburh can't stand a market town. Show one off and you'll win pilgrims, but everyone hears where you are.",
+			"genres": ["Navigation", "Cat & Mouse"],
+			"themes": ["Religion"],
+			"when": ["1 to 400 CE", "600 to 800 CE", "800 to 1050 CE", "1050 to 1200"],
+			"imageAlt": "Title screen of Light-Fingered: the red stitched title on cream cloth with embroidered borders, a man in a red tunic holding a glowing gold casket over his head, four men with spears and torches behind him by a church, and the menu New theft, Lessons, Treasury and How to play.",
+			"banger": true,
+			"oneShot": true
 		}
 	]
 }

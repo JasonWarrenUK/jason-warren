@@ -56,6 +56,12 @@ export interface Toy {
 	imageAlt?: string;
 	/** Jason's Certified Banger mark. The schema allows only true; absent otherwise. */
 	banger?: boolean;
+	/**
+	 * Jason's One Shot mark, for a banger that came out right first time. A
+	 * better grade of banger, so the schema refuses it without `banger`, or
+	 * alongside `reworked`.
+	 */
+	oneShot?: boolean;
 	/** Jason's Proper Stinker mark, for a toy that doesn't work great. Never alongside `banger`. */
 	stinker?: boolean;
 	/**
@@ -125,6 +131,7 @@ export function promptVersionAt(
 
 /** The chip, sticker and filter value for a flagged toy. */
 export const BANGER_LABEL = 'Certified Banger';
+export const ONE_SHOT_LABEL = 'One-Shot Banger';
 export const STINKER_LABEL = 'Proper Stinker';
 export const REWORKED_LABEL = "Director's Cut";
 /** The filter value for a toy wearing none of them. */
@@ -142,11 +149,13 @@ export function toySticker(toy: Toy): 'banger' | 'stinker' | undefined {
 
 /**
  * Every sticker filter value a toy answers to: its verdict, its Director's
- * Cut, both, or "No Sticker" when it wears neither.
+ * Cut, both, or "No Sticker" when it wears neither. A one-shot is still a
+ * banger, so it answers to both names.
  */
 export function toyStickers(toy: Toy): string[] {
 	const stickers = [
 		...(toy.banger ? [BANGER_LABEL] : []),
+		...(toy.oneShot ? [ONE_SHOT_LABEL] : []),
 		...(toy.stinker ? [STINKER_LABEL] : []),
 		...(toy.reworked ? [REWORKED_LABEL] : [])
 	];

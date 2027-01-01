@@ -58,6 +58,12 @@
 	 * green with stink lines rising off it, so the two can never be confused
 	 * at a glance.
 	 *
+	 * A verdict can come in a better grade (the toybox's "One Shot", Jason, 1
+	 * Jan 2027): the same yellow sticker cut jagged, with the grade on a dark
+	 * band. It replaces the round sticker rather than joining it, because a
+	 * toy can't earn the grade without the verdict. A phone's compact row has
+	 * no room for both sets of words, so it takes one short name for the pair.
+	 *
 	 * Tape (the toybox's "Director's Cut", Jason, 21 Dec 2026) is a strip of
 	 * masking tape across the screenshot's top-left corner, for a toy Jason
 	 * has reworked himself. It is a fact about the toy rather than a verdict,
@@ -77,6 +83,11 @@
 		alt: string;
 		width: number;
 		height: number;
+	}
+
+	interface StickerGrade {
+		band: string;
+		short: string;
 	}
 
 	interface Props {
@@ -102,6 +113,8 @@
 		cornerSticker?: string;
 		/** Which way the sticker's verdict goes: praise (the default) or scorn. */
 		cornerStickerTone?: 'praise' | 'scorn';
+		/** A better grade of the same verdict: its words on the sticker's band, and the pair's name on a compact row. */
+		cornerStickerGrade?: StickerGrade;
 		/** Words on a strip of tape across the face's top-left corner, e.g. "Director's Cut". */
 		tape?: string;
 		/** On a phone, show the closed card as a compact row. */
@@ -123,6 +136,7 @@
 		collaborators = [],
 		cornerSticker,
 		cornerStickerTone = 'praise',
+		cornerStickerGrade,
 		tape,
 		row = false,
 		detail
@@ -162,6 +176,13 @@
 		const wear = (0.25 + pick(4) * 0.5).toFixed(2);
 		return `--sticker-turn: ${turn}deg; --sticker-top: ${top}rem; --sticker-right: ${right}rem; --sticker-peel: ${peel}deg; --sticker-wear: ${wear};`;
 	}
+	/** The graded sticker's jagged outline, as points in a 100 by 100 box. */
+	const BURST_SPIKES = 18;
+	const burstPoints = Array.from({ length: BURST_SPIKES * 2 }, (_, index) => {
+		const radius = index % 2 === 0 ? 49 : 43;
+		const angle = (Math.PI * index) / BURST_SPIKES;
+		return `${(50 + radius * Math.cos(angle)).toFixed(1)},${(50 + radius * Math.sin(angle)).toFixed(1)}`;
+	}).join(' ');
 	/** How the tape went on: a slight tilt and how far down the corner it sits. */
 	function tapeStyle(seed: string): string {
 		const pick = seededPick(`${seed}:tape`);
@@ -224,6 +245,7 @@
 				<p
 					class="gcard__corner corner-sticker"
 					data-tone={cornerStickerTone}
+					data-graded={cornerStickerGrade ? '' : undefined}
 					style={stickerStyle(id)}
 				>
 					{#if cornerStickerTone === 'scorn'}<svg
@@ -234,7 +256,15 @@
 							><path
 								d="M6 22c-3-3 3-5 0-8s3-5 0-8M18 22c-3-3 3-5 0-8s3-5 0-8s3-4 1-6M30 22c-3-3 3-5 0-8s3-5 0-8"
 							/></svg
-						>{/if}{cornerSticker}
+						>{/if}{#if cornerStickerGrade}<svg
+							class="gcard__burst"
+							viewBox="0 0 100 100"
+							aria-hidden="true"
+							focusable="false"><polygon points={burstPoints} /></svg
+						><span class="gcard__verdict">{cornerSticker}</span>
+						<span class="gcard__band">{cornerStickerGrade.band}</span><span class="gcard__short"
+							>{cornerStickerGrade.short}</span
+						>{:else}{cornerSticker}{/if}
 				</p>
 			{/if}
 			{#if tape}
@@ -406,6 +436,41 @@
 		);
 		mask: radial-gradient(circle closest-side, transparent 80%, #000 81%);
 		filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+	}
+
+	/* The better grade: the circle gives way to a jagged outline drawn behind
+	   the words, a touch bigger to fit the band. No scuffs or peeling edge,
+	   which are both cut to a circle. */
+	.gcard__corner[data-graded] {
+		width: 6.9rem;
+		align-content: center;
+		gap: 0.3rem;
+		isolation: isolate;
+	}
+	.gcard__corner[data-graded]::before,
+	.gcard__corner[data-graded]::after {
+		content: none;
+	}
+	.gcard__burst {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		fill: var(--color-accent-bg);
+		stroke: var(--color-border-strong);
+		stroke-width: 2.6;
+		stroke-linejoin: round;
+	}
+	.gcard__band {
+		padding: 0.2rem 0.5rem;
+		border-radius: 2px;
+		color: var(--color-accent-bg);
+		background-color: var(--color-accent-text);
+	}
+	.gcard__short {
+		display: none;
 	}
 
 	/* 16:10 in-play captures; the ratio and width/height attributes reserve
@@ -704,6 +769,11 @@
 			text-transform: none;
 		}
 
+		.gcard--row.sticker .gcard__corner.gcard__corner.gcard__corner[data-graded] {
+			color: var(--row-sticker, var(--color-accent-bg));
+			background: var(--row-sticker-bg, var(--color-accent-text));
+		}
+
 		.gcard--row.sticker .gcard__tape.gcard__tape.gcard__tape {
 			border-radius: 2px;
 		}
@@ -713,8 +783,12 @@
 			content: none;
 		}
 
-		.gcard--row .gcard__fumes {
+		.gcard--row :is(.gcard__fumes, .gcard__burst, .gcard__verdict, .gcard__band) {
 			display: none;
+		}
+
+		.gcard--row .gcard__short {
+			display: inline;
 		}
 
 		/* Each chip flows on from the sticker labels rather than starting a line. */

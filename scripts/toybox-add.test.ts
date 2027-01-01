@@ -58,6 +58,7 @@ describe('normaliseEntry key order', () => {
 				reworked: true,
 				stinker: true,
 				banger: true,
+				oneShot: true,
 				imageAlt: 'a',
 				when: ['w'],
 				themes: ['x', 'y'],
