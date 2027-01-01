@@ -25,7 +25,12 @@ export const TOY_QUALITIES = [
 ] as const;
 export type ToyQuality = (typeof TOY_QUALITIES)[number];
 /** How much work a toy took, least first. Kept equal to the schema's list like the verdicts. */
-export const TOY_ITERATIONS = ['One Shot', 'Some Meddling', "Director's Cut"] as const;
+export const TOY_ITERATIONS = [
+	'One Shot',
+	'Minor Tweaks',
+	'Moderate Meddling',
+	"Director's Cut"
+] as const;
 export type ToyIterations = (typeof TOY_ITERATIONS)[number];
 /** What a toy wears until Jason has judged it (toybox:add fills these in). */
 export const UNJUDGED = {

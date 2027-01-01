@@ -73,7 +73,7 @@
 	}
 
 	interface Wear {
-		look: 'wrapped' | 'handled' | 'tattered';
+		look: 'wrapped' | 'opened' | 'handled' | 'tattered';
 		label: string;
 	}
 

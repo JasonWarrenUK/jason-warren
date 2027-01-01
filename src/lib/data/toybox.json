@@ -195,7 +195,7 @@
 			"when": ["600 to 800 CE", "800 to 1050 CE"],
 			"imageAlt": "Title screen of Borrowed Letters: the title and One alphabet, handed down. Every sound you merge, they inherit. above a runestone under a pale moon, with Play, New peoples and Today's peoples below.",
 			"quality": "Damp Squib",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "meanwhile-sir-gawain",
@@ -241,7 +241,7 @@
 			"when": ["1050 to 1200"],
 			"imageAlt": "Title screen of Not One Ox: a painted Essex field with a ploughman, two oxen, a church, a watermill and a written return, the red and black title beneath, and the menu Begin the campaign, Today's circuit, A new circuit, Hard, Enter a code and How to play.",
 			"quality": "Not Bad For Slop",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "azure-a-bend-or",
@@ -286,7 +286,7 @@
 			"when": ["800 to 1050 CE"],
 			"imageAlt": "Title screen of House Rules: the cream and gold pixel title on red woven cloth, a longship crossing a blue band of sea, two players facing each other across a hnefatafl board under a gold roof beam, and the menu First voyage, New voyage, Today's voyage, Hard voyage and How to play.",
 			"quality": "Certified Banger",
-			"iterations": "Some Meddling"
+			"iterations": "Minor Tweaks"
 		},
 		{
 			"slug": "lost-in-relay",
@@ -301,7 +301,7 @@
 			"when": ["1945 to 1970"],
 			"imageAlt": "Title screen of Lost in Relay: the cream block title over a walnut conference hall, nine lit booths labelled EN to TR with a headphoned interpreter in each, rows of headsets below, and the menu First week, Today's congress, New congress, Hard congress, How to play and Booth notes.",
 			"quality": "Not Bad For Slop",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "kites-and-darts",
@@ -331,7 +331,7 @@
 			"when": ["2007 to Now"],
 			"imageAlt": "Title screen of Strandline: a dark serif title, a moonlit arched window, a row of sepia alcoves with statues and a cloaked figure holding a lantern, teal sea below, and the menu Campaign Wing 1, Today's tide, New tide, How to play, Wrack Book and Hard off.",
 			"quality": "Not Bad For Slop",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "come-round",
@@ -346,7 +346,7 @@
 			"when": ["1650 to 1760"],
 			"imageAlt": "Title screen of Come Round: a cream church tower at sunset with six gold bells in the belfry and striped sallies hanging below, green hills, a cottage and two trees, the cream title to the right, and the menu Learn the ropes, New touch, Tonight's touch, How to play and Ringers' book.",
 			"quality": "Proper Stinker",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "a-frivolous-digression",
@@ -447,7 +447,7 @@
 			],
 			"imageAlt": "Title screen of Giants' Work: the cream blackletter title in a dusk sky, a faint giant holding two staves with the moon in its chest, a white chalk horse, a barrow, standing stones and a dark church on green hills, and menu Lessons, New parish, Today's parish, Gazetteer and How to play.",
 			"quality": "Respectable",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "bastard-amber",
@@ -462,7 +462,7 @@
 			"when": ["1914 to 1945"],
 			"imageAlt": "Title screen of Bastard Amber: red velvet curtains round a small stage, a figure in white under a warm spotlight, a moon in a blue and orange sky, four coloured gels on a bar above, the gold title below, and the menu New production, Lessons, How to play and The programme.",
 			"quality": "Certified Banger",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "cover-story",
@@ -507,7 +507,7 @@
 			"when": ["1350 to 1500", "1500 to 1650", "1650 to 1760", "1760 to 1840", "1840 to 1914"],
 			"imageAlt": "Title screen of Ultramarine: the pale blue title on a dark studio, a shaft of dusty window light crossing an easel with a gold panel of a woman in a blue mantle and red dress, three dishes of pigment on a bench, and the menu New career, Lessons, How to play and The Pigment Book.",
 			"quality": "Respectable",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "retrograde",
@@ -522,7 +522,7 @@
 			"when": ["1945 to 1970", "1970 to 1991", "1991 to 2007", "2007 to Now"],
 			"imageAlt": "Title screen of Retrograde: the glowing amber title and the line To catch up, slow down on a starry black sky, a white capsule on a dashed amber orbit chasing a second craft on a cyan one above a dark green horizon, and the menu New flight programme, Lessons and How to play.",
 			"quality": "Proper Stinker",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "star-path",
@@ -552,7 +552,7 @@
 			"when": ["400 to 600 CE"],
 			"imageAlt": "Title screen of Wheel-Thrown: the dark brown title and the line Keep a Roman town's crafts alive, AD 400–600 over tan hills with a ringed hillfort, a broken wall, a hatched stone arch and a smoking orange kiln on green fields, and the menu New game, Today's town, Lessons and How to play.",
 			"quality": "Certified Banger",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "hell-and-the-flies",
@@ -612,7 +612,7 @@
 			"when": ["1840 to 1914", "1914 to 1945"],
 			"imageAlt": "Title screen of Two Miles Down: the cream title on an orange sunset, a black paddle steamer with five funnels trailing an orange cable past a whale and along a bumpy brown sea bed, and the menu Lesson 1, New company, Today's company, Lessons, The Cable Book and How to play.",
 			"quality": "Respectable",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "any-resemblance",
@@ -627,7 +627,7 @@
 			"when": ["1 to 400 CE"],
 			"imageAlt": "Title screen of Any Resemblance: the white title and the line Every new emperor used to be somebody else. on a blue sky, a giant brown curly-haired stone head with a lined white face cut into its front, a carver in yellow on wooden scaffolding, and the menu New game, Lessons and How to play.",
 			"quality": "Respectable",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "the-unpaid-help",
@@ -642,7 +642,7 @@
 			"when": ["1840 to 1914"],
 			"imageAlt": "Title screen of The Unpaid Help: the cream title beside a dark red house at night, spirits looking out of its lit windows, a red-hatted gnome in the open door of number 14, a black cat, a trunk with three creatures climbing out, and the menu Lessons, New winter, House Book and How to play.",
 			"quality": "Respectable",
-			"iterations": "Some Meddling"
+			"iterations": "Moderate Meddling"
 		},
 		{
 			"slug": "an-arch-never-sleeps",

@@ -1,5 +1,5 @@
-/* How handled a GalleryCard looks: the look half of its `wear` prop. Three
-   states, from untouched to falling apart: wrapped, handled, tattered.
+/* How handled a GalleryCard looks: the look half of its `wear` prop. Four
+   states, from untouched to falling apart: wrapped, opened, handled, tattered.
 
    The card takes the damage and the picture doesn't (Jason, 1 Jan 2027, of
    creases drawn across a toy's title screen). `.gcard__wear` lies under the
@@ -76,6 +76,71 @@ li.gcard.gcard.gcard.gcard[data-wear='wrapped']:not(.gcard--open) {
 			top / 100% 8px no-repeat,
 		repeating-linear-gradient(90deg, rgb(120 130 170 / 0.5) 0 2px, rgb(255 255 255 / 0.6) 2px 5px)
 			bottom / 100% 8px no-repeat;
+}
+
+/* Opened: the wrap torn off, with a ragged strip still clinging to the foot of
+   a card that is otherwise as good as new. */
+li.gcard.gcard.gcard.gcard[data-wear='opened']:not(.gcard--open) {
+	overflow: visible;
+}
+
+[data-wear='opened'] .gcard__face.gcard__face {
+	border-radius: calc(var(--gallery-card-radius) - 3px);
+}
+
+[data-wear='opened'] > .gcard__wear {
+	inset: auto -9px -9px;
+	height: 8.5rem;
+	filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.9)) drop-shadow(1px -1px 0 rgb(60 70 110 / 0.4));
+}
+
+/* Torn on a slant; the outline above follows the tear. */
+[data-wear='opened'] > .gcard__wear::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: 0 0 0.5rem 0.5rem;
+	clip-path: polygon(
+		0 0,
+		3% 16%,
+		6% 12%,
+		11% 36%,
+		16% 32%,
+		22% 55%,
+		30% 52%,
+		38% 70%,
+		49% 67%,
+		60% 80%,
+		72% 76%,
+		84% 87%,
+		93% 83%,
+		100% 90%,
+		100% 100%,
+		0 100%
+	);
+	background:
+		repeating-linear-gradient(90deg, rgb(120 130 170 / 0.5) 0 2px, rgb(255 255 255 / 0.6) 2px 5px)
+			bottom / 100% 8px no-repeat,
+		linear-gradient(
+			116deg,
+			rgb(190 200 235 / 0.35) 8%,
+			rgb(255 255 255 / 0.55) 8.3%,
+			rgb(190 200 235 / 0.28) 17%,
+			rgb(255 255 255 / 0.5) 17.3%,
+			rgb(190 200 235 / 0.3) 20%,
+			rgb(190 200 235 / 0.3) 58%,
+			rgb(255 255 255 / 0.5) 58.3%,
+			rgb(190 200 235 / 0.3) 64%
+		);
+}
+
+/* Opening the card finishes the job. */
+.gcard--open[data-wear='opened'] > .gcard__wear {
+	display: none;
+}
+
+[data-wear='opened'] .gcard__action.gcard__action {
+	z-index: 3;
 }
 
 /* Damage to the paper sits under the words; damage to the picture, over it. */
@@ -237,6 +302,11 @@ li.gcard.gcard.gcard.gcard[data-wear='tattered'] {
 
 	.gcard--row[data-wear='wrapped'] > .gcard__wear {
 		inset: -6px;
+	}
+
+	.gcard--row[data-wear='opened'] > .gcard__wear {
+		inset: auto -6px -6px;
+		height: 5rem;
 	}
 
 	.gcard.gcard--row[data-wear='tattered']

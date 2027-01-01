@@ -81,7 +81,8 @@
 	// The more work a toy took, the more handled its card looks.
 	const wearLooks = {
 		'One Shot': 'wrapped',
-		'Some Meddling': 'handled',
+		'Minor Tweaks': 'opened',
+		'Moderate Meddling': 'handled',
 		"Director's Cut": 'tattered'
 	} as const satisfies Record<ToyIterations, string>;
 	const inUse = (order: readonly string[], values: (toy: Toy) => string[]): string[] =>

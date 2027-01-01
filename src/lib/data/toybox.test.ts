@@ -375,7 +375,7 @@ describe('getToysInDisplayOrder', () => {
 		const ordered = getToysInDisplayOrder([
 			toy('old', '2026-12-09', 'Respectable', "Director's Cut"),
 			toy('new', '2026-12-11', 'Respectable', 'One Shot'),
-			toy('mid', '2026-12-10', 'Respectable', 'Some Meddling')
+			toy('mid', '2026-12-10', 'Respectable', 'Moderate Meddling')
 		]);
 		expect(ordered.map((t) => t.slug)).toEqual(['new', 'mid', 'old']);
 	});
