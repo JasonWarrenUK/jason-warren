@@ -1,133 +1,133 @@
 {
-	"_note": "For each toy from prompt v2 on: what the build job could find of the toy before it when it started (taken as 90 minutes before publishing). listed: in toybox.json on main, genres and all, which the job fetches from GitHub. artifact: out on claude.ai only, so a title and description. unseen: neither. repeatedGenre: its first genre, as labelled when each was added, matched that toy's. Recovered from git history and publish times on 1 Jan 2027.",
+	"_note": "For each toy from prompt v2 on: what the build job could find of the toy before it when it started (taken as 90 minutes before publishing). listed: in toybox.json on main, genres and all, which the job fetches from GitHub. artifact: out on claude.ai only, so a title and description. unseen: neither. repeatedGenreThen: its first genre, as labelled when each was added, matched that toy's; the genres have been renamed since. Recovered from git history and publish times on 1 Jan 2027.",
 	"toys": {
 		"borrowed-letters": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"meanwhile-sir-gawain": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"ten-into-four": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"not-one-ox": {
 			"lastToy": "unseen",
-			"repeatedGenre": true
+			"repeatedGenreThen": true
 		},
 		"azure-a-bend-or": {
 			"lastToy": "unseen",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"gone-to-seed": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"house-rules": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"lost-in-relay": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"kites-and-darts": {
 			"lastToy": "artifact",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"strandline": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"come-round": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"a-frivolous-digression": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"last-pick": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"distributed-relatives": {
 			"lastToy": "artifact",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"mark-the-moment": {
 			"lastToy": "unseen",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"desperate-great": {
 			"lastToy": "unseen",
-			"repeatedGenre": true
+			"repeatedGenreThen": true
 		},
 		"giants-work": {
 			"lastToy": "artifact",
-			"repeatedGenre": true
+			"repeatedGenreThen": true
 		},
 		"bastard-amber": {
 			"lastToy": "unseen",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"cover-story": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"out-of-sorts": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"ultramarine": {
 			"lastToy": "artifact",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"retrograde": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"star-path": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"wheel-thrown": {
 			"lastToy": "artifact",
-			"repeatedGenre": true
+			"repeatedGenreThen": true
 		},
 		"hell-and-the-flies": {
 			"lastToy": "artifact",
-			"repeatedGenre": true
+			"repeatedGenreThen": true
 		},
 		"heartwood": {
 			"lastToy": "artifact",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"fewmets": {
 			"lastToy": "unseen",
-			"repeatedGenre": true
+			"repeatedGenreThen": true
 		},
 		"two-miles-down": {
 			"lastToy": "artifact",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"any-resemblance": {
 			"lastToy": "artifact",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"the-unpaid-help": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"an-arch-never-sleeps": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		},
 		"light-fingered": {
 			"lastToy": "listed",
-			"repeatedGenre": false
+			"repeatedGenreThen": false
 		}
 	}
 }

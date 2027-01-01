@@ -12,11 +12,12 @@ import { TOY_SUBJECTS, groupToys } from './toy-groups.js';
 
 export type EvolutionView = 'sticker' | 'genre' | 'theme' | 'when';
 
+/** Each view answers a question, so it can't be mistaken for the page's own switch. */
 export const evolutionViews: ReadonlyArray<{ id: EvolutionView; label: string }> = [
-	{ id: 'sticker', label: 'Stickers' },
-	{ id: 'genre', label: 'Genre' },
-	{ id: 'theme', label: 'Theme' },
-	{ id: 'when', label: 'Period' }
+	{ id: 'sticker', label: 'Are They Any Good?' },
+	{ id: 'genre', label: 'What Do You Do?' },
+	{ id: 'theme', label: 'What Are They About?' },
+	{ id: 'when', label: 'When Are They Set?' }
 ];
 
 /** One row of the chart. `heading` opens a new family of rows. */
@@ -72,31 +73,182 @@ function positions(toys: readonly Toy[], test: (toy: Toy) => boolean): number[] 
 	return toys.flatMap((toy, index) => (test(toy) ? [index] : []));
 }
 
-/** What the chart shows in each view, counted afresh each time. */
+/** How many of a run of versions' toys pass a test. */
+export interface Share {
+	count: number;
+	of: number;
+}
+
+function share(
+	toys: readonly Toy[],
+	[from, to]: readonly [number, number],
+	test: (toy: Toy) => boolean
+): Share {
+	const run = toys.filter(({ prompt }) => prompt >= from && prompt <= to);
+	return { count: run.filter(test).length, of: run.length };
+}
+
+const LATEST = Infinity;
+const isBanger = (toy: Toy): boolean => toy.banger === true;
+const isStinker = (toy: Toy): boolean => toy.stinker === true;
+const isReworked = (toy: Toy): boolean => toy.reworked === true;
+const isDeduction = (toy: Toy): boolean => toy.genres.includes('Deduction');
+const isViking = (toy: Toy): boolean => toy.when.includes('800 to 1050 CE');
+const isBce = (toy: Toy): boolean => toy.when.some((range) => range.endsWith('BCE'));
+const bookish = TOY_SUBJECTS.filter(({ label }) =>
+	['History & Myth', 'Words & Writing'].includes(label)
+).flatMap(({ themes }) => themes);
+const isBookish = (toy: Toy): boolean => toy.themes.some((theme) => bookish.includes(theme));
+
+/** "all 8" or "3 of 32". */
+const inWords = ({ count, of }: Share): string =>
+	count === of ? `all ${of}` : `${count === 0 ? 'none' : count} of ${of}`;
+
+/** The one thing each view shows, counted afresh each time. */
 export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
-	const early = toys.filter((toy) => toy.prompt === 1);
-	const later = toys.filter((toy) => toy.prompt > 1);
-	const count = (list: readonly Toy[], test: (toy: Toy) => boolean): number =>
-		list.filter(test).length;
 	switch (view) {
 		case 'sticker': {
-			const reworked = (toy: Toy): boolean => toy.reworked === true;
-			return `I reworked ${count(early, reworked)} of the ${early.length} toys from v1 and ${count(later, reworked)} of the ${later.length} since. All ${count(toys, (toy) => toy.oneShot === true)} one-shot bangers came from v3 or later.`;
+			const middle = share(toys, [2, 5], isBanger);
+			const late = share(toys, [6, LATEST], isBanger);
+			return `v2 to v5 made ${middle.count} bangers in ${middle.of} toys. Since v6 it’s ${late.count} in ${late.of}.`;
 		}
 		case 'genre': {
-			const deduction = (toy: Toy): boolean => toy.genres.includes('Deduction');
-			return `v1 couldn’t leave deduction alone: ${count(early, deduction)} of its ${early.length} toys. Since then it’s ${count(later, deduction)} in ${later.length}.`;
+			const early = share(toys, [1, 1], isDeduction);
+			const later = share(toys, [2, LATEST], isDeduction);
+			return `v1 couldn’t leave deduction alone: ${early.count} of its ${early.of} toys. Since then it’s ${later.count} in ${later.of}.`;
 		}
 		case 'theme': {
-			const known = new Set(early.flatMap((toy) => toy.themes));
-			const all = new Set(toys.flatMap((toy) => toy.themes));
-			return `The first ${early.length} toys covered ${known.size} themes. The next ${later.length} added ${all.size - known.size} more.`;
+			const early = share(toys, [1, 2], isBookish);
+			const later = share(toys, [3, LATEST], isBookish);
+			return `v1 and v2 barely left the library: ${early.count} of their ${early.of} toys are about history or words. Since v3 it’s ${later.count} in ${later.of}.`;
 		}
 		case 'when': {
-			const crowded = (toy: Toy): boolean => toy.when.includes('800 to 1050 CE');
-			return `v1 was stuck in the Viking Age: ${count(early, crowded)} of its ${early.length} toys touch 800 to 1050 CE.${later.some((toy) => toy.when.some((range) => range.endsWith('BCE'))) ? '' : ' Nothing since has been set before the year 1.'}`;
+			const early = share(toys, [1, 1], isViking);
+			const later = share(toys, [2, LATEST], isViking);
+			return `v1 was stuck in the Viking Age: ${early.count} of its ${early.of} toys touch 800 to 1050 CE. Since then it’s ${later.count} in ${later.of}.`;
 		}
 	}
+}
+
+/** What came of each version, in Jason's voice. A new version has none until he has lived with it. */
+export const VERDICTS: Readonly<Record<number, string | undefined>> = {
+	1: 'I had to fix every single one.',
+	2: 'Bots could win Borrowed Letters. I called it “very opaque”.',
+	3: 'Azure, a Bend Or came out right first time.',
+	4: 'The briefing lasted five days.',
+	5: 'A Frivolous Digression, then four that were only fine.',
+	6: 'Three bangers in a row. Then Retrograde, which was “impenetrable”.',
+	7: 'Two came out right first time.'
+};
+
+/** Words each version spends on teaching a new player, counted from its text. */
+export const TEACHING_WORDS: ReadonlyArray<{ version: number; words: number }> = [
+	{ version: 1, words: 14 },
+	{ version: 2, words: 68 },
+	{ version: 3, words: 67 },
+	{ version: 4, words: 131 },
+	{ version: 5, words: 236 },
+	{ version: 6, words: 215 },
+	{ version: 7, words: 320 }
+];
+
+export interface FindingBar {
+	label: string;
+	/** Nought to one. */
+	fill: number;
+	says: string;
+}
+
+export interface Finding {
+	title: string;
+	text: string;
+	bars: FindingBar[];
+}
+
+export interface FindingGroup {
+	title: string;
+	findings: Finding[];
+}
+
+/** What each rewrite was after, against what the toys did. */
+export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
+	const bar = (
+		label: string,
+		range: readonly [number, number],
+		test: (toy: Toy) => boolean
+	): FindingBar => {
+		const found = share(toys, range, test);
+		return { label, fill: found.of === 0 ? 0 : found.count / found.of, says: inWords(found) };
+	};
+	const mostWords = Math.max(...TEACHING_WORDS.map(({ words }) => words));
+	return [
+		{
+			title: 'What Stuck',
+			findings: [
+				{
+					title: 'I Stopped Having to Fix Them',
+					text: 'v2 was written from my complaints about the first eight toys, every one of which needed a Director’s Cut.',
+					bars: [bar('v1', [1, 1], isReworked), bar('Since', [2, LATEST], isReworked)]
+				},
+				{
+					title: 'Binning Bad Ideas',
+					text: 'v6 has to pitch six ideas and let a second Claude kill the weak ones. More bangers since. Or I’ve been in a better mood.',
+					bars: [
+						bar('v1', [1, 1], isBanger),
+						bar('v2 to v5', [2, 5], isBanger),
+						bar('Since v6', [6, LATEST], isBanger)
+					]
+				},
+				{
+					title: 'A Second Trick',
+					text: 'v6 also asks for four kinds of problem per toy. These are the toys that need two genres to describe them.',
+					bars: [
+						bar('v1 to v5', [1, 5], (toy) => toy.genres.length > 1),
+						bar('Since v6', [6, LATEST], (toy) => toy.genres.length > 1)
+					]
+				},
+				{
+					title: 'Stinkers Earn Their Keep',
+					text: 'I wrote v5 the day I called Come Round a stinker and v7 the day I did it to Retrograde.',
+					bars: [4, 5, 6, 7].map((version) => bar(`v${version}`, [version, version], isStinker))
+				}
+			]
+		},
+		{
+			title: 'What Didn’t',
+			findings: [
+				{
+					title: 'Explaining Itself',
+					text: 'v1 spent one sentence on teaching you how to play. v6 spent 215 words on it and still gave me Retrograde.',
+					bars: TEACHING_WORDS.map(({ version, words }) => ({
+						label: `v${version}`,
+						fill: words / mostWords,
+						says: `${words} words`
+					}))
+				},
+				{
+					title: 'Extras I Never Touched',
+					text: 'v3 insisted on share codes, best scores and a harder mode. v6 tells it not to bother, because I’ve never used any of them.',
+					bars: []
+				}
+			]
+		},
+		{
+			title: 'What I Never Asked For',
+			findings: [
+				{
+					title: 'Fewer Books',
+					text: 'v1 and v2 said I like things “historically or linguistically grounded”. v3 dropped the line, and these are the toys about history or words.',
+					bars: [bar('v1 & v2', [1, 2], isBookish), bar('Since v3', [3, LATEST], isBookish)]
+				},
+				{
+					title: 'Goodbye, Bronze Age',
+					text: 'No prompt has ever told it when to set a toy. It went off everything before the year 1 by itself.',
+					bars: [bar('v1', [1, 1], isBce), bar('Since', [2, LATEST], isBce)]
+				}
+			]
+		}
+	];
 }
 
 /**
@@ -107,8 +259,8 @@ export type LastToy = 'listed' | 'artifact' | 'unseen';
 
 export interface Awareness {
 	lastToy: LastToy;
-	/** Its first genre matched that toy's, by the labels each was given at the time. */
-	repeatedGenre: boolean;
+	/** Its first genre matched that toy's by the names in use at the time, since changed. */
+	repeatedGenreThen: boolean;
 }
 
 const awarenessBySlug: Record<string, Awareness | undefined> = awareness.toys as Record<
@@ -120,14 +272,49 @@ export function awarenessOf(toy: Toy): Awareness | undefined {
 	return awarenessBySlug[toy.slug];
 }
 
-/** Toys split by what the job could find of the last one, repeats first. */
-export function awarenessSplit(toys: readonly Toy[]): Record<LastToy, Toy[]> {
-	const where = (lastToy: LastToy): Toy[] => {
-		const found = toys.filter((toy) => awarenessOf(toy)?.lastToy === lastToy);
-		return [
-			...found.filter((toy) => awarenessOf(toy)?.repeatedGenre),
-			...found.filter((toy) => !awarenessOf(toy)?.repeatedGenre)
-		];
+/** One toy that took a genre from the toy before it, by today's names. */
+export interface Repeat {
+	toy: Toy;
+	before: Toy;
+	genre: string;
+}
+
+export function repeatOf(toys: readonly Toy[], toy: Toy): Repeat | undefined {
+	const before = toys[toys.indexOf(toy) - 1];
+	const genre = before && toy.genres.find((each) => before.genres.includes(each));
+	return genre ? { toy, before, genre } : undefined;
+}
+
+/** Toys from v2 on, by whether the last toy's genre was there to look up, repeats first. */
+export function awarenessSplit(toys: readonly Toy[]): { could: Toy[]; couldNot: Toy[] } {
+	const judged = toys.filter((toy) => awarenessOf(toy));
+	const repeatsFirst = (list: Toy[]): Toy[] => [
+		...list.filter((toy) => repeatOf(toys, toy)),
+		...list.filter((toy) => !repeatOf(toys, toy))
+	];
+	return {
+		could: repeatsFirst(judged.filter((toy) => awarenessOf(toy)?.lastToy === 'listed')),
+		couldNot: repeatsFirst(judged.filter((toy) => awarenessOf(toy)?.lastToy !== 'listed'))
 	};
-	return { listed: where('listed'), artifact: where('artifact'), unseen: where('unseen') };
+}
+
+/**
+ * Sets marks that would overlap side by side onto levels above and below the
+ * line. Returns each mark's offset in levels, 0 being the line itself.
+ */
+export function stack(at: readonly number[], column: number, footprint: number): number[] {
+	const offsets: number[] = [];
+	let run: number[] = [];
+	const settle = (): void => {
+		const levels = Math.min(run.length, Math.ceil(footprint / column));
+		run.forEach((_, index) => offsets.push((index % levels) - (levels - 1) / 2));
+		run = [];
+	};
+	for (const position of at) {
+		const last = run.at(-1);
+		if (last !== undefined && (position - last) * column >= footprint) settle();
+		run.push(position);
+	}
+	if (run.length > 0) settle();
+	return offsets;
 }
