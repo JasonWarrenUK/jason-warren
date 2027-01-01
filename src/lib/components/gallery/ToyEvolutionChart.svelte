@@ -17,6 +17,7 @@
 		VERDICTS,
 		awarenessOf,
 		captionFor,
+		cutVerdict,
 		evolutionViews,
 		lanesFor,
 		repeatOf,
@@ -206,6 +207,7 @@
 								>{' · '}{toy.themes.join(', ')}</span
 							>
 						</p>
+						{#if cutVerdict(toy)}<p>{cutVerdict(toy)}</p>{/if}
 						{#if repeat && awarenessOf(toy)}
 							<p>{repeat.genre} twice running.</p>
 						{/if}

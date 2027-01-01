@@ -43,7 +43,7 @@ export const STICKERS: ReadonlyArray<Sticker & { test: (toy: Toy) => boolean }> 
 	},
 	{
 		label: 'Director’s Cut',
-		means: 'I reworked it a lot',
+		means: 'good idea, needed work',
 		as: { reworked: true },
 		test: (toy) => toy.reworked === true
 	},
@@ -142,6 +142,11 @@ const LATEST = Infinity;
 const isBanger = (toy: Toy): boolean => toy.banger === true;
 const isStinker = (toy: Toy): boolean => toy.stinker === true;
 const isReworked = (toy: Toy): boolean => toy.reworked === true;
+/**
+ * It caught Jason's interest: a banger, or a Director's Cut, which means the
+ * first try needed work and was interesting enough to get it (Jason, 1 Jan 2027).
+ */
+const isWorthIt = (toy: Toy): boolean => isBanger(toy) || isReworked(toy);
 const isDeduction = (toy: Toy): boolean => toy.genres.includes('Deduction');
 const isViking = (toy: Toy): boolean => toy.when.includes('800 to 1050 CE');
 const isBce = (toy: Toy): boolean => toy.when.some((range) => range.endsWith('BCE'));
@@ -183,7 +188,7 @@ export function captionFor(toys: readonly Toy[], view: EvolutionView): string {
 
 /** What came of each version, in Jason's voice. A new version has none until he has lived with it. */
 export const VERDICTS: Readonly<Record<number, string | undefined>> = {
-	1: 'I had to fix every single one.',
+	1: 'Every one was rough enough to need fixing and good enough to bother.',
 	2: 'Bots could win Borrowed Letters. I called it “very opaque”.',
 	3: 'Azure, a Bend Or came out right first time.',
 	4: 'The briefing lasted five days.',
@@ -191,6 +196,13 @@ export const VERDICTS: Readonly<Record<number, string | undefined>> = {
 	6: 'Three bangers in a row. Then Retrograde, which was “impenetrable”.',
 	7: 'Two came out right first time.'
 };
+
+/** What a Director's Cut came to, given the sticker it ended up with. */
+export function cutVerdict(toy: Toy): string | undefined {
+	if (!isReworked(toy)) return undefined;
+	if (isStinker(toy)) return 'Worth trying to save. I couldn’t.';
+	return isBanger(toy) ? 'Rough at first, and worth the work.' : 'Needed work, and worth doing.';
+}
 
 /** Words each version spends on teaching a new player, counted from its text. */
 export const TEACHING_WORDS: ReadonlyArray<{ version: number; words: number }> = [
@@ -232,15 +244,47 @@ export function findingsFor(toys: readonly Toy[]): FindingGroup[] {
 		return { label, fill: found.of === 0 ? 0 : found.count / found.of, says: inWords(found) };
 	};
 	const mostWords = Math.max(...TEACHING_WORDS.map(({ words }) => words));
+	const cuts = toys.filter(isReworked);
+	const ofCuts = (label: string, test: (toy: Toy) => boolean): FindingBar => {
+		const count = cuts.filter(test).length;
+		return {
+			label,
+			fill: count / Math.max(1, cuts.length),
+			says: inWords({ count, of: cuts.length })
+		};
+	};
 	return [
+		{
+			title: 'What a Director’s Cut Says',
+			findings: [
+				{
+					title: 'Worth Fighting For',
+					text: 'A Director’s Cut needed work, but the first try was interesting enough for me to bother. So when one’s a stinker, like Distance Number or Three Times Nightly, I saw something in it, put the hours in and still lost.',
+					bars: [
+						ofCuts('Banger', isBanger),
+						ofCuts('No verdict', (toy) => !isBanger(toy) && !isStinker(toy)),
+						ofCuts('Stinker', isStinker)
+					]
+				},
+				{
+					title: 'I’ve Nearly Stopped Making Them',
+					text: 'That’s good news if the toys need less work, and bad news if fewer are worth the bother.',
+					bars: [bar('v1', [1, 1], isReworked), bar('Since', [2, LATEST], isReworked)]
+				},
+				{
+					title: 'v1 Was a Beautiful Mess',
+					text: 'Here’s everything that was either a banger or worth reworking. Nothing has matched v1 for that, though I may have been easier to please back then.',
+					bars: [
+						bar('v1', [1, 1], isWorthIt),
+						bar('v2 to v5', [2, 5], isWorthIt),
+						bar('Since v6', [6, LATEST], isWorthIt)
+					]
+				}
+			]
+		},
 		{
 			title: 'What Stuck',
 			findings: [
-				{
-					title: 'I Stopped Having to Fix Them',
-					text: 'v2 was written from my complaints about the first eight toys, every one of which needed a Director’s Cut.',
-					bars: [bar('v1', [1, 1], isReworked), bar('Since', [2, LATEST], isReworked)]
-				},
 				{
 					title: 'Binning Bad Ideas',
 					text: 'v6 has to pitch six ideas and let a second Claude kill the weak ones. More bangers since. Or I’ve been in a better mood.',
