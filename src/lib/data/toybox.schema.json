@@ -162,7 +162,7 @@
 				},
 				"oneShot": {
 					"const": true,
-					"description": "Jason's mark for a banger that came out right first time: its Certified Banger sticker is swapped for a jagged one with a One Shot band. A better grade of banger, so it needs banger alongside it and can't sit with reworked. It doesn't change the sort order. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
+					"description": "Jason's mark for a banger that came out right first time: its orange Certified Banger sticker is swapped for a jagged red one with a One Shot band. A better grade of banger, so it needs banger alongside it and can't sit with reworked. It doesn't change the sort order. Only Jason awards it; the nightly job never sets it. Leave the field out rather than writing false."
 				},
 				"stinker": {
 					"const": true,

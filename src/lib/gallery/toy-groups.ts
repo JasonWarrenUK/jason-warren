@@ -12,6 +12,7 @@ import { encodeTagSet, decodeTagSet } from '$lib/url-state.js';
 import type { FilterRowSpec } from './tag-filter.js';
 import {
 	BANGER_LABEL,
+	FINE_LABEL,
 	NO_DATE,
 	REWORKED_LABEL,
 	STINKER_LABEL,
@@ -19,7 +20,6 @@ import {
 	TOY_PROMPTS,
 	TOY_THEMES,
 	TOY_WHENS,
-	UNSTICKERED_LABEL,
 	toyStickers,
 	promptLabel,
 	type Toy
@@ -101,9 +101,9 @@ const stickerGroups: GroupSpec[] = [
 	},
 	{
 		by: 'sticker',
-		label: 'No Sticker',
-		pitch: 'Presented without comment, opinion or judgement',
-		value: UNSTICKERED_LABEL
+		label: FINE_LABEL,
+		pitch: 'Neither a banger nor a stinker',
+		value: FINE_LABEL
 	},
 	{
 		by: 'sticker',
@@ -222,6 +222,16 @@ export function groupQuery(group: Pick<ToyGroup, 'by' | 'value'>): string {
 	return `?${query}`;
 }
 
+/** Sticker filter values that have been renamed, lowercase, so old links still work. */
+const renamedStickers: Readonly<Record<string, string>> = { 'no sticker': FINE_LABEL };
+
+/** The values picked in one of the list page's filter rows. */
+export function readToyFilter(params: URLSearchParams, param: string): Set<string> {
+	const picked = decodeTagSet(params.get(param));
+	if (param !== groupingParams.sticker) return picked;
+	return new Set([...picked].map((value) => renamedStickers[value.toLowerCase()] ?? value));
+}
+
 /** A `?by=` value as a grouping, or the default when it is missing or unknown. */
 export function parseGrouping(raw: string | null): ToyGrouping {
 	return toyGroupings.find(({ by }) => by === raw)?.by ?? DEFAULT_GROUPING;
@@ -235,9 +245,9 @@ export function parseGrouping(raw: string | null): ToyGrouping {
 export function groupForFilters(
 	params: URLSearchParams
 ): Pick<ToyGroup, 'by' | 'label' | 'pitch'> | undefined {
-	const active = toyFilterParams.filter((param) => decodeTagSet(params.get(param)).size > 0);
+	const active = toyFilterParams.filter((param) => readToyFilter(params, param).size > 0);
 	if (active.length !== 1) return undefined;
-	const selected = [...decodeTagSet(params.get(active[0]))];
+	const selected = [...readToyFilter(params, active[0])];
 	if (selected.length !== 1) return undefined;
 	const theme = TOY_THEMES.find((name) => name.toLowerCase() === selected[0].toLowerCase());
 	if (active[0] === 'themes') return theme ? { by: 'subject', label: theme } : undefined;
