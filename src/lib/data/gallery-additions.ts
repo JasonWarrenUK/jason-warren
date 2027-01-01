@@ -71,6 +71,14 @@ export type LoggedAddition =
 /** Newest first. */
 export const loggedAdditions: LoggedAddition[] = [
 	{
+		kind: 'upgrade',
+		date: '2027-01-01',
+		title: 'How the toys evolve',
+		change: 'See what changed each time I rewrote the toybox prompt',
+		path: '/gallery/toybox',
+		image: '/gallery/latest/how-the-toys-evolve.webp'
+	},
+	{
 		kind: 'explainer',
 		date: '2026-12-30',
 		id: 'same-spot-different-world',

@@ -5,6 +5,7 @@
 	import { page } from '$app/stores';
 	import Seo from '$lib/components/seo/Seo.svelte';
 	import GroupBySwitch from '$lib/components/gallery/GroupBySwitch.svelte';
+	import ToyEvolution from '$lib/components/gallery/ToyEvolution.svelte';
 	import ToyFeature from '$lib/components/gallery/ToyFeature.svelte';
 	import ToyGroupTile from '$lib/components/gallery/ToyGroupTile.svelte';
 	import ToyTimeline from '$lib/components/gallery/ToyTimeline.svelte';
@@ -15,7 +16,7 @@
 		tileCovers,
 		toyFilterParams
 	} from '$lib/gallery/toy-groups.js';
-	import { getToysNewestFirst } from '$lib/data/toybox.js';
+	import { getToysInBuildOrder, getToysNewestFirst } from '$lib/data/toybox.js';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -76,6 +77,8 @@
 			intent.
 		</p>
 	</header>
+
+	<ToyEvolution toys={getToysInBuildOrder()} />
 
 	<div class="newest"><ToyFeature toy={newest} /></div>
 
