@@ -98,6 +98,7 @@ describe('normaliseEntry key order', () => {
 			{
 				imageAlt: 'a',
 				when: ['w'],
+				latentThemes: ['v'],
 				themes: ['x', 'y'],
 				genres: ['z'],
 				summary: 's',

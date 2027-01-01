@@ -4,6 +4,7 @@
  * first, so the job only ever adds to the end; ordering for display happens
  * here, not in the data.
  */
+import { applyLiveThemes, settleThemes, type LatentTheme } from './latent-themes.js';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 
@@ -86,8 +87,10 @@ export interface Toy {
 	summary: string;
 	/** How it plays: one or two of TOY_GENRES. */
 	genres: string[];
-	/** What it is about: one to three of TOY_THEMES. */
+	/** What it is about: one to three of TOY_THEMES, plus any latent ones that have gone live. */
 	themes: string[];
+	/** Themes it also has that the site doesn't show yet; see latent-themes.ts. */
+	latentThemes?: string[];
 	/** When it belongs, whatever it is about: one or more of TOY_WHENS, oldest first. */
 	when: string[];
 	/** Alt text for the title-screen screenshot; present exactly when the screenshot exists. */
@@ -107,7 +110,15 @@ export function toyImagePath(slug: string): string {
 	return `/gallery/toybox/${slug}.webp`;
 }
 
-const toys = toyboxManifest.toys as Toy[];
+const settledThemes = settleThemes(toyboxManifest.toys as Toy[], TOY_THEMES);
+
+/** The themes the site shows, in list order: TOY_THEMES without the latent ones. */
+export const LIVE_THEMES: readonly string[] = settledThemes.live;
+
+/** The themes toys carry that aren't on show yet, and the live themes in their way. */
+export const LATENT_THEMES: readonly LatentTheme[] = settledThemes.latent;
+
+const toys = applyLiveThemes(toyboxManifest.toys as Toy[], LIVE_THEMES);
 
 /** Every logged version of the nightly job's prompt, oldest first. */
 export const TOY_PROMPTS: readonly ToyPrompt[] = toyboxManifest.prompts;

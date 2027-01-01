@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import toyboxManifest from './toybox.json';
 import toyboxSchema from './toybox.schema.json';
 import {
+	LATENT_THEMES,
+	LIVE_THEMES,
 	NO_DATE,
 	TOY_GENRES,
 	TOY_ITERATIONS,
@@ -46,6 +48,7 @@ const summaryMax = toySchema.properties.summary.maxLength;
 const straplineMax = toySchema.properties.strapline.maxLength;
 const genresRule = toySchema.properties.genres;
 const themesRule = toySchema.properties.themes;
+const latentRule = toySchema.properties.latentThemes;
 const whenRule = toySchema.properties.when;
 const structuredFields = ['prompt', 'genres', 'themes', 'when'];
 const staticDir = fileURLToPath(new URL('../../../static', import.meta.url));
@@ -227,22 +230,40 @@ describe('toybox.json schema conformance', () => {
 	});
 
 	it('has no theme whose toys all sit inside another theme', () => {
-		// Never retag a toy to get past this. A real overlap is Jason's to settle:
-		// he drops the theme, or allows it here because it will outgrow the other.
+		// Never retag a toy to get past this. A new theme that lands here belongs in
+		// the toy's latentThemes until it can stand apart. Any other overlap is
+		// Jason's to settle: he drops the theme, or allows it here.
 		const allowed = ['Religion < Mythology'];
 		const slugsBy = new Map(
-			TOY_THEMES.map((theme) => [
+			LIVE_THEMES.map((theme) => [
 				theme,
-				toys.filter((toy) => (toy.themes as string[]).includes(theme)).map((toy) => toy.slug)
+				getToysNewestFirst()
+					.filter((toy) => toy.themes.includes(theme))
+					.map((toy) => toy.slug)
 			])
 		);
-		const subsets = TOY_THEMES.flatMap((inner) =>
-			TOY_THEMES.filter((outer) => {
+		const subsets = LIVE_THEMES.flatMap((inner) =>
+			LIVE_THEMES.filter((outer) => {
 				const [few, many] = [slugsBy.get(inner)!, slugsBy.get(outer)!];
 				return few.length < many.length && few.every((slug) => many.includes(slug));
 			}).map((outer) => `${inner} < ${outer}`)
 		);
 		expect(subsets.filter((pair) => !allowed.includes(pair))).toEqual([]);
+	});
+
+	it('keeps latent themes listed, apart from the toy’s own and off the page', () => {
+		for (const toy of toyboxManifest.toys as Toy[]) {
+			if (!toy.latentThemes) continue;
+			expect(toy.latentThemes.length, toy.slug).toBeGreaterThanOrEqual(latentRule.minItems);
+			expect(toy.latentThemes.length, toy.slug).toBeLessThanOrEqual(latentRule.maxItems);
+			expect(new Set(toy.latentThemes).size, toy.slug).toBe(toy.latentThemes.length);
+			for (const theme of toy.latentThemes) {
+				expect(TOY_THEMES, toy.slug).toContain(theme);
+				expect(toy.themes, toy.slug).not.toContain(theme);
+			}
+		}
+		const shown = getToysNewestFirst().flatMap((toy) => toy.themes);
+		for (const { theme } of LATENT_THEMES) expect(shown).not.toContain(theme);
 	});
 
 	it('title-cases every tag and heading, with ampersands for "and"', () => {

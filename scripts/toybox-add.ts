@@ -33,6 +33,9 @@
  * typed that deserves a place on a list goes into toybox.schema.json first, so
  * the pick and the toy's own tag are both spelled as the list has it.
  *
+ * A theme that fits but would only repeat another theme's toys goes in the
+ * entry's `latentThemes`. The site shows it by itself once it stands apart.
+ *
  * The shot must be a 1280x800 PNG of the toy's title screen (Jason's call,
  * 12 Dec 2026, now that every toy opens on one). It is re-encoded to WebP in
  * Chromium, so no image library is needed. Set CHROMIUM_PATH to use a
@@ -45,9 +48,11 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import toyboxSchema from '../src/lib/data/toybox.schema.json';
+import { settleThemes } from '../src/lib/data/latent-themes.ts';
 import {
 	TOY_IMAGE_HEIGHT,
 	TOY_IMAGE_WIDTH,
+	TOY_THEMES,
 	UNJUDGED,
 	promptVersionAt,
 	toyImagePath,
@@ -250,6 +255,10 @@ async function main(): Promise<void> {
 	);
 	for (const [row, picks] of Object.entries(unlistedPicks(entry))) {
 		console.log(`toybox:add: picks not on the ${row} list: ${picks.join('; ')}`);
+	}
+	for (const { theme, blockedBy } of settleThemes(manifest.toys, TOY_THEMES).latent) {
+		if (!entry.latentThemes?.includes(theme)) continue;
+		console.log(`toybox:add: ${theme} stays latent, too close to ${blockedBy.join(' and ')}`);
 	}
 }
 
