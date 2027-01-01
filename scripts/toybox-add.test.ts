@@ -27,6 +27,19 @@ describe('steerFromPage', () => {
 		}
 	});
 
+	it('keeps a long idea exactly as it was typed', () => {
+		const brief = 'How the Sith’s "rules" change:\nTraya & Sidious > <others>, it\'s odd';
+		const json = JSON.stringify({ brief, themes: ['law'] })
+			.replaceAll('&', '&amp;')
+			.replaceAll("'", '&#39;')
+			.replaceAll('<', '\\u003c')
+			.replaceAll('>', '\\u003e');
+		expect(steerFromPage(`<meta name="toybox:steered" content='${json}'>`)).toEqual({
+			brief,
+			themes: ['Law']
+		});
+	});
+
 	it('finds nothing on a toy the job chose freely', () => {
 		expect(steerFromPage('<meta name="claude:search" content="A game">')).toBeUndefined();
 	});

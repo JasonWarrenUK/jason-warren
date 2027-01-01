@@ -32,7 +32,8 @@ import {
 	spellPicks,
 	unlistedPicks,
 	type Toy,
-	type ToyQuality
+	type ToyQuality,
+	type ToySteer
 } from './toybox.js';
 import { promptTextLoader } from './toybox-prompt-texts.js';
 
@@ -102,13 +103,18 @@ describe('toybox.json schema conformance', () => {
 
 	it('steered picks are tidy text, and never leave a row empty', () => {
 		expect(Object.keys(toySchema.properties.steered.properties)).toEqual([
+			'brief',
 			'genres',
 			'themes',
 			'when'
 		]);
 		for (const toy of toys.filter((each) => 'steered' in each)) {
-			const rows = Object.entries(toy.steered as Record<string, string[]>);
-			expect(rows.length, String(toy.slug)).toBeGreaterThan(0);
+			const { brief, ...lists } = toy.steered as ToySteer;
+			const rows = Object.entries(lists as Record<string, string[]>);
+			expect(rows.length + (brief ? 1 : 0), String(toy.slug)).toBeGreaterThan(0);
+			expect(brief?.length ?? 0, String(toy.slug)).toBeLessThanOrEqual(
+				toySchema.properties.steered.properties.brief.maxLength
+			);
 			for (const [row, picks] of rows) {
 				expect(picks.length, `${String(toy.slug)} ${row}`).toBeGreaterThan(0);
 				for (const pick of picks) {
@@ -143,6 +149,10 @@ describe('toybox.json schema conformance', () => {
 		expect(
 			describeSteer({ steered: { genres: ['Deduction'], themes: ['Law'], when: [NO_DATE] } })
 		).toBe('Deduction, Law and no date');
+		expect(describeSteer({ steered: { brief: 'How the Sith change' } })).toBe('an idea of my own');
+		expect(describeSteer({ steered: { brief: 'How the Sith change', themes: ['Law'] } })).toBe(
+			'an idea of my own and Law'
+		);
 	});
 
 	it("titles drop the artifact's 'Toybox · ' prefix", () => {

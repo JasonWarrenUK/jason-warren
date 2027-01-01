@@ -115,6 +115,12 @@
 					"minProperties": 1,
 					"additionalProperties": false,
 					"properties": {
+						"brief": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 4000,
+							"description": "An idea Jason described at length for the whole toy, exactly as he typed it. The toy's own themes put a short name to it."
+						},
 						"genres": {
 							"type": "array",
 							"minItems": 1,
@@ -134,7 +140,7 @@
 							"items": { "$ref": "#/$defs/Steer" }
 						}
 					},
-					"description": "What Jason picked before a run he started himself from the steerable prompt, where he chose the genres, themes or periods and the job didn't. Absent for a toy the job chose freely. These are his picks, which can be more than the toy uses: with several in a row he can leave the final choice to Claude. He can also type values that aren't on the lists, and they are kept here as he typed them; the toy's own tags still come from the lists. toybox:add fills it in from the `toybox:steered` meta tag in the toy's page (--page). Leave these toys out of anything that measures what the job chooses by itself."
+					"description": "What Jason picked before a run he started himself from the steerable prompt, where he described an idea or chose the genres, themes or periods and the job didn't. Absent for a toy the job chose freely. These are his picks, which can be more than the toy uses: with several in a row he can leave the final choice to Claude. He can also type values that aren't on the lists, and they are kept here as he typed them; the toy's own tags still come from the lists. toybox:add fills it in from the `toybox:steered` meta tag in the toy's page (--page). Leave these toys out of anything that measures what the job chooses by itself."
 				},
 				"strapline": {
 					"type": "string",
@@ -214,7 +220,7 @@
 			"description": "One of Jason's picks for a steered run: a value from the matching list, spelled as it is there, or his own words.",
 			"type": "string",
 			"minLength": 1,
-			"maxLength": 60
+			"maxLength": 300
 		},
 		"Genre": {
 			"description": "How a toy plays, named for what the player does. Deduction: work out the truth from evidence. Placement: decide what goes where, when it can't all go where you'd like. Navigation: pick a route. Management: keep something going. Design: make something other people have to live with. Push Your Luck: stop now or risk it for more. Storytelling: tell a tale to an audience. Cat & Mouse: outwit something that reacts to what you do. Word Game: play with the words themselves. A closed list: if no genre fits honestly, propose a new one to Jason rather than stretching one of these. The exception is one he typed himself for a steered run: when nothing here is a good match, it joins the list in that toy's pull request. Adding one is a change to this list, reviewed like code. Title case.",

@@ -58,6 +58,8 @@ export interface ToyPrompt {
  * absent. Picks can be his own words, which the closed lists don't have.
  */
 export interface ToySteer {
+	/** An idea he described for the whole toy, as he typed it. */
+	brief?: string;
 	genres?: string[];
 	themes?: string[];
 	when?: string[];
@@ -148,6 +150,7 @@ export function promptToys(version: number, all: readonly Toy[] = toys): PromptT
 export function describeSteer({ steered }: Pick<Toy, 'steered'>): string | undefined {
 	if (!steered) return undefined;
 	const picks = [
+		...(steered.brief ? ['an idea of my own'] : []),
 		...(steered.genres ?? []),
 		...(steered.themes ?? []),
 		...(steered.when ?? []).map((range) => (range === NO_DATE ? 'no date' : range))

@@ -33,7 +33,8 @@
  *
  * Pass the toy's saved HTML as --page and its `toybox:steered` meta tag, if it
  * has one, becomes `steered`. The steerable prompt asks for that tag when Jason
- * picks the genres, themes or periods himself; most toys have none. A value he
+ * describes an idea or picks the genres, themes or periods himself; most toys
+ * have none. A value he
  * typed that deserves a place on a list goes into toybox.schema.json first, so
  * the pick and the toy's own tag are both spelled as the list has it.
  *
