@@ -1,0 +1,133 @@
+{
+	"_note": "For each toy from prompt v2 on: whether the toy before it was on the site when its build started (taken as 90 minutes before it was published), so its genre labels could be read; and whether its first genre, as labelled when each was added, matched that toy's. Recovered from git history on 1 Jan 2027.",
+	"toys": {
+		"borrowed-letters": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"meanwhile-sir-gawain": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"ten-into-four": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"not-one-ox": {
+			"lastToyListed": false,
+			"repeatedGenre": true
+		},
+		"azure-a-bend-or": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"gone-to-seed": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"house-rules": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"lost-in-relay": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"kites-and-darts": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"strandline": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"come-round": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"a-frivolous-digression": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"last-pick": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"distributed-relatives": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"mark-the-moment": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"desperate-great": {
+			"lastToyListed": false,
+			"repeatedGenre": true
+		},
+		"giants-work": {
+			"lastToyListed": false,
+			"repeatedGenre": true
+		},
+		"bastard-amber": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"cover-story": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"out-of-sorts": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"ultramarine": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"retrograde": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"star-path": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"wheel-thrown": {
+			"lastToyListed": false,
+			"repeatedGenre": true
+		},
+		"hell-and-the-flies": {
+			"lastToyListed": false,
+			"repeatedGenre": true
+		},
+		"heartwood": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"fewmets": {
+			"lastToyListed": false,
+			"repeatedGenre": true
+		},
+		"two-miles-down": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"any-resemblance": {
+			"lastToyListed": false,
+			"repeatedGenre": false
+		},
+		"the-unpaid-help": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"an-arch-never-sleeps": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		},
+		"light-fingered": {
+			"lastToyListed": true,
+			"repeatedGenre": false
+		}
+	}
+}
