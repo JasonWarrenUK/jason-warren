@@ -707,6 +707,67 @@
 			"imageAlt": "Title screen of Light-Fingered: the red stitched title on cream cloth with embroidered borders, a man in a red tunic holding a glowing gold casket over his head, four men with spears and torches behind him by a church, and the menu New theft, Lessons, Treasury and How to play.",
 			"quality": "Certified Banger",
 			"iterations": "One Shot"
+		},
+		{
+			"slug": "adventurers-fen",
+			"title": "Adventurers’ Fen",
+			"url": "https://claude.ai/artifact/4Snh5PRroECAsLtQmHjGwt",
+			"date": "2027-01-01T23:03:27Z",
+			"prompt": 8,
+			"strapline": "Drain a swamp for money without sinking the ground",
+			"summary": "Drain a fen for four centuries, forty years a turn. Lower the water to grow whatever sells and the peat dries, shrinks and sinks until the river is running past above the roofs. Keep buried villages wet, house the families who got there first and choose which fields to flood.",
+			"genres": ["Management"],
+			"themes": ["Economics"],
+			"latentThemes": ["Engineering", "Landscape", "Decay"],
+			"when": [
+				"1500 to 1650",
+				"1650 to 1760",
+				"1760 to 1840",
+				"1840 to 1914",
+				"1914 to 1945",
+				"1945 to 1970",
+				"1970 to 1991",
+				"1991 to 2007",
+				"2007 to Now"
+			],
+			"imageAlt": "Title screen of Adventurers’ Fen: the black title over a pale sunset, a red-sailed barge on a river, a red house and a black windmill on green ground, and below them a slice of dark peat holding a boat, a hut on stilts, a tree, a gold hoop and an eel. Menu: New game, Lessons, Fen Book, How to play.",
+			"quality": "Not Bad For Slop",
+			"iterations": "One Shot"
+		},
+		{
+			"slug": "twos-company",
+			"title": "Two’s Company",
+			"url": "https://claude.ai/artifact/CZnPaR6P5rUsVqQQBknN8k",
+			"date": "2027-01-02T01:09:58Z",
+			"prompt": 9,
+			"steered": {
+				"brief": "The changing nature the sith through the star wars timelines (legends and canon); for example how different Traya is from Sidious etc)"
+			},
+			"strapline": "Run a hall of Sith before one of them kills you",
+			"summary": "You’re a Sith Lord, and any follower whose flame gets over your line is strong enough to kill you. When one does, you become them, say what your old Master got wrong and play on under a new law. The Brotherhood wants everybody equal. The Rule of Two needs you dead.",
+			"genres": ["Management"],
+			"themes": ["Law"],
+			"latentThemes": ["Politics"],
+			"when": ["1991 to 2007"],
+			"imageAlt": "Title screen of Two’s Company: the dark blackletter title on a sandy canyon with two suns, a tall stone tomb with two robed Sith in its doorway, flames over their heads, a third hiding round the side, and the menu New game, Lessons, Tombs and How to play.",
+			"quality": "Not Bad For Slop",
+			"iterations": "One Shot"
+		},
+		{
+			"slug": "existence-doubtful",
+			"title": "Existence Doubtful",
+			"url": "https://claude.ai/artifact/DQor14y1tQiWjnVA5GYWk4",
+			"date": "2027-01-02T04:36:31Z",
+			"prompt": 9,
+			"strapline": "Work out which islands on a sea chart are really there",
+			"summary": "Sea captains write in about islands they swear they saw. Ink each one on your chart, mark it E.D. for Existence Doubtful or leave the sea blank, then watch a ship sail by what you drew. Some are clouds, some have sunk and some were made up to please whoever paid for the voyage.",
+			"genres": ["Deduction"],
+			"themes": ["Historiography"],
+			"latentThemes": ["Seafaring"],
+			"when": ["1760 to 1840"],
+			"imageAlt": "Title screen of Existence Doubtful: the dark, rough-edged title on an orange sky, a two-masted ship with cream sails on a green sea, the dashed outline of a mountain on the horizon with E.D. written under it, and the menu Start, New game, Lessons, The book and How to play.",
+			"quality": "Not Bad For Slop",
+			"iterations": "One Shot"
 		}
 	]
 }
