@@ -74,3 +74,31 @@ export function barOf(
 		says: inWords({ count, of: toys.length })
 	};
 }
+
+/** A finding whose words are only true while the toys bear them out. */
+export interface Claim extends Finding {
+	/** Left out: true whatever the next toy is. */
+	holds?: boolean;
+	/** What to say once it stops being true. Without it, the finding goes. */
+	otherwise?: string;
+}
+
+export interface ClaimGroup {
+	title: string;
+	findings: Claim[];
+}
+
+/** A nightly toy can arrive with nobody about to reword anything. */
+export const stillTrue = (groups: ClaimGroup[]): FindingGroup[] =>
+	groups
+		.map(({ title, findings }) => ({
+			title,
+			findings: findings.flatMap(({ holds = true, otherwise, ...finding }) => {
+				if (holds) return [finding];
+				return otherwise ? [{ ...finding, text: otherwise }] : [];
+			})
+		}))
+		.filter(({ findings }) => findings.length > 0);
+
+export const shareOf = (toys: readonly Toy[], test: (toy: Toy) => boolean): number =>
+	toys.length === 0 ? 0 : toys.filter(test).length / toys.length;

@@ -384,6 +384,42 @@
 				"genre": false,
 				"theme": false
 			}
+		},
+		"adventurers-fen": {
+			"lastToy": "listed",
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
+		},
+		"twos-company": {
+			"lastToy": "artifact",
+			"repeats": {
+				"genre": ["Management"],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": true,
+				"theme": false
+			}
+		},
+		"existence-doubtful": {
+			"lastToy": "artifact",
+			"repeats": {
+				"genre": [],
+				"theme": [],
+				"period": []
+			},
+			"repeatedThen": {
+				"genre": false,
+				"theme": false
+			}
 		}
 	}
 }
