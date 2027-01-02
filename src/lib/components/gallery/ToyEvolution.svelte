@@ -1,8 +1,9 @@
 <script lang="ts">
 	/**
 	 * How the toys have changed as Jason rewrote the prompt (1 Jan 2027): the
-	 * toys by sticker and work, the same by prompt, what each rewrite did and didn't fix, what no prompt asked for, and how
-	 * often a build repeats the one before. Every heading at every level
+	 * toys by sticker and work, genre, theme and period against each other, the
+	 * same by prompt, what each rewrite did and didn't fix, what no prompt asked
+	 * for, and how often a build repeats the one before. Every heading at every level
 	 * is a fold, and every fold starts shut (Jason).
 	 */
 	import { base } from '$app/paths';
@@ -11,6 +12,7 @@
 	import ToyEvolutionLatent from './ToyEvolutionLatent.svelte';
 	import ToyEvolutionPrompt from './ToyEvolutionPrompt.svelte';
 	import ToyEvolutionKey from './ToyEvolutionKey.svelte';
+	import ToyEvolutionPairs from './ToyEvolutionPairs.svelte';
 	import ToyEvolutionShares from './ToyEvolutionShares.svelte';
 	import ToyMark from './ToyMark.svelte';
 	import type { LatentTheme } from '$lib/data/latent-themes.js';
@@ -26,6 +28,7 @@
 	import { COMBINATIONS, combinationFindings } from '$lib/gallery/toy-combinations.js';
 	import type { Finding, FindingBar, FindingGroup, MarkRows } from '$lib/gallery/toy-findings.js';
 	import { habitsFor } from '$lib/gallery/toy-habits.js';
+	import { PAIRS, pairFindings } from '$lib/gallery/toy-pairs.js';
 	import { memoryComparisons, repeatsByTrait, type Comparison } from '$lib/gallery/toy-repeats.js';
 
 	interface Props {
@@ -171,6 +174,34 @@
 		</summary>
 		<div class="fold__body">
 			{@render groupList(combinationFindings(toys))}
+		</div>
+	</details>
+
+	<details class="fold">
+		<summary>
+			{@render chevron()}
+			<h3>What Goes With What</h3>
+		</summary>
+		<div class="fold__body">
+			{#each PAIRS as pair (pair.title)}
+				<details class="fold fold--small">
+					<summary>
+						{@render chevron()}
+						<h4>{pair.title}</h4>
+					</summary>
+					<ToyEvolutionPairs {toys} {pair} {imageFor} />
+				</details>
+			{/each}
+		</div>
+	</details>
+
+	<details class="fold">
+		<summary>
+			{@render chevron()}
+			<h3>What the Pairs Say</h3>
+		</summary>
+		<div class="fold__body">
+			{@render groupList(pairFindings(toys))}
 		</div>
 	</details>
 

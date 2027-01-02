@@ -21,7 +21,8 @@ import {
 	isBanger,
 	isGood,
 	isWorked,
-	type Finding,
+	shareOf,
+	stillTrue,
 	type FindingBar,
 	type FindingGroup,
 	type MarkRows
@@ -96,33 +97,6 @@ const isModern = (toy: Toy): boolean => toy.when.some((range) => modernRanges.in
 const isPlacing = (toy: Toy): boolean =>
 	toy.genres.some((genre) => genre === 'Placement' || genre === 'Management');
 
-/** A finding whose words are only true while the toys bear them out. */
-interface Claim extends Finding {
-	/** Left out: true whatever the next toy is. */
-	holds?: boolean;
-	/** What to say once it stops being true. Without it, the finding goes. */
-	otherwise?: string;
-}
-
-interface ClaimGroup {
-	title: string;
-	findings: Claim[];
-}
-
-/** A nightly toy can arrive with nobody about to reword anything. */
-const stillTrue = (groups: ClaimGroup[]): FindingGroup[] =>
-	groups
-		.map(({ title, findings }) => ({
-			title,
-			findings: findings.flatMap(({ holds = true, otherwise, ...finding }) => {
-				if (holds) return [finding];
-				return otherwise ? [{ ...finding, text: otherwise }] : [];
-			})
-		}))
-		.filter(({ findings }) => findings.length > 0);
-
-const shareOf = (toys: readonly Toy[], test: (toy: Toy) => boolean): number =>
-	toys.length === 0 ? 0 : toys.filter(test).length / toys.length;
 const isNear = (share: number, target: number): boolean => Math.abs(share - target) < 0.08;
 
 /** What the twenty combinations say, by everything they can be split by. */
@@ -205,7 +179,7 @@ export function combinationFindings(toys: Toy[]): FindingGroup[] {
 
 	const modern = [FIRST_MODERN, '1991 to Now'];
 	const periodsHold =
-		Math.min(...others(periods, isGood, ...modern)) >
+		Math.min(...others(periods, isGood, ...modern, NO_DATE)) >
 		Math.max(...modern.map((label) => shareOf(among(periods, label), isGood)));
 	const isOlder = (toy: Toy): boolean => !isModern(toy) && !toy.when.includes(NO_DATE);
 	const olderHolds = [madeBy(1, 1), madeBy(2, 5), madeBy(6, LATEST)].every(
