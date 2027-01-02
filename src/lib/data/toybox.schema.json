@@ -192,7 +192,7 @@
 					"items": {
 						"$ref": "#/$defs/When"
 					},
-					"description": "When the action happens, separate from what it is about: every range from the When list that the play covers, oldest first. Date the role the player is given (A Frivolous Digression has Bronze Age tablets but is 1945 to 1970, because you are the one deciphering them). If the toy gives them none, date the world they are reconstructing (The Lie of the Land never says who is reading its village names, so it is 800 to 1050 CE, when the county stood as the names describe it). If there is neither, use the date of the real practice or source behind it (Mark the Moment: clicker training, 1970 to 1991). Otherwise, `No Date`."
+					"description": "When the action happens, separate from what it is about: every range from the When list that the play covers, oldest first. Date the role the player is given (A Frivolous Digression has Bronze Age tablets but is 1945 to 1970, because you are the one deciphering them). If the toy gives them none, date the world they are reconstructing (The Lie of the Land never says who is reading its village names, so it is 800 to 1050 CE, when the county stood as the names describe it). If there is neither, use the date of the real practice or source behind it (Mark the Moment: clicker training, 1970 to 1991). Otherwise, `No Date`. A story set outside our own history is `No Date` too, never the years it was written or filmed (Two’s Company is about the Sith, a long time ago in a galaxy far, far away)."
 				},
 				"imageAlt": {
 					"type": "string",

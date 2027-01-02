@@ -402,7 +402,7 @@
 			"repeats": {
 				"genre": ["Management"],
 				"theme": [],
-				"period": ["1991 to 2007"]
+				"period": []
 			},
 			"repeatedThen": {
 				"genre": true,
